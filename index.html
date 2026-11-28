@@ -13031,7 +13031,7 @@ window.addEventListener("load", () => {
         const eng = window.__CH_DISK_ENGINE;
         const dir = (eng && typeof eng.getUserDir === "function") ? eng.getUserDir() : null;
         if(dir && (!dir.queryPermission || (await dir.queryPermission({ mode: "readwrite" })) === "granted")){
-          const fh = await dir.getFileHandle("Resultat perf.txt", { create: true });
+          const fh = window.__chPerfFileHandle || await dir.getFileHandle("Resultat perf.txt", { create: true });
           const w = await fh.createWritable();
           await w.write(report);
           await w.close();
@@ -13135,22 +13135,25 @@ window.addEventListener("load", () => {
   }
 
   async function writePerfReportFile(reportText){
-    // 1. Ecrire directement dans "Resultat perf.txt" du dossier utilisateur si autorise
     try {
       const eng = window.__CH_DISK_ENGINE;
-      const dir = (eng && typeof eng.getUserDir === "function") ? eng.getUserDir() : null;
+      let dir = (eng && typeof eng.getUserDir === "function") ? eng.getUserDir() : null;
+      if(!dir && window.showDirectoryPicker){
+        dir = await window.showDirectoryPicker({ mode: "readwrite" });
+        if(dir && eng && typeof eng.setUserDir === "function") await eng.setUserDir(dir);
+      }
       if(dir){
         if(dir.queryPermission && (await dir.queryPermission({ mode: "readwrite" })) !== "granted"){
           await dir.requestPermission({ mode: "readwrite" });
         }
-        const fh = await dir.getFileHandle("Resultat perf.txt", { create: true });
+        const fh = window.__chPerfFileHandle || await dir.getFileHandle("Resultat perf.txt", { create: true });
         const w = await fh.createWritable();
         await w.write(reportText);
         await w.close();
-        return "Dossier [" + dir.name + "]\\Resultat perf.txt";
+        window.__chPerfFileHandle = fh;
+        return "[" + dir.name + "]\\Resultat perf.txt";
       }
     } catch(_){}
-    // 2. Sinon declencher l'enregistrement direct du fichier "Resultat perf.txt"
     try {
       const blob = new Blob([reportText], { type: "text/plain;charset=utf-8" });
       const a = document.createElement("a");
@@ -13395,9 +13398,7 @@ window.addEventListener("load", () => {
       if(!isLiveMode && !userInteracting && sig && sig === lastIdleSig && (now - lastSeriesRenderTime) < 3000){
         return;
       }
-      if(Array.isArray(opt.series) && !userInteracting && (now - lastSeriesRenderTime) < 250){
-        return;
-      }
+      
 
 
       lastIdleSig = sig;
