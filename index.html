@@ -13500,17 +13500,20 @@ window.addEventListener("load", () => {
         e.stopImmediatePropagation();
         e.preventDefault();
         const opt = ch.getOption() || {};
-        const dzY = Array.isArray(opt.dataZoom) ? opt.dataZoom.find(d => d && (d.yAxisIndex !== undefined || d.orient === "vertical")) : null;
-        if(dzY){
-          const curStart = typeof dzY.start === "number" ? dzY.start : 0;
-          const curEnd = typeof dzY.end === "number" ? dzY.end : 100;
+        const allYDz = Array.isArray(opt.dataZoom) ? opt.dataZoom.filter(d => d && (d.yAxisIndex === 0 || (Array.isArray(d.yAxisIndex) && d.yAxisIndex.includes(0)) || d.orient === "vertical" || (d.id && d.id.startsWith("zoomY")))) : [];
+        if(allYDz.length > 0){
+          const ref = allYDz.at(0);
+          const curStart = typeof ref.start === "number" ? ref.start : 0;
+          const curEnd = typeof ref.end === "number" ? ref.end : 100;
           const span = curEnd - curStart;
           const factor = e.deltaY > 0 ? 1.12 : 0.88;
           const newSpan = Math.min(100, Math.max(2, span * factor));
           const mid = (curStart + curEnd) / 2;
           const nextStart = Math.max(0, mid - newSpan / 2);
           const nextEnd = Math.min(100, nextStart + newSpan);
-          ch.dispatchAction({ type: "dataZoom", dataZoomId: dzY.id, start: nextStart, end: nextEnd });
+          allYDz.forEach(d => {
+            if(d.id) ch.dispatchAction({ type: "dataZoom", dataZoomId: d.id, start: nextStart, end: nextEnd, startValue: null, endValue: null });
+          });
         }
       }
     }, { capture: true, passive: false });
@@ -13522,41 +13525,49 @@ window.addEventListener("load", () => {
   window.addEventListener("load", () => { attachBooster(); setTimeout(attachBooster, 1000); });
 })();
 </script>
+
 <script id="ch-header-version-and-menu">
 (function(){
-  const BUILD_VER = "v28.11-2337";
+  const BUILD_VER = "v28.11-2346";
   function organizeTopBar(){
-    const perfBtn = document.getElementById("ch-perf-toggle-btn");
-    const axisBtn = document.getElementById("ch-zoom-hud-toggle-btn");
-    const autresMenu = document.querySelector("#menuAutres, .autres-dropdown, [id*='Autres']");
+    const allBtns = Array.from(document.querySelectorAll("button"));
+    const perfBtn = allBtns.find(b => b.textContent && b.textContent.trim().includes("Perf") && !b.closest(".ch-pop-panel"));
+    const axisBtn = allBtns.find(b => b.textContent && b.textContent.trim().includes("Détecteur") && !b.closest(".ch-pop-panel"));
+    const btnAutres = document.getElementById("btnAutresMenu");
+    const panelAutres = btnAutres && btnAutres.parentElement ? btnAutres.parentElement.querySelector(".ch-pop-panel") : null;
 
-    // 1. Afficher le badge de version bien visible a l'emplacement de Perf
+    // 1. Placer le badge de version visible exactement a la place de Perf
     if(perfBtn && !document.getElementById("ch-build-ver-badge")){
       const badge = document.createElement("span");
       badge.id = "ch-build-ver-badge";
       badge.title = "Version active chargée en mémoire";
       badge.textContent = "🏷️ " + BUILD_VER;
-      badge.style.cssText = "background:rgba(16,185,129,0.16);color:#34d399;border:1px solid rgba(52,211,153,0.45);border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700;font-family:Consolas,monospace;margin-left:6px;white-space:nowrap;";
+      badge.style.cssText = "display:inline-flex;align-items:center;background:rgba(16,185,129,0.18);color:#34d399;border:1px solid rgba(52,211,153,0.55);border-radius:6px;padding:4px 10px;font-size:11.5px;font-weight:700;font-family:Consolas,monospace;margin-left:6px;white-space:nowrap;";
       perfBtn.parentNode.insertBefore(badge, perfBtn);
     }
 
-    // 2. Deplacer Perf et Detecteur & Mesure Axes dans le menu Autres
-    const targetDrop = document.getElementById("panelAutres") || document.getElementById("dropAutres") || Array.from(document.querySelectorAll("div")).find(d => d.id && d.id.toLowerCase().includes("autres") && d.children.length > 1);
-    if(targetDrop){
-      if(perfBtn && perfBtn.parentNode !== targetDrop){
-        perfBtn.style.cssText = "display:block;width:100%;text-align:left;padding:6px 10px;margin:2px 0;background:transparent;color:inherit;border:none;border-radius:4px;cursor:pointer;font-size:12px;";
-        targetDrop.appendChild(perfBtn);
+    // 2. Deplacer Perf et Detecteur & Mesure Axes dans le panneau deroulant Autres
+    if(panelAutres && (perfBtn || axisBtn)){
+      if(!panelAutres.querySelector("#ch-autres-diag-sec")){
+        const sec = document.createElement("div");
+        sec.id = "ch-autres-diag-sec";
+        sec.className = "ch-pop-sec-title";
+        sec.style.marginTop = "8px";
+        sec.textContent = "Diagnostic & Mesure";
+        panelAutres.appendChild(sec);
       }
-      if(axisBtn && axisBtn.parentNode !== targetDrop){
-        axisBtn.style.cssText = "display:block;width:100%;text-align:left;padding:6px 10px;margin:2px 0;background:transparent;color:inherit;border:none;border-radius:4px;cursor:pointer;font-size:12px;";
-        targetDrop.appendChild(axisBtn);
-      }
+      [perfBtn, axisBtn].forEach(btn => {
+        if(btn && btn.parentNode !== panelAutres){
+          btn.style.cssText = "display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:6px 8px;margin:3px 0;background:rgba(30,41,59,0.55);color:#e2e8f0;border:1px solid rgba(100,116,139,0.35);border-radius:5px;cursor:pointer;font-size:11.5px;";
+          panelAutres.appendChild(btn);
+        }
+      });
     }
   }
   window.addEventListener("load", () => {
     organizeTopBar();
-    setTimeout(organizeTopBar, 900);
-    setTimeout(organizeTopBar, 2200);
+    setTimeout(organizeTopBar, 700);
+    setTimeout(organizeTopBar, 1800);
   });
 })();
 </script>
