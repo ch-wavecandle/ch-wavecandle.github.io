@@ -13035,7 +13035,7 @@ window.addEventListener("load", () => {
       setOptCount = 0;
       lastFpsTime = now;
       if(fps < 45 || lastRenderMs > 25){
-        logEventAuto(`Alerte lenteur (${lastAction})`);
+        if(!lastAction.startsWith("Alerte lenteur")) logEventAuto(`Alerte lenteur (${lastAction})`);
       } else {
         updateProfilerDisplay();
       }
@@ -13209,10 +13209,21 @@ window.addEventListener("load", () => {
   }, 1000);
 })();
 </script>
+
 <script id="ch-performance-accelerator">
 (function(){
-  let pendingGraphicOpt = null;
-  let rafScheduled = false;
+  let lastIdleHash = "";
+  let lastIdleTime = 0;
+  let rafQueued = false;
+  let queuedArgs = null;
+
+  function computeQuickSignature(opt){
+    if(!opt || typeof opt !== "object") return "";
+    const sLen = Array.isArray(opt.series) ? opt.series.map(s => (s && s.id ? s.id : "") + ":" + (s && Array.isArray(s.data) ? s.data.length : 0)).join(",") : "";
+    const gLen = (opt.graphic && Array.isArray(opt.graphic) && opt.graphic.at(0) && Array.isArray(opt.graphic.at(0).elements)) ? opt.graphic.at(0).elements.length : -1;
+    const dzStr = Array.isArray(opt.dataZoom) ? opt.dataZoom.map(d => d ? `${d.id||""}:${Math.round((d.start||0)*10)}-${Math.round((d.end||100)*10)}` : "").join("|") : "";
+    return `${Object.keys(opt).join(",")}|S:${sLen}|G:${gLen}|Z:${dzStr}`;
+  }
 
   function optimizeChartOptions(opt){
     if(!opt || typeof opt !== "object") return;
@@ -13247,19 +13258,26 @@ window.addEventListener("load", () => {
     ch.setOption = function(opt, notMerge, lazyUpdate){
       try { optimizeChartOptions(opt); } catch(_){}
 
-      // Si c'est une mise a jour uniquement des dessins/overlays (graphic/markLine sans series/dataZoom),
-      // la regrouper en 1 seule execution par frame (evite les 40 appels/s pendant le zoom!)
-      const keys = (opt && typeof opt === "object") ? Object.keys(opt) : [];
-      const isOverlayOnly = keys.length > 0 && keys.every(k => k === "graphic" || k === "title" || k === "tooltip");
-      if(isOverlayOnly && !notMerge){
-        pendingGraphicOpt = Object.assign(pendingGraphicOpt || {}, opt);
-        if(!rafScheduled){
-          rafScheduled = true;
+      const now = performance.now();
+      const sig = computeQuickSignature(opt);
+
+      // 1. Couper les 10 appels/s redondants au repos quand rien n'a change depuis < 900ms
+      if(!notMerge && sig && sig === lastIdleHash && (now - lastIdleTime) < 900){
+        return;
+      }
+      lastIdleHash = sig;
+      lastIdleTime = now;
+
+      // 2. Fusionner les rafales pendant le zoom/glissement (26 appels/s -> 1 par frame max)
+      if(!notMerge){
+        queuedArgs = opt;
+        if(!rafQueued){
+          rafQueued = true;
           requestAnimationFrame(() => {
-            rafScheduled = false;
-            const toApply = pendingGraphicOpt;
-            pendingGraphicOpt = null;
-            if(toApply) origSetOption(toApply, false, true);
+            rafQueued = false;
+            const payload = queuedArgs;
+            queuedArgs = null;
+            if(payload) origSetOption(payload, false, true);
           });
         }
         return;
