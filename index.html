@@ -12321,7 +12321,7 @@ window.addEventListener("load", () => {
             { id: "zoomX_inside", type: "inside", xAxisIndex: allX, filterMode: "none", zoomOnMouseWheel: true, moveOnMouseMove: false, moveOnMouseWheel: false },
             { id: "zoomX_slider", type: "slider", show: true, xAxisIndex: allX, filterMode: "none", left: 45, right: 100, bottom: 6, height: 12, backgroundColor: "rgba(148,163,184,0.08)", borderColor: "rgba(100,116,139,0.55)", fillerColor: "rgba(56,189,248,0.18)", handleSize: "100%", handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 }, brushSelect: false, showDetail: false, backgroundColor: "rgba(148,163,184,0.08)", borderColor: "rgba(100,116,139,0.55)", fillerColor: "rgba(56,189,248,0.18)", handleSize: "100%", handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 }, backgroundColor: "rgba(148,163,184,0.08)", borderColor: "rgba(100,116,139,0.55)", fillerColor: "rgba(56,189,248,0.18)", handleSize: "100%", handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 }, brushSelect: false, showDetail: false },
             { id: "zoomY_inside", type: "inside", yAxisIndex: 0, filterMode: "none", zoomOnMouseWheel: "shift", moveOnMouseMove: true, moveOnMouseWheel: false },
-            { id: "zoomY_slider", type: "slider", show: true, orient: "vertical", yAxisIndex: 0, filterMode: "none", right: 44, top: 32, height: vHeight, width: 12, backgroundColor: "rgba(148,163,184,0.08)", borderColor: "rgba(100,116,139,0.55)", fillerColor: "rgba(56,189,248,0.18)", handleSize: "100%", handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 }, brushSelect: false, showDetail: false, backgroundColor: "rgba(148,163,184,0.08)", borderColor: "rgba(100,116,139,0.55)", fillerColor: "rgba(56,189,248,0.18)", handleSize: "100%", handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 }, backgroundColor: "rgba(148,163,184,0.08)", borderColor: "rgba(100,116,139,0.55)", fillerColor: "rgba(56,189,248,0.18)", handleSize: "100%", handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 }, brushSelect: false, showDetail: false }
+            { id: "zoomY_slider", type: "slider", show: true, orient: "vertical", yAxisIndex: 0, filterMode: "none", right: 44, top: (window.getMainGridYLayout ? window.getMainGridYLayout(ch).top : 38), height: (window.getMainGridYLayout ? window.getMainGridYLayout(ch).height : 320), width: 12, backgroundColor: "rgba(148,163,184,0.08)", borderColor: "rgba(100,116,139,0.55)", fillerColor: "rgba(56,189,248,0.18)", handleSize: "100%", handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 }, brushSelect: false, showDetail: false, backgroundColor: "rgba(148,163,184,0.08)", borderColor: "rgba(100,116,139,0.55)", fillerColor: "rgba(56,189,248,0.18)", handleSize: "100%", handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 }, backgroundColor: "rgba(148,163,184,0.08)", borderColor: "rgba(100,116,139,0.55)", fillerColor: "rgba(56,189,248,0.18)", handleSize: "100%", handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 }, brushSelect: false, showDetail: false }
           ]
         });
       }
@@ -12512,7 +12512,7 @@ window.addEventListener("load", () => {
 
     const sx = dzList.find(d => d && d.id === "zoomX_slider");
     const sy = dzList.find(d => d && d.id === "zoomY_slider");
-    if(sx && sy && Number(sx.bottom) === 6 && Number(sy.right) === 8 && Boolean(sx.backgroundColor)) return;
+    const _layCheck = window.getMainGridYLayout ? window.getMainGridYLayout(ch) : null; if(sx && sy && Number(sx.bottom) === 6 && Number(sy.right) === 8 && Boolean(sx.backgroundColor) && (!_layCheck || Math.abs((Number(sy.height)||0) - _layCheck.height) <= 4)) return;
 
     const xAxes = Array.isArray(opt.xAxis) ? opt.xAxis : (opt.xAxis ? [opt.xAxis] : []);
     const allX = xAxes.length > 0 ? xAxes.map((_, i) => i) : new Array(0);
@@ -12549,6 +12549,8 @@ window.addEventListener("load", () => {
           id: "zoomY_slider",
           orient: "vertical",
           yAxisIndex: 0,
+          top: (window.getMainGridYLayout ? window.getMainGridYLayout(ch).top : 38),
+          height: (window.getMainGridYLayout ? window.getMainGridYLayout(ch).height : 320),
           start: (sy && typeof sy.start === "number") ? sy.start : 0,
           end: (sy && typeof sy.end === "number") ? sy.end : 100,
           right: 8,
@@ -13488,7 +13490,7 @@ window.addEventListener("load", () => {
   window.getMainGridYLayout = function(ch){
     const hTotal = (ch && ch.getHeight()) || 520;
     try {
-      const gridComp = ch && ch._model && ch._model.getComponent("grid", 0);
+      const model = ch && typeof ch.getModel === "function" ? ch.getModel() : (ch && ch._model); const gridComp = model && model.getComponent("grid", 0);
       const rect = gridComp && gridComp.coordinateSystem && gridComp.coordinateSystem.getRect();
       if(rect && rect.height > 40){
         return { top: Math.round(rect.y), height: Math.round(rect.height) };
@@ -13634,7 +13636,7 @@ window.addEventListener("load", () => {
 
 <script id="ch-header-version-and-menu">
 (function(){
-  const BUILD_VER = "v29.11-0028";
+  const BUILD_VER = "v29.11-0033";
   function organizeTopBar(){
     const allBtns = Array.from(document.querySelectorAll("button"));
     const perfBtn = allBtns.find(b => b.textContent && b.textContent.trim().includes("Perf") && !b.closest(".ch-pop-panel"));
