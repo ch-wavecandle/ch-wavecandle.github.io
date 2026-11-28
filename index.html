@@ -12759,7 +12759,7 @@ window.addEventListener("load", () => {
 (function(){
   window.__CH_RESET_ALL_ZOOMS = function(){
     window.__CH_SAVED_PERIOD_ZOOM = null;
-    window.__chHasManualYZoom = false;
+    window.__chHasManualYZoom = false; window.__chLockedYRange = null; window.__chLastValidX = null;
     const dom = document.getElementById("chart-container");
     const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts && dom ? echarts.getInstanceByDom(dom) : null);
     if(!ch) return;
@@ -13487,52 +13487,90 @@ window.addEventListener("load", () => {
 
   function initPureYAxisWheelIsolator(){
     const dom = document.getElementById("chart-container");
-    if(!dom || dom.dataset.chPureWheelIso) return;
-    dom.dataset.chPureWheelIso = "1";
-    const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts ? echarts.getInstanceByDom(dom) : null);
-    if(!ch) return;
+    if(!dom || dom.dataset.chStrictXYWheel) return;
+    dom.dataset.chStrictXYWheel = "1";
 
+    // Bloquer tout zoom Y couple lors d'un zoom molette sur le graphique (X seul) et isoler Y sur l'axe droit
     dom.addEventListener("wheel", (e) => {
+      const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts ? echarts.getInstanceByDom(dom) : null);
+      if(!ch) return;
       const rect = dom.getBoundingClientRect();
       const xRel = e.clientX - rect.left;
-      if(xRel >= (rect.width - 80)){
-        // Survol de l'axe Y : bloquer le zoom X natif d'ECharts et appliquer uniquement le zoom Y
+      const onYAxis = xRel >= (rect.width - 82);
+      const opt = ch.getOption() || {};
+      const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
+
+      if(onYAxis){
+        // Survol axe Y : zoom EXCLUSIF sur Y (avec ou sans indicateurs)
         e.stopImmediatePropagation();
         e.preventDefault();
-        const opt = ch.getOption() || {};
-        const allYDz = Array.isArray(opt.dataZoom) ? opt.dataZoom.filter(d => d && (d.yAxisIndex === 0 || (Array.isArray(d.yAxisIndex) && d.yAxisIndex.includes(0)) || d.orient === "vertical" || (d.id && d.id.startsWith("zoomY")))) : [];
-        if(allYDz.length > 0){
-          const ref = allYDz.at(0);
-          const curStart = typeof ref.start === "number" ? ref.start : 0;
-          const curEnd = typeof ref.end === "number" ? ref.end : 100;
-          const span = curEnd - curStart;
-          const factor = e.deltaY > 0 ? 1.12 : 0.88;
-          const newSpan = Math.min(100, Math.max(2, span * factor));
-          const mid = (curStart + curEnd) / 2;
-          const nextStart = Math.max(0, mid - newSpan / 2);
-          const nextEnd = Math.min(100, nextStart + newSpan);
-          allYDz.forEach(d => {
-            if(d.id) ch.dispatchAction({ type: "dataZoom", dataZoomId: d.id, start: nextStart, end: nextEnd, startValue: null, endValue: null });
-          });
+        const yDzs = dzList.filter(d => d && (d.yAxisIndex === 0 || (Array.isArray(d.yAxisIndex) && d.yAxisIndex.includes(0)) || d.orient === "vertical" || (d.id && d.id.startsWith("zoomY"))));
+        const ref = yDzs.at(0);
+        const curS = ref && typeof ref.start === "number" ? ref.start : 0;
+        const curE = ref && typeof ref.end === "number" ? ref.end : 100;
+        const span = Math.max(2, curE - curS);
+        const factor = e.deltaY > 0 ? 1.14 : 0.86;
+        const newSpan = Math.min(100, Math.max(2, span * factor));
+        const mid = (curS + curE) / 2;
+        const nS = Math.max(0, mid - newSpan / 2);
+        const nE = Math.min(100, nS + newSpan);
+        window.__chLockedYRange = { start: nS, end: nE };
+        const patch = dzList.map((d, idx) => (d && (d.yAxisIndex === 0 || (Array.isArray(d.yAxisIndex) && d.yAxisIndex.includes(0)) || d.orient === "vertical" || (d.id && d.id.startsWith("zoomY"))))
+          ? { dataZoomIndex: idx, id: d.id, start: nS, end: nE, startValue: null, endValue: null }
+          : {});
+        ch.setOption({ yAxis: [{ scale: false }], dataZoom: patch }, false, true);
+      } else {
+        // Survol graphique : memoriser l'etat Y actuel pour qu'il ne bouge pas pendant le zoom X
+        const yDzs = dzList.filter(d => d && (d.yAxisIndex === 0 || (Array.isArray(d.yAxisIndex) && d.yAxisIndex.includes(0)) || d.orient === "vertical" || (d.id && d.id.startsWith("zoomY"))));
+        const ref = yDzs.at(0);
+        if(ref && typeof ref.start === "number" && typeof ref.end === "number"){
+          window.__chLockedYRange = { start: ref.start, end: ref.end };
         }
       }
     }, { capture: true, passive: false });
+
+    // Apres tout zoom/deplacement X, reappliquer le verrou Y si actif et empecher la remise a zero parasite de X
+    setTimeout(() => {
+      const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts ? echarts.getInstanceByDom(dom) : null);
+      if(!ch || ch.__chStrictXYHooked) return;
+      ch.__chStrictXYHooked = true;
+      ch.on("datazoom", (ev) => {
+        if(window.__chRestoringLock) return;
+        const opt = ch.getOption() || {};
+        const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
+        const xDz = dzList.find(d => d && (d.id === "zoomX_slider" || d.id === "zoomX_inside"));
+        if(xDz && typeof xDz.start === "number" && typeof xDz.end === "number" && (xDz.start > 0.2 || xDz.end < 99.8)){
+          window.__chLastValidX = { start: xDz.start, end: xDz.end };
+        }
+        // Si Y etait verrouille et qu'un zoom X l'a modifie par erreur, restaurer Y immediatement
+        if(window.__chLockedYRange){
+          const yDz = dzList.find(d => d && (d.id === "zoomY_slider" || d.id === "zoomY_inside"));
+          if(yDz && (Math.abs((yDz.start ?? 0) - window.__chLockedYRange.start) > 0.4 || Math.abs((yDz.end ?? 100) - window.__chLockedYRange.end) > 0.4)){
+            window.__chRestoringLock = true;
+            const yFix = dzList.map((d, idx) => (d && (d.yAxisIndex === 0 || (Array.isArray(d.yAxisIndex) && d.yAxisIndex.includes(0)) || d.orient === "vertical" || (d.id && d.id.startsWith("zoomY"))))
+              ? { dataZoomIndex: idx, id: d.id, start: window.__chLockedYRange.start, end: window.__chLockedYRange.end, startValue: null, endValue: null }
+              : {});
+            ch.setOption({ dataZoom: yFix }, false, true);
+            setTimeout(() => { window.__chRestoringLock = false; }, 30);
+          }
+        }
+      });
+    }, 1000);
   }
   window.addEventListener("load", () => {
     initPureYAxisWheelIsolator();
     setTimeout(initPureYAxisWheelIsolator, 1200);
-  });
-  window.addEventListener("load", () => { attachBooster(); setTimeout(attachBooster, 1000); });
+  });  window.addEventListener("load", () => { attachBooster(); setTimeout(attachBooster, 1000); });
 })();
 </script>
 
 <script id="ch-header-version-and-menu">
 (function(){
-  const BUILD_VER = "v28.11-2346";
+  const BUILD_VER = "v28.11-2354";
   function organizeTopBar(){
     const allBtns = Array.from(document.querySelectorAll("button"));
     const perfBtn = allBtns.find(b => b.textContent && b.textContent.trim().includes("Perf") && !b.closest(".ch-pop-panel"));
-    const axisBtn = allBtns.find(b => b.textContent && b.textContent.trim().includes("Détecteur") && !b.closest(".ch-pop-panel"));
+    const axisBtn = Array.from(document.querySelectorAll("button, a, div[role='button'], span")).find(b => b.children.length === 0 && b.textContent && b.textContent.includes("Détecteur") && !b.closest(".ch-pop-panel"));
     const btnAutres = document.getElementById("btnAutresMenu");
     const panelAutres = btnAutres && btnAutres.parentElement ? btnAutres.parentElement.querySelector(".ch-pop-panel") : null;
 
