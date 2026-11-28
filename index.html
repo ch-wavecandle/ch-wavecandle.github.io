@@ -12766,5 +12766,107 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
   setInterval(bindDblClickAndApplyReset, 300);
 })();
 </script>
+<script id="ch-bulk-history-downloader">
+(function(){
+  let bulkRunning = false;
+  let bulkAbort = false;
+
+  function ensureBulkProgressBanner(){
+    let bar = document.getElementById("ch-bulk-dl-banner");
+    if(!bar){
+      bar = document.createElement("div");
+      bar.id = "ch-bulk-dl-banner";
+      bar.style.cssText = "position:fixed;top:44px;left:50%;transform:translateX(-50%);z-index:99999;background:#0f172a;border:1px solid #38bdf8;color:#f8fafc;padding:8px 14px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.45);display:none;align-items:center;gap:12px;font-family:Consolas,monospace;font-size:12px;";
+      bar.innerHTML = `<span id="ch-bulk-dl-status">Préparation...</span>
+        <div style="width:160px;height:8px;background:#1e293b;border-radius:4px;overflow:hidden;border:1px solid #334155;">
+          <div id="ch-bulk-dl-fill" style="width:0%;height:100%;background:linear-gradient(90deg,#0284c7,#38bdf8);transition:width 0.2s;"></div>
+        </div>
+        <button id="ch-bulk-dl-stop" type="button" style="background:#ef4444;color:#fff;border:none;border-radius:4px;padding:3px 9px;font-weight:700;cursor:pointer;">⏹ Arrêter</button>`;
+      document.body.appendChild(bar);
+      document.getElementById("ch-bulk-dl-stop").onclick = () => {
+        bulkAbort = true;
+        document.getElementById("ch-bulk-dl-status").textContent = "Arrêt en cours...";
+      };
+    }
+    return bar;
+  }
+
+  window.telechargerToutHistoriqueBVMT = async function(){
+    if(bulkRunning) return;
+    const selT = document.getElementById("selTicker");
+    const selH = document.getElementById("selHorizon");
+    if(!selT || typeof chargerMultiSeances !== "function") return;
+
+    const tickers = Array.from(selT.options).map(o => o.value).filter(Boolean);
+    if(!tickers.length) return;
+
+    const initialTicker = selT.value;
+    const initialHorizon = selH ? selH.value : "MULTI";
+    bulkRunning = true;
+    bulkAbort = false;
+
+    const banner = ensureBulkProgressBanner();
+    const statusEl = document.getElementById("ch-bulk-dl-status");
+    const fillEl = document.getElementById("ch-bulk-dl-fill");
+    banner.style.display = "flex";
+
+    if(selH && selH.value !== "MULTI"){
+      selH.value = "MULTI";
+      document.getElementById("txtDateSeance").style.display = "none";
+      document.getElementById("btnChargerDate").style.display = "none";
+    }
+
+    for(let i = 0; i < tickers.length; i++){
+      if(bulkAbort) break;
+      const tk = tickers.at(i);
+      const pct = Math.round(((i + 1) / tickers.length) * 100);
+      statusEl.textContent = `📥 Historique BVMT : ${i + 1}/${tickers.length} — ${tk} (${pct}%)`;
+      fillEl.style.width = `${pct}%`;
+
+      selT.value = tk;
+      try {
+        await chargerMultiSeances();
+      } catch(e){}
+      await new Promise(r => setTimeout(r, 180));
+    }
+
+    statusEl.textContent = bulkAbort
+      ? "⏹ Téléchargement interrompu (données déjà reçues enregistrées)."
+      : `✅ Historique total téléchargé (${tickers.length} valeurs BVMT en cache local) !`;
+
+    if(initialTicker){
+      selT.value = initialTicker;
+      if(selH) selH.value = initialHorizon;
+      if(initialHorizon === "MULTI") await chargerMultiSeances();
+      else if(typeof chargerDonnees === "function") await chargerDonnees("", initialTicker, false);
+    }
+
+    bulkRunning = false;
+    setTimeout(() => { banner.style.display = "none"; }, 4000);
+  };
+
+  function injectBulkButtonInAutres(){
+    const menus = Array.from(document.querySelectorAll("div")).filter(d => {
+      const t = (d.textContent || "");
+      return (t.includes("Détecteur") || t.includes("Diagnostic") || t.includes("Thème") || t.includes("Dossier")) && d.offsetHeight > 40 && d.offsetWidth > 120 && d.offsetWidth < 360;
+    });
+    menus.forEach(menu => {
+      if(menu.querySelector("#ch-btn-bulk-download-all")) return;
+      const btn = document.createElement("button");
+      btn.id = "ch-btn-bulk-download-all";
+      btn.type = "button";
+      btn.textContent = "📥 Télécharger Tout l'Historique BVMT";
+      btn.style.cssText = "display:block;width:100%;text-align:left;padding:7px 10px;margin-top:4px;background:rgba(2,132,199,0.18);border:1px solid rgba(56,189,248,0.45);border-radius:6px;color:#38bdf8;font-weight:700;font-size:12px;cursor:pointer;";
+      btn.onclick = () => {
+        menu.style.display = "none";
+        window.telechargerToutHistoriqueBVMT();
+      };
+      menu.appendChild(btn);
+    });
+  }
+
+  setInterval(injectBulkButtonInAutres, 400);
+})();
+</script>
 </body>
 </html>
