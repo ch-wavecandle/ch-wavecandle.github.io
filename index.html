@@ -13425,7 +13425,7 @@ window.addEventListener("load", () => {
       const sig = computeFullSig(opt);
             const isLiveMode = (document.getElementById("selHorizon")?.value === "LIVE");
       const userInteracting = isMouseDownOnChart || (window.__chLastUserActionTs && (now - window.__chLastUserActionTs) < 350);
-      if(!isLiveMode && !userInteracting && sig && sig === lastIdleSig && (now - lastSeriesRenderTime) < 3000){
+      if(!opt.dataZoom && !isLiveMode && !userInteracting && sig && sig === lastIdleSig && (now - lastSeriesRenderTime) < 3000){
         return;
       }
 
