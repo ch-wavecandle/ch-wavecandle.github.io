@@ -13020,7 +13020,7 @@ window.addEventListener("load", () => {
   }
   let __chPerfAutoSaveT = null;
   function saveHistory(arr){
-    const trimmed = arr.slice(-150);
+    const trimmed = arr.slice(-150); if(trimmed.length >= 12 && !window.__chPerfPromptShown){ window.__chPerfPromptShown = true; setTimeout(() => { if(window.proposerSauvegardeRapportPerf) window.proposerSauvegardeRapportPerf(); }, 800); }
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed)); } catch(_){}
     clearTimeout(__chPerfAutoSaveT);
     __chPerfAutoSaveT = setTimeout(async () => {
@@ -13140,6 +13140,27 @@ window.addEventListener("load", () => {
     };
   }
 
+  window.proposerSauvegardeRapportPerf = function(){
+    if(document.getElementById("ch-perf-confirm-modal")) return;
+    const isLight = (typeof estThemeClair === "function") ? estThemeClair() : document.body.classList.contains("light-mode");
+    const box = document.createElement("div");
+    box.id = "ch-perf-confirm-modal";
+    box.style.cssText = `position:fixed;bottom:42px;right:18px;z-index:100001;background:${isLight?"#ffffff":"#0f172a"};color:${isLight?"#0f172a":"#f8fafc"};border:1px solid #38bdf8;border-radius:8px;padding:12px 14px;box-shadow:0 10px 28px rgba(0,0,0,0.5);font-family:Segoe UI,Consolas,sans-serif;font-size:12px;width:320px;`;
+    box.innerHTML = `
+      <div style="font-weight:700;color:#38bdf8;margin-bottom:5px;">💾 Enregistrer le rapport de performance ?</div>
+      <div style="font-size:11px;opacity:0.85;margin-bottom:10px;">Confirmez pour écrire <strong>Resultat perf.txt</strong> directement dans votre répertoire local.</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button id="ch-perf-cfm-no" type="button" style="background:transparent;color:#94a3b8;border:1px solid #475569;border-radius:5px;padding:4px 10px;cursor:pointer;">Plus tard</button>
+        <button id="ch-perf-cfm-yes" type="button" style="background:#10b981;color:#fff;border:none;border-radius:5px;padding:4px 12px;font-weight:700;cursor:pointer;">✅ Enregistrer</button>
+      </div>
+    `;
+    document.body.appendChild(box);
+    document.getElementById("ch-perf-cfm-no").onclick = () => box.remove();
+    document.getElementById("ch-perf-cfm-yes").onclick = async () => {
+      box.remove();
+      await copyReportToClipboard();
+    };
+  };
   async function writePerfReportFile(reportText){
     try {
       const eng = window.__CH_DISK_ENGINE;
@@ -13400,12 +13421,12 @@ window.addEventListener("load", () => {
       // 2. Bloquer les 12 appels/s redondants au repos (y compris avec notMerge = true)
       const sig = computeFullSig(opt);
             const isLiveMode = (document.getElementById("selHorizon")?.value === "LIVE");
-      const userInteracting = isMouseDownOnChart || (window.__chLastUserActionTs && (now - window.__chLastUserActionTs) < 900);
+      const userInteracting = isMouseDownOnChart || (window.__chLastUserActionTs && (now - window.__chLastUserActionTs) < 350);
       if(!isLiveMode && !userInteracting && sig && sig === lastIdleSig && (now - lastSeriesRenderTime) < 3000){
         return;
       }
       // Pendant le zoom/deplacement, fusionner les rafales setOption en 1 seule execution par frame (evite les 23 appels/s qui font tomber a 4 FPS!)
-      if(!notMerge && !hasGraphic){
+      if(!hasGraphic){ if(!isLiveMode && !userInteracting && (now - lastSeriesRenderTime) < 3000) return;
         window.__chQueuedZoomOpt = Object.assign(window.__chQueuedZoomOpt || {}, opt);
         if(!window.__chZoomRaf){
           window.__chZoomRaf = true;
