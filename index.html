@@ -12995,56 +12995,7 @@ window.addEventListener("load", () => {
   });
 })();
 </script>
-<script id="ch-performance-accelerator">
-(function(){
-  function optimizeChartOptions(opt){
-    if(!opt || typeof opt !== "object") return;
-    opt.animation = false;
-    if(Array.isArray(opt.series)){
-      opt.series.forEach(s => {
-        if(!s || typeof s !== "object") return;
-        s.animation = false;
-        if(s.type === "line" && Array.isArray(s.data) && s.data.length > 600){
-          s.sampling = "lttb";
-          s.showSymbol = false;
-        }
-        if(s.type === "custom" || s.type === "candlestick" || s.type === "bar"){
-          s.progressive = 500;
-          s.progressiveThreshold = 1200;
-        }
-      });
-    }
-  }
 
-  function attachBooster(){
-    const dom = document.getElementById("chart-container");
-    const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts && dom ? echarts.getInstanceByDom(dom) : null);
-    if(!ch || ch.__chPerfBoosted) return;
-    ch.__chPerfBoosted = true;
-
-    const origSetOption = ch.setOption.bind(ch);
-    ch.setOption = function(opt, notMerge, lazyUpdate){
-      try {
-        optimizeChartOptions(opt);
-        if(opt && Array.isArray(opt.series)){
-          const mainS = opt.series.find(s => s && Array.isArray(s.data) && s.data.length > 130);
-          if(mainS){
-            opt.series.forEach(s => {
-              if(s && s.label && s.label.show) s.label = Object.assign({}, s.label, { show: false });
-            });
-          }
-        }
-      } catch(_){}
-      return origSetOption(opt, notMerge, true);
-    };
-  }
-
-  window.addEventListener("load", () => {
-    attachBooster();
-    setTimeout(attachBooster, 1000);
-  });
-})();
-</script>
 
 
 <script id="ch-performance-profiler-hud">
@@ -13256,6 +13207,72 @@ window.addEventListener("load", () => {
       btnAutres.parentElement.insertBefore(topBtn, btnAutres.nextSibling);
     }
   }, 1000);
+})();
+</script>
+<script id="ch-performance-accelerator">
+(function(){
+  let pendingGraphicOpt = null;
+  let rafScheduled = false;
+
+  function optimizeChartOptions(opt){
+    if(!opt || typeof opt !== "object") return;
+    opt.animation = false;
+    if(Array.isArray(opt.series)){
+      const mainS = opt.series.find(s => s && Array.isArray(s.data) && s.data.length > 130);
+      opt.series.forEach(s => {
+        if(!s || typeof s !== "object") return;
+        s.animation = false;
+        if(mainS && s.label && s.label.show){
+          s.label = Object.assign({}, s.label, { show: false });
+        }
+        if(s.type === "line" && Array.isArray(s.data) && s.data.length > 500){
+          s.sampling = "lttb";
+          s.showSymbol = false;
+        }
+        if(s.type === "custom" || s.type === "candlestick" || s.type === "bar"){
+          s.progressive = 500;
+          s.progressiveThreshold = 1200;
+        }
+      });
+    }
+  }
+
+  function attachBooster(){
+    const dom = document.getElementById("chart-container");
+    const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts && dom ? echarts.getInstanceByDom(dom) : null);
+    if(!ch || ch.__chPerfBoosted) return;
+    ch.__chPerfBoosted = true;
+
+    const origSetOption = ch.setOption.bind(ch);
+    ch.setOption = function(opt, notMerge, lazyUpdate){
+      try { optimizeChartOptions(opt); } catch(_){}
+
+      // Si c'est une mise a jour uniquement des dessins/overlays (graphic/markLine sans series/dataZoom),
+      // la regrouper en 1 seule execution par frame (evite les 40 appels/s pendant le zoom!)
+      const keys = (opt && typeof opt === "object") ? Object.keys(opt) : [];
+      const isOverlayOnly = keys.length > 0 && keys.every(k => k === "graphic" || k === "title" || k === "tooltip");
+      if(isOverlayOnly && !notMerge){
+        pendingGraphicOpt = Object.assign(pendingGraphicOpt || {}, opt);
+        if(!rafScheduled){
+          rafScheduled = true;
+          requestAnimationFrame(() => {
+            rafScheduled = false;
+            const toApply = pendingGraphicOpt;
+            pendingGraphicOpt = null;
+            if(toApply) origSetOption(toApply, false, true);
+          });
+        }
+        return;
+      }
+
+      return origSetOption(opt, notMerge, true);
+    };
+  }
+
+  window.addEventListener("load", () => {
+    attachBooster();
+    setTimeout(attachBooster, 1000);
+  });
 })();
 </script>
 </body>
