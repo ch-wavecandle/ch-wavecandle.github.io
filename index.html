@@ -10750,7 +10750,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
       const dzY = dzList.find(d => d && ((d.id && d.id.startsWith("zoomY_slider")) || d.yAxisIndex === 0));
       const dzYSlider = dzList.find(d => d && d.type === "slider" && ((d.id && d.id.startsWith("zoomY_slider")) || d.yAxisIndex === 0 || d.orient === "vertical"));
       sliderYVisStr = dzYSlider
-        ? `show:${dzYSlider.show !== false ? "OUI" : "NON"} | ${(dzYSlider.start ?? 0).toFixed(1)}%→${(dzYSlider.end ?? 100).toFixed(1)}% | R:${dzYSlider.right ?? "?"} T:${dzYSlider.top ?? "?"} H:${dzYSlider.height ?? "?"} (${dzYSlider.id})`
+        ? `show:${dzYSlider.show !== false ? "OUI" : "NON"} | ${(dzYSlider.start ?? 0).toFixed(1)}%→${(dzYSlider.end ?? 100).toFixed(1)}% | R:${dzYSlider.right ?? "?"} T:${dzYSlider.top ?? "?"} W:${dzYSlider.width ?? "?"} H:${dzYSlider.height ?? "?"} (${dzYSlider.id})`
         : "ABSENT du dataZoom";
       const dzX = dzList.find(d => d && (d.id === "zoomX_slider" || d.xAxisIndex === 0));
       if(dzY) dzYStr = `${(dzY.start ?? 0).toFixed(1)}% → ${(dzY.end ?? 100).toFixed(1)}% (${dzY.id || "Y"})`;
@@ -12765,7 +12765,7 @@ window.addEventListener("load", () => {
     if(!ch) return;
     const opt = ch.getOption() || {};
     const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
-    const resetDz = dzList.map((dz, idx) => ({ dataZoomIndex: idx, id: dz?.id, start: 0, end: 100, startValue: null, endValue: null, ...(dz && dz.type === "slider" && (dz.yAxisIndex !== undefined || dz.orient === "vertical") ? { show: true, right: 8, width: 12, top: 38, height: Math.max(240, (ch.getHeight() || 520) - 84) } : {}) }));
+    const resetDz = dzList.map((dz, idx) => ({ dataZoomIndex: idx, id: dz?.id, start: 0, end: 100, startValue: null, endValue: null, ...(dz && dz.type === "slider" && (dz.yAxisIndex !== undefined || dz.orient === "vertical") ? { show: true, orient: "vertical", right: 8, width: 12, top: 38, height: Math.max(240, (ch.getHeight() || 520) - 84) } : {}) }));
     if(resetDz.length){
       ch.setOption({ dataZoom: resetDz }, false, true);
       resetDz.forEach(item => {
@@ -13520,6 +13520,44 @@ window.addEventListener("load", () => {
     setTimeout(initPureYAxisWheelIsolator, 1200);
   });
   window.addEventListener("load", () => { attachBooster(); setTimeout(attachBooster, 1000); });
+})();
+</script>
+<script id="ch-header-version-and-menu">
+(function(){
+  const BUILD_VER = "v28.11-2337";
+  function organizeTopBar(){
+    const perfBtn = document.getElementById("ch-perf-toggle-btn");
+    const axisBtn = document.getElementById("ch-zoom-hud-toggle-btn");
+    const autresMenu = document.querySelector("#menuAutres, .autres-dropdown, [id*='Autres']");
+
+    // 1. Afficher le badge de version bien visible a l'emplacement de Perf
+    if(perfBtn && !document.getElementById("ch-build-ver-badge")){
+      const badge = document.createElement("span");
+      badge.id = "ch-build-ver-badge";
+      badge.title = "Version active chargée en mémoire";
+      badge.textContent = "🏷️ " + BUILD_VER;
+      badge.style.cssText = "background:rgba(16,185,129,0.16);color:#34d399;border:1px solid rgba(52,211,153,0.45);border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700;font-family:Consolas,monospace;margin-left:6px;white-space:nowrap;";
+      perfBtn.parentNode.insertBefore(badge, perfBtn);
+    }
+
+    // 2. Deplacer Perf et Detecteur & Mesure Axes dans le menu Autres
+    const targetDrop = document.getElementById("panelAutres") || document.getElementById("dropAutres") || Array.from(document.querySelectorAll("div")).find(d => d.id && d.id.toLowerCase().includes("autres") && d.children.length > 1);
+    if(targetDrop){
+      if(perfBtn && perfBtn.parentNode !== targetDrop){
+        perfBtn.style.cssText = "display:block;width:100%;text-align:left;padding:6px 10px;margin:2px 0;background:transparent;color:inherit;border:none;border-radius:4px;cursor:pointer;font-size:12px;";
+        targetDrop.appendChild(perfBtn);
+      }
+      if(axisBtn && axisBtn.parentNode !== targetDrop){
+        axisBtn.style.cssText = "display:block;width:100%;text-align:left;padding:6px 10px;margin:2px 0;background:transparent;color:inherit;border:none;border-radius:4px;cursor:pointer;font-size:12px;";
+        targetDrop.appendChild(axisBtn);
+      }
+    }
+  }
+  window.addEventListener("load", () => {
+    organizeTopBar();
+    setTimeout(organizeTopBar, 900);
+    setTimeout(organizeTopBar, 2200);
+  });
 })();
 </script>
 </body>
