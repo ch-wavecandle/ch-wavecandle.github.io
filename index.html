@@ -13516,7 +13516,7 @@ window.addEventListener("load", () => {
         const nE = Math.min(100, nS + newSpan);
         window.__chLockedYRange = { start: nS, end: nE };
         const patch = dzList.map((d, idx) => (d && (d.yAxisIndex === 0 || (Array.isArray(d.yAxisIndex) && d.yAxisIndex.includes(0)) || d.orient === "vertical" || (d.id && d.id.startsWith("zoomY"))))
-          ? { dataZoomIndex: idx, id: d.id, start: nS, end: nE, startValue: null, endValue: null }
+          ? { dataZoomIndex: idx, id: d.id, start: nS, end: nE, startValue: null, endValue: null, ...(d.type === "slider" ? { show: true, orient: "vertical", right: 8, width: 12, top: 38, height: Math.max(240, (ch.getHeight() || 520) - 84) } : {}) }
           : {});
         ch.setOption({ yAxis: [{ scale: false }], dataZoom: patch }, false, true);
       } else {
@@ -13548,7 +13548,7 @@ window.addEventListener("load", () => {
           if(yDz && (Math.abs((yDz.start ?? 0) - window.__chLockedYRange.start) > 0.4 || Math.abs((yDz.end ?? 100) - window.__chLockedYRange.end) > 0.4)){
             window.__chRestoringLock = true;
             const yFix = dzList.map((d, idx) => (d && (d.yAxisIndex === 0 || (Array.isArray(d.yAxisIndex) && d.yAxisIndex.includes(0)) || d.orient === "vertical" || (d.id && d.id.startsWith("zoomY"))))
-              ? { dataZoomIndex: idx, id: d.id, start: window.__chLockedYRange.start, end: window.__chLockedYRange.end, startValue: null, endValue: null }
+              ? { dataZoomIndex: idx, id: d.id, start: window.__chLockedYRange.start, end: window.__chLockedYRange.end, startValue: null, endValue: null, ...(d.type === "slider" ? { show: true, orient: "vertical", right: 8, width: 12, top: 38, height: Math.max(240, (ch.getHeight() || 520) - 84) } : {}) }
               : {});
             ch.setOption({ dataZoom: yFix }, false, true);
             setTimeout(() => { window.__chRestoringLock = false; }, 30);
@@ -13566,11 +13566,11 @@ window.addEventListener("load", () => {
 
 <script id="ch-header-version-and-menu">
 (function(){
-  const BUILD_VER = "v28.11-2354";
+  const BUILD_VER = "v29.11-0000";
   function organizeTopBar(){
     const allBtns = Array.from(document.querySelectorAll("button"));
     const perfBtn = allBtns.find(b => b.textContent && b.textContent.trim().includes("Perf") && !b.closest(".ch-pop-panel"));
-    const axisBtn = Array.from(document.querySelectorAll("button, a, div[role='button'], span")).find(b => b.children.length === 0 && b.textContent && b.textContent.includes("Détecteur") && !b.closest(".ch-pop-panel"));
+    const axisRaw = Array.from(document.querySelectorAll("label, button")).find(b => b.textContent && b.textContent.includes("Détecteur & Mesure Axes") && !b.closest(".ch-pop-panel")); const axisBtn = axisRaw || null;
     const btnAutres = document.getElementById("btnAutresMenu");
     const panelAutres = btnAutres && btnAutres.parentElement ? btnAutres.parentElement.querySelector(".ch-pop-panel") : null;
 
