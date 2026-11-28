@@ -13360,6 +13360,25 @@ window.addEventListener("load", () => {
     const pieChk = document.getElementById("chkCamembert")?.checked ? 1 : 0; return `${keys}|P:${pieChk}|S:${sLen}|G:${gLen}|Z:${dzStr}`;
   }
 
+  function syncAllXAxisDataZoom(ch, opt){
+    if(!ch) return;
+    const curOpt = ch.getOption() || {};
+    const xCount = Math.max(
+      Array.isArray(opt && opt.xAxis) ? opt.xAxis.length : 0,
+      Array.isArray(curOpt.xAxis) ? curOpt.xAxis.length : 1
+    );
+    if(xCount <= 1) return;
+    const allXIdx = Array.from({ length: xCount }, (_, i) => i);
+    const dzList = Array.isArray(opt && opt.dataZoom) ? opt.dataZoom : (Array.isArray(curOpt.dataZoom) ? curOpt.dataZoom : null);
+    if(Array.isArray(dzList)){
+      dzList.forEach(dz => {
+        if(dz && dz.yAxisIndex === undefined && dz.orient !== "vertical"){
+          dz.xAxisIndex = allXIdx;
+        }
+      });
+    }
+  }
+
   function optimizeChartOptions(opt){
     if(!opt || typeof opt !== "object") return;
     opt.animation = false;
@@ -13395,7 +13414,7 @@ window.addEventListener("load", () => {
 
     const origSetOption = ch.setOption.bind(ch);
     ch.setOption = function(opt, notMerge, lazyUpdate){
-      try { optimizeChartOptions(opt); } catch(_){}
+      try { optimizeChartOptions(opt); syncAllXAxisDataZoom(ch, opt); } catch(_){}
 
       const now = performance.now();
       const keys = (opt && typeof opt === "object") ? Object.keys(opt) : [];
