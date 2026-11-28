@@ -13592,7 +13592,7 @@ window.addEventListener("load", () => {
     setTimeout(() => {
       const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts ? echarts.getInstanceByDom(dom) : null);
       if(!ch || ch.__chStrictXYHooked) return;
-      ch.__chStrictXYHooked = true;
+      ch.__chStrictXYHooked = true; dom.addEventListener("mousedown", e => { if(e.button === 0) window.__chMouseDownPan = true; }, true); window.addEventListener("mouseup", () => { window.__chMouseDownPan = false; }, true);
       ch.on("datazoom", (ev) => {
         if(window.__chRestoringLock) return;
         const opt = ch.getOption() || {};
@@ -13601,17 +13601,19 @@ window.addEventListener("load", () => {
         if(xDz && typeof xDz.start === "number" && typeof xDz.end === "number" && (xDz.start > 0.2 || xDz.end < 99.8)){
           window.__chLastValidX = { start: xDz.start, end: xDz.end };
         }
-        // Si Y etait verrouille et qu'un zoom X l'a modifie par erreur, restaurer Y immediatement
-        if(window.__chLockedYRange){
-          const yDz = dzList.find(d => d && (d.id === "zoomY_slider" || d.id === "zoomY_inside"));
-          if(yDz && (Math.abs((yDz.start ?? 0) - window.__chLockedYRange.start) > 0.4 || Math.abs((yDz.end ?? 100) - window.__chLockedYRange.end) > 0.4)){
-            window.__chRestoringLock = true;
-            const yFix = dzList.map((d, idx) => (d && (d.yAxisIndex === 0 || (Array.isArray(d.yAxisIndex) && d.yAxisIndex.includes(0)) || d.orient === "vertical" || (d.id && d.id.startsWith("zoomY"))))
-              ? { dataZoomIndex: idx, id: d.id, start: window.__chLockedYRange.start, end: window.__chLockedYRange.end, startValue: null, endValue: null, ...(d.type === "slider" ? { show: true, orient: "vertical", right: 8, width: 12, top: (window.getMainGridYLayout ? window.getMainGridYLayout(ch) : { top: 38, height: 320 }).top, height: (window.getMainGridYLayout ? window.getMainGridYLayout(ch) : { top: 38, height: 320 }).height } : {}) }
-              : {});
-            ch.setOption({ dataZoom: yFix }, false, true);
-            setTimeout(() => { window.__chRestoringLock = false; }, 30);
-          }
+        // Si l'utilisateur deplace manuellement Y (glissement souris ou poignee Slider Y), accepter la nouvelle plage Y sans scintillement !
+        const yDz = dzList.find(d => d && (d.id === "zoomY_slider" || d.id === "zoomY_inside"));
+        const isYEvent = ev && (String(ev.dataZoomId || "").startsWith("zoomY") || (Array.isArray(ev.batch) && ev.batch.some(b => String(b.dataZoomId || "").startsWith("zoomY"))));
+        if(yDz && typeof yDz.start === "number" && typeof yDz.end === "number" && (isYEvent || window.__chMouseDownPan)){
+          window.__chLockedYRange = { start: yDz.start, end: yDz.end };
+          applyExplicitYZoomRange(ch, yDz.start, yDz.end);
+        } else if(window.__chLockedYRange && yDz && (Math.abs((yDz.start ?? 0) - window.__chLockedYRange.start) > 0.4 || Math.abs((yDz.end ?? 100) - window.__chLockedYRange.end) > 0.4)){
+          window.__chRestoringLock = true;
+          const yFix = dzList.map((d, idx) => (d && (d.yAxisIndex === 0 || (Array.isArray(d.yAxisIndex) && d.yAxisIndex.includes(0)) || d.orient === "vertical" || (d.id && d.id.startsWith("zoomY"))))
+            ? { dataZoomIndex: idx, id: d.id, start: window.__chLockedYRange.start, end: window.__chLockedYRange.end, startValue: null, endValue: null, ...(d.type === "slider" ? { show: true, orient: "vertical", right: 8, width: 12, top: (window.getMainGridYLayout ? window.getMainGridYLayout(ch) : { top: 38, height: 320 }).top, height: (window.getMainGridYLayout ? window.getMainGridYLayout(ch) : { top: 38, height: 320 }).height } : {}) }
+            : {});
+          ch.setOption({ dataZoom: yFix }, false, true);
+          setTimeout(() => { window.__chRestoringLock = false; }, 30);
         }
       });
     }, 1000);
@@ -13625,7 +13627,7 @@ window.addEventListener("load", () => {
 
 <script id="ch-header-version-and-menu">
 (function(){
-  const BUILD_VER = "v29.11-0019";
+  const BUILD_VER = "v29.11-0023";
   function organizeTopBar(){
     const allBtns = Array.from(document.querySelectorAll("button"));
     const perfBtn = allBtns.find(b => b.textContent && b.textContent.trim().includes("Perf") && !b.closest(".ch-pop-panel"));
