@@ -5196,20 +5196,36 @@ window.__chInjecterIndicateurs = function() {
       silent: true,
       z: 2,
       renderItem: function(params, api){
-        const idx = params.dataIndex;
-        if(idx >= cloudSegs.length - 1) return null;
-        const p0 = cloudSegs.at(idx), p1 = cloudSegs.at(idx + 1);
-        if(!p0 || !p1 || (p1.at(0) - p0.at(0)) > 1) return null;
-        const c0a = api.coord([p0.at(0), p0.at(1)]), c0b = api.coord([p0.at(0), p0.at(2)]);
-        const c1a = api.coord([p1.at(0), p1.at(1)]), c1b = api.coord([p1.at(0), p1.at(2)]);
-        const isBull = ((p0.at(1) + p1.at(1)) >= (p0.at(2) + p1.at(2)));
-        return {
-          type: "polygon",
-          shape: { points: [c0a, c1a, c1b, c0b] },
-          style: { fill: isBull ? `rgba(16, 185, 129, ${kumoAlpha})` : `rgba(239, 68, 68, ${kumoAlpha})` }
+        if(params.dataIndex !== 0) return null;
+        const children = [];
+        let run = [], curBull = null;
+        const flush = () => {
+          if(run.length >= 2){
+            const topPts = run.map(p => api.coord([p.at(0), p.at(1)]));
+            const botPts = run.slice().reverse().map(p => api.coord([p.at(0), p.at(2)]));
+            children.push({
+              type: "polygon",
+              shape: { points: topPts.concat(botPts) },
+              style: { fill: curBull ? `rgba(16, 185, 129, ${kumoAlpha})` : `rgba(239, 68, 68, ${kumoAlpha})` }
+            });
+          }
         };
+        for(let i = 0; i < cloudSegs.length; i++){
+          const p = cloudSegs.at(i);
+          const isB = p.at(1) >= p.at(2);
+          if(run.length && ((p.at(0) - run.at(-1).at(0)) > 1 || isB !== curBull)){
+            flush();
+            run = (p.at(0) - run.at(-1).at(0) === 1) ? [run.at(-1), p] : [p];
+            curBull = isB;
+          } else {
+            if(!run.length) curBull = isB;
+            run.push(p);
+          }
+        }
+        flush();
+        return { type: "group", children };
       },
-      data: cloudSegs
+      data: cloudSegs.length ? [0] : []
     });
   }
   if (cfg.psar) {
@@ -13008,7 +13024,17 @@ window.addEventListener("load", () => {
 
     const origSetOption = ch.setOption.bind(ch);
     ch.setOption = function(opt, notMerge, lazyUpdate){
-      try { optimizeChartOptions(opt); } catch(_){}
+      try {
+        optimizeChartOptions(opt);
+        if(opt && Array.isArray(opt.series)){
+          const mainS = opt.series.find(s => s && Array.isArray(s.data) && s.data.length > 130);
+          if(mainS){
+            opt.series.forEach(s => {
+              if(s && s.label && s.label.show) s.label = Object.assign({}, s.label, { show: false });
+            });
+          }
+        }
+      } catch(_){}
       return origSetOption(opt, notMerge, true);
     };
   }
@@ -13019,11 +13045,20 @@ window.addEventListener("load", () => {
   });
 })();
 </script>
+
 <script id="ch-performance-profiler-hud">
 (function(){
+  const STORAGE_KEY = "ch_perf_benchmarks_v1";
   let fps = 60, frames = 0, lastFpsTime = performance.now();
   let lastRenderMs = 0, maxRenderMs = 0, setOptCount = 0, setOptPerSec = 0;
   let baseline = null;
+
+  function loadHistory(){
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch(_){ return []; }
+  }
+  function saveHistory(arr){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr.slice(-100))); } catch(_){}
+  }
 
   function rafLoop(now){
     frames++;
@@ -13056,18 +13091,61 @@ window.addEventListener("load", () => {
     };
   }
 
+  function getContextLabel(){
+    const tk = document.getElementById("selTicker")?.value || "N/A";
+    const hz = document.getElementById("selHorizon")?.value || "N/A";
+    const gr = document.getElementById("selGranularite")?.value || "";
+    const dom = document.getElementById("chart-container");
+    const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts && dom ? echarts.getInstanceByDom(dom) : null);
+    const opt = ch ? (ch.getOption() || {}) : {};
+    const seriesCount = Array.isArray(opt.series) ? opt.series.length : 0;
+    const mainS = Array.isArray(opt.series) ? opt.series.find(s => s && Array.isArray(s.data) && s.data.length > 0) : null;
+    const candles = mainS ? mainS.data.length : 0;
+    return `${tk} | ${hz}${gr ? "("+gr+")" : ""} | ${candles} bougies | ${seriesCount} séries`;
+  }
+
   function getStats(){
     const memMb = (performance.memory && performance.memory.usedJSHeapSize)
       ? Math.round(performance.memory.usedJSHeapSize / 1048576)
       : null;
     const domNodes = document.getElementsByTagName("*").length;
-    return { fps, lastRenderMs, maxRenderMs, setOptPerSec, memMb, domNodes };
+    return {
+      ts: new Date().toLocaleTimeString("fr-FR"),
+      ctx: getContextLabel(),
+      fps,
+      lastRenderMs,
+      maxRenderMs,
+      setOptPerSec,
+      memMb,
+      domNodes
+    };
+  }
+  function recordSnapshot(){
+    const s = getStats();
+    baseline = s;
+    const hist = loadHistory();
+    hist.push(s);
+    saveHistory(hist);
+    updateProfilerDisplay();
+  }
+
+  function copyReportToClipboard(){
+    const hist = loadHistory();
+    if(!hist.length){ recordSnapshot(); }
+    const rows = loadHistory();
+    const header = "Heure | Contexte | FPS | Render(ms) | Max(ms) | Appels/s | DOM | RAM(Mo)";
+    const lines = rows.map(r => `${r.ts} | ${r.ctx} | ${r.fps} | ${r.lastRenderMs} | ${r.maxRenderMs} | ${r.setOptPerSec} | ${r.domNodes} | ${r.memMb ?? "N/A"}`);
+    const report = [header, ...lines].join("\n");
+    if(navigator.clipboard) navigator.clipboard.writeText(report).catch(()=>{});
+    const st = document.getElementById("ch-perf-copy-msg");
+    if(st){ st.textContent = `✅ ${rows.length} relevé(s) copiés !`; setTimeout(() => { st.textContent = ""; }, 2500); }
   }
 
   function updateProfilerDisplay(){
     const box = document.getElementById("ch-perf-profiler-box");
     if(!box || box.style.display === "none") return;
     const s = getStats();
+    const hist = loadHistory();
     const fpsColor = s.fps >= 50 ? "#4ade80" : (s.fps >= 30 ? "#facc15" : "#f87171");
     const msColor = s.lastRenderMs <= 16 ? "#4ade80" : (s.lastRenderMs <= 45 ? "#facc15" : "#f87171");
     let cmpHtml = "";
@@ -13075,12 +13153,13 @@ window.addEventListener("load", () => {
       const dFps = s.fps - baseline.fps;
       const dMs = +(s.lastRenderMs - baseline.lastRenderMs).toFixed(1);
       cmpHtml = `<div style="margin-top:4px;padding-top:4px;border-top:1px solid #334155;color:#cbd5e1;">
-        Ref: <b>${baseline.fps} FPS</b> / <b>${baseline.lastRenderMs}ms</b> | Δ: <b style="color:${dFps>=0?'#4ade80':'#f87171'}">${dFps>=0?'+':''}${dFps} FPS</b>, <b style="color:${dMs<=0?'#4ade80':'#f87171'}">${dMs>=0?'+':''}${dMs}ms</b>
+        Réf: <b>${baseline.fps} FPS</b> / <b>${baseline.lastRenderMs}ms</b> | Δ: <b style="color:${dFps>=0?'#4ade80':'#f87171'}">${dFps>=0?'+':''}${dFps} FPS</b>, <b style="color:${dMs<=0?'#4ade80':'#f87171'}">${dMs>=0?'+':''}${dMs}ms</b>
       </div>`;
     }
     document.getElementById("ch-perf-metrics").innerHTML = `
       <div>FPS: <b style="color:${fpsColor}">${s.fps}</b> | Render: <b style="color:${msColor}">${s.lastRenderMs} ms</b> (max ${s.maxRenderMs}ms)</div>
       <div>Appels/s: <b>${s.setOptPerSec}</b> | DOM: <b>${s.domNodes}</b>${s.memMb !== null ? ` | RAM: <b>${s.memMb} Mo</b>` : ""}</div>
+      <div style="color:#94a3b8;font-size:10px;margin-top:2px;">Journal enregistré : <b>${hist.length}</b> mesure(s) <span id="ch-perf-copy-msg" style="color:#4ade80;"></span></div>
       ${cmpHtml}
     `;
   }
@@ -13090,21 +13169,23 @@ window.addEventListener("load", () => {
     if(!box){
       box = document.createElement("div");
       box.id = "ch-perf-profiler-box";
-      box.style.cssText = "position:fixed;top:46px;right:115px;z-index:99998;background:rgba(15,23,42,0.94);border:1px solid #38bdf8;color:#f8fafc;padding:8px 11px;border-radius:8px;font-family:Consolas,monospace;font-size:11px;box-shadow:0 8px 24px rgba(0,0,0,0.45);min-width:255px;";
+      box.style.cssText = "position:fixed;top:46px;right:115px;z-index:99998;background:rgba(15,23,42,0.95);border:1px solid #38bdf8;color:#f8fafc;padding:8px 11px;border-radius:8px;font-family:Consolas,monospace;font-size:11px;box-shadow:0 8px 24px rgba(0,0,0,0.45);min-width:285px;";
       box.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-weight:700;color:#38bdf8;">
-          <span>📊 Outil de Mesure Perf</span>
+          <span>📊 Mesure & Journal Perf</span>
           <div style="display:flex;gap:4px;">
-            <button id="ch-perf-snap" type="button" style="background:#0284c7;color:#fff;border:none;border-radius:4px;padding:2px 6px;font-size:10px;cursor:pointer;" title="Enregistrer l'état actuel comme référence Avant">📸 Réf</button>
-            <button id="ch-perf-reset" type="button" style="background:#334155;color:#e2e8f0;border:none;border-radius:4px;padding:2px 6px;font-size:10px;cursor:pointer;" title="Réinitialiser max ms">↺</button>
+            <button id="ch-perf-snap" type="button" style="background:#0284c7;color:#fff;border:none;border-radius:4px;padding:2px 6px;font-size:10px;cursor:pointer;" title="Enregistrer cette mesure dans le journal">📸 Enreg.</button>
+            <button id="ch-perf-copy" type="button" style="background:#10b981;color:#fff;border:none;border-radius:4px;padding:2px 6px;font-size:10px;cursor:pointer;" title="Copier tout le journal pour analyse">📋 Copier</button>
+            <button id="ch-perf-reset" type="button" style="background:#334155;color:#e2e8f0;border:none;border-radius:4px;padding:2px 6px;font-size:10px;cursor:pointer;" title="Vider le journal et réinitialiser">↺</button>
             <button id="ch-perf-close" type="button" style="background:#ef4444;color:#fff;border:none;border-radius:4px;padding:2px 6px;font-size:10px;cursor:pointer;">✕</button>
           </div>
         </div>
         <div id="ch-perf-metrics">Mesure en cours...</div>
       `;
       document.body.appendChild(box);
-      document.getElementById("ch-perf-snap").onclick = () => { baseline = getStats(); updateProfilerDisplay(); };
-      document.getElementById("ch-perf-reset").onclick = () => { maxRenderMs = 0; baseline = null; updateProfilerDisplay(); };
+      document.getElementById("ch-perf-snap").onclick = recordSnapshot;
+      document.getElementById("ch-perf-copy").onclick = copyReportToClipboard;
+      document.getElementById("ch-perf-reset").onclick = () => { maxRenderMs = 0; baseline = null; saveHistory([]); updateProfilerDisplay(); };
       document.getElementById("ch-perf-close").onclick = () => { box.style.display = "none"; };
     } else {
       box.style.display = (forceShow === true || box.style.display === "none") ? "block" : "none";
@@ -13113,7 +13194,9 @@ window.addEventListener("load", () => {
     updateProfilerDisplay();
   };
 
-  window.addEventListener("keydown", e => { if(e.altKey && e.key.toLowerCase() === "p"){ e.preventDefault(); window.togglePerfProfiler(); } }); setInterval(() => {
+  window.addEventListener("keydown", e => { if(e.altKey && e.key.toLowerCase() === "p"){ e.preventDefault(); window.togglePerfProfiler(); } });
+
+  setInterval(() => {
     hookChartTiming();
     const btnCacheDir = document.getElementById("ch-btn-change-cache-dir");
     if(btnCacheDir && btnCacheDir.parentElement && !document.getElementById("ch-btn-perf-profiler")){
