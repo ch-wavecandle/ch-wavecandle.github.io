@@ -12825,21 +12825,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
       }
     }
 
-    // Completer avec les listes directes des deux repertoires si disponibles
-    for(const dirName of ["bourse_historique_reel", "Synthese_cloture"]){
-      try {
-        const rList = await fetch("/bvmt_api/list/" + dirName + "?t=" + Date.now());
-        if(rList.ok){
-          const arr = await rList.json();
-          if(Array.isArray(arr)){
-            arr.forEach(it => {
-              const nm = typeof it === "string" ? it : (it && it.Name ? it.Name : "");
-              if(nm && !nm.startsWith("temp_")) filesSet.add(dirName + "/" + nm);
-            });
-          }
-        }
-      } catch(_){}
-    }
+
 
     const allFiles = Array.from(filesSet).sort();
     if(!allFiles.length){
