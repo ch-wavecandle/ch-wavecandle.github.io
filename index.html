@@ -10255,7 +10255,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
       const opt = chart.getOption();
       if(!opt || !Array.isArray(opt.yAxis) || !opt.yAxis.at(0)) return;
       const y0 = opt.yAxis.at(0);
-      const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
+      var sliderYVisStr = ""; const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
       const dzY = dzList.find(d => d && (d.id === "zoomY_slider" || d.id === "zoomY_inside"));
 
       let nextMin = typeof y0.min === "number" ? y0.min : null;
@@ -10746,10 +10746,10 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
         yMinStr = typeof ya.min === "number" ? ya.min.toFixed(3) : String(ya.min ?? "auto");
         yMaxStr = typeof ya.max === "number" ? ya.max.toFixed(3) : String(ya.max ?? "auto");
       }
-      const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
+      var sliderYVisStr = ""; const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
       const dzY = dzList.find(d => d && ((d.id && d.id.startsWith("zoomY_slider")) || d.yAxisIndex === 0));
       const dzYSlider = dzList.find(d => d && d.type === "slider" && ((d.id && d.id.startsWith("zoomY_slider")) || d.yAxisIndex === 0 || d.orient === "vertical"));
-      const sliderYVisStr = dzYSlider
+      sliderYVisStr = dzYSlider
         ? `show:${dzYSlider.show !== false ? "OUI" : "NON"} | ${(dzYSlider.start ?? 0).toFixed(1)}%→${(dzYSlider.end ?? 100).toFixed(1)}% | R:${dzYSlider.right ?? "?"} T:${dzYSlider.top ?? "?"} H:${dzYSlider.height ?? "?"} (${dzYSlider.id})`
         : "ABSENT du dataZoom";
       const dzX = dzList.find(d => d && (d.id === "zoomX_slider" || d.xAxisIndex === 0));
@@ -12306,7 +12306,7 @@ window.addEventListener("load", () => {
     if(!ch) return;
     try {
       const opt = ch.getOption() || {};
-      const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
+      var sliderYVisStr = ""; const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
       const xAxes = Array.isArray(opt.xAxis) ? opt.xAxis : (opt.xAxis ? [opt.xAxis] : []);
       const allX = xAxes.length > 0 ? xAxes.map((_, i) => i) : new Array(0);
       const hasSubGrids = Array.isArray(opt.grid) && opt.grid.filter(g => g && g.show !== false).length > 1;
@@ -12352,7 +12352,7 @@ window.addEventListener("load", () => {
         const cInst = (typeof chart !== "undefined" && chart) ? chart : echarts.getInstanceByDom(container);
         if(!cInst) return;
         const opt = cInst.getOption() || {};
-        const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
+        var sliderYVisStr = ""; const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
         const dzX = dzList.find(d => d && (d.id === "zoomX_inside" || d.id === "zoomX_slider"));
         if(!dzX) return;
 
@@ -12575,7 +12575,7 @@ window.addEventListener("load", () => {
     ch.on("datazoom", function(){
       if(locking) return;
       const opt = ch.getOption() || {};
-      const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
+      var sliderYVisStr = ""; const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
       const xAxes = Array.isArray(opt.xAxis) ? opt.xAxis : (opt.xAxis ? [opt.xAxis] : []);
       if(xAxes.length <= 1) return;
 
@@ -12619,7 +12619,7 @@ window.addEventListener("load", () => {
       const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts ? echarts.getInstanceByDom(container) : null);
       if(!ch) return;
       const opt = ch.getOption() || {};
-      const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
+      var sliderYVisStr = ""; const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
       if(!dzList.length) return;
 
       e.preventDefault();
@@ -12682,7 +12682,7 @@ window.addEventListener("load", () => {
       const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts ? echarts.getInstanceByDom(container) : null);
       if(!ch) return;
       const opt = ch.getOption() || {};
-      const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
+      var sliderYVisStr = ""; const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
       const grids = Array.isArray(opt.grid) ? opt.grid.filter(g => g && g.show !== false) : [];
       isSingleGrid = (grids.length <= 1);
 
@@ -12709,7 +12709,7 @@ window.addEventListener("load", () => {
       const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts ? echarts.getInstanceByDom(container) : null);
       if(!ch) return;
       const opt = ch.getOption() || {};
-      const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
+      var sliderYVisStr = ""; const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
       const batchAll = [];
 
       // Pan horizontal X en grille simple (en multigrille L9473 s'en occupe deja)
