@@ -2593,7 +2593,7 @@ function dessinerChandeliersMulti(data) { if (document.getElementById('selHorizo
           const colPctDominant = b.qte_ach > b.qte_ven ? (estThemeClair() ? '#047857' : '#80FFAA') : (b.qte_ven > b.qte_ach ? (estThemeClair() ? '#B91C1C' : '#FF8A8A') : (estThemeClair() ? '#B45309' : '#FFD700'));
           const decalageBas = b.close < b.open ? (tailleFleche + 9) : 10;
           enfants.push({ type: 'text', z2: 200, style: { text: pctDominantTxt, x: cx, y: Math.min(yLow + decalageBas, params.coordSys.y + params.coordSys.height - 6), fill: colPctDominant, font: `bold ${taillePolice}px Consolas`, textAlign: 'center', textVerticalAlign: 'middle' } });
-          return { type: 'group', children: enfants };
+          const _csG = params && params.coordSys ? params.coordSys : null; return _csG ? { type: 'group', clipPath: { type: 'rect', shape: { x: _csG.x, y: _csG.y, width: _csG.width, height: _csG.height } }, children: enfants } : { type: 'group', children: enfants };
         },
         data: seriesData
       },
@@ -2827,7 +2827,7 @@ function dessinerGraphique(data) { if(document.getElementById("selHorizon")?.val
         const decalageBas = v.prix_fin < v.prix_deb ? (tailleFleche + 9) : 10;
         enfants.push({ type: 'text', z2: 200, style: { text: v.prix_deb === v.prix_fin ? fmtPx(v.prix_fin) : `${fmtPx(v.prix_deb)}→${fmtPx(v.prix_fin)}`, x: cx, y: Math.min(yLow + decalageBas, params.coordSys.y + params.coordSys.height - 6), fill: estAch ? '#80FFAA' : (estVen ? '#FF8A8A' : '#DDD'), font: 'bold 9.5px Consolas', textAlign: 'center', textVerticalAlign: 'middle' } });
 
-        return { type: 'group', children: enfants };
+        const _csG = params && params.coordSys ? params.coordSys : null; return _csG ? { type: 'group', clipPath: { type: 'rect', shape: { x: _csG.x, y: _csG.y, width: _csG.width, height: _csG.height } }, children: enfants } : { type: 'group', children: enfants };
       },
       data: seriesData
     }];
@@ -13428,21 +13428,7 @@ window.addEventListener("load", () => {
       if(!isLiveMode && !userInteracting && sig && sig === lastIdleSig && (now - lastSeriesRenderTime) < 3000){
         return;
       }
-      // Ne fusionner en RAF que les purs appels dataZoom (jamais series/grid/xAxis/yAxis pour ne jamais bloquer le demarrage!)
-      const isPureDataZoom = keys.length > 0 && keys.every(k => k === "dataZoom");
-      if(!notMerge && isPureDataZoom){
-        window.__chQueuedZoomOpt = Object.assign(window.__chQueuedZoomOpt || {}, opt);
-        if(!window.__chZoomRaf){
-          window.__chZoomRaf = true;
-          requestAnimationFrame(() => {
-            window.__chZoomRaf = false;
-            const q = window.__chQueuedZoomOpt;
-            window.__chQueuedZoomOpt = null;
-            if(q){ lastSeriesRenderTime = performance.now(); origSetOption(q, false, true); }
-          });
-        }
-        return;
-      }
+
       
 
 
