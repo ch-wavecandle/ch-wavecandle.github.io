@@ -12761,7 +12761,7 @@ window.addEventListener("load", () => {
     if(!ch) return;
     const opt = ch.getOption() || {};
     const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
-    const resetDz = dzList.map((dz, idx) => ({ dataZoomIndex: idx, id: dz?.id, start: 0, end: 100, startValue: null, endValue: null }));
+    const resetDz = dzList.map((dz, idx) => ({ dataZoomIndex: idx, id: dz?.id, start: 0, end: 100, startValue: null, endValue: null, ...(dz && dz.type === "slider" && (dz.yAxisIndex !== undefined || dz.orient === "vertical") ? { show: true } : {}) }));
     if(resetDz.length){
       ch.setOption({ dataZoom: resetDz }, false, true);
       resetDz.forEach(item => {
