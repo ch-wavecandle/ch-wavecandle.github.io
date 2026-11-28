@@ -1874,6 +1874,11 @@ function detecterCentreCamembert(pointsPrix, prixMin, prixMax) {
     { yPct: '71%', topTitle: '58%', topSub: '83%', yNorm: 0.24 }
   ];
 
+  const _modePosFast = document.getElementById('selPosCamembert')?.value || 'AUTO';
+  const _curTickerFast = document.getElementById('selTicker')?.value || '';
+  if (_modePosFast === 'AUTO' && window.__CH_PIE_AUTO_LOCKED_OBJ && window.__CH_PIE_AUTO_TICKER === _curTickerFast) {
+    return window.__CH_PIE_AUTO_LOCKED_OBJ;
+  }
   // Normalisation de chaque vague/bougie en boite englobante [x0, x1, yBas, yHaut]
   const boites = pointsPrix.map((p, idx) => {
     const x0 = typeof p.xNorm0 === 'number' ? p.xNorm0 : (idx / Math.max(n, 1));
@@ -1908,6 +1913,10 @@ function detecterCentreCamembert(pointsPrix, prixMin, prixMax) {
         meilleur = { pos: [c.xPct, r.yPct], topTitle: r.topTitle, topSub: r.topSub };
       }
     }
+  }
+  if (meilleur) {
+    window.__CH_PIE_AUTO_LOCKED_OBJ = meilleur;
+    window.__CH_PIE_AUTO_TICKER = document.getElementById('selTicker')?.value || '';
   }
   const modePos = document.getElementById('selPosCamembert')?.value || 'AUTO';
   if (modePos === 'MANUEL' && Array.isArray(window.__pieManualPos)) {
@@ -13211,19 +13220,26 @@ window.addEventListener("load", () => {
 </script>
 
 
+
 <script id="ch-performance-accelerator">
 (function(){
+  let isMouseDownOnChart = false;
   let lastSeriesRenderTime = 0;
+  let lastGraphicIdleTime = 0;
   let lastIdleSig = "";
   let pendingGraphic = null;
   let graphicRaf = false;
+
+  window.addEventListener("mousedown", (e) => { if(e.button === 0) isMouseDownOnChart = true; }, true);
+  window.addEventListener("mouseup", () => { isMouseDownOnChart = false; }, true);
 
   function computeFullSig(opt){
     if(!opt || typeof opt !== "object") return "";
     const keys = Object.keys(opt).join(",");
     const sLen = Array.isArray(opt.series) ? opt.series.map(s => (s && s.id ? s.id : "") + ":" + (s && Array.isArray(s.data) ? s.data.length : 0)).join(",") : "";
+    const gLen = (opt.graphic && Array.isArray(opt.graphic) && opt.graphic.at(0) && Array.isArray(opt.graphic.at(0).elements)) ? opt.graphic.at(0).elements.length : -1;
     const dzStr = Array.isArray(opt.dataZoom) ? opt.dataZoom.map(d => d ? `${d.id||""}:${Math.round((d.start||0)*10)}-${Math.round((d.end||100)*10)}` : "").join("|") : "";
-    return `${keys}|S:${sLen}|Z:${dzStr}`;
+    return `${keys}|S:${sLen}|G:${gLen}|Z:${dzStr}`;
   }
 
   function optimizeChartOptions(opt){
@@ -13259,12 +13275,19 @@ window.addEventListener("load", () => {
     ch.setOption = function(opt, notMerge, lazyUpdate){
       try { optimizeChartOptions(opt); } catch(_){}
 
+      const now = performance.now();
       const keys = (opt && typeof opt === "object") ? Object.keys(opt) : [];
       const hasGraphic = keys.includes("graphic");
       const isGraphicOnly = hasGraphic && keys.every(k => k === "graphic" || k === "tooltip");
 
-      // 1. Dessins utilisateur (graphic) : JAMAIS bloques, toujours executes en 1 seule frame (60 FPS fluide)
+      // 1. Dessins (graphic) :
+      //    - Si souris enfoncee (trace en cours) : rendu immediat a 60 FPS via requestAnimationFrame
+      //    - Si au repos (souris relachee) : bloquer les 12 rafales/s du camembert/dessins (< 1500ms)
       if(isGraphicOnly && !notMerge){
+        if(!isMouseDownOnChart && (now - lastGraphicIdleTime) < 1500){
+          return;
+        }
+        lastGraphicIdleTime = now;
         pendingGraphic = Object.assign(pendingGraphic || {}, opt);
         if(!graphicRaf){
           graphicRaf = true;
@@ -13278,14 +13301,12 @@ window.addEventListener("load", () => {
         return;
       }
 
-      // 2. Eviter les 38 appels/s redondants sur series/dataZoom quand la signature n'a pas change
-      const now = performance.now();
+      // 2. Eviter les recalculs complets redondants au repos
       const sig = computeFullSig(opt);
-      if(!notMerge && !hasGraphic && sig && sig === lastIdleSig && (now - lastSeriesRenderTime) < 1200){
+      if(!notMerge && !isMouseDownOnChart && sig && sig === lastIdleSig && (now - lastSeriesRenderTime) < 1500){
         return;
       }
-      // Limiter le recalcul lourd complet des series a max 1 fois toutes les 45ms (~22 rendus lourds/s max)
-      if(!notMerge && Array.isArray(opt.series) && (now - lastSeriesRenderTime) < 45){
+      if(!notMerge && Array.isArray(opt.series) && (now - lastSeriesRenderTime) < 50){
         return;
       }
 
@@ -13298,6 +13319,41 @@ window.addEventListener("load", () => {
   window.addEventListener("load", () => {
     attachBooster();
     setTimeout(attachBooster, 1000);
+  });
+})();
+</script>
+<script id="ch-pie-single-detect-lock">
+(function(){
+  function bindPieLockTriggers(){
+    const chk = document.getElementById("chkCamembert");
+    if(chk && !chk.dataset.pieLockBound){
+      chk.dataset.pieLockBound = "1";
+      chk.addEventListener("change", () => {
+        if(chk.checked){
+          window.__CH_PIE_AUTO_LOCKED_OBJ = null;
+        }
+      }, true);
+    }
+    const selPos = document.getElementById("selPosCamembert");
+    if(selPos && !selPos.dataset.pieLockBound){
+      selPos.dataset.pieLockBound = "1";
+      selPos.addEventListener("change", () => {
+        if(selPos.value === "AUTO"){
+          window.__CH_PIE_AUTO_LOCKED_OBJ = null;
+        }
+      }, true);
+    }
+    const selTk = document.getElementById("selTicker");
+    if(selTk && !selTk.dataset.pieLockBound){
+      selTk.dataset.pieLockBound = "1";
+      selTk.addEventListener("change", () => {
+        window.__CH_PIE_AUTO_LOCKED_OBJ = null;
+      }, true);
+    }
+  }
+  window.addEventListener("load", () => {
+    bindPieLockTriggers();
+    setTimeout(bindPieLockTriggers, 1000);
   });
 })();
 </script>
