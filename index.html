@@ -13762,7 +13762,7 @@ window.addEventListener("load", () => {
   function getSyncXIndices(opt){
     const xAxes = Array.isArray(opt.xAxis) ? opt.xAxis : (opt.xAxis ? [opt.xAxis] : []);
     const mainLen = Array.isArray(xAxes.at(0)?.data) ? xAxes.at(0).data.length : 0;
-    const idx =;
+    const idx = [0];
     for(let i = 1; i < xAxes.length; i++){
       const ax = xAxes[i];
       const len = Array.isArray(ax?.data) ? ax.data.length : 0;
