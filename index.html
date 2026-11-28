@@ -13116,16 +13116,46 @@ window.addEventListener("load", () => {
     };
   }
 
-  function copyReportToClipboard(){
+  async function writePerfReportFile(reportText){
+    // 1. Ecrire directement dans "Resultat perf.txt" du dossier utilisateur si autorise
+    try {
+      const eng = window.__CH_DISK_ENGINE;
+      const dir = (eng && typeof eng.getUserDir === "function") ? eng.getUserDir() : null;
+      if(dir){
+        const fh = await dir.getFileHandle("Resultat perf.txt", { create: true });
+        const w = await fh.createWritable();
+        await w.write(reportText);
+        await w.close();
+        return "Dossier [" + dir.name + "]\\Resultat perf.txt";
+      }
+    } catch(_){}
+    // 2. Sinon declencher l'enregistrement direct du fichier "Resultat perf.txt"
+    try {
+      const blob = new Blob([reportText], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Resultat perf.txt";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      return "Téléchargements\\Resultat perf.txt";
+    } catch(_){}
+    return "";
+  }
+
+  async function copyReportToClipboard(){
     const rows = loadHistory();
     if(!rows.length){ logEventAuto("Relevé manuel"); }
     const finalRows = loadHistory();
     const header = "Heure | Action | Contexte (Valeur/Période/Indicateurs/Dessins/Camembert) | FPS | Render(ms) | Max(ms) | CamPos(ms) | Appels/s | DOM | RAM(Mo)";
     const lines = finalRows.map(r => `${r.ts} | ${r.action} | ${r.ctx} | ${r.fps} | ${r.lastRenderMs} | ${r.maxRenderMs} | ${r.pieCalcMs ?? 0} | ${r.setOptPerSec} | ${r.domNodes} | ${r.memMb ?? "N/A"}`);
-    const report = [header, ...lines].join("\n");
+    const report = [header, ...lines].join("\r\n");
     if(navigator.clipboard) navigator.clipboard.writeText(report).catch(()=>{});
+    const savedWhere = await writePerfReportFile(report);
     const st = document.getElementById("ch-perf-copy-msg");
-    if(st){ st.textContent = `✅ ${finalRows.length} lignes copiées !`; setTimeout(() => { st.textContent = ""; }, 2500); }
+    if(st){
+      st.textContent = savedWhere ? `✅ Sauvé: ${savedWhere}` : `✅ ${finalRows.length} lignes copiées !`;
+      setTimeout(() => { st.textContent = ""; }, 3500);
+    }
   }
 
   function updateProfilerDisplay(){
@@ -13338,12 +13368,10 @@ window.addEventListener("load", () => {
 
       // 2. Bloquer les 12 appels/s redondants au repos (y compris avec notMerge = true)
       const sig = computeFullSig(opt);
-      if(!isMouseDownOnChart && sig && sig === lastIdleSig && (now - lastSeriesRenderTime) < 2000){
+      if(!isMouseDownOnChart && !Array.isArray(opt.series) && sig && sig === lastIdleSig && (now - lastSeriesRenderTime) < 2000){
         return;
       }
-      if(Array.isArray(opt.series) && (now - lastSeriesRenderTime) < 65){
-        return;
-      }
+
 
       lastIdleSig = sig;
       lastSeriesRenderTime = now;
