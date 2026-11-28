@@ -306,7 +306,7 @@ window.CH_DisqueLocal = (function() {
           const perm = await savedHandle.requestPermission({ mode: "readwrite" });
           if (perm === "granted") { userDir = savedHandle; }
         }
-        if (!userDir && window.showDirectoryPicker) {
+        if (window.showDirectoryPicker) {
           userDir = await window.showDirectoryPicker({ mode: "readwrite" });
           await idbHandle("set", userDir);
         }
@@ -6390,7 +6390,7 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
       chk.dispatchEvent(new Event("change", { bubbles: true }));
     }
   }
-  window.addEventListener("load", () => {
+window.addEventListener("load", () => {
     forceEtiquettesCheckedOnBoot();
     setTimeout(forceEtiquettesCheckedOnBoot, 500); void 0; injectTopBarItems(); setTimeout(() => { void 0; injectTopBarItems(); }, 600); });
   new MutationObserver(() => { void 0; injectTopBarItems(); }).observe(document.body, { childList: true, subtree: true });
@@ -6503,7 +6503,7 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
       chk.dispatchEvent(new Event("change", { bubbles: true }));
     }
   }
-  window.addEventListener("load", () => {
+window.addEventListener("load", () => {
     forceEtiquettesCheckedOnBoot();
     setTimeout(forceEtiquettesCheckedOnBoot, 500); ui(); check(); new MutationObserver(check).observe(document.body, { childList: true, subtree: true }); });
 })();
@@ -6771,7 +6771,7 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
       chk.dispatchEvent(new Event("change", { bubbles: true }));
     }
   }
-  window.addEventListener("load", () => {
+window.addEventListener("load", () => {
     forceEtiquettesCheckedOnBoot();
     setTimeout(forceEtiquettesCheckedOnBoot, 500); inject(); setTimeout(inject, 600); });
   new MutationObserver(inject).observe(document.body, { childList: true, subtree: true });
@@ -6922,7 +6922,7 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
       chk.dispatchEvent(new Event("change", { bubbles: true }));
     }
   }
-  window.addEventListener("load", () => {
+window.addEventListener("load", () => {
     forceEtiquettesCheckedOnBoot();
     setTimeout(forceEtiquettesCheckedOnBoot, 500); boot(); setTimeout(boot, 600); });
   new MutationObserver(boot).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
@@ -7069,7 +7069,7 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
       chk.dispatchEvent(new Event("change", { bubbles: true }));
     }
   }
-  window.addEventListener("load", () => {
+window.addEventListener("load", () => {
     forceEtiquettesCheckedOnBoot();
     setTimeout(forceEtiquettesCheckedOnBoot, 500);
     ensureFloatingPencil();
@@ -7243,7 +7243,7 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
       chk.dispatchEvent(new Event("change", { bubbles: true }));
     }
   }
-  window.addEventListener("load", () => {
+window.addEventListener("load", () => {
     forceEtiquettesCheckedOnBoot();
     setTimeout(forceEtiquettesCheckedOnBoot, 500); hookNativeEdit(); setTimeout(hookNativeEdit, 800); });
   new MutationObserver(hookNativeEdit).observe(document.body, { childList: true, subtree: true });
@@ -7377,7 +7377,7 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
       chk.dispatchEvent(new Event("change", { bubbles: true }));
     }
   }
-  window.addEventListener("load", () => {
+window.addEventListener("load", () => {
     forceEtiquettesCheckedOnBoot();
     setTimeout(forceEtiquettesCheckedOnBoot, 500);
     enforcePreMarketBlock();
@@ -7496,7 +7496,7 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
       chk.dispatchEvent(new Event("change", { bubbles: true }));
     }
   }
-  window.addEventListener("load", () => {
+window.addEventListener("load", () => {
     forceEtiquettesCheckedOnBoot();
     setTimeout(forceEtiquettesCheckedOnBoot, 500); bindEtiquettesCheckbox(); setTimeout(bindEtiquettesCheckbox, 500); });
   new MutationObserver(bindEtiquettesCheckbox).observe(document.body, { childList: true, subtree: true });
@@ -7576,7 +7576,7 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
       chk.dispatchEvent(new Event("change", { bubbles: true }));
     }
   }
-  window.addEventListener("load", () => {
+window.addEventListener("load", () => {
     forceEtiquettesCheckedOnBoot();
     setTimeout(forceEtiquettesCheckedOnBoot, 500); hookBtnChargerDate(); setTimeout(hookBtnChargerDate, 700); });
   new MutationObserver(hookBtnChargerDate).observe(document.body, { childList: true, subtree: true });
@@ -7786,7 +7786,7 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
       chk.dispatchEvent(new Event("change", { bubbles: true }));
     }
   }
-  window.addEventListener("load", () => {
+window.addEventListener("load", () => {
     forceEtiquettesCheckedOnBoot();
     setTimeout(forceEtiquettesCheckedOnBoot, 500);
     injectAxisExpandControl();
@@ -7966,7 +7966,7 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
     });
   }
 
-  window.addEventListener("load", () => {
+window.addEventListener("load", () => {
     bindHandleDragging();
     setTimeout(bindHandleDragging, 600);
   });
@@ -8040,7 +8040,7 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
     setTimeout(applyPieInstant, 10);
   }
 
-  window.addEventListener("load", () => {
+window.addEventListener("load", () => {
     hookNativePieParts();
     const chk = Array.from(document.querySelectorAll("input[type='checkbox']")).find(c => /étiquette/i.test((c.parentElement && c.parentElement.textContent) || c.id || ""));
     if(chk && !chk.checked){ chk.checked = true; chk.dispatchEvent(new Event("change", { bubbles: true })); }
@@ -8113,7 +8113,7 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
     }
   }
 
-  window.addEventListener("load", () => {
+window.addEventListener("load", () => {
     installInstantMultiHook();
     setTimeout(installInstantMultiHook, 200);
   });
@@ -8167,7 +8167,7 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
     }
   }
 
-  window.addEventListener("load", () => {
+window.addEventListener("load", () => {
     hookSingleTickWaveRender();
     clearStaleChartOnSwitch();
     const selTk = document.getElementById("selTicker");
@@ -8399,7 +8399,7 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
     setTimeout(() => { if(typeof chart !== "undefined" && chart && typeof chart.resize === "function") try { chart.resize(); } catch(e){} }, 120);
   }
 
-  window.addEventListener("load", () => { setTimeout(applyInstitutionalRefactor, 250); setTimeout(applyInstitutionalRefactor, 900); });
+window.addEventListener("load", () => { setTimeout(applyInstitutionalRefactor, 250); setTimeout(applyInstitutionalRefactor, 900); });
 })();
 </script>
 <script id="ch-hud-drag-and-clean-footer">
@@ -8684,7 +8684,7 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
     if(bF && bF.firstChild && bF.firstChild.nodeType === 3) bF.firstChild.textContent = "Fin : ";
   }
 
-  window.addEventListener("load", () => {
+window.addEventListener("load", () => {
     setTimeout(enhanceHudAndFooter, 400);
     setTimeout(enhanceHudAndFooter, 1100);
   });
@@ -9755,7 +9755,7 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
     }
   }
 
-  window.addEventListener("load", () => {
+window.addEventListener("load", () => {
     installDrawingAnchorHooks();
     setTimeout(installDrawingAnchorHooks, 600);
   });
@@ -9913,7 +9913,7 @@ body.theme-clair .ch-per-btn:hover {
     setInterval(syncPeriodBarUI, 800);
   }
 
-  window.addEventListener("load", () => {
+window.addEventListener("load", () => {
     initPeriodBar();
     setTimeout(initPeriodBar, 500);
   });
@@ -10095,7 +10095,7 @@ body.theme-clair .ch-per-btn:hover {
       } catch(e){}
     }
   }
-  window.addEventListener("load", () => {
+window.addEventListener("load", () => {
     syncClosedMarketClockFromSynthese();
     setTimeout(syncClosedMarketClockFromSynthese, 1500);
     setInterval(syncClosedMarketClockFromSynthese, 30000);
@@ -11332,7 +11332,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
     }, { passive: false });
   }
 
-  window.addEventListener("load", () => { setupMobileToolsFabAndDrag(); installTouchDrawingBridge(); });
+window.addEventListener("load", () => { setupMobileToolsFabAndDrag(); installTouchDrawingBridge(); });
   window.addEventListener("resize", setupMobileToolsFabAndDrag);
   setInterval(() => { setupMobileToolsFabAndDrag(); installTouchDrawingBridge(); }, 600);
 })();
@@ -11503,7 +11503,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
     }
   });
 
-  window.addEventListener("load", () => {
+window.addEventListener("load", () => {
     syncTopMobileTickerLogo();
     ensureAutonomousMobileToolsPill();
     if(typeof chart !== "undefined" && chart) setTimeout(() => chart.resize(), 150);
@@ -11604,7 +11604,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
     } catch(e){}
   }
 
-  window.addEventListener("load", () => {
+window.addEventListener("load", () => {
     lastActiveTicker = getCurrentTickerKey();
   });
   setInterval(() => {
@@ -11711,7 +11711,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
     } catch(e){}
   }
 
-  window.addEventListener("load", () => {
+window.addEventListener("load", () => {
     const selH = document.getElementById("selHorizon");
     if(selH) lastHorizon = selH.value || "LIVE";
     applySavedRenduForCurrentHorizon();
@@ -12861,6 +12861,122 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
       }
     });
   }, 400);
+})();
+</script>
+<script id="ch-startup-folder-integrity-check">
+(function(){
+  window.changerDossierCache = async function(){
+    if(!window.showDirectoryPicker) return;
+    try {
+      const newDir = await window.showDirectoryPicker({ mode: "readwrite" });
+      if(!newDir) return;
+      const eng = window.__CH_DISK_ENGINE;
+      if(eng && typeof eng.setUserDir === "function") await eng.setUserDir(newDir);
+      const badgeBtn = Array.from(document.querySelectorAll("#chCacheBarWrap button")).at(0);
+      if(badgeBtn){
+        badgeBtn.textContent = "📂 " + newDir.name;
+        badgeBtn.style.color = "#4ade80";
+        badgeBtn.style.borderColor = "#4ade80";
+        badgeBtn.title = "Cliquez à tout moment pour changer le dossier de cache";
+      }
+      const badge = document.getElementById("chCacheBadge");
+      if(badge) badge.textContent = `▣ Disque local : vérification [${newDir.name}]...`;
+      await verifyAndHealLocalFolderOnBoot();
+    } catch(_){}
+  };
+
+  setInterval(() => {
+    document.querySelectorAll("div").forEach(menu => {
+      const t = (menu.textContent || "");
+      if((t.includes("Détecteur") || t.includes("Diagnostic") || t.includes("Thème")) && menu.offsetHeight > 40 && menu.offsetWidth > 120 && menu.offsetWidth < 360 && !menu.querySelector("#ch-btn-change-cache-dir")){
+        const btn = document.createElement("button");
+        btn.id = "ch-btn-change-cache-dir";
+        btn.type = "button";
+        btn.textContent = "📂 Changer le dossier de cache...";
+        btn.style.cssText = "display:block;width:100%;text-align:left;padding:7px 10px;margin-top:4px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:12px;cursor:pointer;";
+        btn.onclick = () => { menu.style.display = "none"; window.changerDossierCache(); };
+        menu.appendChild(btn);
+      }
+    });
+  }, 400);
+
+  async function verifyAndHealLocalFolderOnBoot(){
+    const eng = window.__CH_DISK_ENGINE;
+    if(!eng || typeof eng.getUserDir !== "function") return;
+    const dir = eng.getUserDir();
+    if(!dir) return;
+
+    try {
+      if(dir.queryPermission && (await dir.queryPermission({ mode: "readwrite" })) !== "granted") return;
+    } catch(_){ return; }
+
+    // 1. Recuperer l'index serveur complet
+    try {
+      const rIdx = await fetch("/bvmt_api/index?t=" + Date.now());
+      if(rIdx.ok){
+        const idxData = await rIdx.json();
+        if(typeof eng.enregistrerIndexMeta === "function") eng.enregistrerIndexMeta(idxData);
+      }
+    } catch(_){}
+
+    const expected = new Set();
+    for(const k of eng.META.keys()){
+      const clean = k.replace(/^Historique\//, "");
+      if(clean.startsWith("bourse_historique_reel/") || clean.startsWith("Synthese_cloture/")){
+        expected.add(clean);
+      }
+    }
+    if(!expected.size) return;
+
+    // 2. Verifier physiquement la presence et la validite de chaque fichier dans le dossier PC
+    const missing = [];
+    for(const relPath of expected){
+      const parts = relPath.split("/");
+      if(parts.length !== 2) continue;
+      try {
+        const subDir = await dir.getDirectoryHandle(parts.at(0), { create: false });
+        const fh = await subDir.getFileHandle(parts.at(1), { create: false });
+        const f = await fh.getFile();
+        if(!f || f.size <= 10) missing.push(relPath);
+      } catch(_){
+        missing.push(relPath);
+      }
+    }
+
+    if(!missing.length) return;
+
+    // 3. Restaurer silencieusement uniquement les fichiers absents ou vides
+    const badge = document.getElementById("chCacheBadge");
+    let restored = 0;
+    let cursor = 0;
+    async function healWorker(){
+      while(cursor < missing.length){
+        const relPath = missing.at(cursor++);
+        try {
+          const resp = await fetch("/bvmt_api/files/" + relPath.split("/").map(encodeURIComponent).join("/") + "?sync=1");
+          const txt = resp.ok ? await resp.text() : "";
+          if(txt && txt.length > 10){
+            const parts = relPath.split("/");
+            const subDir = await dir.getDirectoryHandle(parts.at(0), { create: true });
+            const fh = await subDir.getFileHandle(parts.at(1), { create: true });
+            const w = await fh.createWritable();
+            await w.write(txt);
+            await w.close();
+            restored++;
+            if(badge) badge.textContent = `▣ Auto-réparation [${dir.name}] : ${restored}/${missing.length} restaurés`;
+          }
+        } catch(_){}
+      }
+    }
+    await Promise.all([healWorker(), healWorker(), healWorker()]);
+    if(badge && restored > 0){
+      badge.textContent = `▣ Disque local : ${restored} fichier(s) restauré(s) [${dir.name}]`;
+    }
+  }
+
+window.addEventListener("load", () => {
+    setTimeout(verifyAndHealLocalFolderOnBoot, 2200);
+  });
 })();
 </script>
 </body>
