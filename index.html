@@ -13377,8 +13377,10 @@ window.addEventListener("load", () => {
           s.showSymbol = false;
         }
         if(s.type === "custom" || s.type === "candlestick" || s.type === "bar"){
-          s.progressive = 300;
-          s.progressiveThreshold = 600;
+          s.large = true;
+          s.largeThreshold = 300;
+          s.progressive = 250;
+          s.progressiveThreshold = 450;
         }
       });
     }
@@ -13443,6 +13445,14 @@ window.addEventListener("load", () => {
       
 
 
+      if(Array.isArray(opt.series) && sig === lastIdleSig && (now - lastSeriesRenderTime) < 42){
+        clearTimeout(window.__chTrailingSeriesT);
+        window.__chTrailingSeriesT = setTimeout(() => {
+          lastSeriesRenderTime = performance.now();
+          origSetOption(opt, notMerge, true);
+        }, 45);
+        return;
+      }
       lastIdleSig = sig;
       lastSeriesRenderTime = now;
       return origSetOption(opt, notMerge, true);
