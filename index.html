@@ -12827,7 +12827,8 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
       while(cursor < total && !bulkAbort){
         const relPath = allFiles.at(cursor++);
         try {
-          const txt = await eng.lire(relPath);
+          const resp = await fetch("/bvmt_api/files/" + relPath.split("/").map(encodeURIComponent).join("/"));
+          const txt = resp.ok ? await resp.text() : "";
           if(choice.dir && txt && txt.length > 10){
             const parts = relPath.replace(/^Historique\//, "").split("/");
             const folderName = parts.length >= 2 ? parts.at(0) : "bourse_historique_reel";
