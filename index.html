@@ -13363,17 +13363,23 @@ window.addEventListener("load", () => {
   function syncAllXAxisDataZoom(ch, opt){
     if(!ch) return;
     const curOpt = ch.getOption() || {};
-    const xCount = Math.max(
-      Array.isArray(opt && opt.xAxis) ? opt.xAxis.length : 0,
-      Array.isArray(curOpt.xAxis) ? curOpt.xAxis.length : 1
-    );
-    if(xCount <= 1) return;
-    const allXIdx = Array.from({ length: xCount }, (_, i) => i);
+    const xAxes = Array.isArray(opt && opt.xAxis) ? opt.xAxis : (Array.isArray(curOpt.xAxis) ? curOpt.xAxis : []);
+    if(xAxes.length <= 1) return;
+    const mainLen = Array.isArray(xAxes[0]?.data) ? xAxes[0].data.length : 0;
+    const validXIdx =;
+    for(let i = 1; i < xAxes.length; i++){
+      const ax = xAxes[i];
+      const len = Array.isArray(ax?.data) ? ax.data.length : 0;
+      // Exclure l'axe des marqueurs de mois (gridIndex === 0 ou longueur differente)
+      if(ax && ax.gridIndex !== 0 && len === mainLen && mainLen > 0){
+        validXIdx.push(i);
+      }
+    }
     const dzList = Array.isArray(opt && opt.dataZoom) ? opt.dataZoom : (Array.isArray(curOpt.dataZoom) ? curOpt.dataZoom : null);
     if(Array.isArray(dzList)){
       dzList.forEach(dz => {
         if(dz && dz.yAxisIndex === undefined && dz.orient !== "vertical"){
-          dz.xAxisIndex = allXIdx;
+          dz.xAxisIndex = validXIdx;
         }
       });
     }
