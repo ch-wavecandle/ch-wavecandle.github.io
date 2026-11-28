@@ -13030,7 +13030,7 @@ window.addEventListener("load", () => {
         const report = [header, ...lines].join("\r\n");
         const eng = window.__CH_DISK_ENGINE;
         const dir = (eng && typeof eng.getUserDir === "function") ? eng.getUserDir() : null;
-        if(dir){
+        if(dir && (!dir.queryPermission || (await dir.queryPermission({ mode: "readwrite" })) === "granted")){
           const fh = await dir.getFileHandle("Resultat perf.txt", { create: true });
           const w = await fh.createWritable();
           await w.write(report);
@@ -13327,7 +13327,7 @@ window.addEventListener("load", () => {
     const sLen = Array.isArray(opt.series) ? opt.series.map(s => { const d = (s && Array.isArray(s.data)) ? s.data : null; const f = d && d.length ? JSON.stringify(d.at(0)) : ""; const l = d && d.length ? JSON.stringify(d.at(-1)) : ""; return `${s?.id||""}:${d?d.length:0}:${f}:${l}`; }).join(",") : "";
     const gLen = (opt.graphic && Array.isArray(opt.graphic) && opt.graphic.at(0) && Array.isArray(opt.graphic.at(0).elements)) ? opt.graphic.at(0).elements.length : -1;
     const dzStr = Array.isArray(opt.dataZoom) ? opt.dataZoom.map(d => d ? `${d.id||""}:${Math.round((d.start||0)*10)}-${Math.round((d.end||100)*10)}` : "").join("|") : "";
-    return `${keys}|S:${sLen}|G:${gLen}|Z:${dzStr}`;
+    const pieChk = document.getElementById("chkCamembert")?.checked ? 1 : 0; return `${keys}|P:${pieChk}|S:${sLen}|G:${gLen}|Z:${dzStr}`;
   }
 
   function optimizeChartOptions(opt){
@@ -13391,11 +13391,8 @@ window.addEventListener("load", () => {
       // 2. Bloquer les 12 appels/s redondants au repos (y compris avec notMerge = true)
       const sig = computeFullSig(opt);
             const isLiveMode = (document.getElementById("selHorizon")?.value === "LIVE");
-      const userInteracting = isMouseDownOnChart || (window.__chLastUserActionTs && (now - window.__chLastUserActionTs) < 450);
-      if(!isLiveMode && !userInteracting && (now - lastSeriesRenderTime) < 2500){
-        return;
-      }
-      if(!isMouseDownOnChart && sig && sig === lastIdleSig && (now - lastSeriesRenderTime) < 2000){
+      const userInteracting = isMouseDownOnChart || (window.__chLastUserActionTs && (now - window.__chLastUserActionTs) < 1500);
+      if(!notMerge && !isLiveMode && !userInteracting && sig && sig === lastIdleSig && (now - lastSeriesRenderTime) < 2500){
         return;
       }
 
