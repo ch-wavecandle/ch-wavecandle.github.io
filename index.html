@@ -12798,7 +12798,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
       if(!window.showDirectoryPicker) pickBtn.style.display = "none";
       else pickBtn.onclick = async () => { try { const h = await window.showDirectoryPicker({ mode: "readwrite" }); if(h){ selectedDir = h; nameEl.textContent = "📂 " + h.name; } } catch(_){} };
       overlay.querySelector("#ch-bulk-cancel").onclick = () => { overlay.remove(); resolve({ cancelled: true }); };
-      overlay.querySelector("#ch-bulk-confirm").onclick = () => { overlay.remove(); resolve({ cancelled: false, dir: selectedDir }); };
+      overlay.querySelector("#ch-bulk-confirm").onclick = async () => { if(selectedDir && selectedDir.requestPermission){ try { await selectedDir.requestPermission({ mode: "readwrite" }); } catch(_){} } overlay.remove(); resolve({ cancelled: false, dir: selectedDir }); };
     });
   }
   window.telechargerToutHistoriqueBVMT = async function(){
@@ -12829,12 +12829,14 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
         try {
           const txt = await eng.lire(relPath);
           if(choice.dir && txt && txt.length > 10){
-            const parts = relPath.split("/");
-            if(parts.length === 2){
-              const subDir = await choice.dir.getDirectoryHandle(parts.at(0), { create: true });
-              const fh = await subDir.getFileHandle(parts.at(1), { create: true });
-              const w = await fh.createWritable(); await w.write(txt); await w.close();
-            }
+            const parts = relPath.replace(/^Historique\//, "").split("/");
+            const folderName = parts.length >= 2 ? parts.at(0) : "bourse_historique_reel";
+            const fileName = parts.at(-1);
+            const subDir = await choice.dir.getDirectoryHandle(folderName, { create: true });
+            const fh = await subDir.getFileHandle(fileName, { create: true });
+            const w = await fh.createWritable();
+            await w.write(txt);
+            await w.close();
           }
         } catch(_){}
         done++; const pct = Math.round((done / total) * 100);
