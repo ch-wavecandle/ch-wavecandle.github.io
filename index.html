@@ -13140,6 +13140,9 @@ window.addEventListener("load", () => {
       const eng = window.__CH_DISK_ENGINE;
       const dir = (eng && typeof eng.getUserDir === "function") ? eng.getUserDir() : null;
       if(dir){
+        if(dir.queryPermission && (await dir.queryPermission({ mode: "readwrite" })) !== "granted"){
+          await dir.requestPermission({ mode: "readwrite" });
+        }
         const fh = await dir.getFileHandle("Resultat perf.txt", { create: true });
         const w = await fh.createWritable();
         await w.write(reportText);
@@ -13229,7 +13232,7 @@ window.addEventListener("load", () => {
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-weight:700;color:#38bdf8;">
           <span>📊 Enregistreur Auto Perf</span>
           <div style="display:flex;gap:4px;">
-            <button id="ch-perf-copy" type="button" style="background:#10b981;color:#fff;border:none;border-radius:4px;padding:2px 7px;font-size:10px;font-weight:700;cursor:pointer;" title="Copier tout le journal automatique">📋 Copier</button>
+            <button id="ch-perf-save" type="button" style="background:#0284c7;color:#fff;border:none;border-radius:4px;padding:2px 7px;font-size:10px;font-weight:700;cursor:pointer;" title="Enregistrer directement dans Resultat perf.txt">💾 Sauver</button><button id="ch-perf-copy" type="button" style="background:#10b981;color:#fff;border:none;border-radius:4px;padding:2px 7px;font-size:10px;font-weight:700;cursor:pointer;" title="Copier tout le journal automatique">📋 Copier</button>
             <button id="ch-perf-reset" type="button" style="background:#334155;color:#e2e8f0;border:none;border-radius:4px;padding:2px 6px;font-size:10px;cursor:pointer;" title="Vider le journal">↺</button>
             <button id="ch-perf-close" type="button" style="background:#ef4444;color:#fff;border:none;border-radius:4px;padding:2px 6px;font-size:10px;cursor:pointer;">✕</button>
           </div>
@@ -13237,7 +13240,7 @@ window.addEventListener("load", () => {
         <div id="ch-perf-metrics">Enregistrement automatique actif...</div>
       `;
       document.body.appendChild(box);
-      document.getElementById("ch-perf-copy").onclick = copyReportToClipboard;
+      document.getElementById("ch-perf-save").onclick = copyReportToClipboard; document.getElementById("ch-perf-copy").onclick = copyReportToClipboard;
       document.getElementById("ch-perf-reset").onclick = () => { maxRenderMs = 0; saveHistory([]); updateProfilerDisplay(); };
       document.getElementById("ch-perf-close").onclick = () => { box.style.display = "none"; };
     } else {
@@ -13314,6 +13317,7 @@ window.addEventListener("load", () => {
   let pendingGraphic = null;
   let graphicRaf = false;
 
+  ["click","wheel","keydown","change"].forEach(ev => window.addEventListener(ev, () => { window.__chLastUserActionTs = performance.now(); }, true));
   window.addEventListener("mousedown", (e) => { if(e.button === 0) isMouseDownOnChart = true; }, true);
   window.addEventListener("mouseup", () => { isMouseDownOnChart = false; }, true);
 
@@ -13386,6 +13390,11 @@ window.addEventListener("load", () => {
 
       // 2. Bloquer les 12 appels/s redondants au repos (y compris avec notMerge = true)
       const sig = computeFullSig(opt);
+            const isLiveMode = (document.getElementById("selHorizon")?.value === "LIVE");
+      const userInteracting = isMouseDownOnChart || (window.__chLastUserActionTs && (now - window.__chLastUserActionTs) < 450);
+      if(!isLiveMode && !userInteracting && (now - lastSeriesRenderTime) < 2500){
+        return;
+      }
       if(!isMouseDownOnChart && sig && sig === lastIdleSig && (now - lastSeriesRenderTime) < 2000){
         return;
       }
