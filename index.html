@@ -13190,7 +13190,7 @@ window.addEventListener("load", () => {
       <div>FPS: <b style="color:${fpsColor}">${s.fps}</b> | Render: <b style="color:${msColor}">${s.lastRenderMs} ms</b> (max ${s.maxRenderMs}ms)</div>
       <div>Appels/s: <b>${s.setOptPerSec}</b> | Dessins: <b>${drawCount}</b> | DOM: <b>${s.domNodes}</b>${s.memMb !== null ? ` | RAM: <b>${s.memMb} Mo</b>` : ""}</div>
       <div style="color:#38bdf8;font-size:10px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Dernière action : <b>${s.action}</b></div>
-      <div style="color:#94a3b8;font-size:10px;">Journal auto : <b>${hist.length}</b> entrées <span id="ch-perf-copy-msg" style="color:#4ade80;"></span></div>
+      <div style="color:#94a3b8;font-size:10px;">Journal : <b>${hist.length}</b> | Auto-fichier : <b style="color:#facc15;">cliquez 💾 Sauver 1x</b> <span id="ch-perf-copy-msg" style="color:#4ade80;"></span></div>
     `;
   }
 
@@ -13391,8 +13391,11 @@ window.addEventListener("load", () => {
       // 2. Bloquer les 12 appels/s redondants au repos (y compris avec notMerge = true)
       const sig = computeFullSig(opt);
             const isLiveMode = (document.getElementById("selHorizon")?.value === "LIVE");
-      const userInteracting = isMouseDownOnChart || (window.__chLastUserActionTs && (now - window.__chLastUserActionTs) < 1500);
-      if(!notMerge && !isLiveMode && !userInteracting && sig && sig === lastIdleSig && (now - lastSeriesRenderTime) < 2500){
+      const userInteracting = isMouseDownOnChart || (window.__chLastUserActionTs && (now - window.__chLastUserActionTs) < 900);
+      if(!isLiveMode && !userInteracting && sig && sig === lastIdleSig && (now - lastSeriesRenderTime) < 3000){
+        return;
+      }
+      if(Array.isArray(opt.series) && !userInteracting && (now - lastSeriesRenderTime) < 250){
         return;
       }
 
