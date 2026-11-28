@@ -278,7 +278,7 @@ window.CH_DisqueLocal = (function() {
     }
   }
 
-  window.__CH_DISK_ENGINE = { lire, META, enregistrerIndexMeta }; window.addEventListener("DOMContentLoaded", async () => {
+  window.__CH_DISK_ENGINE = { lire, META, enregistrerIndexMeta, getUserDir: () => userDir, setUserDir: async (d) => { userDir = d; try { await idbHandle("set", d); } catch(_){} } }; window.addEventListener("DOMContentLoaded", async () => {
     await getOpfs();
     const savedHandle = await idbHandle("get");
     if (savedHandle) {
@@ -12767,10 +12767,10 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
 })();
 </script>
 
+
 <script id="ch-bulk-history-downloader">
 (function(){
-  let bulkRunning = false;
-  let bulkAbort = false;
+  let bulkRunning = false, bulkAbort = false;
 
   function ensureBulkProgressBanner(){
     let bar = document.getElementById("ch-bulk-dl-banner");
@@ -12778,114 +12778,86 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
       bar = document.createElement("div");
       bar.id = "ch-bulk-dl-banner";
       bar.style.cssText = "position:fixed;top:44px;left:50%;transform:translateX(-50%);z-index:99999;background:#0f172a;border:1px solid #38bdf8;color:#f8fafc;padding:8px 14px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.45);display:none;align-items:center;gap:12px;font-family:Consolas,monospace;font-size:12px;";
-      bar.innerHTML = `<span id="ch-bulk-dl-status">Préparation...</span>
-        <div style="width:160px;height:8px;background:#1e293b;border-radius:4px;overflow:hidden;border:1px solid #334155;">
-          <div id="ch-bulk-dl-fill" style="width:0%;height:100%;background:linear-gradient(90deg,#0284c7,#38bdf8);transition:width 0.15s;"></div>
-        </div>
-        <button id="ch-bulk-dl-stop" type="button" style="background:#ef4444;color:#fff;border:none;border-radius:4px;padding:3px 9px;font-weight:700;cursor:pointer;">⏹ Arrêter</button>`;
+      bar.innerHTML = `<span id="ch-bulk-dl-status">Préparation...</span><div style="width:160px;height:8px;background:#1e293b;border-radius:4px;overflow:hidden;"><div id="ch-bulk-dl-fill" style="width:0%;height:100%;background:#38bdf8;"></div></div><button id="ch-bulk-dl-stop" type="button" style="background:#ef4444;color:#fff;border:none;border-radius:4px;padding:3px 9px;font-weight:700;cursor:pointer;">⏹ Arrêter</button>`;
       document.body.appendChild(bar);
-      document.getElementById("ch-bulk-dl-stop").onclick = () => {
-        bulkAbort = true;
-        document.getElementById("ch-bulk-dl-status").textContent = "Arrêt en cours...";
-      };
+      document.getElementById("ch-bulk-dl-stop").onclick = () => { bulkAbort = true; document.getElementById("ch-bulk-dl-status").textContent = "Arrêt en cours..."; };
     }
     return bar;
   }
 
+  function askTargetFolderModal(defaultDir){
+    return new Promise((resolve) => {
+      let selectedDir = defaultDir || null;
+      const isLight = (typeof estThemeClair === "function") ? estThemeClair() : document.body.classList.contains("light-mode");
+      const overlay = document.createElement("div");
+      overlay.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,0.68);z-index:100000;display:flex;align-items:center;justify-content:center;font-family:Segoe UI,Consolas,sans-serif;";
+      const bg = isLight ? "#ffffff" : "#0f172a", fg = isLight ? "#0f172a" : "#f8fafc", sub = isLight ? "#475569" : "#94a3b8", boxBg = isLight ? "#f1f5f9" : "#1e293b", border = isLight ? "#cbd5e1" : "#334155";
+      overlay.innerHTML = `<div style="background:${bg};color:${fg};border:1px solid ${border};border-radius:10px;padding:18px 20px;width:430px;max-width:92vw;box-shadow:0 16px 40px rgba(0,0,0,0.5);"><div style="font-size:15px;font-weight:700;margin-bottom:6px;">📥 Télécharger Tout l'Historique BVMT</div><div style="font-size:12px;color:${sub};margin-bottom:12px;">Répertoires : <strong>bourse_historique_reel</strong> et <strong>Synthese_cloture</strong>.</div><div style="background:${boxBg};border:1px solid ${border};border-radius:7px;padding:10px 12px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;"><div style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span style="color:${sub};">Destination :</span> <strong id="ch-bulk-folder-name" style="color:#38bdf8;">${selectedDir ? "📂 " + selectedDir.name : "💾 Cache local navigateur"}</strong></div><button id="ch-bulk-pick-other" type="button" style="background:#0284c7;color:#fff;border:none;border-radius:5px;padding:5px 10px;font-size:11px;font-weight:600;cursor:pointer;">📂 Choisir un autre...</button></div><div style="display:flex;justify-content:flex-end;gap:8px;"><button id="ch-bulk-cancel" type="button" style="background:transparent;color:${sub};border:1px solid ${border};border-radius:6px;padding:6px 12px;font-size:12px;cursor:pointer;">Annuler</button><button id="ch-bulk-confirm" type="button" style="background:#10b981;color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;">▶ Démarrer</button></div></div>`;
+      document.body.appendChild(overlay);
+      const pickBtn = overlay.querySelector("#ch-bulk-pick-other"), nameEl = overlay.querySelector("#ch-bulk-folder-name");
+      if(!window.showDirectoryPicker) pickBtn.style.display = "none";
+      else pickBtn.onclick = async () => { try { const h = await window.showDirectoryPicker({ mode: "readwrite" }); if(h){ selectedDir = h; nameEl.textContent = "📂 " + h.name; } } catch(_){} };
+      overlay.querySelector("#ch-bulk-cancel").onclick = () => { overlay.remove(); resolve({ cancelled: true }); };
+      overlay.querySelector("#ch-bulk-confirm").onclick = () => { overlay.remove(); resolve({ cancelled: false, dir: selectedDir }); };
+    });
+  }
   window.telechargerToutHistoriqueBVMT = async function(){
     if(bulkRunning) return;
     const eng = window.__CH_DISK_ENGINE;
     if(!eng || typeof eng.lire !== "function") return;
-
-    bulkRunning = true;
-    bulkAbort = false;
-
-    const banner = ensureBulkProgressBanner();
-    const statusEl = document.getElementById("ch-bulk-dl-status");
-    const fillEl = document.getElementById("ch-bulk-dl-fill");
-    banner.style.display = "flex";
-    statusEl.textContent = "🔍 Inventaire de bourse_historique_reel et Synthese_cloture...";
-    fillEl.style.width = "5%";
-
-    // 1. Recuperer la liste complete des fichiers disponibles sur le serveur
-    try {
-      const rIdx = await fetch("/bvmt_api/index?t=" + Date.now());
-      if(rIdx.ok){
-        const idxData = await rIdx.json();
-        if(typeof eng.enregistrerIndexMeta === "function") eng.enregistrerIndexMeta(idxData);
-      }
-    } catch(_){}
-
-    // Filtrer uniquement bourse_historique_reel et Synthese_cloture (sans doublon Historique/)
+    const currentDir = typeof eng.getUserDir === "function" ? eng.getUserDir() : null;
+    const choice = await askTargetFolderModal(currentDir);
+    if(choice.cancelled) return;
+    if(choice.dir && choice.dir !== currentDir && typeof eng.setUserDir === "function"){
+      await eng.setUserDir(choice.dir);
+      const badgeBtn = Array.from(document.querySelectorAll("#chCacheBarWrap button")).at(0);
+      if(badgeBtn){ badgeBtn.textContent = "📂 " + choice.dir.name; badgeBtn.style.color = "#4ade80"; badgeBtn.style.borderColor = "#4ade80"; }
+    }
+    const destLabel = choice.dir ? `[${choice.dir.name}]` : "[Cache local]";
+    bulkRunning = true; bulkAbort = false;
+    const banner = ensureBulkProgressBanner(), statusEl = document.getElementById("ch-bulk-dl-status"), fillEl = document.getElementById("ch-bulk-dl-fill");
+    banner.style.display = "flex"; statusEl.textContent = `🔍 Inventaire vers ${destLabel}...`; fillEl.style.width = "5%";
+    try { const rIdx = await fetch("/bvmt_api/index?t=" + Date.now()); if(rIdx.ok){ const idxData = await rIdx.json(); if(typeof eng.enregistrerIndexMeta === "function") eng.enregistrerIndexMeta(idxData); } } catch(_){}
     const filesSet = new Set();
-    for(const k of eng.META.keys()){
-      const clean = k.replace(/^Historique\//, "");
-      if(clean.startsWith("bourse_historique_reel/") || clean.startsWith("Synthese_cloture/")){
-        filesSet.add(clean);
-      }
-    }
-
-
-
+    for(const k of eng.META.keys()){ const clean = k.replace(/^Historique\//, ""); if(clean.startsWith("bourse_historique_reel/") || clean.startsWith("Synthese_cloture/")) filesSet.add(clean); }
     const allFiles = Array.from(filesSet).sort();
-    if(!allFiles.length){
-      statusEl.textContent = "⚠️ Aucun fichier trouvé dans bourse_historique_reel / Synthese_cloture.";
-      bulkRunning = false;
-      setTimeout(() => { banner.style.display = "none"; }, 3500);
-      return;
-    }
-
-    // 2. Telechargement silencieux en arriere-plan (3 fichiers en parallele, sans toucher a l'ecran)
-    let done = 0;
-    const total = allFiles.length;
-    const concurrency = 3;
-    let cursor = 0;
-
+    if(!allFiles.length){ statusEl.textContent = "⚠️ Aucun fichier trouvé."; bulkRunning = false; setTimeout(() => { banner.style.display = "none"; }, 3500); return; }
+    let done = 0, total = allFiles.length, cursor = 0;
     async function worker(){
       while(cursor < total && !bulkAbort){
-        const idx = cursor++;
-        const relPath = allFiles.at(idx);
+        const relPath = allFiles.at(cursor++);
         try {
-          await eng.lire(relPath);
+          const txt = await eng.lire(relPath);
+          if(choice.dir && txt && txt.length > 10){
+            const parts = relPath.split("/");
+            if(parts.length === 2){
+              const subDir = await choice.dir.getDirectoryHandle(parts.at(0), { create: true });
+              const fh = await subDir.getFileHandle(parts.at(1), { create: true });
+              const w = await fh.createWritable(); await w.write(txt); await w.close();
+            }
+          }
         } catch(_){}
-        done++;
-        const pct = Math.round((done / total) * 100);
-        statusEl.textContent = `📥 Sync disque : ${done}/${total} fichiers (${pct}%)`;
-        fillEl.style.width = `${pct}%`;
+        done++; const pct = Math.round((done / total) * 100);
+        statusEl.textContent = `📥 Sync ${destLabel} : ${done}/${total} (${pct}%)`; fillEl.style.width = `${pct}%`;
       }
     }
-
-    await Promise.all(Array.from({ length: concurrency }, () => worker()));
-
-    statusEl.textContent = bulkAbort
-      ? `⏹ Arrêté (${done}/${total} fichiers enregistrés sur Disque local).`
-      : `✅ Terminé : ${total} fichiers (bourse_historique_reel + Synthese_cloture) enregistrés !`;
-
-    bulkRunning = false;
-    setTimeout(() => { banner.style.display = "none"; }, 4000);
+    await Promise.all([worker(), worker(), worker()]);
+    statusEl.textContent = bulkAbort ? `⏹ Arrêté (${done}/${total} dans ${destLabel}).` : `✅ Terminé : ${total} fichiers dans ${destLabel} !`;
+    bulkRunning = false; setTimeout(() => { banner.style.display = "none"; }, 4000);
   };
 
-  function injectBulkButtonInAutres(){
-    const menus = Array.from(document.querySelectorAll("div")).filter(d => {
-      const t = (d.textContent || "");
-      return (t.includes("Détecteur") || t.includes("Diagnostic") || t.includes("Thème") || t.includes("Dossier")) && d.offsetHeight > 40 && d.offsetWidth > 120 && d.offsetWidth < 360;
+  setInterval(() => {
+    document.querySelectorAll("div").forEach(menu => {
+      const t = (menu.textContent || "");
+      if((t.includes("Détecteur") || t.includes("Diagnostic") || t.includes("Thème")) && menu.offsetHeight > 40 && menu.offsetWidth > 120 && menu.offsetWidth < 360 && !menu.querySelector("#ch-btn-bulk-download-all")){
+        const btn = document.createElement("button");
+        btn.id = "ch-btn-bulk-download-all"; btn.type = "button"; btn.textContent = "📥 Télécharger Tout l'Historique BVMT";
+        btn.style.cssText = "display:block;width:100%;text-align:left;padding:7px 10px;margin-top:4px;background:rgba(2,132,199,0.18);border:1px solid rgba(56,189,248,0.45);border-radius:6px;color:#38bdf8;font-weight:700;font-size:12px;cursor:pointer;";
+        btn.onclick = () => { menu.style.display = "none"; window.telechargerToutHistoriqueBVMT(); };
+        menu.appendChild(btn);
+      }
     });
-    menus.forEach(menu => {
-      if(menu.querySelector("#ch-btn-bulk-download-all")) return;
-      const btn = document.createElement("button");
-      btn.id = "ch-btn-bulk-download-all";
-      btn.type = "button";
-      btn.textContent = "📥 Télécharger Tout l'Historique BVMT";
-      btn.style.cssText = "display:block;width:100%;text-align:left;padding:7px 10px;margin-top:4px;background:rgba(2,132,199,0.18);border:1px solid rgba(56,189,248,0.45);border-radius:6px;color:#38bdf8;font-weight:700;font-size:12px;cursor:pointer;";
-      btn.onclick = () => {
-        menu.style.display = "none";
-        window.telechargerToutHistoriqueBVMT();
-      };
-      menu.appendChild(btn);
-    });
-  }
-
-  setInterval(injectBulkButtonInAutres, 400);
+  }, 400);
 })();
 </script>
 </body>
