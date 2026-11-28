@@ -278,7 +278,7 @@ window.CH_DisqueLocal = (function() {
     }
   }
 
-  window.addEventListener("DOMContentLoaded", async () => {
+  window.__CH_DISK_ENGINE = { lire, META, enregistrerIndexMeta }; window.addEventListener("DOMContentLoaded", async () => {
     await getOpfs();
     const savedHandle = await idbHandle("get");
     if (savedHandle) {
@@ -12766,6 +12766,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
   setInterval(bindDblClickAndApplyReset, 300);
 })();
 </script>
+
 <script id="ch-bulk-history-downloader">
 (function(){
   let bulkRunning = false;
@@ -12779,7 +12780,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
       bar.style.cssText = "position:fixed;top:44px;left:50%;transform:translateX(-50%);z-index:99999;background:#0f172a;border:1px solid #38bdf8;color:#f8fafc;padding:8px 14px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.45);display:none;align-items:center;gap:12px;font-family:Consolas,monospace;font-size:12px;";
       bar.innerHTML = `<span id="ch-bulk-dl-status">Préparation...</span>
         <div style="width:160px;height:8px;background:#1e293b;border-radius:4px;overflow:hidden;border:1px solid #334155;">
-          <div id="ch-bulk-dl-fill" style="width:0%;height:100%;background:linear-gradient(90deg,#0284c7,#38bdf8);transition:width 0.2s;"></div>
+          <div id="ch-bulk-dl-fill" style="width:0%;height:100%;background:linear-gradient(90deg,#0284c7,#38bdf8);transition:width 0.15s;"></div>
         </div>
         <button id="ch-bulk-dl-stop" type="button" style="background:#ef4444;color:#fff;border:none;border-radius:4px;padding:3px 9px;font-weight:700;cursor:pointer;">⏹ Arrêter</button>`;
       document.body.appendChild(bar);
@@ -12793,15 +12794,9 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
 
   window.telechargerToutHistoriqueBVMT = async function(){
     if(bulkRunning) return;
-    const selT = document.getElementById("selTicker");
-    const selH = document.getElementById("selHorizon");
-    if(!selT || typeof chargerMultiSeances !== "function") return;
+    const eng = window.__CH_DISK_ENGINE;
+    if(!eng || typeof eng.lire !== "function") return;
 
-    const tickers = Array.from(selT.options).map(o => o.value).filter(Boolean);
-    if(!tickers.length) return;
-
-    const initialTicker = selT.value;
-    const initialHorizon = selH ? selH.value : "MULTI";
     bulkRunning = true;
     bulkAbort = false;
 
@@ -12809,37 +12804,76 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
     const statusEl = document.getElementById("ch-bulk-dl-status");
     const fillEl = document.getElementById("ch-bulk-dl-fill");
     banner.style.display = "flex";
+    statusEl.textContent = "🔍 Inventaire de bourse_historique_reel et Synthese_cloture...";
+    fillEl.style.width = "5%";
 
-    if(selH && selH.value !== "MULTI"){
-      selH.value = "MULTI";
-      document.getElementById("txtDateSeance").style.display = "none";
-      document.getElementById("btnChargerDate").style.display = "none";
+    // 1. Recuperer la liste complete des fichiers disponibles sur le serveur
+    try {
+      const rIdx = await fetch("/bvmt_api/index?t=" + Date.now());
+      if(rIdx.ok){
+        const idxData = await rIdx.json();
+        if(typeof eng.enregistrerIndexMeta === "function") eng.enregistrerIndexMeta(idxData);
+      }
+    } catch(_){}
+
+    // Filtrer uniquement bourse_historique_reel et Synthese_cloture (sans doublon Historique/)
+    const filesSet = new Set();
+    for(const k of eng.META.keys()){
+      const clean = k.replace(/^Historique\//, "");
+      if(clean.startsWith("bourse_historique_reel/") || clean.startsWith("Synthese_cloture/")){
+        filesSet.add(clean);
+      }
     }
 
-    for(let i = 0; i < tickers.length; i++){
-      if(bulkAbort) break;
-      const tk = tickers.at(i);
-      const pct = Math.round(((i + 1) / tickers.length) * 100);
-      statusEl.textContent = `📥 Historique BVMT : ${i + 1}/${tickers.length} — ${tk} (${pct}%)`;
-      fillEl.style.width = `${pct}%`;
-
-      selT.value = tk;
+    // Completer avec les listes directes des deux repertoires si disponibles
+    for(const dirName of ["bourse_historique_reel", "Synthese_cloture"]){
       try {
-        await chargerMultiSeances();
-      } catch(e){}
-      await new Promise(r => setTimeout(r, 180));
+        const rList = await fetch("/bvmt_api/list/" + dirName + "?t=" + Date.now());
+        if(rList.ok){
+          const arr = await rList.json();
+          if(Array.isArray(arr)){
+            arr.forEach(it => {
+              const nm = typeof it === "string" ? it : (it && it.Name ? it.Name : "");
+              if(nm && !nm.startsWith("temp_")) filesSet.add(dirName + "/" + nm);
+            });
+          }
+        }
+      } catch(_){}
     }
+
+    const allFiles = Array.from(filesSet).sort();
+    if(!allFiles.length){
+      statusEl.textContent = "⚠️ Aucun fichier trouvé dans bourse_historique_reel / Synthese_cloture.";
+      bulkRunning = false;
+      setTimeout(() => { banner.style.display = "none"; }, 3500);
+      return;
+    }
+
+    // 2. Telechargement silencieux en arriere-plan (3 fichiers en parallele, sans toucher a l'ecran)
+    let done = 0;
+    const total = allFiles.length;
+    const concurrency = 3;
+    let cursor = 0;
+
+    async function worker(){
+      while(cursor < total && !bulkAbort){
+        const idx = cursor++;
+        const relPath = allFiles.at(idx);
+        try {
+          await eng.lire(relPath);
+        } catch(_){}
+        done++;
+        const pct = Math.round((done / total) * 100);
+        statusEl.textContent = `📥 Sync disque : ${done}/${total} fichiers (${pct}%)`;
+        fillEl.style.width = `${pct}%`;
+      }
+    }
+
+    await Promise.all(Array.from({ length: concurrency }, () => worker()));
 
     statusEl.textContent = bulkAbort
-      ? "⏹ Téléchargement interrompu (données déjà reçues enregistrées)."
-      : `✅ Historique total téléchargé (${tickers.length} valeurs BVMT en cache local) !`;
-
-    if(initialTicker){
-      selT.value = initialTicker;
-      if(selH) selH.value = initialHorizon;
-      if(initialHorizon === "MULTI") await chargerMultiSeances();
-      else if(typeof chargerDonnees === "function") await chargerDonnees("", initialTicker, false);
-    }
+      ? `⏹ Arrêté (${done}/${total} fichiers enregistrés sur Disque local).`
+      : `✅ Terminé : ${total} fichiers (bourse_historique_reel + Synthese_cloture) enregistrés !`;
 
     bulkRunning = false;
     setTimeout(() => { banner.style.display = "none"; }, 4000);
