@@ -13018,8 +13018,26 @@ window.addEventListener("load", () => {
   function loadHistory(){
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch(_){ return []; }
   }
+  let __chPerfAutoSaveT = null;
   function saveHistory(arr){
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr.slice(-150))); } catch(_){}
+    const trimmed = arr.slice(-150);
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed)); } catch(_){}
+    clearTimeout(__chPerfAutoSaveT);
+    __chPerfAutoSaveT = setTimeout(async () => {
+      try {
+        const header = "Heure | Action | Contexte (Valeur/Période/Indicateurs/Dessins/Camembert) | FPS | Render(ms) | Max(ms) | CamPos(ms) | Appels/s | DOM | RAM(Mo)";
+        const lines = trimmed.map(r => `${r.ts} | ${r.action} | ${r.ctx} | ${r.fps} | ${r.lastRenderMs} | ${r.maxRenderMs} | ${r.pieCalcMs ?? 0} | ${r.setOptPerSec} | ${r.domNodes} | ${r.memMb ?? "N/A"}`);
+        const report = [header, ...lines].join("\r\n");
+        const eng = window.__CH_DISK_ENGINE;
+        const dir = (eng && typeof eng.getUserDir === "function") ? eng.getUserDir() : null;
+        if(dir){
+          const fh = await dir.getFileHandle("Resultat perf.txt", { create: true });
+          const w = await fh.createWritable();
+          await w.write(report);
+          await w.close();
+        }
+      } catch(_){}
+    }, 1800);
   }
 
   function logEventAuto(actionName, extraMs){
@@ -13302,7 +13320,7 @@ window.addEventListener("load", () => {
   function computeFullSig(opt){
     if(!opt || typeof opt !== "object") return "";
     const keys = Object.keys(opt).filter(k => k !== "tooltip").join(",");
-    const sLen = Array.isArray(opt.series) ? opt.series.map(s => (s && s.id ? s.id : "") + ":" + (s && Array.isArray(s.data) ? s.data.length : 0)).join(",") : "";
+    const sLen = Array.isArray(opt.series) ? opt.series.map(s => { const d = (s && Array.isArray(s.data)) ? s.data : null; const f = d && d.length ? JSON.stringify(d.at(0)) : ""; const l = d && d.length ? JSON.stringify(d.at(-1)) : ""; return `${s?.id||""}:${d?d.length:0}:${f}:${l}`; }).join(",") : "";
     const gLen = (opt.graphic && Array.isArray(opt.graphic) && opt.graphic.at(0) && Array.isArray(opt.graphic.at(0).elements)) ? opt.graphic.at(0).elements.length : -1;
     const dzStr = Array.isArray(opt.dataZoom) ? opt.dataZoom.map(d => d ? `${d.id||""}:${Math.round((d.start||0)*10)}-${Math.round((d.end||100)*10)}` : "").join("|") : "";
     return `${keys}|S:${sLen}|G:${gLen}|Z:${dzStr}`;
@@ -13368,7 +13386,7 @@ window.addEventListener("load", () => {
 
       // 2. Bloquer les 12 appels/s redondants au repos (y compris avec notMerge = true)
       const sig = computeFullSig(opt);
-      if(!isMouseDownOnChart && !Array.isArray(opt.series) && sig && sig === lastIdleSig && (now - lastSeriesRenderTime) < 2000){
+      if(!isMouseDownOnChart && sig && sig === lastIdleSig && (now - lastSeriesRenderTime) < 2000){
         return;
       }
 
