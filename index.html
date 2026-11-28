@@ -12467,7 +12467,7 @@ window.addEventListener("load", () => {
     }
   }
 
-  setInterval(enhanceClosedCardAndDarkModal, 250);
+  setInterval(enhanceClosedCardAndDarkModal, 1500);
 })();
 </script>
 <script id="ch-superposed-transparent-sliders">
@@ -12531,7 +12531,7 @@ window.addEventListener("load", () => {
     });
   }
 
-  setInterval(syncSuperposedSliders, 300);
+  setInterval(syncSuperposedSliders, 1200);
 })();
 </script>
 <script id="ch-strict-xaxis-sync-lock">
@@ -12568,7 +12568,7 @@ window.addEventListener("load", () => {
       }
     });
   }
-  setInterval(bindStrictXSync, 300);
+  setInterval(bindStrictXSync, 1200);
 })();
 </script>
 
@@ -12723,7 +12723,7 @@ window.addEventListener("load", () => {
     window.addEventListener("mouseup", () => { panActive = false; }, { capture: true });
   }
 
-  setInterval(bindUnifiedXYInteractions, 300);
+  setInterval(bindUnifiedXYInteractions, 1200);
 })();
 </script>
 <script id="ch-dblclick-and-apply-reset">
@@ -12763,7 +12763,7 @@ window.addEventListener("load", () => {
     });
   }
 
-  setInterval(bindDblClickAndApplyReset, 300);
+  setInterval(bindDblClickAndApplyReset, 1200);
 })();
 </script>
 
@@ -13017,6 +13017,117 @@ window.addEventListener("load", () => {
     attachBooster();
     setTimeout(attachBooster, 1000);
   });
+})();
+</script>
+<script id="ch-performance-profiler-hud">
+(function(){
+  let fps = 60, frames = 0, lastFpsTime = performance.now();
+  let lastRenderMs = 0, maxRenderMs = 0, setOptCount = 0, setOptPerSec = 0;
+  let baseline = null;
+
+  function rafLoop(now){
+    frames++;
+    if(now - lastFpsTime >= 1000){
+      fps = Math.round((frames * 1000) / (now - lastFpsTime));
+      setOptPerSec = setOptCount;
+      frames = 0;
+      setOptCount = 0;
+      lastFpsTime = now;
+      updateProfilerDisplay();
+    }
+    requestAnimationFrame(rafLoop);
+  }
+  requestAnimationFrame(rafLoop);
+
+  function hookChartTiming(){
+    const dom = document.getElementById("chart-container");
+    const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts && dom ? echarts.getInstanceByDom(dom) : null);
+    if(!ch || ch.__chTimingHooked) return;
+    ch.__chTimingHooked = true;
+    const prevSetOption = ch.setOption.bind(ch);
+    ch.setOption = function(opt, notMerge, lazyUpdate){
+      const t0 = performance.now();
+      const res = prevSetOption(opt, notMerge, lazyUpdate);
+      const dt = performance.now() - t0;
+      lastRenderMs = +dt.toFixed(1);
+      if(lastRenderMs > maxRenderMs) maxRenderMs = lastRenderMs;
+      setOptCount++;
+      return res;
+    };
+  }
+
+  function getStats(){
+    const memMb = (performance.memory && performance.memory.usedJSHeapSize)
+      ? Math.round(performance.memory.usedJSHeapSize / 1048576)
+      : null;
+    const domNodes = document.getElementsByTagName("*").length;
+    return { fps, lastRenderMs, maxRenderMs, setOptPerSec, memMb, domNodes };
+  }
+
+  function updateProfilerDisplay(){
+    const box = document.getElementById("ch-perf-profiler-box");
+    if(!box || box.style.display === "none") return;
+    const s = getStats();
+    const fpsColor = s.fps >= 50 ? "#4ade80" : (s.fps >= 30 ? "#facc15" : "#f87171");
+    const msColor = s.lastRenderMs <= 16 ? "#4ade80" : (s.lastRenderMs <= 45 ? "#facc15" : "#f87171");
+    let cmpHtml = "";
+    if(baseline){
+      const dFps = s.fps - baseline.fps;
+      const dMs = +(s.lastRenderMs - baseline.lastRenderMs).toFixed(1);
+      cmpHtml = `<div style="margin-top:4px;padding-top:4px;border-top:1px solid #334155;color:#cbd5e1;">
+        Ref: <b>${baseline.fps} FPS</b> / <b>${baseline.lastRenderMs}ms</b> | Δ: <b style="color:${dFps>=0?'#4ade80':'#f87171'}">${dFps>=0?'+':''}${dFps} FPS</b>, <b style="color:${dMs<=0?'#4ade80':'#f87171'}">${dMs>=0?'+':''}${dMs}ms</b>
+      </div>`;
+    }
+    document.getElementById("ch-perf-metrics").innerHTML = `
+      <div>FPS: <b style="color:${fpsColor}">${s.fps}</b> | Render: <b style="color:${msColor}">${s.lastRenderMs} ms</b> (max ${s.maxRenderMs}ms)</div>
+      <div>Appels/s: <b>${s.setOptPerSec}</b> | DOM: <b>${s.domNodes}</b>${s.memMb !== null ? ` | RAM: <b>${s.memMb} Mo</b>` : ""}</div>
+      ${cmpHtml}
+    `;
+  }
+
+  window.togglePerfProfiler = function(forceShow){
+    let box = document.getElementById("ch-perf-profiler-box");
+    if(!box){
+      box = document.createElement("div");
+      box.id = "ch-perf-profiler-box";
+      box.style.cssText = "position:fixed;top:46px;right:115px;z-index:99998;background:rgba(15,23,42,0.94);border:1px solid #38bdf8;color:#f8fafc;padding:8px 11px;border-radius:8px;font-family:Consolas,monospace;font-size:11px;box-shadow:0 8px 24px rgba(0,0,0,0.45);min-width:255px;";
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-weight:700;color:#38bdf8;">
+          <span>📊 Outil de Mesure Perf</span>
+          <div style="display:flex;gap:4px;">
+            <button id="ch-perf-snap" type="button" style="background:#0284c7;color:#fff;border:none;border-radius:4px;padding:2px 6px;font-size:10px;cursor:pointer;" title="Enregistrer l'état actuel comme référence Avant">📸 Réf</button>
+            <button id="ch-perf-reset" type="button" style="background:#334155;color:#e2e8f0;border:none;border-radius:4px;padding:2px 6px;font-size:10px;cursor:pointer;" title="Réinitialiser max ms">↺</button>
+            <button id="ch-perf-close" type="button" style="background:#ef4444;color:#fff;border:none;border-radius:4px;padding:2px 6px;font-size:10px;cursor:pointer;">✕</button>
+          </div>
+        </div>
+        <div id="ch-perf-metrics">Mesure en cours...</div>
+      `;
+      document.body.appendChild(box);
+      document.getElementById("ch-perf-snap").onclick = () => { baseline = getStats(); updateProfilerDisplay(); };
+      document.getElementById("ch-perf-reset").onclick = () => { maxRenderMs = 0; baseline = null; updateProfilerDisplay(); };
+      document.getElementById("ch-perf-close").onclick = () => { box.style.display = "none"; };
+    } else {
+      box.style.display = (forceShow === true || box.style.display === "none") ? "block" : "none";
+    }
+    hookChartTiming();
+    updateProfilerDisplay();
+  };
+
+  setInterval(() => {
+    hookChartTiming();
+    document.querySelectorAll("div").forEach(menu => {
+      const t = (menu.textContent || "");
+      if((t.includes("Détecteur") || t.includes("Diagnostic") || t.includes("Thème")) && menu.offsetHeight > 40 && menu.offsetWidth > 120 && menu.offsetWidth < 360 && !menu.querySelector("#ch-btn-perf-profiler")){
+        const btn = document.createElement("button");
+        btn.id = "ch-btn-perf-profiler";
+        btn.type = "button";
+        btn.textContent = "📊 Mesure Performance (FPS / ms)";
+        btn.style.cssText = "display:block;width:100%;text-align:left;padding:7px 10px;margin-top:4px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.45);border-radius:6px;color:#38bdf8;font-weight:700;font-size:12px;cursor:pointer;";
+        btn.onclick = () => { menu.style.display = "none"; window.togglePerfProfiler(true); };
+        menu.appendChild(btn);
+      }
+    });
+  }, 1000);
 })();
 </script>
 </body>
