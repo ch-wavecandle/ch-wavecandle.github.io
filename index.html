@@ -12554,9 +12554,7 @@ window.addEventListener("load", () => {
           start: (sy && typeof sy.start === "number") ? sy.start : 0,
           end: (sy && typeof sy.end === "number") ? sy.end : 100,
           right: 8,
-          top: 32,
-          height: vH,
-          width: 36
+          width: 14
         })
       ]
     });
@@ -13636,7 +13634,7 @@ window.addEventListener("load", () => {
 
 <script id="ch-header-version-and-menu">
 (function(){
-  const BUILD_VER = "v29.11-0033";
+  const BUILD_VER = "v29.11-0037";
   function organizeTopBar(){
     const allBtns = Array.from(document.querySelectorAll("button"));
     const perfBtn = allBtns.find(b => b.textContent && b.textContent.trim().includes("Perf") && !b.closest(".ch-pop-panel"));
