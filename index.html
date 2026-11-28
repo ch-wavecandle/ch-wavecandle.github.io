@@ -12501,7 +12501,7 @@ window.addEventListener("load", () => {
 </script>
 <script id="ch-superposed-transparent-sliders">
 (function(){
-  function syncSuperposedSliders(){
+  function syncSuperposedSliders(){ return;
     const dom = document.getElementById("chart-container");
     const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts && dom ? echarts.getInstanceByDom(dom) : null);
     if(!ch) return;
@@ -12779,7 +12779,7 @@ window.addEventListener("load", () => {
       try { ch.setOption({ dataZoom: resetDz }, false, true); } catch(_){}
     }, 120);
   };
-  function bindDblClickAndApplyReset(){
+  function bindDblClickAndApplyReset(){ return;
     const container = document.getElementById("chart-container");
     if(container && !container.dataset.chDblResetBound){
       container.dataset.chDblResetBound = "1";
@@ -13551,7 +13551,7 @@ window.addEventListener("load", () => {
       ch.setOption({ yAxis: [{ scale: false, min: yMin, max: yMax }] }, false, true);
     }
   }
-  function syncIndependentIndicatorYSlider(ch){
+  function syncIndependentIndicatorYSlider(ch){ return;
     if(!ch) return;
     const opt = ch.getOption() || {};
     const grids = Array.isArray(opt.grid) ? opt.grid : (opt.grid ? [opt.grid] : []);
@@ -13608,7 +13608,7 @@ window.addEventListener("load", () => {
       ch.setOption({ dataZoom: nextDz }, false, true);
     }
   }
-  function initPureYAxisWheelIsolator(){
+  function initPureYAxisWheelIsolator(){ return;
     const dom = document.getElementById("chart-container");
     if(!dom || dom.dataset.chStrictXYWheel) return;
     dom.dataset.chStrictXYWheel = "1";
@@ -13731,6 +13731,257 @@ window.addEventListener("load", () => {
     organizeTopBar();
     setTimeout(organizeTopBar, 700);
     setTimeout(organizeTopBar, 1800);
+  });
+})();
+</script>
+<script id="ch-clean-unified-zoom">
+(function(){
+  const CLEAN_VER = "v29.11-0054";
+  let yRange = { start: 0, end: 100 };
+  let xRange = { start: 0, end: 100 };
+  let internalSync = false;
+
+  function getChart(){
+    const dom = document.getElementById("chart-container");
+    return (typeof chart !== "undefined" && chart) ? chart : (window.echarts && dom ? echarts.getInstanceByDom(dom) : null);
+  }
+
+  function getMainGridRect(ch){
+    try {
+      const m = ch && typeof ch.getModel === "function" ? ch.getModel() : (ch && ch._model);
+      const g = m && m.getComponent("grid", 0);
+      const r = g && g.coordinateSystem && g.coordinateSystem.getRect();
+      if(r && r.height > 40) return { top: Math.round(r.y), height: Math.round(r.height) };
+    } catch(_){}
+    const h = (ch && ch.getHeight()) || 520;
+    const opt = (ch && ch.getOption()) || {};
+    const grids = Array.isArray(opt.grid) ? opt.grid : (opt.grid ? [opt.grid] : []);
+    return { top: 38, height: grids.length > 1 ? Math.round(h * 0.44) : Math.max(180, h - 84) };
+  }
+
+  function getSyncXIndices(opt){
+    const xAxes = Array.isArray(opt.xAxis) ? opt.xAxis : (opt.xAxis ? [opt.xAxis] : []);
+    const mainLen = Array.isArray(xAxes.at(0)?.data) ? xAxes.at(0).data.length : 0;
+    const idx =;
+    for(let i = 1; i < xAxes.length; i++){
+      const ax = xAxes[i];
+      const len = Array.isArray(ax?.data) ? ax.data.length : 0;
+      if(ax && ax.gridIndex !== 0 && len === mainLen && mainLen > 0) idx.push(i);
+    }
+    return idx;
+  }
+
+  function applyYScale(ch, s, e){
+    if(!ch) return;
+    if(s <= 0.2 && e >= 99.8){
+      ch.setOption({ yAxis: [{ scale: true, min: null, max: null }] }, false, true);
+      return;
+    }
+    const opt = ch.getOption() || {};
+    const sList = Array.isArray(opt.series) ? opt.series : [];
+    let dMin = Infinity, dMax = -Infinity;
+    sList.forEach(ser => {
+      if(!ser || (ser.yAxisIndex && ser.yAxisIndex !== 0) || ser.type === "pie" || ser.type === "bar") return;
+      const sid = String(ser.id || ser.name || "").toLowerCase();
+      if(sid.includes("vol")) return;
+      if(Array.isArray(ser.data)){
+        ser.data.forEach(item => {
+          if(item && item.bougie){
+            [item.bougie.low, item.bougie.high, item.bougie.open, item.bougie.close].forEach(v => {
+              const n = Number(v);
+              if(Number.isFinite(n) && n > 0){ if(n < dMin) dMin = n; if(n > dMax) dMax = n; }
+            });
+            return;
+          }
+          const vals = Array.isArray(item) ? item : (item && Array.isArray(item.value) ? item.value : [item]);
+          const maxI = vals.length >= 5 ? 4 : vals.length - 1;
+          for(let i = (vals.length > 2 ? 1 : 0); i <= maxI; i++){
+            const n = Number(vals[i]);
+            if(Number.isFinite(n) && n > 0){ if(n < dMin) dMin = n; if(n > dMax) dMax = n; }
+          }
+        });
+      }
+    });
+    if(!(dMax > dMin)) return;
+    const pad = (dMax - dMin) * 0.04;
+    const baseMin = dMin - pad, baseMax = dMax + pad, span = baseMax - baseMin;
+    ch.setOption({
+      yAxis: [{
+        scale: false,
+        min: Number((baseMin + span * s / 100).toFixed(4)),
+        max: Number((baseMin + span * e / 100).toFixed(4))
+      }]
+    }, false, true);
+  }
+  function rebuildCleanSliders(ch){
+    if(!ch || internalSync) return;
+    const opt = ch.getOption() || {};
+    const rect = getMainGridRect(ch);
+    const xIdx = getSyncXIndices(opt);
+    const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
+    const curY = dzList.find(d => d && d.id === "zoomY_slider");
+
+    const needsRebuild = !curY
+      || curY.show === false
+      || curY.orient !== "vertical"
+      || Math.abs((Number(curY.top) || 0) - rect.top) > 3
+      || Math.abs((Number(curY.height) || 0) - rect.height) > 3;
+
+    if(!needsRebuild) return;
+
+    internalSync = true;
+    const commonSlider = {
+      type: "slider",
+      show: true,
+      filterMode: "none",
+      backgroundColor: "rgba(148,163,184,0.08)",
+      borderColor: "rgba(100,116,139,0.55)",
+      fillerColor: "rgba(56,189,248,0.18)",
+      dataBackground: { lineStyle: { opacity: 0 }, areaStyle: { opacity: 0 } },
+      selectedDataBackground: { lineStyle: { opacity: 0 }, areaStyle: { opacity: 0 } },
+      handleSize: "100%",
+      handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 },
+      moveHandleSize: 0,
+      brushSelect: false,
+      showDetail: false,
+      z: 45
+    };
+
+    ch.setOption({
+      dataZoom: [
+        { id: "zoomX_inside", type: "inside", xAxisIndex: xIdx, filterMode: "none", start: xRange.start, end: xRange.end, zoomOnMouseWheel: true, moveOnMouseMove: true, moveOnMouseWheel: false },
+        Object.assign({}, commonSlider, { id: "zoomX_slider", xAxisIndex: xIdx, start: xRange.start, end: xRange.end, left: 45, right: 100, bottom: 6, height: 12 }),
+        { id: "zoomY_inside", type: "inside", yAxisIndex: 0, filterMode: "none", start: yRange.start, end: yRange.end, zoomOnMouseWheel: false, moveOnMouseMove: false, moveOnMouseWheel: false },
+        Object.assign({}, commonSlider, { id: "zoomY_slider", orient: "vertical", yAxisIndex: 0, start: yRange.start, end: yRange.end, right: 8, width: 14, top: rect.top, height: rect.height })
+      ]
+    }, { replaceMerge: ["dataZoom"] });
+
+    setTimeout(() => { internalSync = false; }, 50);
+  }
+
+  function initCleanUnifiedZoom(){
+    const dom = document.getElementById("chart-container");
+    const ch = getChart();
+    if(!dom || !ch || dom.dataset.chCleanZoomReady) return;
+    dom.dataset.chCleanZoomReady = "1";
+
+    dom.addEventListener("wheel", (e) => {
+      const c = getChart();
+      if(!c) return;
+      const box = dom.getBoundingClientRect();
+      const onYAxis = (e.clientX - box.left) >= (box.width - 82);
+      if(onYAxis){
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        const span = Math.max(2, yRange.end - yRange.start);
+        const factor = e.deltaY > 0 ? 1.15 : 0.85;
+        const nextSpan = Math.min(100, Math.max(2, span * factor));
+        const mid = (yRange.start + yRange.end) / 2;
+        yRange.start = Math.max(0, mid - nextSpan / 2);
+        yRange.end = Math.min(100, yRange.start + nextSpan);
+        internalSync = true;
+        c.setOption({ dataZoom: [{ id: "zoomY_slider", start: yRange.start, end: yRange.end }, { id: "zoomY_inside", start: yRange.start, end: yRange.end }] }, false, true);
+        applyYScale(c, yRange.start, yRange.end);
+        setTimeout(() => { internalSync = false; }, 30);
+      }
+    }, { capture: true, passive: false });
+
+    let panY = false, startClientY = 0, yS0 = 0, yE0 = 100;
+    dom.addEventListener("mousedown", (e) => {
+      if(e.button === 0 && (yRange.start > 0.2 || yRange.end < 99.8)){
+        const box = dom.getBoundingClientRect();
+        if((e.clientX - box.left) < (box.width - 40)){
+          panY = true; startClientY = e.clientY; yS0 = yRange.start; yE0 = yRange.end;
+        }
+      }
+    }, true);
+    window.addEventListener("mousemove", (e) => {
+      if(!panY) return;
+      const c = getChart();
+      if(!c) return;
+      const rect = getMainGridRect(c);
+      const span = yE0 - yS0;
+      const deltaPct = ((e.clientY - startClientY) / Math.max(120, rect.height)) * span;
+      let nS = Math.max(0, Math.min(100 - span, yS0 + deltaPct));
+      let nE = nS + span;
+      yRange.start = nS; yRange.end = nE;
+      internalSync = true;
+      c.setOption({ dataZoom: [{ id: "zoomY_slider", start: nS, end: nE }, { id: "zoomY_inside", start: nS, end: nE }] }, false, true);
+      applyYScale(c, nS, nE);
+      setTimeout(() => { internalSync = false; }, 20);
+    }, true);
+    window.addEventListener("mouseup", () => { panY = false; }, true);
+
+    ch.on("datazoom", () => {
+      if(internalSync) return;
+      const opt = ch.getOption() || {};
+      const dzs = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
+      const dzX = dzs.find(d => d && (d.id === "zoomX_slider" || d.id === "zoomX_inside"));
+      const dzY = dzs.find(d => d && d.id === "zoomY_slider");
+      if(dzX && typeof dzX.start === "number" && typeof dzX.end === "number"){
+        xRange.start = dzX.start; xRange.end = dzX.end;
+      }
+      if(dzY && typeof dzY.start === "number" && typeof dzY.end === "number"){
+        if(Math.abs(dzY.start - yRange.start) > 0.2 || Math.abs(dzY.end - yRange.end) > 0.2){
+          yRange.start = dzY.start; yRange.end = dzY.end;
+          internalSync = true;
+          applyYScale(ch, yRange.start, yRange.end);
+          setTimeout(() => { internalSync = false; }, 30);
+        }
+      }
+    });
+
+    dom.addEventListener("dblclick", (e) => {
+      if(e.target.closest("#ch-hud-tools, #ch-zoom-telemetry-hud-box, #ch-active-indicators-legend, #ch-pie-win-frame")) return;
+      e.stopImmediatePropagation();
+      const c = getChart();
+      if(!c) return;
+      xRange = { start: 0, end: 100 };
+      yRange = { start: 0, end: 100 };
+      window.__CH_SAVED_PERIOD_ZOOM = null;
+      internalSync = true;
+      const opt = c.getOption() || {};
+      const xIdx = getSyncXIndices(opt);
+      const rect = getMainGridRect(c);
+      c.setOption({
+        yAxis: [{ scale: true, min: null, max: null }],
+        dataZoom: [
+          { id: "zoomX_inside", xAxisIndex: xIdx, start: 0, end: 100 },
+          { id: "zoomX_slider", xAxisIndex: xIdx, start: 0, end: 100 },
+          { id: "zoomY_inside", yAxisIndex: 0, start: 0, end: 100 },
+          { id: "zoomY_slider", yAxisIndex: 0, show: true, orient: "vertical", right: 8, width: 14, top: rect.top, height: rect.height, start: 0, end: 100 }
+        ]
+      }, false, true);
+      setTimeout(() => { internalSync = false; }, 60);
+    }, { capture: true });
+
+    ch.on("finished", () => rebuildCleanSliders(ch));
+    window.addEventListener("resize", () => rebuildCleanSliders(ch));
+    rebuildCleanSliders(ch);
+  }
+
+  function cleanHeader(){
+    const badge = document.getElementById("ch-build-ver-badge");
+    if(badge) badge.textContent = "🏷️ " + CLEAN_VER;
+    const btnAutres = document.getElementById("btnAutresMenu");
+    const panelAutres = btnAutres && btnAutres.parentElement ? btnAutres.parentElement.querySelector(".ch-pop-panel") : null;
+    if(panelAutres){
+      const topHudBtn = Array.from(document.querySelectorAll("button, label, div")).find(el =>
+        !el.closest(".ch-pop-panel") && el.getBoundingClientRect().top < 60 && el.textContent && el.textContent.trim() === "Détecteur & Mesure Axes"
+      );
+      if(topHudBtn){
+        const containerEl = topHudBtn.closest("label") || topHudBtn.closest("button") || topHudBtn;
+        containerEl.style.cssText = "display:flex;align-items:center;gap:6px;width:100%;padding:6px 8px;margin:3px 0;background:rgba(30,41,59,0.55);color:#e2e8f0;border:1px solid rgba(100,116,139,0.35);border-radius:5px;cursor:pointer;font-size:11.5px;";
+        panelAutres.appendChild(containerEl);
+      }
+    }
+  }
+
+  window.addEventListener("load", () => {
+    initCleanUnifiedZoom();
+    cleanHeader();
+    setTimeout(() => { initCleanUnifiedZoom(); cleanHeader(); }, 900);
+    setTimeout(() => { initCleanUnifiedZoom(); cleanHeader(); }, 2000);
   });
 })();
 </script>
