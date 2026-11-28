@@ -12761,7 +12761,7 @@ window.addEventListener("load", () => {
     if(!ch) return;
     const opt = ch.getOption() || {};
     const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
-    const resetDz = dzList.map((dz, idx) => ({ dataZoomIndex: idx, id: dz?.id, start: 0, end: 100, startValue: null, endValue: null, ...(dz && dz.type === "slider" && (dz.yAxisIndex !== undefined || dz.orient === "vertical") ? { show: true } : {}) }));
+    const resetDz = dzList.map((dz, idx) => ({ dataZoomIndex: idx, id: dz?.id, start: 0, end: 100, startValue: null, endValue: null, ...(dz && dz.type === "slider" && (dz.yAxisIndex !== undefined || dz.orient === "vertical") ? { show: true, right: 8, width: 12, top: 38 } : {}) }));
     if(resetDz.length){
       ch.setOption({ dataZoom: resetDz }, false, true);
       resetDz.forEach(item => {
@@ -12771,6 +12771,9 @@ window.addEventListener("load", () => {
     if(typeof _resetZoomXY === "function"){
       try { _resetZoomXY(); } catch(_){}
     }
+    setTimeout(() => {
+      try { ch.setOption({ dataZoom: resetDz }, false, true); } catch(_){}
+    }, 120);
   };
   function bindDblClickAndApplyReset(){
     const container = document.getElementById("chart-container");
