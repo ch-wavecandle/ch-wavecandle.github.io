@@ -5197,7 +5197,7 @@ window.__chInjecterIndicateurs = function() {
     const isLightKumo = (typeof estThemeClair === "function") ? estThemeClair() : document.body.classList.contains("light-mode");
     const kumoAlpha = isLightKumo ? 0.30 : 0.22;
     extra.push({
-      id: "ind_ichi_cloud",
+      id: "ind_ichi_cloud", clip: true,
       name: "Nuage Kumo",
       type: "custom",
       xAxisIndex: 0,
@@ -5232,7 +5232,7 @@ window.__chInjecterIndicateurs = function() {
           }
         }
         flush();
-        return { type: "group", children };
+        const cs = params.coordSys || { x: 0, y: 0, width: 2000, height: 1000 }; return { type: "group", clipPath: { type: "rect", shape: { x: cs.x, y: cs.y, width: cs.width, height: cs.height } }, children };
       },
       data: cloudSegs.length ? [0] : []
     });
@@ -13221,107 +13221,7 @@ window.addEventListener("load", () => {
 
 
 
-<script id="ch-performance-accelerator">
-(function(){
-  let isMouseDownOnChart = false;
-  let lastSeriesRenderTime = 0;
-  let lastGraphicIdleTime = 0;
-  let lastIdleSig = "";
-  let pendingGraphic = null;
-  let graphicRaf = false;
 
-  window.addEventListener("mousedown", (e) => { if(e.button === 0) isMouseDownOnChart = true; }, true);
-  window.addEventListener("mouseup", () => { isMouseDownOnChart = false; }, true);
-
-  function computeFullSig(opt){
-    if(!opt || typeof opt !== "object") return "";
-    const keys = Object.keys(opt).join(",");
-    const sLen = Array.isArray(opt.series) ? opt.series.map(s => (s && s.id ? s.id : "") + ":" + (s && Array.isArray(s.data) ? s.data.length : 0)).join(",") : "";
-    const gLen = (opt.graphic && Array.isArray(opt.graphic) && opt.graphic.at(0) && Array.isArray(opt.graphic.at(0).elements)) ? opt.graphic.at(0).elements.length : -1;
-    const dzStr = Array.isArray(opt.dataZoom) ? opt.dataZoom.map(d => d ? `${d.id||""}:${Math.round((d.start||0)*10)}-${Math.round((d.end||100)*10)}` : "").join("|") : "";
-    return `${keys}|S:${sLen}|G:${gLen}|Z:${dzStr}`;
-  }
-
-  function optimizeChartOptions(opt){
-    if(!opt || typeof opt !== "object") return;
-    opt.animation = false;
-    if(Array.isArray(opt.series)){
-      const mainS = opt.series.find(s => s && Array.isArray(s.data) && s.data.length > 130);
-      opt.series.forEach(s => {
-        if(!s || typeof s !== "object") return;
-        s.animation = false;
-        if(mainS && s.label && s.label.show){
-          s.label = Object.assign({}, s.label, { show: false });
-        }
-        if(s.type === "line" && Array.isArray(s.data) && s.data.length > 450){
-          s.sampling = "lttb";
-          s.showSymbol = false;
-        }
-        if(s.type === "custom" || s.type === "candlestick" || s.type === "bar"){
-          s.progressive = 400;
-          s.progressiveThreshold = 900;
-        }
-      });
-    }
-  }
-
-  function attachBooster(){
-    const dom = document.getElementById("chart-container");
-    const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts && dom ? echarts.getInstanceByDom(dom) : null);
-    if(!ch || ch.__chPerfBoosted) return;
-    ch.__chPerfBoosted = true;
-
-    const origSetOption = ch.setOption.bind(ch);
-    ch.setOption = function(opt, notMerge, lazyUpdate){
-      try { optimizeChartOptions(opt); } catch(_){}
-
-      const now = performance.now();
-      const keys = (opt && typeof opt === "object") ? Object.keys(opt) : [];
-      const hasGraphic = keys.includes("graphic");
-      const isGraphicOnly = hasGraphic && keys.every(k => k === "graphic" || k === "tooltip");
-
-      // 1. Dessins (graphic) :
-      //    - Si souris enfoncee (trace en cours) : rendu immediat a 60 FPS via requestAnimationFrame
-      //    - Si au repos (souris relachee) : bloquer les 12 rafales/s du camembert/dessins (< 1500ms)
-      if(isGraphicOnly && !notMerge){
-        if(!isMouseDownOnChart && (now - lastGraphicIdleTime) < 1500){
-          return;
-        }
-        lastGraphicIdleTime = now;
-        pendingGraphic = Object.assign(pendingGraphic || {}, opt);
-        if(!graphicRaf){
-          graphicRaf = true;
-          requestAnimationFrame(() => {
-            graphicRaf = false;
-            const gPayload = pendingGraphic;
-            pendingGraphic = null;
-            if(gPayload) origSetOption(gPayload, false, true);
-          });
-        }
-        return;
-      }
-
-      // 2. Eviter les recalculs complets redondants au repos
-      const sig = computeFullSig(opt);
-      if(!notMerge && !isMouseDownOnChart && sig && sig === lastIdleSig && (now - lastSeriesRenderTime) < 1500){
-        return;
-      }
-      if(!notMerge && Array.isArray(opt.series) && (now - lastSeriesRenderTime) < 50){
-        return;
-      }
-
-      lastIdleSig = sig;
-      lastSeriesRenderTime = now;
-      return origSetOption(opt, notMerge, true);
-    };
-  }
-
-  window.addEventListener("load", () => {
-    attachBooster();
-    setTimeout(attachBooster, 1000);
-  });
-})();
-</script>
 <script id="ch-pie-single-detect-lock">
 (function(){
   function bindPieLockTriggers(){
@@ -13354,6 +13254,106 @@ window.addEventListener("load", () => {
   window.addEventListener("load", () => {
     bindPieLockTriggers();
     setTimeout(bindPieLockTriggers, 1000);
+  });
+})();
+</script>
+<script id="ch-performance-accelerator">
+(function(){
+  let isMouseDownOnChart = false;
+  let lastSeriesRenderTime = 0;
+  let lastGraphicIdleTime = 0;
+  let lastIdleSig = "";
+  let pendingGraphic = null;
+  let graphicRaf = false;
+
+  window.addEventListener("mousedown", (e) => { if(e.button === 0) isMouseDownOnChart = true; }, true);
+  window.addEventListener("mouseup", () => { isMouseDownOnChart = false; }, true);
+
+  function computeFullSig(opt){
+    if(!opt || typeof opt !== "object") return "";
+    const keys = Object.keys(opt).filter(k => k !== "tooltip").join(",");
+    const sLen = Array.isArray(opt.series) ? opt.series.map(s => (s && s.id ? s.id : "") + ":" + (s && Array.isArray(s.data) ? s.data.length : 0)).join(",") : "";
+    const gLen = (opt.graphic && Array.isArray(opt.graphic) && opt.graphic.at(0) && Array.isArray(opt.graphic.at(0).elements)) ? opt.graphic.at(0).elements.length : -1;
+    const dzStr = Array.isArray(opt.dataZoom) ? opt.dataZoom.map(d => d ? `${d.id||""}:${Math.round((d.start||0)*10)}-${Math.round((d.end||100)*10)}` : "").join("|") : "";
+    return `${keys}|S:${sLen}|G:${gLen}|Z:${dzStr}`;
+  }
+
+  function optimizeChartOptions(opt){
+    if(!opt || typeof opt !== "object") return;
+    opt.animation = false;
+    if(Array.isArray(opt.series)){
+      const mainS = opt.series.find(s => s && Array.isArray(s.data) && s.data.length > 130);
+      opt.series.forEach(s => {
+        if(!s || typeof s !== "object") return;
+        s.animation = false;
+        s.silent = (s.id && s.id.startsWith("ind_")) ? true : s.silent;
+        if(mainS && s.label && s.label.show){
+          s.label = Object.assign({}, s.label, { show: false });
+        }
+        if(s.type === "line" && Array.isArray(s.data) && s.data.length > 300){
+          s.sampling = "lttb";
+          s.showSymbol = false;
+        }
+        if(s.type === "custom" || s.type === "candlestick" || s.type === "bar"){
+          s.progressive = 300;
+          s.progressiveThreshold = 600;
+        }
+      });
+    }
+  }
+
+  function attachBooster(){
+    const dom = document.getElementById("chart-container");
+    const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts && dom ? echarts.getInstanceByDom(dom) : null);
+    if(!ch || ch.__chPerfBoosted) return;
+    ch.__chPerfBoosted = true;
+
+    const origSetOption = ch.setOption.bind(ch);
+    ch.setOption = function(opt, notMerge, lazyUpdate){
+      try { optimizeChartOptions(opt); } catch(_){}
+
+      const now = performance.now();
+      const keys = (opt && typeof opt === "object") ? Object.keys(opt) : [];
+      const hasGraphic = keys.includes("graphic");
+      const isGraphicOnly = hasGraphic && keys.every(k => k === "graphic" || k === "tooltip");
+
+      // 1. Dessins utilisateur : 60 FPS fluide quand on trace, bloque au repos (< 2000ms)
+      if(isGraphicOnly){
+        if(!isMouseDownOnChart && (now - lastGraphicIdleTime) < 2000){
+          return;
+        }
+        lastGraphicIdleTime = now;
+        pendingGraphic = Object.assign(pendingGraphic || {}, opt);
+        if(!graphicRaf){
+          graphicRaf = true;
+          requestAnimationFrame(() => {
+            graphicRaf = false;
+            const gPayload = pendingGraphic;
+            pendingGraphic = null;
+            if(gPayload) origSetOption(gPayload, false, true);
+          });
+        }
+        return;
+      }
+
+      // 2. Bloquer les 12 appels/s redondants au repos (y compris avec notMerge = true)
+      const sig = computeFullSig(opt);
+      if(!isMouseDownOnChart && sig && sig === lastIdleSig && (now - lastSeriesRenderTime) < 2000){
+        return;
+      }
+      if(Array.isArray(opt.series) && (now - lastSeriesRenderTime) < 65){
+        return;
+      }
+
+      lastIdleSig = sig;
+      lastSeriesRenderTime = now;
+      return origSetOption(opt, notMerge, true);
+    };
+  }
+
+  window.addEventListener("load", () => {
+    attachBooster();
+    setTimeout(attachBooster, 1000);
   });
 })();
 </script>
