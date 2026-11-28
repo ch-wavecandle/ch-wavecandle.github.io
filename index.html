@@ -13432,7 +13432,7 @@ window.addEventListener("load", () => {
       
 
 
-      if((now - lastSeriesRenderTime) < 32 && !notMerge){
+      if(!opt.dataZoom && (now - lastSeriesRenderTime) < 32 && !notMerge){
         clearTimeout(window.__chTrailingSeriesT);
         window.__chTrailingSeriesT = setTimeout(() => {
           lastSeriesRenderTime = performance.now();
