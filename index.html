@@ -13510,15 +13510,24 @@ window.addEventListener("load", () => {
     const sList = Array.isArray(opt.series) ? opt.series : [];
     let dMin = Infinity, dMax = -Infinity;
     sList.forEach(s => {
-      if(!s || (s.yAxisIndex && s.yAxisIndex !== 0) || s.type === "pie") return;
+      if(!s || (s.yAxisIndex && s.yAxisIndex !== 0) || s.type === "pie" || s.type === "bar") return;
+      const sid = String(s.id || s.name || "").toLowerCase();
+      if(sid.includes("vol")) return;
       if(Array.isArray(s.data)){
         s.data.forEach(item => {
+          if(item && item.bougie){
+            [item.bougie.low, item.bougie.high, item.bougie.open, item.bougie.close].forEach(v => {
+              const n = Number(v);
+              if(Number.isFinite(n) && n > 0){ if(n < dMin) dMin = n; if(n > dMax) dMax = n; }
+            });
+            return;
+          }
           const vals = Array.isArray(item) ? item : (item && Array.isArray(item.value) ? item.value : [item]);
-          vals.forEach((v, idx) => {
-            if(idx === 0 && vals.length > 2) return; // ignorer index X
-            const n = Number(v);
+          const maxIdx = vals.length >= 5 ? 4 : vals.length - 1;
+          for(let idx = (vals.length > 2 ? 1 : 0); idx <= maxIdx; idx++){
+            const n = Number(vals[idx]);
             if(Number.isFinite(n) && n > 0){ if(n < dMin) dMin = n; if(n > dMax) dMax = n; }
-          });
+          }
         });
       }
     });
@@ -13616,11 +13625,11 @@ window.addEventListener("load", () => {
 
 <script id="ch-header-version-and-menu">
 (function(){
-  const BUILD_VER = "v29.11-0011";
+  const BUILD_VER = "v29.11-0019";
   function organizeTopBar(){
     const allBtns = Array.from(document.querySelectorAll("button"));
     const perfBtn = allBtns.find(b => b.textContent && b.textContent.trim().includes("Perf") && !b.closest(".ch-pop-panel"));
-    const axisBtn = Array.from(document.querySelectorAll("button, label")).find(b => b.textContent && b.textContent.includes("Détecteur & Mesure Axes") && !b.closest(".ch-pop-panel")) || null;
+    const axisRaw = Array.from(document.querySelectorAll("label, button, span")).find(b => b.textContent && b.textContent.includes("Détecteur & Mesure Axes") && !b.closest(".ch-pop-panel")); const axisBtn = axisRaw ? (axisRaw.closest("label") || axisRaw.closest("button") || axisRaw) : null;
     const btnAutres = document.getElementById("btnAutresMenu");
     const panelAutres = btnAutres && btnAutres.parentElement ? btnAutres.parentElement.querySelector(".ch-pop-panel") : null;
 
