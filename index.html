@@ -13434,7 +13434,7 @@ window.addEventListener("load", () => {
 
     const origSetOption = ch.setOption.bind(ch);
     ch.setOption = function(opt, notMerge, lazyUpdate){
-      try { optimizeChartOptions(opt); syncAllXAxisDataZoom(ch, opt); } catch(_){}
+      try { optimizeChartOptions(opt); syncAllXAxisDataZoom(ch, opt); if(Array.isArray(opt.grid) && opt.grid.length > 1 && Array.isArray(opt.dataZoom)){ const lay = window.getMainGridYLayout ? window.getMainGridYLayout(ch) : { top: 38, height: 320 }; opt.dataZoom.forEach(d => { if(d && d.type === "slider" && (d.yAxisIndex === 0 || d.orient === "vertical")){ d.show = true; d.orient = "vertical"; d.right = 8; d.width = 12; d.top = lay.top; d.height = lay.height; } }); } } catch(_){}
 
       const now = performance.now();
       const keys = (opt && typeof opt === "object") ? Object.keys(opt) : [];
@@ -13487,6 +13487,13 @@ window.addEventListener("load", () => {
 
   window.getMainGridYLayout = function(ch){
     const hTotal = (ch && ch.getHeight()) || 520;
+    try {
+      const gridComp = ch && ch._model && ch._model.getComponent("grid", 0);
+      const rect = gridComp && gridComp.coordinateSystem && gridComp.coordinateSystem.getRect();
+      if(rect && rect.height > 40){
+        return { top: Math.round(rect.y), height: Math.round(rect.height) };
+      }
+    } catch(_){}
     const opt = (ch && ch.getOption()) || {};
     const grids = Array.isArray(opt.grid) ? opt.grid : (opt.grid ? [opt.grid] : []);
     const g0 = grids[0] || {};
@@ -13592,7 +13599,7 @@ window.addEventListener("load", () => {
     setTimeout(() => {
       const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts ? echarts.getInstanceByDom(dom) : null);
       if(!ch || ch.__chStrictXYHooked) return;
-      ch.__chStrictXYHooked = true; dom.addEventListener("mousedown", e => { if(e.button === 0) window.__chMouseDownPan = true; }, true); window.addEventListener("mouseup", () => { window.__chMouseDownPan = false; }, true);
+      ch.__chStrictXYHooked = true; ch.on("finished", () => { if(window.__chSyncingYSliderH) return; const o = ch.getOption() || {}; const dzs = Array.isArray(o.dataZoom) ? o.dataZoom : []; const sy = dzs.find(d => d && d.type === "slider" && (d.yAxisIndex === 0 || d.orient === "vertical")); const lay = window.getMainGridYLayout(ch); if(sy && (Math.abs((Number(sy.height)||0) - lay.height) > 4 || Math.abs((Number(sy.top)||0) - lay.top) > 4)){ window.__chSyncingYSliderH = true; ch.setOption({ dataZoom: [{ id: sy.id, show: true, orient: "vertical", right: 8, width: 12, top: lay.top, height: lay.height }] }, false, true); setTimeout(() => { window.__chSyncingYSliderH = false; }, 40); } }); dom.addEventListener("mousedown", e => { if(e.button === 0) window.__chMouseDownPan = true; }, true); window.addEventListener("mouseup", () => { window.__chMouseDownPan = false; }, true);
       ch.on("datazoom", (ev) => {
         if(window.__chRestoringLock) return;
         const opt = ch.getOption() || {};
@@ -13627,7 +13634,7 @@ window.addEventListener("load", () => {
 
 <script id="ch-header-version-and-menu">
 (function(){
-  const BUILD_VER = "v29.11-0023";
+  const BUILD_VER = "v29.11-0028";
   function organizeTopBar(){
     const allBtns = Array.from(document.querySelectorAll("button"));
     const perfBtn = allBtns.find(b => b.textContent && b.textContent.trim().includes("Perf") && !b.closest(".ch-pop-panel"));
