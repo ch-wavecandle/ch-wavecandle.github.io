@@ -12755,16 +12755,23 @@ window.addEventListener("load", () => {
 (function(){
   window.__CH_RESET_ALL_ZOOMS = function(){
     window.__CH_SAVED_PERIOD_ZOOM = null;
+    window.__chHasManualYZoom = false;
     const dom = document.getElementById("chart-container");
     const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts && dom ? echarts.getInstanceByDom(dom) : null);
     if(!ch) return;
     const opt = ch.getOption() || {};
     const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
-    if(!dzList.length) return;
-    const batch = dzList.map((_, idx) => ({ dataZoomIndex: idx, start: 0, end: 100, startValue: null, endValue: null }));
-    ch.dispatchAction({ type: "dataZoom", batch: batch });
+    const resetDz = dzList.map((dz, idx) => ({ dataZoomIndex: idx, id: dz?.id, start: 0, end: 100 }));
+    if(resetDz.length){
+      ch.setOption({ dataZoom: resetDz }, false, true);
+      resetDz.forEach(item => {
+        try { ch.dispatchAction({ type: "dataZoom", dataZoomIndex: item.dataZoomIndex, start: 0, end: 100 }); } catch(_){}
+      });
+    }
+    if(typeof _resetZoomXY === "function"){
+      try { _resetZoomXY(); } catch(_){}
+    }
   };
-
   function bindDblClickAndApplyReset(){
     const container = document.getElementById("chart-container");
     if(container && !container.dataset.chDblResetBound){
