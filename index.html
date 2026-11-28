@@ -3817,7 +3817,7 @@ demarrageAutomatiqueHttp();
     try { await navigator.clipboard.writeText(document.getElementById('diagOutput').innerText); } catch (e) {}
   };
 
-  setInterval(() => {
+  window.addEventListener("keydown", e => { if(e.altKey && e.key.toLowerCase() === "p"){ e.preventDefault(); window.togglePerfProfiler(); } }); setInterval(() => {
     const errs = (window.__diagLogs || []).filter(l => l.includes('_ERR') || l.includes('HTTP_'));
     if (errs.length > 0) {
       badge.style.background = '#3B1010';
@@ -4406,7 +4406,7 @@ window.addEventListener('load', () => {
     };
 
     // Vérification continue légère (toutes les 400 ms) au cas où le mode Radar modifie #selTicker par code
-    setInterval(() => {
+    window.addEventListener("keydown", e => { if(e.altKey && e.key.toLowerCase() === "p"){ e.preventDefault(); window.togglePerfProfiler(); } }); setInterval(() => {
       const selOrig = document.getElementById("selTicker");
       const tkData = (typeof globalData !== "undefined" && globalData && globalData.ticker) ? globalData.ticker : "";
       synchroniserValeurMobile(tkData || (selOrig ? selOrig.value : ""));
@@ -4788,7 +4788,7 @@ window.__CH_CHAT_CORE = {
         if (drw) {
           drw.classList.add("open");
           core._lastSig = ""; core.charger();
-          if (!core.timer) core.timer = setInterval(() => { if (drw.classList.contains("open") && !document.hidden && navigator.onLine) core._lastSig = ""; core.charger(); }, 8000);
+          if (!core.timer) core.timer = window.addEventListener("keydown", e => { if(e.altKey && e.key.toLowerCase() === "p"){ e.preventDefault(); window.togglePerfProfiler(); } }); setInterval(() => { if (drw.classList.contains("open") && !document.hidden && navigator.onLine) core._lastSig = ""; core.charger(); }, 8000);
         }
       };
       topbar.appendChild(btn);
@@ -7364,7 +7364,7 @@ window.addEventListener("load", () => {
     }
   }
 
-  setInterval(() => {
+  window.addEventListener("keydown", e => { if(e.altKey && e.key.toLowerCase() === "p"){ e.preventDefault(); window.togglePerfProfiler(); } }); setInterval(() => {
     enforcePreMarketBlock();
     watchTickerChanges();
   }, 500);
@@ -8179,7 +8179,7 @@ window.addEventListener("load", () => {
         clearStaleChartOnSwitch();
       });
     }
-    setInterval(() => {
+    window.addEventListener("keydown", e => { if(e.altKey && e.key.toLowerCase() === "p"){ e.preventDefault(); window.togglePerfProfiler(); } }); setInterval(() => {
       hookSingleTickWaveRender();
       clearStaleChartOnSwitch();
     }, 500);
@@ -11334,7 +11334,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
 
 window.addEventListener("load", () => { setupMobileToolsFabAndDrag(); installTouchDrawingBridge(); });
   window.addEventListener("resize", setupMobileToolsFabAndDrag);
-  setInterval(() => { setupMobileToolsFabAndDrag(); installTouchDrawingBridge(); }, 600);
+  window.addEventListener("keydown", e => { if(e.altKey && e.key.toLowerCase() === "p"){ e.preventDefault(); window.togglePerfProfiler(); } }); setInterval(() => { setupMobileToolsFabAndDrag(); installTouchDrawingBridge(); }, 600);
 })();
 </script>
 <style id="ch-mobile-modal-tools-css">
@@ -11512,7 +11512,7 @@ window.addEventListener("load", () => {
     ensureAutonomousMobileToolsPill();
     if(typeof chart !== "undefined" && chart) setTimeout(() => chart.resize(), 100);
   });
-  setInterval(() => {
+  window.addEventListener("keydown", e => { if(e.altKey && e.key.toLowerCase() === "p"){ e.preventDefault(); window.togglePerfProfiler(); } }); setInterval(() => {
     syncTopMobileTickerLogo();
     ensureAutonomousMobileToolsPill();
   }, 500);
@@ -11607,7 +11607,7 @@ window.addEventListener("load", () => {
 window.addEventListener("load", () => {
     lastActiveTicker = getCurrentTickerKey();
   });
-  setInterval(() => {
+  window.addEventListener("keydown", e => { if(e.altKey && e.key.toLowerCase() === "p"){ e.preventDefault(); window.togglePerfProfiler(); } }); setInterval(() => {
     monitorTickerAndSaveZoom();
     hideDuplicateCenterTitleOnDesktop();
   }, 250);
@@ -11718,7 +11718,7 @@ window.addEventListener("load", () => {
     setTimeout(applySavedRenduForCurrentHorizon, 250);
   });
 
-  setInterval(() => {
+  window.addEventListener("keydown", e => { if(e.altKey && e.key.toLowerCase() === "p"){ e.preventDefault(); window.togglePerfProfiler(); } }); setInterval(() => {
     syncRenduPerHorizon();
     watchEmptyCanvasAndAutoRedraw();
   }, 300);
@@ -11864,7 +11864,7 @@ window.addEventListener("load", () => {
     } catch(e){}
   }
 
-  setInterval(() => {
+  window.addEventListener("keydown", e => { if(e.altKey && e.key.toLowerCase() === "p"){ e.preventDefault(); window.togglePerfProfiler(); } }); setInterval(() => {
     bindManualPiePositionLock();
     enforceUnifiedPieGeometry();
     // keep full session time axis in Live
@@ -12849,7 +12849,7 @@ window.addEventListener("load", () => {
     bulkRunning = false; setTimeout(() => { banner.style.display = "none"; }, 4000);
   };
 
-  setInterval(() => {
+  window.addEventListener("keydown", e => { if(e.altKey && e.key.toLowerCase() === "p"){ e.preventDefault(); window.togglePerfProfiler(); } }); setInterval(() => {
     document.querySelectorAll("div").forEach(menu => {
       const t = (menu.textContent || "");
       if((t.includes("Détecteur") || t.includes("Diagnostic") || t.includes("Thème")) && menu.offsetHeight > 40 && menu.offsetWidth > 120 && menu.offsetWidth < 360 && !menu.querySelector("#ch-btn-bulk-download-all")){
@@ -12885,7 +12885,7 @@ window.addEventListener("load", () => {
     } catch(_){}
   };
 
-  setInterval(() => {
+  window.addEventListener("keydown", e => { if(e.altKey && e.key.toLowerCase() === "p"){ e.preventDefault(); window.togglePerfProfiler(); } }); setInterval(() => {
     document.querySelectorAll("div").forEach(menu => {
       const t = (menu.textContent || "");
       if((t.includes("Détecteur") || t.includes("Diagnostic") || t.includes("Thème")) && menu.offsetHeight > 40 && menu.offsetWidth > 120 && menu.offsetWidth < 360 && !menu.querySelector("#ch-btn-change-cache-dir")){
@@ -13113,20 +13113,29 @@ window.addEventListener("load", () => {
     updateProfilerDisplay();
   };
 
-  setInterval(() => {
+  window.addEventListener("keydown", e => { if(e.altKey && e.key.toLowerCase() === "p"){ e.preventDefault(); window.togglePerfProfiler(); } }); setInterval(() => {
     hookChartTiming();
-    document.querySelectorAll("div").forEach(menu => {
-      const t = (menu.textContent || "");
-      if((t.includes("Détecteur") || t.includes("Diagnostic") || t.includes("Thème")) && menu.offsetHeight > 40 && menu.offsetWidth > 120 && menu.offsetWidth < 360 && !menu.querySelector("#ch-btn-perf-profiler")){
-        const btn = document.createElement("button");
-        btn.id = "ch-btn-perf-profiler";
-        btn.type = "button";
-        btn.textContent = "📊 Mesure Performance (FPS / ms)";
-        btn.style.cssText = "display:block;width:100%;text-align:left;padding:7px 10px;margin-top:4px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.45);border-radius:6px;color:#38bdf8;font-weight:700;font-size:12px;cursor:pointer;";
-        btn.onclick = () => { menu.style.display = "none"; window.togglePerfProfiler(true); };
-        menu.appendChild(btn);
-      }
-    });
+    const btnCacheDir = document.getElementById("ch-btn-change-cache-dir");
+    if(btnCacheDir && btnCacheDir.parentElement && !document.getElementById("ch-btn-perf-profiler")){
+      const btn = document.createElement("button");
+      btn.id = "ch-btn-perf-profiler";
+      btn.type = "button";
+      btn.textContent = "📊 Mesure Performance (FPS / ms)";
+      btn.style.cssText = "display:block;width:100%;text-align:left;padding:7px 10px;margin-top:4px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.45);border-radius:6px;color:#38bdf8;font-weight:700;font-size:12px;cursor:pointer;";
+      btn.onclick = () => { btnCacheDir.parentElement.style.display = "none"; window.togglePerfProfiler(true); };
+      btnCacheDir.parentElement.appendChild(btn);
+    }
+    const btnAutres = Array.from(document.querySelectorAll("button")).find(b => (b.textContent || "").includes("Autres"));
+    if(btnAutres && btnAutres.parentElement && !document.getElementById("ch-top-perf-btn")){
+      const topBtn = document.createElement("button");
+      topBtn.id = "ch-top-perf-btn";
+      topBtn.type = "button";
+      topBtn.textContent = "📊 Perf";
+      topBtn.title = "Ouvrir le Moniteur de Performance FPS / ms (Alt+P)";
+      topBtn.style.cssText = "margin-left:6px;padding:4px 8px;background:rgba(15,23,42,0.85);border:1px solid #38bdf8;border-radius:5px;color:#38bdf8;font-weight:700;font-size:11px;cursor:pointer;";
+      topBtn.onclick = () => window.togglePerfProfiler();
+      btnAutres.parentElement.insertBefore(topBtn, btnAutres.nextSibling);
+    }
   }, 1000);
 })();
 </script>
