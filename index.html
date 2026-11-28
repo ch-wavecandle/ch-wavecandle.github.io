@@ -10748,6 +10748,10 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
       }
       const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
       const dzY = dzList.find(d => d && ((d.id && d.id.startsWith("zoomY_slider")) || d.yAxisIndex === 0));
+      const dzYSlider = dzList.find(d => d && d.type === "slider" && ((d.id && d.id.startsWith("zoomY_slider")) || d.yAxisIndex === 0 || d.orient === "vertical"));
+      const sliderYVisStr = dzYSlider
+        ? `show:${dzYSlider.show !== false ? "OUI" : "NON"} | ${(dzYSlider.start ?? 0).toFixed(1)}%→${(dzYSlider.end ?? 100).toFixed(1)}% | R:${dzYSlider.right ?? "?"} T:${dzYSlider.top ?? "?"} H:${dzYSlider.height ?? "?"} (${dzYSlider.id})`
+        : "ABSENT du dataZoom";
       const dzX = dzList.find(d => d && (d.id === "zoomX_slider" || d.xAxisIndex === 0));
       if(dzY) dzYStr = `${(dzY.start ?? 0).toFixed(1)}% → ${(dzY.end ?? 100).toFixed(1)}% (${dzY.id || "Y"})`;
       if(dzX) dzXStr = `${(dzX.start ?? 0).toFixed(1)}% → ${(dzX.end ?? 100).toFixed(1)}%`;
@@ -10791,7 +10795,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
       <div>Mémoire X: <span style="color:#93c5fd;">${memXStr}</span></div>
       <div>Données: <span style="color:#94a3b8;">${dataRangeStr}</span></div>
       <div>yAxis actif: <b style="color:#fbbf24;">${yMinStr} → ${yMaxStr}</b></div>
-      <div>Slider Y: <b style="color:${dzYStr.startsWith("0.0% → 100.0%") ? "#f87171" : "#4ade80"};">${dzYStr}</b></div>
+      <div>Slider Y: <b style="color:${dzYStr.startsWith("0.0% → 100.0%") ? "#f87171" : "#4ade80"};">${dzYStr}</b></div><div>Curseur Y visuel: <b style="color:#fde047;">${sliderYVisStr}</b></div>
       <div>Slider X: <span style="color:#cbd5e1;">${dzXStr}</span></div>
       <div>Mémoire Y: <span style="color:#a5f3fc;">${memYStr}</span></div>
       <div>Bougies hors-cadre bas: <b style="color:${clipErr > 0 ? "#fb923c" : "#4ade80"};">${clipErr} (clip: ON)</b></div>
@@ -12761,7 +12765,7 @@ window.addEventListener("load", () => {
     if(!ch) return;
     const opt = ch.getOption() || {};
     const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
-    const resetDz = dzList.map((dz, idx) => ({ dataZoomIndex: idx, id: dz?.id, start: 0, end: 100, startValue: null, endValue: null, ...(dz && dz.type === "slider" && (dz.yAxisIndex !== undefined || dz.orient === "vertical") ? { show: true, right: 8, width: 12, top: 38 } : {}) }));
+    const resetDz = dzList.map((dz, idx) => ({ dataZoomIndex: idx, id: dz?.id, start: 0, end: 100, startValue: null, endValue: null, ...(dz && dz.type === "slider" && (dz.yAxisIndex !== undefined || dz.orient === "vertical") ? { show: true, right: 8, width: 12, top: 38, height: Math.max(240, (ch.getHeight() || 520) - 84) } : {}) }));
     if(resetDz.length){
       ch.setOption({ dataZoom: resetDz }, false, true);
       resetDz.forEach(item => {
