@@ -13471,35 +13471,39 @@ window.addEventListener("load", () => {
     };
   }
 
-  function bindExclusiveYAxisHoverZoom(){
+  function initPureYAxisWheelIsolator(){
     const dom = document.getElementById("chart-container");
-    const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts && dom ? echarts.getInstanceByDom(dom) : null);
-    if(!dom || !ch || dom.dataset.chYHoverIso) return;
-    dom.dataset.chYHoverIso = "1";
-    let wasOnYAxis = false;
+    if(!dom || dom.dataset.chPureWheelIso) return;
+    dom.dataset.chPureWheelIso = "1";
+    const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts ? echarts.getInstanceByDom(dom) : null);
+    if(!ch) return;
 
-    dom.addEventListener("mousemove", (e) => {
+    dom.addEventListener("wheel", (e) => {
       const rect = dom.getBoundingClientRect();
       const xRel = e.clientX - rect.left;
-      const onYAxis = xRel >= (rect.width - 80);
-      if(onYAxis === wasOnYAxis) return;
-      wasOnYAxis = onYAxis;
-      const opt = ch.getOption() || {};
-      const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
-      const updates = dzList.map(dz => {
-        if(dz && dz.type === "inside" && dz.yAxisIndex === undefined && dz.orient !== "vertical"){
-          return { id: dz.id, zoomOnMouseWheel: !onYAxis };
+      if(xRel >= (rect.width - 80)){
+        // Survol de l'axe Y : bloquer le zoom X natif d'ECharts et appliquer uniquement le zoom Y
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        const opt = ch.getOption() || {};
+        const dzY = Array.isArray(opt.dataZoom) ? opt.dataZoom.find(d => d && (d.yAxisIndex !== undefined || d.orient === "vertical")) : null;
+        if(dzY){
+          const curStart = typeof dzY.start === "number" ? dzY.start : 0;
+          const curEnd = typeof dzY.end === "number" ? dzY.end : 100;
+          const span = curEnd - curStart;
+          const factor = e.deltaY > 0 ? 1.12 : 0.88;
+          const newSpan = Math.min(100, Math.max(2, span * factor));
+          const mid = (curStart + curEnd) / 2;
+          const nextStart = Math.max(0, mid - newSpan / 2);
+          const nextEnd = Math.min(100, nextStart + newSpan);
+          ch.dispatchAction({ type: "dataZoom", dataZoomId: dzY.id, start: nextStart, end: nextEnd });
         }
-        return {};
-      });
-      if(updates.some(u => Object.keys(u).length > 0)){
-        ch.setOption({ dataZoom: updates }, false, true);
       }
-    }, { passive: true });
+    }, { capture: true, passive: false });
   }
   window.addEventListener("load", () => {
-    bindExclusiveYAxisHoverZoom();
-    setTimeout(bindExclusiveYAxisHoverZoom, 1200);
+    initPureYAxisWheelIsolator();
+    setTimeout(initPureYAxisWheelIsolator, 1200);
   });
   window.addEventListener("load", () => { attachBooster(); setTimeout(attachBooster, 1000); });
 })();
