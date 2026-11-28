@@ -13471,10 +13471,37 @@ window.addEventListener("load", () => {
     };
   }
 
+  function bindExclusiveYAxisHoverZoom(){
+    const dom = document.getElementById("chart-container");
+    const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts && dom ? echarts.getInstanceByDom(dom) : null);
+    if(!dom || !ch || dom.dataset.chYHoverIso) return;
+    dom.dataset.chYHoverIso = "1";
+    let wasOnYAxis = false;
+
+    dom.addEventListener("mousemove", (e) => {
+      const rect = dom.getBoundingClientRect();
+      const xRel = e.clientX - rect.left;
+      const onYAxis = xRel >= (rect.width - 80);
+      if(onYAxis === wasOnYAxis) return;
+      wasOnYAxis = onYAxis;
+      const opt = ch.getOption() || {};
+      const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
+      const updates = dzList.map(dz => {
+        if(dz && dz.type === "inside" && dz.yAxisIndex === undefined && dz.orient !== "vertical"){
+          return { id: dz.id, zoomOnMouseWheel: !onYAxis };
+        }
+        return {};
+      });
+      if(updates.some(u => Object.keys(u).length > 0)){
+        ch.setOption({ dataZoom: updates }, false, true);
+      }
+    }, { passive: true });
+  }
   window.addEventListener("load", () => {
-    attachBooster();
-    setTimeout(attachBooster, 1000);
+    bindExclusiveYAxisHoverZoom();
+    setTimeout(bindExclusiveYAxisHoverZoom, 1200);
   });
+  window.addEventListener("load", () => { attachBooster(); setTimeout(attachBooster, 1000); });
 })();
 </script>
 </body>
