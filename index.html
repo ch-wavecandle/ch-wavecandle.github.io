@@ -12512,7 +12512,7 @@ window.addEventListener("load", () => {
 
     const sx = dzList.find(d => d && d.id === "zoomX_slider");
     const sy = dzList.find(d => d && d.id === "zoomY_slider");
-    const _layCheck = window.getMainGridYLayout ? window.getMainGridYLayout(ch) : null; if(sx && sy && Number(sx.bottom) === 6 && Number(sy.right) === 8 && Boolean(sx.backgroundColor) && (!_layCheck || Math.abs((Number(sy.height)||0) - _layCheck.height) <= 4)) return;
+    if(hasSub) return;
 
     const xAxes = Array.isArray(opt.xAxis) ? opt.xAxis : (opt.xAxis ? [opt.xAxis] : []);
     const allX = xAxes.length > 0 ? xAxes.map((_, i) => i) : new Array(0);
@@ -13551,6 +13551,63 @@ window.addEventListener("load", () => {
       ch.setOption({ yAxis: [{ scale: false, min: yMin, max: yMax }] }, false, true);
     }
   }
+  function syncIndependentIndicatorYSlider(ch){
+    if(!ch) return;
+    const opt = ch.getOption() || {};
+    const grids = Array.isArray(opt.grid) ? opt.grid : (opt.grid ? [opt.grid] : []);
+    const isIndMode = grids.length > 1;
+    const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
+    const lay = window.getMainGridYLayout ? window.getMainGridYLayout(ch) : { top: 38, height: 320 };
+
+    const yMain = dzList.find(d => d && d.id === "zoomY_slider");
+    const yInd  = dzList.find(d => d && d.id === "zoomY_ind_slider");
+    const yIns  = dzList.find(d => d && d.id === "zoomY_inside");
+    const curS  = (yInd && typeof yInd.start === "number") ? yInd.start : ((yIns && typeof yIns.start === "number") ? yIns.start : 0);
+    const curE  = (yInd && typeof yInd.end === "number") ? yInd.end : ((yIns && typeof yIns.end === "number") ? yIns.end : 100);
+
+    if(isIndMode){
+      // En mode indicateurs : masquer zoomY_slider normal et activer uniquement zoomY_ind_slider cale strictement sur grid
+      const needsUpdate = !yInd || yInd.show === false || (yMain && yMain.show !== false) || Math.abs((Number(yInd.height)||0) - lay.height) > 3 || Math.abs((Number(yInd.top)||0) - lay.top) > 3;
+      if(needsUpdate){
+        const nextDz = dzList.filter(d => d && d.id !== "zoomY_ind_slider").map(d => {
+          if(d.id === "zoomY_slider") return Object.assign({}, d, { show: false });
+          return d;
+        });
+        nextDz.push({
+          id: "zoomY_ind_slider",
+          type: "slider",
+          show: true,
+          orient: "vertical",
+          yAxisIndex: 0,
+          filterMode: "none",
+          right: 8,
+          width: 14,
+          top: lay.top,
+          height: lay.height,
+          start: curS,
+          end: curE,
+          backgroundColor: "rgba(148,163,184,0.08)",
+          borderColor: "rgba(56,189,248,0.55)",
+          fillerColor: "rgba(56,189,248,0.18)",
+          handleSize: "100%",
+          handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 },
+          moveHandleSize: 0,
+          brushSelect: false,
+          showDetail: false,
+          z: 40
+        });
+        ch.setOption({ dataZoom: nextDz }, false, true);
+      }
+    } else if(yInd && yInd.show !== false){
+      // En mode normal : masquer zoomY_ind_slider et reafficher zoomY_slider pleine hauteur
+      const nextDz = dzList.map(d => {
+        if(d && d.id === "zoomY_ind_slider") return Object.assign({}, d, { show: false });
+        if(d && d.id === "zoomY_slider") return Object.assign({}, d, { show: true, orient: "vertical", right: 8, width: 14, top: lay.top, height: lay.height });
+        return d;
+      });
+      ch.setOption({ dataZoom: nextDz }, false, true);
+    }
+  }
   function initPureYAxisWheelIsolator(){
     const dom = document.getElementById("chart-container");
     if(!dom || dom.dataset.chStrictXYWheel) return;
@@ -13599,7 +13656,7 @@ window.addEventListener("load", () => {
     setTimeout(() => {
       const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts ? echarts.getInstanceByDom(dom) : null);
       if(!ch || ch.__chStrictXYHooked) return;
-      ch.__chStrictXYHooked = true; ch.on("finished", () => { if(window.__chSyncingYSliderH) return; const o = ch.getOption() || {}; const dzs = Array.isArray(o.dataZoom) ? o.dataZoom : []; const sy = dzs.find(d => d && d.type === "slider" && (d.yAxisIndex === 0 || d.orient === "vertical")); const lay = window.getMainGridYLayout(ch); if(sy && (Math.abs((Number(sy.height)||0) - lay.height) > 4 || Math.abs((Number(sy.top)||0) - lay.top) > 4)){ window.__chSyncingYSliderH = true; ch.setOption({ dataZoom: [{ id: sy.id, show: true, orient: "vertical", right: 8, width: 12, top: lay.top, height: lay.height }] }, false, true); setTimeout(() => { window.__chSyncingYSliderH = false; }, 40); } }); dom.addEventListener("mousedown", e => { if(e.button === 0) window.__chMouseDownPan = true; }, true); window.addEventListener("mouseup", () => { window.__chMouseDownPan = false; }, true);
+      ch.__chStrictXYHooked = true; ch.on("finished", () => { if(window.__chSyncingYSliderH) return; const o = ch.getOption() || {}; const dzs = Array.isArray(o.dataZoom) ? o.dataZoom : []; const sy = dzs.find(d => d && d.type === "slider" && (d.yAxisIndex === 0 || d.orient === "vertical")); const lay = window.getMainGridYLayout(ch); window.__chSyncingYSliderH = true; syncIndependentIndicatorYSlider(ch); setTimeout(() => { window.__chSyncingYSliderH = false; }, 40); }); dom.addEventListener("mousedown", e => { if(e.button === 0) window.__chMouseDownPan = true; }, true); window.addEventListener("mouseup", () => { window.__chMouseDownPan = false; }, true);
       ch.on("datazoom", (ev) => {
         if(window.__chRestoringLock) return;
         const opt = ch.getOption() || {};
@@ -13634,7 +13691,7 @@ window.addEventListener("load", () => {
 
 <script id="ch-header-version-and-menu">
 (function(){
-  const BUILD_VER = "v29.11-0042";
+  const BUILD_VER = "v29.11-0046";
   function organizeTopBar(){
     const allBtns = Array.from(document.querySelectorAll("button"));
     const perfBtn = allBtns.find(b => b.textContent && b.textContent.trim().includes("Perf") && !b.closest(".ch-pop-panel"));
