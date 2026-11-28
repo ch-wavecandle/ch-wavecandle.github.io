@@ -12766,8 +12766,8 @@ window.addEventListener("load", () => {
     const opt = ch.getOption() || {};
     const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
     const resetDz = dzList.map((dz, idx) => ({ dataZoomIndex: idx, id: dz?.id, start: 0, end: 100, startValue: null, endValue: null, ...(dz && dz.type === "slider" && (dz.yAxisIndex !== undefined || dz.orient === "vertical") ? { show: true, orient: "vertical", right: 8, width: 12, top: (window.getMainGridYLayout ? window.getMainGridYLayout(ch) : { top: 38, height: 320 }).top, height: (window.getMainGridYLayout ? window.getMainGridYLayout(ch) : { top: 38, height: 320 }).height } : {}) }));
+    ch.setOption({ yAxis: [{ scale: true, min: null, max: null }], ...(resetDz.length ? { dataZoom: resetDz } : {}) }, false, true);
     if(resetDz.length){
-      ch.setOption({ dataZoom: resetDz }, false, true);
       resetDz.forEach(item => {
         try { ch.dispatchAction({ type: "dataZoom", dataZoomIndex: item.dataZoomIndex, start: 0, end: 100, startValue: null, endValue: null }); } catch(_){}
       });
@@ -13634,7 +13634,7 @@ window.addEventListener("load", () => {
 
 <script id="ch-header-version-and-menu">
 (function(){
-  const BUILD_VER = "v29.11-0037";
+  const BUILD_VER = "v29.11-0042";
   function organizeTopBar(){
     const allBtns = Array.from(document.querySelectorAll("button"));
     const perfBtn = allBtns.find(b => b.textContent && b.textContent.trim().includes("Perf") && !b.closest(".ch-pop-panel"));
