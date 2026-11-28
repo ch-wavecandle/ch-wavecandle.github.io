@@ -13262,7 +13262,7 @@ window.addEventListener("load", () => {
       const sig = computeQuickSignature(opt);
 
       // 1. Couper les 10 appels/s redondants au repos quand rien n'a change depuis < 900ms
-      if(!notMerge && sig && sig === lastIdleHash && (now - lastIdleTime) < 900){
+      if(!notMerge && sig && sig === lastIdleHash && (now - lastIdleTime) < 2500){
         return;
       }
       lastIdleHash = sig;
