@@ -13377,6 +13377,7 @@ window.addEventListener("load", () => {
           s.showSymbol = false;
         }
         if(s.type === "custom" || s.type === "candlestick" || s.type === "bar"){
+          s.clip = true;
           s.large = true;
           s.largeThreshold = 300;
           s.progressive = 250;
@@ -13445,12 +13446,12 @@ window.addEventListener("load", () => {
       
 
 
-      if(Array.isArray(opt.series) && sig === lastIdleSig && (now - lastSeriesRenderTime) < 42){
+      if((now - lastSeriesRenderTime) < 32 && !notMerge){
         clearTimeout(window.__chTrailingSeriesT);
         window.__chTrailingSeriesT = setTimeout(() => {
           lastSeriesRenderTime = performance.now();
-          origSetOption(opt, notMerge, true);
-        }, 45);
+          origSetOption(opt, false, true);
+        }, 34);
         return;
       }
       lastIdleSig = sig;
