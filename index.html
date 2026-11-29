@@ -1334,7 +1334,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
   function hideTransientTopbarItems(){
     const tb = document.querySelector(".topbar");
     if(!tb) return;
-    Array.from(tb.children).forEach(el => {
+    Array.from(tb.children).forEach(el => { if(el.id === "ch-hud-tools") return;
       if(el.classList && el.classList.contains("ch-pop-wrap")) return; // garder Autres et ?
       const txt = (el.textContent || "").trim();
       if(TOOLS_TEXTS.some(k => txt.includes(k)) && !txt.includes("Camembert")){
@@ -1730,7 +1730,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-1838</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-1850</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -8654,7 +8654,7 @@ window.addEventListener("load", () => { setTimeout(applyInstitutionalRefactor, 2
       btnMinHud.textContent = "\u2014";
       btnMinHud.style.cssText = "background:#CBD5E1;color:#0F172A;border:1px solid rgba(148,163,184,0.45);border-radius:6px;width:24px;min-width:24px;max-width:24px;height:24px;flex:0 0 24px;border-radius:6px;font-weight:700;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;";
 
-      const hideRecadrerBtn = () => { const pairRow = document.createElement("div"); pairRow.className = "ch-hud-pair-row"; pairRow.style.cssText = "display:flex;gap:6px;width:100%;"; Array.from(hudTools.querySelectorAll("button")).forEach(b => { if (b.closest(".ch-hud-ctrl-bar")) return; const t = (b.title || "") + " " + (b.id || "") + " " + (b.textContent || ""); if (/recadr|zoom\s*auto|réinitialiser\s*le\s*zoom/i.test(t) && !/analyse/i.test(t)) { b.style.display = "none"; } else if (/annul|undo|effac|vider|corbeille|supprim/i.test(t) && !/analyse/i.test(t)) { b.style.flex = "1"; pairRow.appendChild(b); } }); if (pairRow.children.length > 0 && !hudTools.querySelector(".ch-hud-pair-row")) { const selTool = hudTools.querySelector("select"); if (selTool) selTool.insertAdjacentElement("afterend", pairRow); } };
+      const hideRecadrerBtn = () => { ["selOutilDessin","selModeRendu","selExpandAxes"].forEach(id => { const el = document.getElementById(id); if(el && el.closest("#ch-hud-tools")) el.style.display = ""; }); Array.from(hudTools.querySelectorAll("button, select")).forEach(el => { if(!el.closest(".ch-hud-ctrl-bar") && el.id !== "btnUndoDessin" && el.id !== "btnClearDessin" && !/recadr|zoom\s*auto/i.test(el.textContent||"")) el.style.display = ""; }); const pairRow = document.createElement("div"); pairRow.className = "ch-hud-pair-row"; pairRow.style.cssText = "display:flex;gap:6px;width:100%;"; Array.from(hudTools.querySelectorAll("button")).forEach(b => { if (b.closest(".ch-hud-ctrl-bar")) return; const t = (b.title || "") + " " + (b.id || "") + " " + (b.textContent || ""); if (/recadr|zoom\s*auto|réinitialiser\s*le\s*zoom/i.test(t) && !/analyse/i.test(t)) { b.style.display = "none"; } else if (/annul|undo|effac|vider|corbeille|supprim/i.test(t) && !/analyse/i.test(t)) { b.style.flex = "1"; pairRow.appendChild(b); } }); if (pairRow.children.length > 0 && !hudTools.querySelector(".ch-hud-pair-row")) { const selTool = hudTools.querySelector("select"); if (selTool) selTool.insertAdjacentElement("afterend", pairRow); } };
       hideRecadrerBtn();
       const setHudCollapsed = (collapsed) => {
         Array.from(hudTools.children).forEach(chEl => {
