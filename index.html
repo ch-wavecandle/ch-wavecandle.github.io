@@ -389,7 +389,7 @@ window.fetch = async function(...args) {
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Consolas', monospace; }
   body { background: #0A0A0A; color: #E0E0E0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-  .topbar { background: #121212; border-bottom: 1px solid #2A2A2A; padding: 7px 12px; display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
+  .topbar { background: #121212; border-bottom: 1px solid #2A2A2A; padding: 6px 10px; display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; } .topbar > * { flex-shrink: 0; }
   select { background: #1C1C1C; color: #FFD700; border: 1px solid #444; padding: 6px 10px; font-size: 13px; font-weight: bold; border-radius: 3px; }
   input[type="text"].date-input { background: #1C1C1C; color: #FFD700; border: 1px solid #444; padding: 6px 10px; font-size: 13px; font-weight: bold; border-radius: 3px; width: 115px; text-align: center; }
   input[type="text"].date-input:focus { outline: none; border-color: #00E5FF; }
@@ -1746,7 +1746,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2001</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2015</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -6276,7 +6276,7 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
 
 
 
-<script id="ch-slim-datazoom">(function(){const isMob=()=>window.innerWidth<=960&&(window.innerHeight<=560||window.innerWidth<=768);const fitAll=()=>{if(!isMob())return;const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;let barH=18;document.querySelectorAll("div,footer,section").forEach(el=>{const t=(el.innerText||"").trim();if(t.includes("Diagnostic")&&t.includes("CH-WAVECANDLE")&&el.offsetHeight>12&&el.offsetHeight<90){el.style.cssText+=";position:fixed!important;left:0!important;right:0!important;bottom:0!important;height:18px!important;min-height:18px!important;max-height:18px!important;padding:0 8px!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;overflow:hidden!important;z-index:50!important;";el.querySelectorAll("div,span").forEach(c=>{c.style.whiteSpace="nowrap";c.style.fontSize="8.8px";c.style.lineHeight="17px";});barH=18;}});document.querySelectorAll("[_echarts_instance_]").forEach(el=>{el.style.setProperty("position","fixed","important");el.style.setProperty("top","0","important");el.style.setProperty("left","0","important");el.style.setProperty("width","100vw","important");el.style.setProperty("height",(vh-barH)+"px","important");el.style.setProperty("max-height",(vh-barH)+"px","important");el.style.setProperty("margin","0","important");el.style.setProperty("padding","0","important");});};const smartLayout=function(opt){if(!opt||typeof opt!=="object")return;const mob=isMob();const dzW=mob?6:13,dzH=mob?6:13;if(opt.dataZoom){const list=Array.isArray(opt.dataZoom)?opt.dataZoom:[opt.dataZoom];list.forEach(dz=>{if(!dz||typeof dz!=="object"||dz.type==="inside")return;const isVert=dz.orient==="vertical"||(dz.yAxisIndex!==undefined&&dz.xAxisIndex===undefined);if(isVert){const hasSub=Array.isArray(opt.grid)&&opt.grid.filter(x=>x&&x.show!==false).length>1;dz.width=mob?18:36;dz.right=8;dz.top=32;dz.height=hasSub?"40%":Math.max(260,(document.getElementById('chart-container')?.clientHeight||520)-92);delete dz.bottom;dz.handleSize=mob?16:22;}else{dz.height=12;dz.bottom=6;dz.showDetail=false;dz.handleSize=mob?"65%":"90%";}});}if(opt.grid){const grids=Array.isArray(opt.grid)?opt.grid:[opt.grid];const first=grids[0];if(first&&typeof first==="object"){first.top=mob?24:24;first.left=mob?16:48;}const last=grids[grids.length-1];if(last&&typeof last==="object"){last.bottom=mob?(dzH+34):62;last.right=grids.length>1?100:(mob?(dzW+36):50);}}if(opt.xAxis){(Array.isArray(opt.xAxis)?opt.xAxis:[opt.xAxis]).forEach(x=>{if(x&&x.axisLabel){x.axisLabel.fontSize=mob?8.5:11;x.axisLabel.margin=mob?2:6;}});}if(opt.yAxis){(Array.isArray(opt.yAxis)?opt.yAxis:[opt.yAxis]).forEach(y=>{if(y&&y.axisLabel){y.axisLabel.fontSize=mob?8.5:11;y.axisLabel.margin=mob?2:6;}});}};const patchInst=function(inst){if(!inst||inst.__chSlimDZ||typeof inst.setOption!=="function")return inst;inst.__chSlimDZ=true;const orig=inst.setOption.bind(inst);inst.setOption=function(opt,notMerge,lazyUpdate){try{fitAll();smartLayout(opt);if(opt&&Array.isArray(opt.series)){opt.series.forEach(s=>{if(s&&typeof s==="object"){s.large=false;if(s.type!=="custom")s.progressive=0;}});}}catch(e){}return orig(opt,notMerge,lazyUpdate);};try{fitAll();inst.resize({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))});}catch(e){}return inst;};const hook=function(){if(!window.echarts||window.echarts.__chHooked)return;window.echarts.__chHooked=true;const origInit=window.echarts.init.bind(window.echarts);window.echarts.init=function(dom,theme,opts){fitAll();const o=Object.assign({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))},opts||{});return patchInst(origInit(dom,theme,o));};document.querySelectorAll("[_echarts_instance_]").forEach(el=>{try{patchInst(window.echarts.getInstanceByDom(el));}catch(e){}});};const onResize=()=>{fitAll();document.querySelectorAll("[_echarts_instance_]").forEach(el=>{try{const ins=window.echarts.getInstanceByDom(el);if(ins)ins.resize({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))});}catch(e){}});};hook();window.addEventListener("load",()=>{fitAll();hook();onResize();});window.addEventListener("resize",onResize);if(window.visualViewport)window.visualViewport.addEventListener("resize",onResize);setTimeout(onResize,400);})();</script>
+<script id="ch-slim-datazoom">(function(){const isMob=()=>window.innerWidth<=960&&(window.innerHeight<=560||window.innerWidth<=768);const fitAll=()=>{if(!isMob())return;const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;let barH=18;document.querySelectorAll("div,footer,section").forEach(el=>{const t=(el.innerText||"").trim();if(t.includes("Diagnostic")&&t.includes("CH-WAVECANDLE")&&el.offsetHeight>12&&el.offsetHeight<90){el.style.cssText+=";position:fixed!important;left:0!important;right:0!important;bottom:0!important;height:18px!important;min-height:18px!important;max-height:18px!important;padding:0 8px!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;overflow:hidden!important;z-index:50!important;";el.querySelectorAll("div,span").forEach(c=>{c.style.whiteSpace="nowrap";c.style.fontSize="8.8px";c.style.lineHeight="17px";});barH=18;}});document.querySelectorAll("[_echarts_instance_]").forEach(el=>{el.style.setProperty("position","fixed","important");el.style.setProperty("top","0","important");el.style.setProperty("left","0","important");el.style.setProperty("width","100vw","important");el.style.setProperty("height",(vh-barH)+"px","important");el.style.setProperty("max-height",(vh-barH)+"px","important");el.style.setProperty("margin","0","important");el.style.setProperty("padding","0","important");});};const smartLayout=function(opt){if(!opt||typeof opt!=="object")return;const mob=isMob();const dzW=mob?6:13,dzH=mob?6:13;if(opt.dataZoom){const list=Array.isArray(opt.dataZoom)?opt.dataZoom:[opt.dataZoom];list.forEach(dz=>{if(!dz||typeof dz!=="object"||dz.type==="inside")return;const isVert=dz.orient==="vertical"||(dz.yAxisIndex!==undefined&&dz.xAxisIndex===undefined);if(isVert){const hasSub=Array.isArray(opt.grid)&&opt.grid.filter(x=>x&&x.show!==false).length>1;dz.width=mob?18:36;dz.right=8;dz.top=32;dz.height=hasSub?"40%":Math.max(260,(document.getElementById('chart-container')?.clientHeight||520)-92);delete dz.bottom;dz.handleSize=mob?16:22;}else{dz.height=12;dz.bottom=6;dz.showDetail=false;dz.handleSize=mob?"65%":"90%";}});}if(opt.grid){const grids=Array.isArray(opt.grid)?opt.grid:[opt.grid];const first=grids[0];if(first&&typeof first==="object"){first.top=mob?24:24;first.left=mob?16:48;}const last=grids[grids.length-1];if(last&&typeof last==="object"){last.bottom=mob?(dzH+34):62;last.right=grids.length>1?100:(mob?(dzW+36):50);}}if(opt.xAxis){(Array.isArray(opt.xAxis)?opt.xAxis:[opt.xAxis]).forEach(x=>{if(x&&x.axisLabel){x.axisLabel.fontSize=mob?8.5:11;x.axisLabel.margin=mob?2:6;}});}if(opt.yAxis){(Array.isArray(opt.yAxis)?opt.yAxis:[opt.yAxis]).forEach(y=>{if(y&&y.axisLabel){y.axisLabel.fontSize=mob?8.5:11;y.axisLabel.margin=mob?2:6;}});}};const patchInst=function(inst){if(!inst||inst.__chSlimDZ||typeof inst.setOption!=="function")return inst;inst.__chSlimDZ=true;const orig=inst.setOption.bind(inst);inst.setOption=function(opt,notMerge,lazyUpdate){try{fitAll();smartLayout(opt);if(opt&&Array.isArray(opt.series)){opt.series.forEach(s=>{if(s&&typeof s==="object"){s.large=false;s.progressive=0;s.progressiveThreshold=100000;}});}}catch(e){}return orig(opt,notMerge,lazyUpdate);};try{fitAll();inst.resize({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))});}catch(e){}return inst;};const hook=function(){if(!window.echarts||window.echarts.__chHooked)return;window.echarts.__chHooked=true;const origInit=window.echarts.init.bind(window.echarts);window.echarts.init=function(dom,theme,opts){fitAll();const o=Object.assign({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))},opts||{});return patchInst(origInit(dom,theme,o));};document.querySelectorAll("[_echarts_instance_]").forEach(el=>{try{patchInst(window.echarts.getInstanceByDom(el));}catch(e){}});};const onResize=()=>{fitAll();document.querySelectorAll("[_echarts_instance_]").forEach(el=>{try{const ins=window.echarts.getInstanceByDom(el);if(ins)ins.resize({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))});}catch(e){}});};hook();window.addEventListener("load",()=>{fitAll();hook();onResize();});window.addEventListener("resize",onResize);if(window.visualViewport)window.visualViewport.addEventListener("resize",onResize);setTimeout(onResize,400);})();</script>
 
 
 
@@ -13539,7 +13539,7 @@ window.addEventListener("load", () => {
       if(btnPause.previousElementSibling !== hSel){
         hSel.insertAdjacentElement("afterend", btnPause);
       }
-      btnPause.style.setProperty("display", isLive ? "inline-flex" : "none", "important");
+      btnPause.style.cssText = isLive ? "display:inline-flex !important;align-items:center;justify-content:center;flex-shrink:0 !important;white-space:nowrap !important;min-width:max-content !important;padding:4px 10px !important;width:auto !important;" : "display:none !important;";
     }
 
     // 2. Garantir que selModeRendu est toujours present et visible dans la boite Outils des le demarrage
@@ -13599,11 +13599,10 @@ window.addEventListener("load", () => {
 
     const rLow = gpuRenderer.toLowerCase();
     const isMobile = /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent || "") || window.innerWidth <= 768;
-    const isDedicated = !isMobile && /nvidia|geforce|rtx|gtx|quadro|radeon rx|radeon pro|apple m[1-9]|intel\(r\) arc|arc a\d+/i.test(rLow);
+    const cores = navigator.hardwareConcurrency || 4; const ramGb = navigator.deviceMemory || 8; const isDedicated = !isMobile && (/nvidia|geforce|rtx|gtx|quadro|radeon rx|radeon pro|apple m[1-9]|intel\(r\) arc|arc a\d+/i.test(rLow) || cores >= 20);
     const isMobilePro = isMobile && /apple gpu|adreno \(tm\) [78]\d\d|adreno [78]\d\d|immortalis|mali-g7[12]\d|mali-g9\d/i.test(rLow);
     const isSoftware = /swiftshader|llvmpipe|software|microsoft basic/i.test(rLow);
-    const cores = navigator.hardwareConcurrency || 4;
-    const ramGb = navigator.deviceMemory || 8;
+
 
     if(isDedicated){
       tier = "ULTRA-GPU";
@@ -13655,18 +13654,40 @@ window.addEventListener("load", () => {
     } catch(_){}
   }
 
-  // Afficher le badge GPU + Profil materiel dans l'en-tete du panneau Perf (Alt+P)
+  // Afficher le badge GPU + Profil materiel dans l'en-tete du panneau Perf (Alt+P) + raccourci Windows Graphics
   function injectGpuBadgeInPerfBox(){
     const box = document.getElementById("ch-perf-profiler-box");
     if(!box || document.getElementById("ch-perf-gpu-banner")) return;
     const banner = document.createElement("div");
     banner.id = "ch-perf-gpu-banner";
     const col = (hw.tier === "ULTRA-GPU" || hw.tier === "MOBILE-PRO") ? "#34d399" : (hw.tier === "STANDARD" ? "#38bdf8" : "#fbbf24");
-    banner.style.cssText = `margin:4px 0 6px;padding:5px 8px;background:rgba(15,23,42,0.9);border:1px solid ${col}55;border-radius:6px;font-size:11px;font-family:Consolas,monospace;color:#e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:8px;`;
-    banner.innerHTML = `<span>🎮 <b>GPU :</b> ${hw.shortGpu}</span><span style="color:${col};font-weight:700;">[${hw.tier} | DPR:${hw.dprCap}x | ${hw.cores} cœurs]</span>`;
+    const isWin = /windows/i.test(navigator.userAgent || "");
+    const usingIGpuOnProStation = isWin && /intel|uhd|iris|vega/i.test(hw.shortGpu) && !/arc|nvidia|radeon rx/i.test(hw.shortGpu);
+
+    banner.style.cssText = `margin:4px 0 6px;padding:6px 8px;background:rgba(15,23,42,0.92);border:1px solid ${col}66;border-radius:6px;font-size:11px;font-family:Consolas,monospace;color:#e2e8f0;display:flex;flex-direction:column;gap:5px;`;
+    let htmlRow = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;"><span>🎮 <b>GPU actif :</b> ${hw.shortGpu}</span><span style="color:${col};font-weight:700;">[${hw.tier} | DPR:${hw.dprCap}x | ${hw.cores} cœurs]</span></div>`;
+
+    if(usingIGpuOnProStation){
+      htmlRow += `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:5px 7px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.45);border-radius:5px;color:#fde68a;font-size:10.5px;">
+        <span>⚠️ GPU intégré actif : réglez <b>Chrome/Edge</b> sur <b>Haute performance (NVIDIA/AMD)</b> dans Windows pour libérer toute la puissance GPU.</span>
+        <button id="ch-open-win-gpu-btn" type="button" style="background:#f59e0b;color:#0f172a;border:none;border-radius:4px;padding:3px 8px;font-weight:700;font-size:10.5px;cursor:pointer;white-space:nowrap;">⚡ Paramètres Graphiques Windows</button>
+      </div>`;
+    }
+
+    banner.innerHTML = htmlRow;
     const firstChild = box.firstElementChild;
     if(firstChild && firstChild.nextSibling) box.insertBefore(banner, firstChild.nextSibling);
     else box.appendChild(banner);
+
+    const winBtn = document.getElementById("ch-open-win-gpu-btn");
+    if(winBtn){
+      winBtn.onclick = () => {
+        try { window.location.href = "ms-settings:display-advancedgraphics"; } catch(_){}
+        if(navigator.clipboard) navigator.clipboard.writeText("ms-settings:display-advancedgraphics").catch(()=>{});
+        winBtn.textContent = "✅ Ouverture (ms-settings:display-advancedgraphics copié)";
+        setTimeout(() => { winBtn.textContent = "⚡ Paramètres Graphiques Windows"; }, 4000);
+      };
+    }
   }
 
   window.addEventListener("load", () => {
