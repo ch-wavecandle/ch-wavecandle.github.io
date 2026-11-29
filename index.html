@@ -1746,7 +1746,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2109</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2113</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -13797,42 +13797,7 @@ window.addEventListener("load", () => {
       };
     }
 
-    window.__CH_DOWNLOAD_WIN_GPU_BAT = function(){
-      const batLines = [
-        "@echo off",
-        "title Activation GPU Haute Performance - CH-WaveCandle",
-        "echo ============================================================",
-        "echo  Activation automatique GPU Dedie (NVIDIA / AMD) pour Chrome/Edge",
-        "echo ============================================================",
-        "set REG_KEY=HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences",
-        "if exist \"%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe\" reg add \"%REG_KEY%\" /v \"%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe\" /t REG_SZ /d \"GpuPreference=2;\" /f >nul",
-        "if exist \"%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe\" reg add \"%REG_KEY%\" /v \"%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe\" /t REG_SZ /d \"GpuPreference=2;\" /f >nul",
-        "if exist \"%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe\" reg add \"%REG_KEY%\" /v \"%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe\" /t REG_SZ /d \"GpuPreference=2;\" /f >nul",
-        "if exist \"%ProgramFiles%\\Microsoft\\Edge\\Application\\msedge.exe\" reg add \"%REG_KEY%\" /v \"%ProgramFiles%\\Microsoft\\Edge\\Application\\msedge.exe\" /t REG_SZ /d \"GpuPreference=2;\" /f >nul",
-        "if exist \"%ProgramFiles%\\BraveSoftware\\Brave-Browser\\Application\\brave.exe\" reg add \"%REG_KEY%\" /v \"%ProgramFiles%\\BraveSoftware\\Brave-Browser\\Application\\brave.exe\" /t REG_SZ /d \"GpuPreference=2;\" /f >nul",
-        "echo.",
-        "echo [OK] GPU Haute Performance active pour votre navigateur !",
-        "echo Fermez completement votre navigateur puis rouvrez-le pour appliquer.",
-        "echo.",
-        "pause"
-      ].join("\r\n");
-      const blob = new Blob([batLines], { type: "application/bat" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "Activer-GPU-CH-WaveCandle.bat";
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    };
 
-    const dlBatBtn = document.getElementById("ch-toast-dl-bat-btn");
-    if(dlBatBtn){
-      dlBatBtn.onclick = () => {
-        window.__CH_DOWNLOAD_WIN_GPU_BAT();
-        dlBatBtn.textContent = "✅ Téléchargé ! Double-cliquez dessus";
-        setTimeout(() => { dlBatBtn.textContent = "📥 Script 1-clic (.bat)"; }, 4500);
-      };
-    }
 
     const closeToast = () => { if(toast && toast.parentNode) toast.remove(); };
     const dismissWithWhereToFindHint = (saveNever) => {
