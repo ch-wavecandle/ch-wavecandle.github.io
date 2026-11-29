@@ -1746,7 +1746,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2026</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2034</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -13776,9 +13776,50 @@ window.addEventListener("load", () => {
     document.getElementById("ch-toast-apply-btn").onclick = () => {
       if(usingIGpuOnProStation){
         try { window.location.href = "ms-settings:display-advancedgraphics"; } catch(_){}
-        if(navigator.clipboard) navigator.clipboard.writeText("ms-settings:display-advancedgraphics").catch(()=>{});
+        const isEdge = /edg\//i.test(ua);
+        const isBrave = !!navigator.brave;
+        const appName = isEdge ? "Microsoft Edge" : (isBrave ? "Brave" : "Google Chrome");
+        const exePath = isEdge
+          ? "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
+          : (isBrave ? "C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe" : "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe");
+
+        toast.style.width = "min(430px, 94vw)";
+        toast.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+            <strong style="color:#38bdf8;font-size:12.5px;">🧭 Guide rapide (3 étapes) — ${appName}</strong>
+            <button id="ch-guide-close" type="button" style="background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:13px;">✕</button>
+          </div>
+          <ol style="margin:0 0 8px 18px;padding:0;color:#e2e8f0;font-size:11.5px;line-height:1.5;">
+            <li>Dans Windows, cherchez <b>${appName}</b> (ou cliquez <b>Ajouter l'application de bureau</b>).</li>
+            <li>Sélectionnez <b>Haute performance (NVIDIA / AMD)</b>.</li>
+            <li><b>Fermez et rouvrez ${appName}</b> : l'accélération s'activera automatiquement !</li>
+          </ol>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;background:rgba(30,41,59,0.85);padding:5px 7px;border-radius:5px;border:1px solid #334155;">
+            <code style="font-size:10px;color:#93c5fd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:255px;">${exePath}</code>
+            <button id="ch-copy-exe-btn" type="button" style="background:#0284c7;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:10.5px;font-weight:700;cursor:pointer;white-space:nowrap;">📋 Copier le chemin</button>
+          </div>
+        `;
+        document.getElementById("ch-guide-close").onclick = closeToast;
+        document.getElementById("ch-copy-exe-btn").onclick = (ev) => {
+          if(navigator.clipboard) navigator.clipboard.writeText(exePath).catch(()=>{});
+          ev.target.textContent = "✅ Chemin copié !";
+          setTimeout(() => { ev.target.textContent = "📋 Copier le chemin"; }, 3000);
+        };
+        return;
       } else if(isMobileProAndroid){
         if(navigator.clipboard) navigator.clipboard.writeText("chrome://flags/#ignore-gpu-blocklist").catch(()=>{});
+        toast.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+            <strong style="color:#38bdf8;font-size:12.5px;">🧭 Guide Android (2 étapes)</strong>
+            <button id="ch-guide-close" type="button" style="background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:13px;">✕</button>
+          </div>
+          <ol style="margin:0 0 6px 18px;padding:0;color:#e2e8f0;font-size:11.5px;line-height:1.5;">
+            <li>Lien copié ! Ouvrez un nouvel onglet Chrome, collez <b>chrome://flags/#ignore-gpu-blocklist</b> et passez-le sur <b>Enabled</b>.</li>
+            <li>Désactivez l'<b>Économiseur de batterie</b> du téléphone pour libérer les <b>120 Hz</b>.</li>
+          </ol>
+        `;
+        document.getElementById("ch-guide-close").onclick = closeToast;
+        return;
       }
       if(typeof window.togglePerfProfiler === "function") window.togglePerfProfiler(true);
       closeToast();
