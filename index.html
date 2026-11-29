@@ -1307,6 +1307,50 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
   color: #0f172a !important;
 }
 </style>
+<style id="ch-topbar-zero-jump-css">
+  /* Maintenir strictement la barre superieure sur 1 seule ligne fixe des la milliseconde 0 */
+  .topbar {
+    flex-wrap: nowrap !important;
+    min-height: 44px;
+    max-height: 44px;
+    overflow: visible !important;
+  }
+  /* Masquer dans .topbar tout bouton/select/bloc destine a la boite Outils ou au menu Autres s'il tente de s'y inserer transitoirement */
+  .topbar #selExpandAxes,
+  .topbar #boxHorlogeMarche,
+  .topbar #boxLblDeb,
+  .topbar #boxLblFin,
+  .topbar #selModeRendu,
+  .topbar #selOutilDessin,
+  .topbar #selPosCamembert,
+  .topbar #btnToggleTheme {
+    display: none !important;
+  }
+</style>
+<script id="ch-topbar-zero-jump">
+(function(){
+  // Cacher instantanement tout element transitoire (Indicateurs, Mes Analyses, Etiquettes, Aide & Lexique, Axes) s'il est cree dans .topbar avant son montage dans Outils/Autres
+  const TOOLS_TEXTS = ["Indicateurs", "Mes Analyses", "Étiquettes", "Aide & Lexique", "Axes :"];
+  function hideTransientTopbarItems(){
+    const tb = document.querySelector(".topbar");
+    if(!tb) return;
+    Array.from(tb.children).forEach(el => {
+      if(el.classList && el.classList.contains("ch-pop-wrap")) return; // garder Autres et ?
+      const txt = (el.textContent || "").trim();
+      if(TOOLS_TEXTS.some(k => txt.includes(k)) && !txt.includes("Camembert")){
+        el.style.display = "none";
+      }
+    });
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+    hideTransientTopbarItems();
+    const tb = document.querySelector(".topbar");
+    if(tb && window.MutationObserver){
+      new MutationObserver(hideTransientTopbarItems).observe(tb, { childList: true });
+    }
+  });
+})();
+</script>
 </head>
 <body>
 <style>
@@ -1686,7 +1730,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-1830</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-1838</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
