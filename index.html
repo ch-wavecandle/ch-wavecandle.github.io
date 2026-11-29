@@ -1746,7 +1746,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2057</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2109</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -6524,7 +6524,7 @@ window.addEventListener("load", () => {
   function ui(){
     if(!document.getElementById("chTutoOverlay")){
       const ov = document.createElement("div"); ov.id = "chTutoOverlay";
-      ov.innerHTML = "<div id='chTutoSpot'></div><div id='chTutoCard'><h4><span id='chTutoTitle'></span><button class='ch-tuto-btn ch-tuto-btn-sec' id='chTutoClose' style='padding:2px 7px;'>X</button></h4><p id='chTutoText'></p><div class='ch-tuto-actions'><button class='ch-tuto-btn ch-tuto-btn-lex' id='chTutoOpenLex'>Lexique & Aide</button><div style='display:flex;gap:6px;'><button class='ch-tuto-btn ch-tuto-btn-sec' id='chTutoPrev'><</button><button class='ch-tuto-btn ch-tuto-btn-pri' id='chTutoNext'>Suivant ></button></div></div></div>";
+      ov.innerHTML = "<div id='chTutoSpot'></div><div id='chTutoCard'><h4><span id='chTutoTitle'></span><button class='ch-tuto-btn ch-tuto-btn-sec' id='chTutoClose' style='padding:2px 7px;'>X</button></h4><p id='chTutoText'></p><div class='ch-tuto-actions'><button class='ch-tuto-btn ch-tuto-btn-lex' id='chTutoOpenLex'>Lexique & Aide</button><div style='display:flex;gap:6px;'><button class='ch-tuto-btn ch-tuto-btn-sec' id='chTutoPrev'><</button><button class='ch-tuto-btn ch-tuto-btn-pri' id='chTutoNext'>Suivant ></button></div></div>";
       document.body.appendChild(ov);
       document.getElementById("chTutoClose").onclick = () => { ov.classList.remove("open"); try{ localStorage.setItem(KEY,"1"); }catch(e){} };
       document.getElementById("chTutoPrev").onclick = () => { if(step > 0){ step--; showStep(); } };
@@ -6533,7 +6533,7 @@ window.addEventListener("load", () => {
     }
     if(!document.getElementById("chLexModal")){
       const lm = document.createElement("div"); lm.id = "chLexModal";
-      lm.innerHTML = "<div class='ch-lex-box'><div class='ch-lex-hdr'><span style='font-weight:800;font-size:13px;color:#38BDF8;'>Centre d Aide & Lexique Visuel CH-WaveCandle</span><div style='display:flex;gap:6px;'><button class='ch-tuto-btn ch-tuto-btn-pri' id='chLexRestart'>Visite guidee</button><button class='ch-tuto-btn' id='chLexClose' style='background:#EF4444;color:#FFF;'>Fermer</button></div></div><div class='ch-lex-tabs'><button class='ch-lex-tab active' data-c='vagues'>Vagues & Blocs</button><button class='ch-lex-tab' data-c='indicateurs'>Indicateurs</button><button class='ch-lex-tab' data-c='carnet'>Flux & Camembert</button><button class='ch-lex-tab' data-c='instruments'>Instruments</button></div><div class='ch-lex-body' id='chLexBody'></div></div>";
+      lm.innerHTML = "<div class='ch-lex-box'><div class='ch-lex-hdr'><span style='font-weight:800;font-size:13px;color:#38BDF8;'>Centre d Aide & Lexique Visuel CH-WaveCandle</span><div style='display:flex;gap:6px;'><button class='ch-tuto-btn ch-tuto-btn-pri' id='chLexRestart'>Visite guidee</button><button class='ch-tuto-btn' id='chLexClose' style='background:#EF4444;color:#FFF;'>Fermer</button></div><div class='ch-lex-tabs'><button class='ch-lex-tab active' data-c='vagues'>Vagues & Blocs</button><button class='ch-lex-tab' data-c='indicateurs'>Indicateurs</button><button class='ch-lex-tab' data-c='carnet'>Flux & Camembert</button><button class='ch-lex-tab' data-c='instruments'>Instruments</button></div><div class='ch-lex-body' id='chLexBody'></div></div>";
       document.body.appendChild(lm);
       document.getElementById("chLexClose").onclick = () => lm.classList.remove("open");
       document.getElementById("chLexRestart").onclick = () => { lm.classList.remove("open"); step = 0; showStep(); };
@@ -6809,7 +6809,7 @@ window.addEventListener("load", () => {
         "<div id='chPrSummary' style='font-size:11.5px;color:#CBD5E1;'></div>" +
         "<div style='display:flex;gap:6px;flex-wrap:wrap;'>" +
         "<input id='chPrNameInput' type='text' placeholder='Donnez un nom à cette vue (ex: Support 19.60 + VWAP)...' style='flex:1;min-width:200px;background:#1E293B;color:#F8FAFC;border:1px solid #334155;border-radius:6px;padding:7px 10px;font-size:12px;' />" +
-        "<button id='chPrSaveBtn' type='button' style='background:#10B981;color:#052E16;border:none;border-radius:6px;padding:7px 14px;font-size:12px;font-weight:800;cursor:pointer;height:auto!important;'>💾 Enregistrer</button></div></div>" +
+        "<button id='chPrSaveBtn' type='button' style='background:#10B981;color:#052E16;border:none;border-radius:6px;padding:7px 14px;font-size:12px;font-weight:800;cursor:pointer;height:auto!important;'>💾 Enregistrer</button></div>" +
         "<div id='chPrList' style='padding:12px 14px;overflow-y:auto;display:grid;gap:8px;'></div></div>";
       document.body.appendChild(m);
       m.onclick = e => { if(e.target === m) m.style.display = "none"; };
@@ -12882,7 +12882,7 @@ window.addEventListener("load", () => {
       const overlay = document.createElement("div");
       overlay.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,0.68);z-index:100000;display:flex;align-items:center;justify-content:center;font-family:Segoe UI,Consolas,sans-serif;";
       const bg = isLight ? "#ffffff" : "#0f172a", fg = isLight ? "#0f172a" : "#f8fafc", sub = isLight ? "#475569" : "#94a3b8", boxBg = isLight ? "#f1f5f9" : "#1e293b", border = isLight ? "#cbd5e1" : "#334155";
-      overlay.innerHTML = `<div style="background:${bg};color:${fg};border:1px solid ${border};border-radius:10px;padding:18px 20px;width:430px;max-width:92vw;box-shadow:0 16px 40px rgba(0,0,0,0.5);"><div style="font-size:15px;font-weight:700;margin-bottom:6px;">📥 Télécharger Tout l'Historique BVMT</div><div style="font-size:12px;color:${sub};margin-bottom:12px;">Répertoires : <strong>bourse_historique_reel</strong> et <strong>Synthese_cloture</strong>.</div><div style="background:${boxBg};border:1px solid ${border};border-radius:7px;padding:10px 12px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;"><div style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span style="color:${sub};">Destination :</span> <strong id="ch-bulk-folder-name" style="color:#38bdf8;">${selectedDir ? "📂 " + selectedDir.name : "💾 Cache local navigateur"}</strong></div><button id="ch-bulk-pick-other" type="button" style="background:#0284c7;color:#fff;border:none;border-radius:5px;padding:5px 10px;font-size:11px;font-weight:600;cursor:pointer;">📂 Choisir un autre...</button></div><div style="display:flex;justify-content:flex-end;gap:8px;"><button id="ch-bulk-cancel" type="button" style="background:transparent;color:${sub};border:1px solid ${border};border-radius:6px;padding:6px 12px;font-size:12px;cursor:pointer;">Annuler</button><button id="ch-bulk-confirm" type="button" style="background:#10b981;color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;">▶ Démarrer</button></div></div>`;
+      overlay.innerHTML = `<div style="background:${bg};color:${fg};border:1px solid ${border};border-radius:10px;padding:18px 20px;width:430px;max-width:92vw;box-shadow:0 16px 40px rgba(0,0,0,0.5);"><div style="font-size:15px;font-weight:700;margin-bottom:6px;">📥 Télécharger Tout l'Historique BVMT</div><div style="font-size:12px;color:${sub};margin-bottom:12px;">Répertoires : <strong>bourse_historique_reel</strong> et <strong>Synthese_cloture</strong>.</div><div style="background:${boxBg};border:1px solid ${border};border-radius:7px;padding:10px 12px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;"><div style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span style="color:${sub};">Destination :</span> <strong id="ch-bulk-folder-name" style="color:#38bdf8;">${selectedDir ? "📂 " + selectedDir.name : "💾 Cache local navigateur"}</strong></div><button id="ch-bulk-pick-other" type="button" style="background:#0284c7;color:#fff;border:none;border-radius:5px;padding:5px 10px;font-size:11px;font-weight:600;cursor:pointer;">📂 Choisir un autre...</button></div><div style="display:flex;justify-content:flex-end;gap:8px;"><button id="ch-bulk-cancel" type="button" style="background:transparent;color:${sub};border:1px solid ${border};border-radius:6px;padding:6px 12px;font-size:12px;cursor:pointer;">Annuler</button><button id="ch-bulk-confirm" type="button" style="background:#10b981;color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;">▶ Démarrer</button></div>`;
       document.body.appendChild(overlay);
       const pickBtn = overlay.querySelector("#ch-bulk-pick-other"), nameEl = overlay.querySelector("#ch-bulk-folder-name");
       if(!window.showDirectoryPicker) pickBtn.style.display = "none";
@@ -13673,7 +13673,7 @@ window.addEventListener("load", () => {
     if(usingIGpuOnProStation){
       htmlRow += `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:5px 7px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.45);border-radius:5px;color:#fde68a;font-size:10.5px;">
         <span>🚀 <b>Boostez vos graphiques :</b> Votre PC dispose d'une puissance supérieure ! Réglez <b>Chrome/Edge</b> sur <b>Haute performance (NVIDIA/AMD)</b> dans Windows pour des graphiques ultra-fluides.</span>
-        <button id="ch-open-win-gpu-btn" type="button" style="background:#f59e0b;color:#0f172a;border:none;border-radius:4px;padding:3px 8px;font-weight:700;font-size:10.5px;cursor:pointer;white-space:nowrap;">⚡ Paramètres Graphiques Windows</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;"><button id="ch-perf-dl-bat-btn" type="button" onclick="if(window.__CH_DOWNLOAD_WIN_GPU_BAT)window.__CH_DOWNLOAD_WIN_GPU_BAT()" style="background:#10b981;color:#052e16;border:none;border-radius:4px;padding:3px 8px;font-weight:700;font-size:10.5px;cursor:pointer;white-space:nowrap;">📥 Script 1-clic (.bat)</button><button id="ch-open-win-gpu-btn" type="button" style="background:#f59e0b;color:#0f172a;border:none;border-radius:4px;padding:3px 8px;font-weight:700;font-size:10.5px;cursor:pointer;white-space:nowrap;">⚡ Paramètres Graphiques Windows</button></div>
       </div>`;
     } else if(isAndroid && hw.tier === "MOBILE-PRO"){
       htmlRow += `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:5px 7px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.45);border-radius:5px;color:#bae6fd;font-size:10.5px;">
@@ -13754,10 +13754,85 @@ window.addEventListener("load", () => {
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
         <button id="ch-toast-never-btn" type="button" style="background:transparent;border:1px solid #334155;color:#94a3b8;border-radius:5px;padding:4px 8px;font-size:11px;cursor:pointer;">Ne plus afficher</button>
         <button id="ch-toast-later-btn" type="button" style="background:#1e293b;border:1px solid #475569;color:#e2e8f0;border-radius:5px;padding:4px 9px;font-size:11px;cursor:pointer;">Plus tard</button>
+        ${usingIGpuOnProStation ? '<button id="ch-toast-dl-bat-btn" type="button" style="background:#10b981;border:none;color:#052e16;border-radius:5px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer;" title="Télécharge un mini-script Windows qui configure automatiquement Chrome/Edge sur Haute Performance">📥 Script 1-clic (.bat)</button>' : ''}
         <button id="ch-toast-apply-btn" type="button" style="background:#0284c7;border:none;color:#fff;border-radius:5px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;">${actionLabel}</button>
       </div>
     `;
     document.body.appendChild(toast);
+
+    window.__CH_DOWNLOAD_WIN_GPU_BAT = function(){
+      const batLines = [
+        "@echo off",
+        "title Activation GPU Haute Performance - CH-WaveCandle",
+        "echo ============================================================",
+        "echo  Activation automatique GPU Dedie (NVIDIA / AMD) pour Chrome/Edge",
+        "echo ============================================================",
+        "set REG_KEY=HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences",
+        "if exist \"%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe\" reg add \"%REG_KEY%\" /v \"%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe\" /t REG_SZ /d \"GpuPreference=2;\" /f >nul",
+        "if exist \"%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe\" reg add \"%REG_KEY%\" /v \"%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe\" /t REG_SZ /d \"GpuPreference=2;\" /f >nul",
+        "if exist \"%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe\" reg add \"%REG_KEY%\" /v \"%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe\" /t REG_SZ /d \"GpuPreference=2;\" /f >nul",
+        "if exist \"%ProgramFiles%\\Microsoft\\Edge\\Application\\msedge.exe\" reg add \"%REG_KEY%\" /v \"%ProgramFiles%\\Microsoft\\Edge\\Application\\msedge.exe\" /t REG_SZ /d \"GpuPreference=2;\" /f >nul",
+        "if exist \"%ProgramFiles%\\BraveSoftware\\Brave-Browser\\Application\\brave.exe\" reg add \"%REG_KEY%\" /v \"%ProgramFiles%\\BraveSoftware\\Brave-Browser\\Application\\brave.exe\" /t REG_SZ /d \"GpuPreference=2;\" /f >nul",
+        "echo.",
+        "echo [OK] GPU Haute Performance active pour votre navigateur !",
+        "echo Fermez completement votre navigateur puis rouvrez-le pour appliquer.",
+        "echo.",
+        "pause"
+      ].join("\r\n");
+      const blob = new Blob([batLines], { type: "application/bat" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Activer-GPU-CH-WaveCandle.bat";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    };
+
+    const dlBatBtn = document.getElementById("ch-toast-dl-bat-btn");
+    if(dlBatBtn){
+      dlBatBtn.onclick = () => {
+        window.__CH_DOWNLOAD_WIN_GPU_BAT();
+        dlBatBtn.textContent = "✅ Téléchargé ! Double-cliquez dessus";
+        setTimeout(() => { dlBatBtn.textContent = "📥 Script 1-clic (.bat)"; }, 4500);
+      };
+    }
+
+    window.__CH_DOWNLOAD_WIN_GPU_BAT = function(){
+      const batLines = [
+        "@echo off",
+        "title Activation GPU Haute Performance - CH-WaveCandle",
+        "echo ============================================================",
+        "echo  Activation automatique GPU Dedie (NVIDIA / AMD) pour Chrome/Edge",
+        "echo ============================================================",
+        "set REG_KEY=HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences",
+        "if exist \"%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe\" reg add \"%REG_KEY%\" /v \"%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe\" /t REG_SZ /d \"GpuPreference=2;\" /f >nul",
+        "if exist \"%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe\" reg add \"%REG_KEY%\" /v \"%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe\" /t REG_SZ /d \"GpuPreference=2;\" /f >nul",
+        "if exist \"%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe\" reg add \"%REG_KEY%\" /v \"%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe\" /t REG_SZ /d \"GpuPreference=2;\" /f >nul",
+        "if exist \"%ProgramFiles%\\Microsoft\\Edge\\Application\\msedge.exe\" reg add \"%REG_KEY%\" /v \"%ProgramFiles%\\Microsoft\\Edge\\Application\\msedge.exe\" /t REG_SZ /d \"GpuPreference=2;\" /f >nul",
+        "if exist \"%ProgramFiles%\\BraveSoftware\\Brave-Browser\\Application\\brave.exe\" reg add \"%REG_KEY%\" /v \"%ProgramFiles%\\BraveSoftware\\Brave-Browser\\Application\\brave.exe\" /t REG_SZ /d \"GpuPreference=2;\" /f >nul",
+        "echo.",
+        "echo [OK] GPU Haute Performance active pour votre navigateur !",
+        "echo Fermez completement votre navigateur puis rouvrez-le pour appliquer.",
+        "echo.",
+        "pause"
+      ].join("\r\n");
+      const blob = new Blob([batLines], { type: "application/bat" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Activer-GPU-CH-WaveCandle.bat";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    };
+
+    const dlBatBtn = document.getElementById("ch-toast-dl-bat-btn");
+    if(dlBatBtn){
+      dlBatBtn.onclick = () => {
+        window.__CH_DOWNLOAD_WIN_GPU_BAT();
+        dlBatBtn.textContent = "✅ Téléchargé ! Double-cliquez dessus";
+        setTimeout(() => { dlBatBtn.textContent = "📥 Script 1-clic (.bat)"; }, 4500);
+      };
+    }
 
     const closeToast = () => { if(toast && toast.parentNode) toast.remove(); };
     const dismissWithWhereToFindHint = (saveNever) => {
