@@ -1746,7 +1746,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2113</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2134</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -13911,6 +13911,91 @@ window.addEventListener("load", () => {
     setTimeout(showStartupGpuPrompt, 1400);
   });
   setInterval(injectGpuBadgeInPerfBox, 800);
+})();
+</script>
+<script id="ch-multi-loader-sync">
+(function(){
+  let lastLusCount = -1;
+  let stableTicks = 0;
+  let finalRedrawDoneForBatch = false;
+
+  function ensureLoaderOverlay(){
+    let ov = document.getElementById("ch-multi-loading-pill");
+    if(!ov){
+      const host = document.getElementById("chart-container") || document.body;
+      ov = document.createElement("div");
+      ov.id = "ch-multi-loading-pill";
+      ov.style.cssText = "position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9500;display:none;align-items:center;gap:10px;padding:10px 18px;background:rgba(15,23,42,0.94);border:1px solid rgba(56,189,248,0.55);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,0.65);color:#f8fafc;font-family:'Segoe UI',system-ui,sans-serif;font-size:13px;font-weight:600;pointer-events:none;";
+      host.appendChild(ov);
+    }
+    return ov;
+  }
+
+  function monitorMultiBatchAndRedraw(){
+    const hSel = document.getElementById("selHorizon");
+    const isMulti = hSel && String(hSel.value || "").toUpperCase().includes("MULTI");
+    const closedOv = document.getElementById("ch-live-closed-overlay");
+    const ov = ensureLoaderOverlay();
+
+    if(!isMulti || (closedOv && closedOv.style.display !== "none")){
+      ov.style.display = "none";
+      return;
+    }
+
+    // Lire le compteur "X lus | Y téléchargés" dans la barre d'etat
+    let lus = 0, dl = 0;
+    const footerTxt = document.body ? (document.body.innerText || "") : "";
+    const m = footerTxt.match(/Disque local\s*:\s*(\d+)\s*lus\s*\|\s*(\d+)\s*téléchargés/i);
+    if(m){
+      lus = parseInt(m[1], 10) || 0;
+      dl = parseInt(m[2], 10) || 0;
+    }
+
+    const hasCandles = (typeof globalData !== "undefined" && globalData && Array.isArray(globalData.bougies) && globalData.bougies.length > 0);
+    const isActivelyFetching = (lus > 0 && lus !== lastLusCount);
+
+    if(isActivelyFetching){
+      lastLusCount = lus;
+      stableTicks = 0;
+      finalRedrawDoneForBatch = false;
+      ov.innerHTML = `<span style="display:inline-block;width:14px;height:14px;border:2px solid #38bdf8;border-top-color:transparent;border-radius:50%;animation:chSpin 0.8s linear infinite;"></span><span>⏳ Chargement des séances historiques (<b>${lus}</b> fichiers lus${dl > 0 ? `, <b>${dl}</b> téléchargés` : ""})...</span>`;
+      ov.style.display = "flex";
+    } else if(lus > 0) {
+      stableTicks++;
+      // Des que le lot de telechargement se stabilise (2 ticks = 500ms) et que le graphique n'a pas encore ete redessine pour ce lot complet
+      if(stableTicks >= 2 && !finalRedrawDoneForBatch){
+        finalRedrawDoneForBatch = true;
+        ov.style.display = "none";
+        try {
+          if(typeof dessinerChandeliersMulti === "function" && hasCandles){
+            dessinerChandeliersMulti(globalData);
+          } else if(typeof chargerMultiSeances === "function"){
+            chargerMultiSeances();
+          }
+        } catch(_){}
+      } else if(hasCandles && stableTicks >= 1){
+        ov.style.display = "none";
+      }
+    }
+  }
+
+  // Ajouter l'animation CSS de rotation une seule fois
+  if(!document.getElementById("ch-spin-style")){
+    const st = document.createElement("style");
+    st.id = "ch-spin-style";
+    st.textContent = "@keyframes chSpin { to { transform: rotate(360deg); } }";
+    document.head.appendChild(st);
+  }
+
+  document.addEventListener("change", (e) => {
+    if(e.target && (e.target.id === "selHorizon" || e.target.id === "selTicker" || e.target.id === "selGranularite" || e.target.id === "selGranulariteIntra")){
+      lastLusCount = -1;
+      stableTicks = 0;
+      finalRedrawDoneForBatch = false;
+    }
+  }, true);
+
+  setInterval(monitorMultiBatchAndRedraw, 250);
 })();
 </script>
 </body>
