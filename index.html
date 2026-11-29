@@ -1746,7 +1746,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2351</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-0003</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -14219,13 +14219,13 @@ window.addEventListener("load", () => {
 
     const txtTitre = (typeof window._dernierPieTitre === "string" && window._dernierPieTitre) ? window._dernierPieTitre : ((typeof globalData !== "undefined" && globalData && globalData.date_deb_fr) ? `${globalData.date_deb_fr} → ${globalData.date_fin_fr}` : "");
     topDiv.textContent = txtTitre;
-    topDiv.style.color = isClair ? "#92400E" : "#FFD700";
+    topDiv.style.color = isClair ? "#92400E" : "#FFD700"; topDiv.style.textShadow = isClair ? "none" : "0 1px 3px #000";
     topDiv.style.fontSize = Math.max(9.5, Math.round(11.5 * wScale)) + "px";
 
     const agr = (typeof infoAgressivite === "function") ? infoAgressivite(st) : { texte: "", couleur: "#80FFAA" };
     botDiv.textContent = agr.texte || "";
     botDiv.style.color = isClair ? (agr.couleur === "#80FFAA" || agr.couleur === "#047857" ? "#047857" : (agr.couleur === "#FF8A8A" || agr.couleur === "#DC2626" ? "#B91C1C" : "#92400E")) : (agr.couleur || "#80FFAA");
-    botDiv.style.fontSize = Math.max(9.5, Math.round(11.5 * wScale)) + "px";
+    botDiv.style.fontSize = Math.max(9.5, Math.round(11.5 * wScale)) + "px"; botDiv.style.textShadow = isClair ? "none" : "0 1px 3px #000";
 
     let sub = stObj.pieSubChart;
     if(!sub || sub.isDisposed()){ sub = echarts.init(canvasDiv, null, { renderer: "canvas" }); stObj.setSubChart(sub); }
