@@ -1746,7 +1746,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2315</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2325</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -14111,7 +14111,7 @@ window.addEventListener("load", () => {
     if(!box){
       box = document.createElement("div");
       box.id = "ch-pie-widget-box";
-      box.style.cssText = "position:absolute;z-index:90;pointer-events:auto !important;display:none;flex-direction:column;align-items:center;justify-content:center;padding:8px 14px;background:rgba(0,0,0,0.001) !important;border:none !important;backdrop-filter:none !important;cursor:grab;user-select:none;box-sizing:border-box;";
+      box.style.cssText = "position:absolute;z-index:9000 !important;pointer-events:auto !important;display:none;flex-direction:column;align-items:center;justify-content:center;padding:8px 14px;background:rgba(0,0,0,0.001) !important;border:none !important;backdrop-filter:none !important;cursor:grab;user-select:none;box-sizing:border-box;";
       box.innerHTML = `
         <div id="ch-pie-w-top" style="font-family:Consolas,monospace;font-weight:700;font-size:11.5px;color:#FFD700;text-shadow:0 1px 3px #000;white-space:nowrap;text-align:center;margin-bottom:4px;pointer-events:none;"></div>
         <div id="ch-pie-w-canvas" style="width:170px;height:170px;pointer-events:none;"></div>
