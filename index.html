@@ -1686,8 +1686,8 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-1822</span>
-  <select id="selPosCamembert" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu">
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-1830</span>
+  <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
     <option value="CHANDELIERS">Mode : Chandeliers 3D</option>
@@ -1701,7 +1701,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="60">Période : 1 heure</option>
   </select>
   <div style="margin-left:auto; display:flex; gap:16px; font-size:12px; align-items:center;">
-    <select id="selOutilDessin" title="Outils de tracé et mesure technique">
+    <select id="selOutilDessin" style="display:none;" title="Outils de tracé et mesure technique">
     <option value="AUCUN" selected>&#128433;&#65039; Curseur (Zoom)</option>
     <option value="TENDANCE">&#8599;&#65039; Trait de tendance</option>
     <option value="SUPPORT">🟢 Support</option>
@@ -1711,12 +1711,12 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
   </select>
   <button id="btnUndoDessin" class="btn-action" style="display:none;" title="Annuler le dernier tracé">&#8617;</button>
   <button id="btnClearDessin" class="btn-action" style="display:none; border-color:#FF3B3B; color:#FF3B3B;" title="Effacer tous les tracés">&#128465;</button>
-  <button id="btnToggleTheme" class="btn-action" style="border-color:#888; color:#E0E0E0;" title="Basculer entre fond noir et fond blanc">&#9728;&#65039; Clair</button>
+  <button id="btnToggleTheme" class="btn-action" style="display:none; border-color:#888; color:#E0E0E0;" title="Basculer entre fond noir et fond blanc">&#9728;&#65039; Clair</button>
     <div id="boxHorlogeMarche" style="display:none; background:#1A1A1A; border:1px solid #333; padding:4px 8px; border-radius:3px;">
       HORLOGE MARCHÉ : <span class="green" id="lblHorlogeMarche" style="font-weight:bold;">--:--:--</span>
     </div>
-    <div id="boxLblDeb">H. DÉBUT VAGUE : <span class="yellow" id="lblHDebutVague">--:--:--</span></div>
-    <div id="boxLblFin">H. FIN / CONT. : <span class="yellow" id="lblHFinVague">--:--:--</span></div>
+    <div id="boxLblDeb" style="display:none;">H. DÉBUT VAGUE : <span class="yellow" id="lblHDebutVague">--:--:--</span></div>
+    <div id="boxLblFin" style="display:none;">H. FIN / CONT. : <span class="yellow" id="lblHFinVague">--:--:--</span></div>
   </div>
 </div>
 
@@ -8318,7 +8318,7 @@ window.addEventListener("load", () => {
       panelAutres.appendChild(tCam);
       const rCam = document.createElement("div"); rCam.className = "ch-pop-row";
       selCam.style.display = "inline-block"; rCam.appendChild(selCam);
-      panelAutres.appendChild(rCam);
+      rCam.style.display = ""; panelAutres.appendChild(rCam);
     }
 
     const tAff = document.createElement("div"); tAff.className = "ch-pop-sec-title"; tAff.textContent = "Affichage & Thème";
@@ -8346,7 +8346,7 @@ window.addEventListener("load", () => {
     lblBoiteOutils.appendChild(chkBoiteOutils);
     lblBoiteOutils.appendChild(document.createTextNode("\uD83E\uDDF0 Bo\u00EEte Outils"));
     rAff.appendChild(lblBoiteOutils);
-    panelAutres.appendChild(rAff);
+    rAff.style.display = ""; panelAutres.appendChild(rAff);
     autresWrap.appendChild(btnAutres); autresWrap.appendChild(panelAutres);
 
     const helpWrap = document.createElement("div");
