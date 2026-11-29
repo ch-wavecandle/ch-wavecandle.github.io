@@ -1676,7 +1676,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
   <button id="btnPauseLive" class="btn-action" style="display:none;">Pause</button>
   <label id="lblAutoDernier" style="display:none; align-items:center; gap:6px; background:#1C1C1C; border:1px solid #444; padding:5px 10px; border-radius:3px; font-size:12px; color:#00E5FF; cursor:pointer;">
     <input type="checkbox" id="chkAutoDernier" style="accent-color:#00E5FF; cursor:pointer;" />
-    Radar Dernière Op. (Tous titres)
+    Radar
   </label>
   <span id="badgeLive" class="live-badge"><span class="live-dot"></span><span id="txtBadgeLive">LIVE</span></span>
   <input type="text" id="txtDateSeance" class="date-input" maxlength="10" placeholder="JJ/MM/AAAA" />
@@ -1686,6 +1686,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-1822</span>
   <select id="selPosCamembert" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -13281,14 +13282,7 @@ window.addEventListener("load", () => {
     bindAutoActionListeners();
     const btnAutres = document.getElementById("btnAutresMenu");
     const panelAutres = btnAutres && btnAutres.parentElement ? btnAutres.parentElement.querySelector(".ch-pop-panel") : null;
-    if(btnAutres && btnAutres.parentElement && !document.getElementById("ch-auto-ver-badge")){
-      const badge = document.createElement("span");
-      badge.id = "ch-auto-ver-badge";
-      badge.title = "Version active chargée";
-      badge.textContent = "🏷️ v29.11-1815";
-      badge.style.cssText = "display:inline-flex;align-items:center;margin-left:6px;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;";
-      btnAutres.parentElement.insertBefore(badge, btnAutres.nextSibling);
-    }
+
     if(panelAutres && !document.getElementById("ch-top-perf-btn")){
       const perfItem = document.createElement("button");
       perfItem.id = "ch-top-perf-btn";
