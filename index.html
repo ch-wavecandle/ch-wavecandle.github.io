@@ -1746,7 +1746,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2229</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2234</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -1966,7 +1966,7 @@ function detecterCentreCamembert(pointsPrix, prixMin, prixMax) {
         }
       }
       // Legere preference pour les bords (droite/gauche) a score de collision egal
-      const penaliteCentre = (c.xNorm > 0.35 && c.xNorm < 0.65 ? 0.03 : 0);
+      const penaliteOutils = (c.xNorm < 0.60 && r.yNorm < 0.26) ? 1.5 : 0; const penaliteCentre = penaliteOutils;
       const scoreTotal = scoreCollision + penaliteCentre;
 
       if (scoreTotal < meilleurScore) {
@@ -2021,8 +2021,8 @@ function creerElementAgressivite(posPct, st) {
   _dernierPiePos = posPct;
   _dernierPieSt = st;
   const w = chart.getWidth(), h = chart.getHeight();
-  const cx = _parseCoordPx(posPct, w);
-  const cy = _parseCoordPx(posPct, h);
+  const cx = _parseCoordPx(posPct.at(0), w);
+  const cy = _parseCoordPx(posPct.at(1), h);
   const scale = Number(window.__CH_PIE_SCALE || 1.0);
   const rayonPx = _getUnifiedPieRadiusPx(w, h);
   const isMasque = rayonPx === 0;
@@ -2030,7 +2030,7 @@ function creerElementAgressivite(posPct, st) {
   const isClair = typeof estThemeClair === 'function' ? estThemeClair() : false;
 
   const optT = chart.getOption()?.title;
-  const t0 = Array.isArray(optT) ? optT : optT;
+  const t0 = Array.isArray(optT) ? optT.at(0) : optT;
   if (t0 && t0.text) window._dernierPieTitre = t0.text;
   const txtTitre = window._dernierPieTitre || (globalData && globalData.date_deb_fr ? `${globalData.date_deb_fr} → ${globalData.date_fin_fr}` : "");
 
