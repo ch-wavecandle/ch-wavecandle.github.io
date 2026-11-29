@@ -1,5 +1,30 @@
 <!DOCTYPE html>
 <html lang="fr">
+<script id="ch-bvmt-bridge-throttle">
+(function(){
+  const origFetch = window.fetch.bind(window);
+  let activeReqs = 0;
+  const queue = [];
+  function runNext(){
+    if(activeReqs >= 3 || queue.length === 0) return;
+    const item = queue.shift();
+    activeReqs++;
+    origFetch(item.input, item.init)
+      .then(item.resolve, item.reject)
+      .finally(() => { activeReqs--; runNext(); });
+  }
+  window.fetch = function(input, init){
+    const url = typeof input === "string" ? input : (input && input.url ? input.url : "");
+    if(url.includes("/bvmt_api/")){
+      return new Promise((resolve, reject) => {
+        queue.push({ input, init, resolve, reject });
+        runNext();
+      });
+    }
+    return origFetch(input, init);
+  };
+})();
+</script>
 <head>
 <script id="ch-decoupled-backend-bridge">
 (function(){
@@ -1746,7 +1771,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-0003</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-0044</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -13901,7 +13926,8 @@ window.addEventListener("load", () => {
           try {
             const pop = window.open("", "ch_gpu_win_guide", "width=385,height=390,left=8,top=20,menubar=no,toolbar=no,location=no,status=no");
             if(pop){
-              pop.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Guide GPU — ${appName}</title></head><body style="margin:0;">${guideBodyHtml}</body></html>`);
+              pop.document.write(`<!doctype html><html>
+<head><meta charset="utf-8"><title>Guide GPU — ${appName}</title></head><body style="margin:0;">${guideBodyHtml}</body></html>`);
               pop.document.close();
               setTimeout(() => { try { pop.focus(); } catch(_){} }, 500);
             }
@@ -14002,7 +14028,7 @@ window.addEventListener("load", () => {
     const hasCandles = (typeof globalData !== "undefined" && globalData && Array.isArray(globalData.bougies) && globalData.bougies.length > 0);
     const isActivelyFetching = (lus > 0 && lus !== lastLusCount);
 
-    if(isActivelyFetching){
+    if(hasCandles){ ov.style.display = "none"; if(!finalRedrawDoneForBatch){ finalRedrawDoneForBatch = true; try{ if(typeof dessinerChandeliersMulti==="function") dessinerChandeliersMulti(globalData); }catch(_){} } return; } if(!window.__CH_MULTI_LOAD_START) window.__CH_MULTI_LOAD_START = Date.now(); if(Date.now() - window.__CH_MULTI_LOAD_START > 4000){ ov.style.display = "none"; return; } if(isActivelyFetching){
       lastLusCount = lus;
       stableTicks = 0;
       finalRedrawDoneForBatch = false;
@@ -14040,6 +14066,7 @@ window.addEventListener("load", () => {
       lastLusCount = -1;
       stableTicks = 0;
       finalRedrawDoneForBatch = false;
+      window.__CH_MULTI_LOAD_START = Date.now();
     }
   }, true);
 
