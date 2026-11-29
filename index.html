@@ -1746,7 +1746,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2302</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2307</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -2016,7 +2016,7 @@ function _getUnifiedPieRadiusPx(w, h) {
   if (isMasque) return 0;
   return Math.max(36, Math.round(Math.min(w || 360, h || 360) * 0.088 * (window.__CH_PIE_SCALE || 1.0)));
 }
-function creerElementAgressivite(posPct, st) {
+function creerElementAgressivite(posPct, st) { if(Array.isArray(posPct)&&posPct.length>=2) window.__CH_LAST_PIE_POS = posPct; if(st) window.__CH_LAST_PIE_ST = st; if(typeof window.__CH_RENDER_PIE_WIDGET==="function") setTimeout(window.__CH_RENDER_PIE_WIDGET, 0); return null;
   if (!chart || !Array.isArray(posPct) || posPct.length < 2 || !st) return null;
   _dernierPiePos = posPct;
   _dernierPieSt = st;
@@ -2106,7 +2106,7 @@ function infoAgressivite(st) {
   return { texte: "Agressivité : 50% (Neutre)", couleur: estThemeClair() ? "#B45309" : "#FFD700" };
 }
 
-function genererDataCamembert(st) {
+function genererDataCamembert(st) { if(st && ((st.qte_ach||0)+(st.qte_ven||0)+(st.qte_neu||0)>0)) window.__CH_LAST_PIE_ST = st; if(typeof window.__CH_RENDER_PIE_WIDGET==="function") setTimeout(window.__CH_RENDER_PIE_WIDGET, 0);
   const src = (st && ((st.qte_ach || 0) + (st.qte_ven || 0) + (st.qte_neu || 0) > 0))
     ? st
     : ((typeof window !== 'undefined' && window._dernierPieSt) || (typeof globalData !== 'undefined' && globalData && globalData.stats) || st || {});
@@ -2127,7 +2127,7 @@ function genererDataCamembert(st) {
   return parts;
 }
 
-function creerSerieCamembertUnique(st, centerPos) {
+function creerSerieCamembertUnique(st, centerPos) { if(Array.isArray(centerPos)&&centerPos.length>=2) window.__CH_LAST_PIE_POS = centerPos; if(st) window.__CH_LAST_PIE_ST = st; if(typeof window.__CH_RENDER_PIE_WIDGET==="function") setTimeout(window.__CH_RENDER_PIE_WIDGET, 0); return { id: "pieCamembert", type: "pie", radius: new Array(0, 0), silent: true, label: { show: false }, data: new Array() };
   const isMasque = document.getElementById('selPosCamembert')?.value === 'MASQUE';
   const rPx = isMasque ? 0 : Math.max(36, Math.round(Math.min(chart.getWidth() || 360, chart.getHeight() || 360) * 0.088 * (window.__CH_PIE_SCALE || 1.0)));
   return {
@@ -14190,7 +14190,7 @@ window.addEventListener("load", () => {
     const closedOv = document.getElementById("ch-live-closed-overlay");
     if(selPos === "MASQUE" || (closedOv && closedOv.style.display !== "none")){ box.style.display = "none"; return; }
 
-    const st = (typeof _dernierPieSt !== "undefined" && _dernierPieSt) ? _dernierPieSt : ((typeof globalData !== "undefined" && globalData && globalData.stats) ? globalData.stats : null);
+    const st = window.__CH_LAST_PIE_ST || ((typeof globalData !== "undefined" && globalData && globalData.stats) ? globalData.stats : null);
     if(!st){ box.style.display = "none"; return; }
 
     box.style.display = "flex";
@@ -14235,7 +14235,7 @@ window.addEventListener("load", () => {
       box.style.left = Math.max(4, Math.min(hw - box.offsetWidth - 4, window.__CH_PIE_MANUAL_XY.left)) + "px";
       box.style.top = Math.max(4, Math.min(hh - box.offsetHeight - 4, window.__CH_PIE_MANUAL_XY.top)) + "px";
     } else {
-      const posArr = (typeof _dernierPiePos !== "undefined" && Array.isArray(_dernierPiePos) && _dernierPiePos.length >= 2) ? _dernierPiePos : ["55%", "34%"];
+      const posArr = (Array.isArray(window.__CH_LAST_PIE_POS) && window.__CH_LAST_PIE_POS.length >= 2) ? window.__CH_LAST_PIE_POS : new Array("55%", "34%");
       const cx = (parseFloat(posArr.at(0)) / 100) * hw;
       const cy = (parseFloat(posArr.at(1)) / 100) * hh;
       const bw = box.offsetWidth || (baseDiam + 28), bh = box.offsetHeight || (baseDiam + 56);
