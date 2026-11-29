@@ -1746,7 +1746,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2015</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2021</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -13661,7 +13661,10 @@ window.addEventListener("load", () => {
     const banner = document.createElement("div");
     banner.id = "ch-perf-gpu-banner";
     const col = (hw.tier === "ULTRA-GPU" || hw.tier === "MOBILE-PRO") ? "#34d399" : (hw.tier === "STANDARD" ? "#38bdf8" : "#fbbf24");
-    const isWin = /windows/i.test(navigator.userAgent || "");
+    const ua = navigator.userAgent || "";
+    const isWin = /windows/i.test(ua);
+    const isAndroid = /android/i.test(ua);
+    const isIOS = /iphone|ipad|ipod/i.test(ua);
     const usingIGpuOnProStation = isWin && /intel|uhd|iris|vega/i.test(hw.shortGpu) && !/arc|nvidia|radeon rx/i.test(hw.shortGpu);
 
     banner.style.cssText = `margin:4px 0 6px;padding:6px 8px;background:rgba(15,23,42,0.92);border:1px solid ${col}66;border-radius:6px;font-size:11px;font-family:Consolas,monospace;color:#e2e8f0;display:flex;flex-direction:column;gap:5px;`;
@@ -13669,8 +13672,17 @@ window.addEventListener("load", () => {
 
     if(usingIGpuOnProStation){
       htmlRow += `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:5px 7px;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.45);border-radius:5px;color:#fde68a;font-size:10.5px;">
-        <span>⚠️ GPU intégré actif : réglez <b>Chrome/Edge</b> sur <b>Haute performance (NVIDIA/AMD)</b> dans Windows pour libérer toute la puissance GPU.</span>
+        <span>🚀 <b>Boostez vos graphiques :</b> Votre PC dispose d'une puissance supérieure ! Réglez <b>Chrome/Edge</b> sur <b>Haute performance (NVIDIA/AMD)</b> dans Windows pour des graphiques ultra-fluides.</span>
         <button id="ch-open-win-gpu-btn" type="button" style="background:#f59e0b;color:#0f172a;border:none;border-radius:4px;padding:3px 8px;font-weight:700;font-size:10.5px;cursor:pointer;white-space:nowrap;">⚡ Paramètres Graphiques Windows</button>
+      </div>`;
+    } else if(isAndroid && hw.tier === "MOBILE-PRO"){
+      htmlRow += `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:5px 7px;background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.45);border-radius:5px;color:#bae6fd;font-size:10.5px;">
+        <span>🚀 <b>Astuce fluidité Android :</b> Désactivez l'<b>Économiseur de batterie</b> et activez l'accélération GPU Chrome (<b>120 Hz</b>) pour une navigation tactile instantanée.</span>
+        <button id="ch-copy-android-gpu-btn" type="button" style="background:#38bdf8;color:#0f172a;border:none;border-radius:4px;padding:3px 8px;font-weight:700;font-size:10.5px;cursor:pointer;white-space:nowrap;">⚡ Copier lien GPU Chrome</button>
+      </div>`;
+    } else if(isIOS && hw.tier === "MOBILE-PRO"){
+      htmlRow += `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:5px 7px;background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.45);border-radius:5px;color:#a7f3d0;font-size:10.5px;">
+        <span>🚀 <b>Astuce fluidité iPhone/iPad :</b> Gardez le <b>Mode économie d'énergie désactivé</b> (Réglages → Batterie) pour profiter pleinement du GPU Apple et du <b>ProMotion 120 Hz</b>.</span>
       </div>`;
     }
 
@@ -13686,6 +13698,15 @@ window.addEventListener("load", () => {
         if(navigator.clipboard) navigator.clipboard.writeText("ms-settings:display-advancedgraphics").catch(()=>{});
         winBtn.textContent = "✅ Ouverture (ms-settings:display-advancedgraphics copié)";
         setTimeout(() => { winBtn.textContent = "⚡ Paramètres Graphiques Windows"; }, 4000);
+      };
+    }
+
+    const andBtn = document.getElementById("ch-copy-android-gpu-btn");
+    if(andBtn){
+      andBtn.onclick = () => {
+        if(navigator.clipboard) navigator.clipboard.writeText("chrome://flags/#ignore-gpu-blocklist").catch(()=>{});
+        andBtn.textContent = "✅ Copié ! Collez dans la barre d'adresse Chrome";
+        setTimeout(() => { andBtn.textContent = "⚡ Copier lien GPU Chrome"; }, 4500);
       };
     }
   }
