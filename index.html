@@ -1746,7 +1746,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2024</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2026</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -13760,12 +13760,19 @@ window.addEventListener("load", () => {
     document.body.appendChild(toast);
 
     const closeToast = () => { if(toast && toast.parentNode) toast.remove(); };
-    document.getElementById("ch-toast-close-x").onclick = closeToast;
-    document.getElementById("ch-toast-later-btn").onclick = closeToast;
-    document.getElementById("ch-toast-never-btn").onclick = () => {
-      localStorage.setItem("ch_gpu_prompt_dismissed", "1");
-      closeToast();
+    const dismissWithWhereToFindHint = (saveNever) => {
+      if(saveNever) localStorage.setItem("ch_gpu_prompt_dismissed", "1");
+      toast.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;color:#e2e8f0;font-size:11.5px;">
+        <span>ℹ️ Vous pouvez retrouver et activer cette option à tout moment via <b>⚙ Autres ▾ → 📊 Perf</b> (ou <b>Alt + P</b>).</span>
+        <button id="ch-toast-ok-hint" type="button" style="background:#334155;border:none;color:#fff;border-radius:4px;padding:3px 8px;font-size:11px;cursor:pointer;flex-shrink:0;">OK</button>
+      </div>`;
+      const okBtn = document.getElementById("ch-toast-ok-hint");
+      if(okBtn) okBtn.onclick = closeToast;
+      setTimeout(closeToast, 4200);
     };
+    document.getElementById("ch-toast-close-x").onclick = () => dismissWithWhereToFindHint(false);
+    document.getElementById("ch-toast-later-btn").onclick = () => dismissWithWhereToFindHint(false);
+    document.getElementById("ch-toast-never-btn").onclick = () => dismissWithWhereToFindHint(true);
     document.getElementById("ch-toast-apply-btn").onclick = () => {
       if(usingIGpuOnProStation){
         try { window.location.href = "ms-settings:display-advancedgraphics"; } catch(_){}
