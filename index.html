@@ -1746,7 +1746,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2045</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2050</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -13788,7 +13788,7 @@ window.addEventListener("load", () => {
         // Ouvrir la fenetre guide d'abord (pour autoriser le popup au clic) puis la ramener au premier plan apres l'ouverture de Parametres Windows
         let pop = null;
         try {
-          pop = window.open("", "ch_gpu_win_guide", "width=420,height=350,left=24,top=36,menubar=no,toolbar=no,location=no,status=no");
+          pop = window.open("", "ch_gpu_win_guide", "width=375,height=385,left=8,top=20,menubar=no,toolbar=no,location=no,status=no");
           if(pop){
             pop.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Guide GPU — ${appName}</title></head>
             <body style="margin:0;padding:14px;background:#0f172a;color:#f8fafc;font-family:'Segoe UI',system-ui,sans-serif;font-size:12.5px;line-height:1.5;">
@@ -13810,8 +13810,13 @@ window.addEventListener("load", () => {
 
         try { window.location.href = "ms-settings:display-advancedgraphics"; } catch(_){}
         if(pop){
-          setTimeout(() => { try { pop.focus(); } catch(_){} }, 450);
-          setTimeout(() => { try { pop.focus(); } catch(_){} }, 1000);
+          try { pop.moveTo(8, 20); pop.resizeTo(385, 410); } catch(_){}
+          let focusCount = 0;
+          const keepTopTimer = setInterval(() => {
+            if(!pop || pop.closed || focusCount >= 12){ clearInterval(keepTopTimer); return; }
+            focusCount++;
+            try { pop.focus(); } catch(_){}
+          }, 700);
         }
 
         toast.style.width = "min(430px, 94vw)";
