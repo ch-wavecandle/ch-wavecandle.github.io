@@ -1746,7 +1746,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2050</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2057</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -13773,7 +13773,7 @@ window.addEventListener("load", () => {
     document.getElementById("ch-toast-close-x").onclick = () => dismissWithWhereToFindHint(false);
     document.getElementById("ch-toast-later-btn").onclick = () => dismissWithWhereToFindHint(false);
     document.getElementById("ch-toast-never-btn").onclick = () => dismissWithWhereToFindHint(true);
-    document.getElementById("ch-toast-apply-btn").onclick = () => {
+    document.getElementById("ch-toast-apply-btn").onclick = async () => {
       if(usingIGpuOnProStation){
         const isEdge = /edg\//i.test(ua);
         const isBrave = !!navigator.brave;
@@ -13782,42 +13782,45 @@ window.addEventListener("load", () => {
           ? "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
           : (isBrave ? "C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe" : "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe");
 
-        // Copier immediatement le chemin exact dans le presse-papiers Windows (pret pour Ctrl+V)
         if(navigator.clipboard) navigator.clipboard.writeText(exePath).catch(()=>{});
 
-        // Ouvrir la fenetre guide d'abord (pour autoriser le popup au clic) puis la ramener au premier plan apres l'ouverture de Parametres Windows
-        let pop = null;
-        try {
-          pop = window.open("", "ch_gpu_win_guide", "width=375,height=385,left=8,top=20,menubar=no,toolbar=no,location=no,status=no");
-          if(pop){
-            pop.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Guide GPU — ${appName}</title></head>
-            <body style="margin:0;padding:14px;background:#0f172a;color:#f8fafc;font-family:'Segoe UI',system-ui,sans-serif;font-size:12.5px;line-height:1.5;">
-              <div style="color:#38bdf8;font-weight:700;font-size:14px;margin-bottom:8px;">🧭 Activer le GPU dédié pour ${appName}</div>
-              <div style="background:rgba(16,185,129,0.16);border:1px solid #10b981;color:#a7f3d0;padding:6px 8px;border-radius:6px;font-size:11.5px;margin-bottom:10px;">
-                ✅ Chemin copié dans votre presse-papiers !
-              </div>
-              <ol style="margin:0 0 10px 18px;padding:0;">
-                <li style="margin-bottom:6px;">Dans la fenêtre <b>Paramètres Graphiques Windows</b>, cliquez sur <b>Ajouter l'application de bureau</b> (ou cherchez <b>${appName}</b>).</li>
-                <li style="margin-bottom:6px;">Faites <b>Ctrl + V</b> dans la barre du nom de fichier puis cliquez sur <b>Ajouter</b>.</li>
-                <li style="margin-bottom:6px;">Cliquez sur <b>${appName}</b> → sélectionnez <b>Haute performance (NVIDIA / AMD)</b>.</li>
-                <li><b>Fermez complètement ${appName} et rouvrez-le</b>.</li>
-              </ol>
-              <code style="display:block;background:#1e293b;padding:6px;border-radius:5px;color:#93c5fd;font-size:11px;word-break:break-all;">${exePath}</code>
-            </body></html>`);
-            pop.document.close();
-          }
-        } catch(_){}
+        const guideBodyHtml = `
+          <div style="margin:0;padding:13px;background:#0f172a;color:#f8fafc;font-family:'Segoe UI',system-ui,sans-serif;font-size:12px;line-height:1.45;height:100%;box-sizing:border-box;">
+            <div style="color:#38bdf8;font-weight:700;font-size:13.5px;margin-bottom:7px;">📌 Guide GPU (Toujours visible) — ${appName}</div>
+            <div style="background:rgba(16,185,129,0.16);border:1px solid #10b981;color:#a7f3d0;padding:5px 8px;border-radius:6px;font-size:11px;margin-bottom:8px;">
+              ✅ Chemin copié (prêt pour <b>Ctrl + V</b>) !
+            </div>
+            <ol style="margin:0 0 8px 18px;padding:0;">
+              <li style="margin-bottom:5px;">Cliquez sur <b>Ajouter l'application de bureau</b> (ou cherchez <b>${appName}</b>).</li>
+              <li style="margin-bottom:5px;">Faites <b>Ctrl + V</b> dans le nom de fichier puis <b>Ajouter</b>.</li>
+              <li style="margin-bottom:5px;">Choisissez <b>Haute performance (NVIDIA / AMD)</b>.</li>
+              <li><b>Fermez complètement ${appName} et rouvrez-le</b>.</li>
+            </ol>
+            <code style="display:block;background:#1e293b;padding:5px 7px;border-radius:5px;color:#93c5fd;font-size:10.5px;word-break:break-all;">${exePath}</code>
+          </div>`;
+
+        let usedPip = false;
+        if(window.documentPictureInPicture && typeof window.documentPictureInPicture.requestWindow === "function"){
+          try {
+            const pipWin = await window.documentPictureInPicture.requestWindow({ width: 390, height: 320 });
+            pipWin.document.body.style.margin = "0";
+            pipWin.document.body.innerHTML = guideBodyHtml;
+            usedPip = true;
+          } catch(_){}
+        }
+
+        if(!usedPip){
+          try {
+            const pop = window.open("", "ch_gpu_win_guide", "width=385,height=390,left=8,top=20,menubar=no,toolbar=no,location=no,status=no");
+            if(pop){
+              pop.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Guide GPU — ${appName}</title></head><body style="margin:0;">${guideBodyHtml}</body></html>`);
+              pop.document.close();
+              setTimeout(() => { try { pop.focus(); } catch(_){} }, 500);
+            }
+          } catch(_){}
+        }
 
         try { window.location.href = "ms-settings:display-advancedgraphics"; } catch(_){}
-        if(pop){
-          try { pop.moveTo(8, 20); pop.resizeTo(385, 410); } catch(_){}
-          let focusCount = 0;
-          const keepTopTimer = setInterval(() => {
-            if(!pop || pop.closed || focusCount >= 12){ clearInterval(keepTopTimer); return; }
-            focusCount++;
-            try { pop.focus(); } catch(_){}
-          }, 700);
-        }
 
         toast.style.width = "min(430px, 94vw)";
         toast.innerHTML = `
