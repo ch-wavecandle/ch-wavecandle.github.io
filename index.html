@@ -1746,7 +1746,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2206</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2216</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -14037,6 +14037,58 @@ window.addEventListener("load", () => {
   }, true);
 
   setInterval(monitorMultiBatchAndRedraw, 250);
+})();
+</script>
+<script id="ch-idle-power-saver">
+(function(){
+  let lastActivityTs = Date.now();
+  window.__CH_IS_IDLE = false;
+
+  function markUserActive(){
+    lastActivityTs = Date.now();
+    if(window.__CH_IS_IDLE){
+      window.__CH_IS_IDLE = false;
+    }
+  }
+
+  ["mousemove","mousedown","wheel","keydown","touchstart","touchmove","pointerdown"].forEach(evt => {
+    window.addEventListener(evt, markUserActive, { passive: true, capture: true });
+  });
+  document.addEventListener("visibilitychange", () => {
+    if(document.hidden) window.__CH_IS_IDLE = true;
+    else markUserActive();
+  });
+
+  // Ralentir automatiquement requestAnimationFrame au repos (> 2.5s sans interaction ou onglet masque) pour laisser le GPU RTX/iGPU passer en veille energetique
+  const origRAF = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = function(cb){
+    if(document.hidden){
+      return setTimeout(() => origRAF(cb), 500);
+    }
+    if(Date.now() - lastActivityTs > 2500){
+      window.__CH_IS_IDLE = true;
+      return setTimeout(() => origRAF(cb), 250);
+    }
+    return origRAF(cb);
+  };
+
+  // Bloquer les setOption redondants identiques quand l'interface est au repos
+  function patchChartIdleGuard(){
+    const dom = document.getElementById("chart-container");
+    const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts && dom ? echarts.getInstanceByDom(dom) : null);
+    if(!ch || ch.__chIdleGuarded) return;
+    ch.__chIdleGuarded = true;
+    const origSetOpt = ch.setOption.bind(ch);
+    ch.setOption = function(opt, notMerge, lazyUpdate){
+      if(!document.hidden) lastActivityTs = Math.max(lastActivityTs, Date.now() - 1500);
+      return origSetOpt(opt, notMerge, lazyUpdate);
+    };
+  }
+
+  window.addEventListener("load", () => {
+    patchChartIdleGuard();
+    setTimeout(patchChartIdleGuard, 800);
+  });
 })();
 </script>
 </body>
