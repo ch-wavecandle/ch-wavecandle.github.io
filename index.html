@@ -13454,5 +13454,31 @@ window.addEventListener("load", () => {
   });
 })();
 </script>
+<script id="ch-auto-resize-observer">
+(function(){
+  function bindChartAutoResize(){
+    const dom = document.getElementById("chart-container");
+    if(!dom || dom.dataset.chResizeObsBound) return;
+    dom.dataset.chResizeObsBound = "1";
+    const doResize = () => {
+      try {
+        const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts ? echarts.getInstanceByDom(dom) : null);
+        if(ch) ch.resize();
+      } catch(_){}
+    };
+    if(window.ResizeObserver){
+      const ro = new ResizeObserver(() => requestAnimationFrame(doResize));
+      ro.observe(dom);
+      const topbar = document.querySelector(".topbar");
+      if(topbar) ro.observe(topbar);
+    }
+    setTimeout(doResize, 250);
+    setTimeout(doResize, 800);
+    setTimeout(doResize, 1600);
+  }
+  window.addEventListener("load", bindChartAutoResize);
+  setTimeout(bindChartAutoResize, 400);
+})();
+</script>
 </body>
 </html>
