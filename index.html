@@ -1746,7 +1746,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2336</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2347</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -9629,7 +9629,7 @@ window.addEventListener("load", () => {
         if (nextE > 100) { nextS = Math.max(0, nextS - (nextE - 100)); nextE = 100; }
 
         const batch = [];
-        opt.dataZoom.forEach((dz, idx) => { if(dz && (dz.orient === "vertical" || (dz.yAxisIndex !== undefined && dz.xAxisIndex === undefined))) return;
+        opt.dataZoom.forEach((dz, idx) => { if(dz && (dz.orient === "vertical" || dz.id === "zoomY_inside" || String(dz.id || "").startsWith("zoomY_slider") || (dz.yAxisIndex !== undefined && (!Array.isArray(dz.xAxisIndex) || dz.xAxisIndex.length === 0) && dz.xAxisIndex !== 0))) return;
           if (dz && dz.yAxisIndex !== undefined && dz.xAxisIndex === undefined) return;
           batch.push({ dataZoomIndex: idx, start: nextS, end: nextE });
         });
@@ -9687,7 +9687,7 @@ window.addEventListener("load", () => {
         if (nextS < 0) { nextE -= nextS; nextS = 0; }
         if (nextE > 100) { nextS -= (nextE - 100); nextE = 100; }
         const batch = [];
-        opt.dataZoom.forEach((dz, idx) => { if(dz && (dz.orient === "vertical" || (dz.yAxisIndex !== undefined && dz.xAxisIndex === undefined))) return;
+        opt.dataZoom.forEach((dz, idx) => { if(dz && (dz.orient === "vertical" || dz.id === "zoomY_inside" || String(dz.id || "").startsWith("zoomY_slider") || (dz.yAxisIndex !== undefined && (!Array.isArray(dz.xAxisIndex) || dz.xAxisIndex.length === 0) && dz.xAxisIndex !== 0))) return;
           if (dz && dz.yAxisIndex !== undefined && dz.xAxisIndex === undefined) return;
           batch.push({ dataZoomIndex: idx, start: nextS, end: nextE });
         });
@@ -12757,7 +12757,7 @@ window.addEventListener("load", () => {
         if(batchY.length) ch.dispatchAction({ type: "dataZoom", batch: batchY });
       } else {
         // Zoom horizontal X synchronise sur toutes les grilles
-        const xList = dzList.filter(d => d && !(d.orient === "vertical" || (d.yAxisIndex !== undefined && d.xAxisIndex === undefined)));
+        const xList = dzList.filter(d => d && !(d.orient === "vertical" || d.id === "zoomY_inside" || String(d.id || "").startsWith("zoomY_slider") || (d.yAxisIndex !== undefined && (!Array.isArray(d.xAxisIndex) || d.xAxisIndex.length === 0) && d.xAxisIndex !== 0)));
         const activeX = xList.find(d => (typeof d.start === "number" && d.start > 0.1) || (typeof d.end === "number" && d.end < 99.9)) || xList.at(0);
         if(!activeX) return;
         const cS = (typeof activeX.start === "number") ? activeX.start : 0;
@@ -12793,7 +12793,7 @@ window.addEventListener("load", () => {
       const grids = Array.isArray(opt.grid) ? opt.grid.filter(g => g && g.show !== false) : [];
       isSingleGrid = (grids.length <= 1);
 
-      const xList = dzList.filter(d => d && !(d.orient === "vertical" || (d.yAxisIndex !== undefined && d.xAxisIndex === undefined)));
+      const xList = dzList.filter(d => d && !(d.orient === "vertical" || d.id === "zoomY_inside" || String(d.id || "").startsWith("zoomY_slider") || (d.yAxisIndex !== undefined && (!Array.isArray(d.xAxisIndex) || d.xAxisIndex.length === 0) && d.xAxisIndex !== 0)));
       const activeX = xList.find(d => (typeof d.start === "number" && d.start > 0.1) || (typeof d.end === "number" && d.end < 99.9)) || xList.at(0);
       xS0 = (activeX && typeof activeX.start === "number") ? activeX.start : 0;
       xE0 = (activeX && typeof activeX.end === "number") ? activeX.end : 100;
