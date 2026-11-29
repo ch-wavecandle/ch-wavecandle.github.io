@@ -1746,7 +1746,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2154</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2206</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -2005,14 +2005,26 @@ function calculerGapCamembert() {
 
 let _dernierPiePos = ['82%', '24%'];
 let _dernierPieSt = null;
+function _parseCoordPx(val, total) {
+  if (typeof val === 'number') return val;
+  const s = String(val || '0').trim();
+  if (s.endsWith('%')) return (parseFloat(s) / 100) * total;
+  return parseFloat(s) || 0;
+}
+function _getUnifiedPieRadiusPx(w, h) {
+  const isMasque = (document.getElementById('selPosCamembert')?.value === 'MASQUE');
+  if (isMasque) return 0;
+  return Math.max(36, Math.round(Math.min(w || 360, h || 360) * 0.088 * (window.__CH_PIE_SCALE || 1.0)));
+}
 function creerElementAgressivite(posPct, st) {
   if (!chart || !Array.isArray(posPct) || posPct.length < 2 || !st) return null;
   _dernierPiePos = posPct;
   _dernierPieSt = st;
   const w = chart.getWidth(), h = chart.getHeight();
-  try { const optS0 = chart.getOption()?.series; const pS0 = Array.isArray(optS0) ? optS0.find(s => s && (s.id === 'pieCamembert' || s.type === 'pie')) : null; if(pS0 && Array.isArray(pS0.center) && pS0.center.length >= 2 && document.getElementById('selPosCamembert')?.value !== 'MANUEL'){ posPct = pS0.center; _dernierPiePos = posPct; } } catch(e){} const cx = (parseFloat(posPct.at(0)) / 100) * w;
-  const cy = (parseFloat(posPct.at(1)) / 100) * h;
-  const rayonPx = Math.min(w, h) * 0.11;
+  const cx = _parseCoordPx(posPct[0], w);
+  const cy = _parseCoordPx(posPct[1], h);
+  const rayonPx = _getUnifiedPieRadiusPx(w, h);
+  const isMasque = rayonPx === 0;
   const agr = infoAgressivite(st);
   const isClair = typeof estThemeClair === 'function' ? estThemeClair() : false;
 
@@ -2021,38 +2033,36 @@ function creerElementAgressivite(posPct, st) {
   if (t0 && t0.text) window._dernierPieTitre = t0.text;
   const txtTitre = window._dernierPieTitre || (globalData && globalData.date_deb_fr ? `${globalData.date_deb_fr} → ${globalData.date_fin_fr}` : "");
 
-  const yTop = Math.max(6, cy - rayonPx - 20);
-  const yBot = Math.min(h - 22, cy + rayonPx + 8);
+  const yTop = Math.max(6, cy - rayonPx - 18);
+  const yBot = Math.min(h - 20, cy + rayonPx + 6);
   return {
     id: 'grpAgressivitePie',
     type: 'group',
     z: 130,
     silent: true,
+    invisible: isMasque,
     children: [
-      { id: 'pieTxtTop', type: 'text', style: { text: txtTitre, x: cx, y: yTop, fill: isClair ? '#92400E' : '#FFD700', textBorderColor: isClair ? '#F8FAFC' : '#0A0A0A', textBorderWidth: 3, font: 'bold 11.5px Consolas', textAlign: 'center', textVerticalAlign: 'top' } },
-      { id: 'pieTxtBot', type: 'text', style: { text: agr.texte, x: cx, y: yBot, fill: isClair ? (agr.couleur === '#80FFAA' || agr.couleur === '#047857' ? '#047857' : (agr.couleur === '#FF8A8A' || agr.couleur === '#DC2626' ? '#B91C1C' : '#92400E')) : agr.couleur, textBorderColor: isClair ? '#F8FAFC' : '#0A0A0A', textBorderWidth: 3, font: 'bold 11.5px Consolas', textAlign: 'center', textVerticalAlign: 'top' } }
+      { id: 'pieTxtTop', type: 'text', invisible: isMasque, style: { text: isMasque ? '' : txtTitre, x: cx, y: yTop, fill: isClair ? '#92400E' : '#FFD700', textBorderColor: isClair ? '#F8FAFC' : '#0A0A0A', textBorderWidth: 3, font: 'bold 11.5px Consolas', textAlign: 'center', textVerticalAlign: 'top' } },
+      { id: 'pieTxtBot', type: 'text', invisible: isMasque, style: { text: isMasque ? '' : agr.texte, x: cx, y: yBot, fill: isClair ? (agr.couleur === '#80FFAA' || agr.couleur === '#047857' ? '#047857' : (agr.couleur === '#FF8A8A' || agr.couleur === '#DC2626' ? '#B91C1C' : '#92400E')) : agr.couleur, textBorderColor: isClair ? '#F8FAFC' : '#0A0A0A', textBorderWidth: 3, font: 'bold 11.5px Consolas', textAlign: 'center', textVerticalAlign: 'top' } }
     ]
   };
 }
 function placerLabelAgressivite(posPct, st) {
   if (!chart) return;
   let syncPos = posPct;
-  try {
-    const optS = chart.getOption()?.series;
-    const pieS = Array.isArray(optS) ? optS.find(s => s && (s.id === 'pieCamembert' || s.type === 'pie')) : null;
-    if ((!Array.isArray(syncPos) || syncPos.length < 2) && pieS && Array.isArray(pieS.center) && pieS.center.length >= 2) {
-      syncPos = pieS.center;
-    }
-  } catch(e){}
-  const elPie = creerElementAgressivite(syncPos, st);
+  const modeCam = document.getElementById('selPosCamembert')?.value || 'AUTO';
+  if (modeCam === 'MANUEL' && Array.isArray(window.__CH_USER_PIE_CENTER) && window.__CH_USER_PIE_CENTER.length >= 2) {
+    syncPos = window.__CH_USER_PIE_CENTER;
+  }
+  const elPie = creerElementAgressivite(syncPos, st || _dernierPieSt);
   if (elPie && chart) {
-    const isMasque = (document.getElementById('selPosCamembert')?.value === 'MASQUE');
-    const rPie = isMasque ? new Array(0, 0) : new Array('0%', '22%');
+    const w = chart.getWidth(), h = chart.getHeight();
+    const rPx = _getUnifiedPieRadiusPx(w, h);
     chart.setOption({
-      title: new Array({ show: false }, { show: false }),
-      series: new Array({ id: 'pieCamembert', center: syncPos, radius: rPie }),
-      graphic: new Array(elPie)
-    }, { replaceMerge: new Array('graphic') });
+      title: [{ show: false }, { show: false }],
+      series: [{ id: 'pieCamembert', center: syncPos, radius: [0, rPx] }],
+      graphic: [elPie]
+    }, { replaceMerge: ['graphic'] });
   }
 }
 function _old_placer(posPct, st) {
@@ -2697,7 +2707,7 @@ function dessinerChandeliersMulti(data) { if (document.getElementById('selHorizo
         },
         data: seriesData
       },
-      creerSerieCamembertUnique(s, typeof pieAutoV !== "undefined" ? pieAutoV.pos : pieAuto.pos)
+      creerSerieCamembertUnique(s, pieAuto.pos)
     ]
   };
   chart.setOption(option, true);
@@ -3011,7 +3021,7 @@ function dessinerGraphique(data) { if(document.getElementById("selHorizon")?.val
     ],
     xAxis: { type: 'value', min: 32400, max: 54000, interval: 3600, axisLine: { lineStyle: { color: '#333' } }, splitLine: { lineStyle: { color: '#1E1E1E' } }, axisLabel: { show: true, margin: 8, color: '#999', formatter: val => heureDepuisSec(val).slice(0,5) } },
     yAxis: { type: 'value', position: 'right', min: +(prixMin - margeY * 0.3).toFixed(2), max: +(prixMax + margeY).toFixed(2), axisLine: { lineStyle: { color: '#333' } }, splitLine: { lineStyle: { color: '#1E1E1E' } }, axisLabel: { color: '#999', formatter: val => val.toFixed(2) } },
-    series: seriePrincipale.concat([creerSerieCamembertUnique(s, typeof pieAutoV !== "undefined" ? pieAutoV.pos : pieAuto.pos)])
+    series: seriePrincipale.concat([creerSerieCamembertUnique(s, pieAutoV.pos)])
   }, true);
   chart.setOption({ graphic: [] }, { replaceMerge: ['graphic'] });
   appliquerThemeGraphique();
@@ -11897,7 +11907,7 @@ window.addEventListener("load", () => {
 
       const curR1 = Array.isArray(pieS.radius) ? pieS.radius.at(1) : null;
       const centerDiff = (String(pieS.center.at(0)) !== String(targetCenter.at(0))) || (String(pieS.center.at(1)) !== String(targetCenter.at(1)));
-      if((!isMasque && curR1 !== R) || centerDiff){
+      if(false && ((!isMasque && curR1 !== R) || centerDiff)){
         chart.setOption({ series: [{ id: "pieCamembert", radius: isMasque ? [0, 0] : [0, R], center: targetCenter }] });
       }
 
@@ -13236,7 +13246,7 @@ window.addEventListener("load", () => {
     };
   }
 
-  window.proposerSauvegardeRapportPerf = function(){
+  window.proposerSauvegardeRapportPerf = function(){ return;
     if(document.getElementById("ch-perf-confirm-modal")) return;
     const isLight = (typeof estThemeClair === "function") ? estThemeClair() : document.body.classList.contains("light-mode");
     const box = document.createElement("div");
