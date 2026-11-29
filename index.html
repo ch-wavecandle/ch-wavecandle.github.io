@@ -1746,7 +1746,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-1857</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-1910</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -8370,7 +8370,7 @@ window.addEventListener("load", () => {
     panelAutres.innerHTML = '<div class="ch-pop-sec-title">Flux & Temps Réel</div>';
     const rowFlux = document.createElement("div"); rowFlux.className = "ch-pop-row";
     if(selSrcLive){ selSrcLive.style.display = "inline-block"; rowFlux.appendChild(selSrcLive); }
-    if(btnPauseLive){ btnPauseLive.style.display = "inline-block"; btnPauseLive.style.width = "auto"; rowFlux.appendChild(btnPauseLive); }
+    
     panelAutres.appendChild(rowFlux);
 
     if(selCam){
@@ -13513,5 +13513,57 @@ window.addEventListener("load", () => {
 </script>
 
 
+<script id="ch-mode-rendu-guard">
+(function(){
+  function syncModeRenduAndPause(){
+    const hSel = document.getElementById("selHorizon");
+    const mSel = document.getElementById("selModeRendu");
+    const hud = document.getElementById("ch-hud-tools");
+    const btnPause = document.getElementById("btnPauseLive");
+    const curH = hSel ? String(hSel.value || "").toUpperCase() : "";
+    const isMulti = curH.includes("MULTI");
+    const isLive = curH === "LIVE";
+
+    // 1. Placer le bouton Pause directement a cote de l'horizon (selHorizon) dans la barre haute, visible uniquement en mode LIVE
+    if(btnPause && hSel && hSel.parentElement){
+      if(btnPause.previousElementSibling !== hSel){
+        hSel.insertAdjacentElement("afterend", btnPause);
+      }
+      btnPause.style.setProperty("display", isLive ? "inline-flex" : "none", "important");
+    }
+
+    // 2. Garantir que selModeRendu est toujours present et visible dans la boite Outils des le demarrage
+    if(mSel && hud && mSel.parentElement !== hud){
+      const ctrlBar = hud.querySelector(".ch-hud-ctrl-bar");
+      if(ctrlBar) hud.appendChild(mSel);
+    }
+    if(mSel && mSel.closest("#ch-hud-tools")){
+      mSel.style.setProperty("display", "block", "important");
+      mSel.style.width = "100%";
+
+      // 3. Seance unique / Live -> 4 modes ; Multiseances -> Chandeliers 3D & Bougies Japonaises uniquement
+      Array.from(mSel.options).forEach(opt => {
+        const isCandle = (opt.value === "CHANDELIERS" || opt.value === "JAPON");
+        opt.hidden = isMulti ? !isCandle : false;
+        opt.disabled = isMulti ? !isCandle : false;
+      });
+      if(isMulti && mSel.value !== "CHANDELIERS" && mSel.value !== "JAPON"){
+        mSel.value = "CHANDELIERS";
+        mSel.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    }
+  }
+
+  document.addEventListener("change", (e) => {
+    if(e.target && e.target.id === "selHorizon") setTimeout(syncModeRenduAndPause, 40);
+  }, true);
+
+  window.addEventListener("load", () => {
+    syncModeRenduAndPause();
+    setTimeout(syncModeRenduAndPause, 300);
+    setTimeout(syncModeRenduAndPause, 900);
+  });
+})();
+</script>
 </body>
 </html>
