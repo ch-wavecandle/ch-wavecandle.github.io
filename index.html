@@ -1746,7 +1746,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2307</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2315</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -3715,7 +3715,7 @@ document.getElementById('selVitesseReplay').onchange = () => {
     timerSimulLive = setInterval(window.__jouerTickReplay, nouvCad);
   }
 };
-document.getElementById('selPosCamembert').onchange = () => {
+document.getElementById('selPosCamembert').onchange = () => { if(document.getElementById('selPosCamembert').value !== 'MANUEL') window.__CH_PIE_MANUAL_XY = null;
   if (typeof globalData !== 'undefined' && globalData) dessinerGraphique(globalData);
 };
 (function activerDragCamembert() {
@@ -14160,17 +14160,27 @@ window.addEventListener("load", () => {
 
       const endDrag = () => { if(dragMode){ dragMode = ""; box.style.cursor = "grab"; } };
 
-      box.addEventListener("mousedown", e => { e.stopPropagation(); startDrag(e.clientX, e.clientY, e.target); });
-      window.addEventListener("mousemove", e => moveDrag(e.clientX, e.clientY));
-      window.addEventListener("mouseup", endDrag);
-
-      box.addEventListener("touchstart", e => {
-        if(e.touches && e.touches.length === 1){ e.stopPropagation(); startDrag(e.touches.item(0).clientX, e.touches.item(0).clientY, e.target); }
-      }, { passive: true });
-      window.addEventListener("touchmove", e => {
-        if(dragMode && e.touches && e.touches.length === 1) moveDrag(e.touches.item(0).clientX, e.touches.item(0).clientY);
-      }, { passive: true });
-      window.addEventListener("touchend", endDrag);
+      box.style.touchAction = "none";
+      box.addEventListener("pointerdown", e => {
+        if(e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        try { box.setPointerCapture(e.pointerId); } catch(_){}
+        startDrag(e.clientX, e.clientY, e.target);
+      }, true);
+      box.addEventListener("pointermove", e => {
+        if(!dragMode) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        moveDrag(e.clientX, e.clientY);
+      }, true);
+      const stopPtr = e => {
+        if(!dragMode) return;
+        try { box.releasePointerCapture(e.pointerId); } catch(_){}
+        endDrag();
+      };
+      box.addEventListener("pointerup", stopPtr, true);
+      box.addEventListener("pointercancel", stopPtr, true);
     }
     return box;
   }
@@ -14231,7 +14241,7 @@ window.addEventListener("load", () => {
       }]
     }, true);
 
-    if(selPos === "MANUEL" && window.__CH_PIE_MANUAL_XY){
+    if(window.__CH_PIE_MANUAL_XY && (selPos === "MANUEL" || selPos === "AUTO")){
       box.style.left = Math.max(4, Math.min(hw - box.offsetWidth - 4, window.__CH_PIE_MANUAL_XY.left)) + "px";
       box.style.top = Math.max(4, Math.min(hh - box.offsetHeight - 4, window.__CH_PIE_MANUAL_XY.top)) + "px";
     } else {
