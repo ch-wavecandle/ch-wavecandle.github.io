@@ -1746,7 +1746,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2234</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-2238</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -2034,8 +2034,8 @@ function creerElementAgressivite(posPct, st) {
   if (t0 && t0.text) window._dernierPieTitre = t0.text;
   const txtTitre = window._dernierPieTitre || (globalData && globalData.date_deb_fr ? `${globalData.date_deb_fr} → ${globalData.date_fin_fr}` : "");
 
-  const relTopY = -(rayonPx + Math.round(16 * scale));
-  const relBotY = rayonPx + Math.round(6 * scale);
+  const relTopY = -(rayonPx + Math.round(8 * scale));
+  const relBotY = rayonPx + Math.round(8 * scale);
   const fontTop = `bold ${Math.max(8.5, Math.round(11 * scale))}px Consolas`;
   const fontBot = `bold ${Math.max(9, Math.round(11.5 * scale))}px Consolas`;
   return {
@@ -2047,7 +2047,7 @@ function creerElementAgressivite(posPct, st) {
     silent: true,
     invisible: isMasque,
     children: [
-      { id: 'pieTxtTop', type: 'text', invisible: isMasque, style: { text: isMasque ? '' : txtTitre, x: 0, y: relTopY, fill: isClair ? '#92400E' : '#FFD700', textBorderColor: isClair ? '#F8FAFC' : '#0A0A0A', textBorderWidth: 3, font: fontTop, textAlign: 'center', textVerticalAlign: 'top' } },
+      { id: 'pieTxtTop', type: 'text', invisible: isMasque, style: { text: isMasque ? '' : txtTitre, x: 0, y: relTopY, fill: isClair ? '#92400E' : '#FFD700', textBorderColor: isClair ? '#F8FAFC' : '#0A0A0A', textBorderWidth: 3, font: fontTop, textAlign: 'center', textVerticalAlign: 'bottom' } },
       { id: 'pieTxtBot', type: 'text', invisible: isMasque, style: { text: isMasque ? '' : agr.texte, x: 0, y: relBotY, fill: isClair ? (agr.couleur === '#80FFAA' || agr.couleur === '#047857' ? '#047857' : (agr.couleur === '#FF8A8A' || agr.couleur === '#DC2626' ? '#B91C1C' : '#92400E')) : agr.couleur, textBorderColor: isClair ? '#F8FAFC' : '#0A0A0A', textBorderWidth: 3, font: fontBot, textAlign: 'center', textVerticalAlign: 'top' } }
     ]
   };
@@ -12250,8 +12250,8 @@ window.addEventListener("load", () => {
     const cx = (parseFloat(centerPct.at(0)) / 100) * w;
     const cy = (parseFloat(centerPct.at(1)) / 100) * h;
 
-    const relTopY = -(R + Math.round(16 * scale));
-    const relBotY = R + Math.round(6 * scale);
+    const relTopY = -(R + Math.round(8 * scale));
+    const relBotY = R + Math.round(8 * scale);
     const fontTop = `bold ${Math.max(8.5, Math.round(11 * scale))}px Consolas`;
     const fontBot = `bold ${Math.max(9, Math.round(11.5 * scale))}px Consolas`;
     const innerFontSize = Math.max(8, Math.round(10.5 * scale));
@@ -12269,7 +12269,7 @@ window.addEventListener("load", () => {
         y: cy,
         invisible: isMasque,
         children: [
-          { id: "pieTxtTop", invisible: isMasque, style: { x: 0, y: relTopY, font: fontTop } },
+          { id: "pieTxtTop", invisible: isMasque, style: { x: 0, y: relTopY, font: fontTop, textVerticalAlign: "bottom" } },
           { id: "pieTxtBot", invisible: isMasque, style: { x: 0, y: relBotY, font: fontBot } }
         ]
       }]
