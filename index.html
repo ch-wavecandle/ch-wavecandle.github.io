@@ -1316,15 +1316,27 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     overflow: visible !important;
   }
   /* Masquer dans .topbar tout bouton/select/bloc destine a la boite Outils ou au menu Autres s'il tente de s'y inserer transitoirement */
-  .topbar #selExpandAxes,
-  .topbar #boxHorlogeMarche,
-  .topbar #boxLblDeb,
-  .topbar #boxLblFin,
-  .topbar #selModeRendu,
-  .topbar #selOutilDessin,
-  .topbar #selPosCamembert,
-  .topbar #btnToggleTheme {
+  .topbar > #selExpandAxes,
+  .topbar > #boxHorlogeMarche,
+  .topbar > #boxLblDeb,
+  .topbar > #boxLblFin,
+  .topbar > #selModeRendu,
+  .topbar > #selOutilDessin,
+  .topbar > #selPosCamembert,
+  .topbar > #btnToggleTheme,
+  .topbar > div > #selOutilDessin,
+  .topbar > div > #btnToggleTheme,
+  .topbar > div > #boxHorlogeMarche,
+  .topbar > div > #boxLblDeb,
+  .topbar > div > #boxLblFin {
     display: none !important;
+  }
+  .ch-pop-panel select,
+  .ch-pop-panel button,
+  .ch-pop-panel label {
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
   }
 </style>
 <script id="ch-topbar-zero-jump">
@@ -1338,6 +1350,10 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
       if(el.classList && el.classList.contains("ch-pop-wrap")) return; // garder Autres et ?
       const txt = (el.textContent || "").trim();
       if(TOOLS_TEXTS.some(k => txt.includes(k)) && !txt.includes("Camembert")){
+        if(txt.includes("Étiquettes")){
+          const pPanel = document.querySelector("#btnAutresMenu")?.parentElement?.querySelector(".ch-pop-panel .ch-pop-row:last-of-type");
+          if(pPanel){ el.style.display = "inline-flex"; pPanel.appendChild(el); return; }
+        }
         el.style.display = "none";
       }
     });
@@ -1730,7 +1746,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-1850</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v29.11-1857</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -8368,8 +8384,8 @@ window.addEventListener("load", () => {
     const tAff = document.createElement("div"); tAff.className = "ch-pop-sec-title"; tAff.textContent = "Affichage & Thème";
     panelAutres.appendChild(tAff);
     const rAff = document.createElement("div"); rAff.className = "ch-pop-row";
-    if(btnTheme) rAff.appendChild(btnTheme);
-    if(lblEtiq){ rAff.appendChild(lblEtiq); const cbE = lblEtiq.querySelector("input[type='checkbox']"); if(cbE){ cbE.checked = true; window.__CH_HIDE_CANDLE_LABELS = false; window.__CH_SHOW_CANDLE_LABELS = true; } }
+    if(btnTheme){ btnTheme.style.display = "inline-flex"; rAff.appendChild(btnTheme); }
+    if(lblEtiq){ lblEtiq.style.display = "inline-flex"; rAff.appendChild(lblEtiq); const cbE = lblEtiq.querySelector("input[type='checkbox']"); if(cbE){ cbE.checked = true; window.__CH_HIDE_CANDLE_LABELS = false; window.__CH_SHOW_CANDLE_LABELS = true; } }
     const lblBoiteOutils = document.createElement("label");
     lblBoiteOutils.style.cssText = "display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:#E2E8F0;font-size:12px;font-weight:600;padding:4px 8px;border:1px solid #334155;border-radius:6px;background:#0F172A;";
     const chkBoiteOutils = document.createElement("input");
