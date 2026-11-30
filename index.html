@@ -318,30 +318,45 @@ window.CH_DisqueLocal = (function() {
     span.id = "chCacheBadge";
     span.textContent = "▣ Disque local : prêt" + (userDir ? " [" + userDir.name + "]" : "");
     const btn = document.createElement("button");
-    btn.textContent = userDir ? "📂 " + userDir.name : "📂 Dossier PC";
+    btn.textContent = userDir ? "📂 " + userDir.name : (savedHandle ? "📂 " + savedHandle.name + " (Autoriser)" : "📂 Dossier PC");
     if (userDir) { btn.style.color = "#4ade80"; btn.style.borderColor = "#4ade80"; }
+    else if (savedHandle) { btn.style.color = "#fbbf24"; btn.style.borderColor = "#fbbf24"; }
     else { btn.style.color = "#38bdf8"; btn.style.borderColor = "#38bdf8"; }
     btn.style.cssText += ";background:#1e293b;border-width:1px;border-style:solid;border-radius:3px;padding:2px 6px;cursor:pointer;font-size:11px;";
 
-    btn.onclick = async () => {
+    const activateSavedDir = async (allowPicker) => {
       try {
         if (savedHandle && !userDir) {
           const perm = await savedHandle.requestPermission({ mode: "readwrite" });
           if (perm === "granted") { userDir = savedHandle; }
         }
-        if (window.showDirectoryPicker) {
+        if (!userDir && allowPicker && window.showDirectoryPicker) {
           userDir = await window.showDirectoryPicker({ mode: "readwrite" });
           await idbHandle("set", userDir);
         }
         if (userDir) {
           btn.textContent = "📂 " + userDir.name;
           btn.style.color = "#4ade80"; btn.style.borderColor = "#4ade80";
+          span.textContent = "▣ Disque local : prêt [" + userDir.name + "]";
           for (const [k, txt] of MEM.entries()) await sauver(k, txt);
           await sauverManifeste();
           majBadge();
+          if (typeof rafraichirFluxLive === "function") rafraichirFluxLive(true);
         }
       } catch (_) {}
     };
+
+    if (savedHandle && !userDir) {
+      const onFirstGesture = () => {
+        document.removeEventListener("pointerdown", onFirstGesture, true);
+        document.removeEventListener("keydown", onFirstGesture, true);
+        if (!userDir) activateSavedDir(false);
+      };
+      document.addEventListener("pointerdown", onFirstGesture, true);
+      document.addEventListener("keydown", onFirstGesture, true);
+    }
+
+    btn.onclick = () => activateSavedDir(true);
     bar.appendChild(span); bar.appendChild(btn);
     const stFoot = document.getElementById("statusText")?.parentElement; if (stFoot && stFoot.lastElementChild) { stFoot.insertBefore(bar, stFoot.lastElementChild); } else { document.body.appendChild(bar); }
   });
@@ -1805,7 +1820,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-2107</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-2203</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
