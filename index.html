@@ -1820,7 +1820,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-2234</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-2239</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -8861,7 +8861,7 @@ window.addEventListener("load", () => { setTimeout(applyInstitutionalRefactor, 2
       if (localStorage.getItem("ch_hud_collapsed") === "1") setHudCollapsed(true);
 
       // Position de depart en haut a gauche du graphique (52px, 38px) ou position sauvegardee
-      hudTools.style.left = "1035px";
+      hudTools.style.left = Math.round((chartBox.clientWidth || window.innerWidth) * 0.635) + "px";
       hudTools.style.top = "8px";
       hudTools.style.right = "auto";
       hudTools.style.bottom = "auto";
@@ -14394,7 +14394,7 @@ window.addEventListener("load", () => {
     const wScale = Number(window.__CH_PIE_SCALE || 1.0);
     const isClair = (typeof estThemeClair === "function") ? estThemeClair() : false;
     const hw = host.clientWidth || 900, hh = host.clientHeight || 520;
-    const baseDiam = Math.max(116, Math.round(Math.min(hw, hh) * 0.24 * wScale));
+    const baseDiam = Math.max(96, Math.round(Math.min(hw, hh) * 0.165 * wScale));
 
     const canvasDiv = document.getElementById("ch-pie-w-canvas");
     const topDiv = document.getElementById("ch-pie-w-top");
@@ -14432,7 +14432,7 @@ window.addEventListener("load", () => {
       box.style.left = Math.max(4, Math.min(hw - box.offsetWidth - 4, window.__CH_PIE_MANUAL_XY.left)) + "px";
       box.style.top = Math.max(4, Math.min(hh - box.offsetHeight - 4, window.__CH_PIE_MANUAL_XY.top)) + "px";
     } else if(selPos === "AUTO" || !selPos){
-      box.style.left = "245px";
+      box.style.left = Math.round(hw * 0.13) + "px";
       box.style.top = "8px";
     } else {
       const posArr = (Array.isArray(window.__CH_LAST_PIE_POS) && window.__CH_LAST_PIE_POS.length >= 2) ? window.__CH_LAST_PIE_POS : new Array("20%", "28%");
@@ -14809,7 +14809,7 @@ window.addEventListener("load", () => {
 #ch-cockpit-gauge {
   position: absolute;
   top: 8px;
-  left: 580px;
+  left: 36.5%;
   z-index: 46;
   display: inline-flex;
   align-items: center;
