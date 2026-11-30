@@ -1801,7 +1801,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1622</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1647</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -3217,7 +3217,7 @@ async function chargerMultiSeances() {
   const toutesOpsTk = [];
     const seancesParsed = new Array(asc.length);
   const tkUpper = ticker.toUpperCase();
-  const BATCH_SIZE = 10;
+  const BATCH_SIZE = 40;
   for (let i = 0; i < asc.length; i += BATCH_SIZE) {
     const lot = asc.slice(i, i + BATCH_SIZE);
     await Promise.all(lot.map(async (s, offset) => {
@@ -13744,7 +13744,7 @@ window.addEventListener("load", () => {
       const ctrlBar = hud.querySelector(".ch-hud-ctrl-bar");
       if(ctrlBar) hud.appendChild(mSel);
     }
-    if(hud){ ["selModeRendu","selOutilDessin","btnUndoDessin","btnClearDessin","selExpandAxes"].forEach(id => { const el = document.getElementById(id); if(el && !el.closest("#ch-hud-tools")) hud.appendChild(el); if(el && el.closest("#ch-hud-tools")) el.style.setProperty("display", el.tagName === "BUTTON" ? "inline-flex" : "block", "important"); }); } if(mSel && mSel.closest("#ch-hud-tools")){
+    if(hud){ ["selModeRendu","selOutilDessin","btnUndoDessin","btnClearDessin","selExpandAxes","btnIndicateurs"].forEach(id => { const el = document.getElementById(id); if(el && !el.closest("#ch-hud-tools")) hud.appendChild(el); if(el && el.closest("#ch-hud-tools")) el.style.setProperty("display", el.tagName === "BUTTON" ? "inline-flex" : "block", "important"); }); } if(mSel && mSel.closest("#ch-hud-tools")){
       mSel.style.setProperty("display", "block", "important");
       mSel.style.width = "100%";
 
@@ -14913,6 +14913,45 @@ body.theme-clair .ch-dial-val-sub { color: #0f172a; text-shadow: none; }
 
   window.addEventListener("DOMContentLoaded", mountCockpitGauge);
   setInterval(syncCockpitGauge, 250);
+})();
+</script>
+<script id="ch-replay-speed-and-hud-pos">
+(function(){
+  // Position initiale optimale de la Boite a outils (#ch-hud-tools) si non deplacee manuellement
+  function placeHudOptimal(){
+    const hud = document.getElementById("ch-hud-tools");
+    if(!hud) return;
+    if(!localStorage.getItem("ch_hud_pos_v1")){
+      hud.style.left = "auto";
+      hud.style.right = "74px";
+      hud.style.top = "52px";
+    }
+    // S'assurer que le bouton Indicateurs est bien visible dans la boite a outils
+    const btnInd = document.getElementById("btnIndicateurs") || Array.from(document.querySelectorAll("button")).find(b => /indicateur/i.test(b.textContent || ""));
+    if(btnInd && !btnInd.closest("#ch-hud-tools")){
+      hud.appendChild(btnInd);
+      btnInd.style.setProperty("display", "inline-flex", "important");
+      btnInd.style.setProperty("width", "100%", "important");
+      btnInd.style.setProperty("justify-content", "center", "important");
+    }
+  }
+  setInterval(placeHudOptimal, 500);
+
+  // Relancer immediatement la boucle Replay des que le selecteur de vitesse change
+  document.addEventListener("change", (e) => {
+    const t = e.target;
+    if(!t || t.tagName !== "SELECT") return;
+    const isSpeedSel = /vitesse|speed|cadence/i.test(t.id || "") || Array.from(t.options || []).some(o => /x2|x4|x5|x10|ms|sec/i.test(o.textContent || ""));
+    if(!isSpeedSel) return;
+    if(typeof timerSimul !== "undefined" && timerSimul){
+      clearInterval(timerSimul);
+      const valMs = parseInt(t.value, 10);
+      const delay = (!isNaN(valMs) && valMs >= 20) ? valMs : (valMs > 0 ? Math.max(30, Math.round(500 / valMs)) : 250);
+      if(typeof avancerSimulation === "function"){
+        timerSimul = setInterval(avancerSimulation, delay);
+      }
+    }
+  }, true);
 })();
 </script>
 </body>
