@@ -1801,7 +1801,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1610</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1622</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -9994,7 +9994,8 @@ window.addEventListener("load", () => {
 }
 #ch-period-bar {
   position: absolute;
-  top: 6px;
+  bottom: 42px;
+  top: auto;
   left: 50%;
   transform: translateX(-50%);
   z-index: 44;
@@ -10130,7 +10131,54 @@ body.theme-clair .ch-per-btn:hover {
       btn.onclick = (e) => { e.stopPropagation(); applyPeriodSelection(item); };
       bar.appendChild(btn);
     });
+    const grip = document.createElement("span");
+    grip.textContent = "⋮⋮";
+    grip.title = "Glisser pour déplacer le sélecteur de période";
+    grip.style.cssText = "color:#94a3b8;font-size:11px;padding:0 4px 0 2px;cursor:grab;letter-spacing:-1px;";
+    bar.insertBefore(grip, bar.firstChild);
     chartBox.appendChild(bar);
+
+    try {
+      const sp = JSON.parse(localStorage.getItem("ch_period_bar_pos_v1") || "null");
+      if(sp && typeof sp.left === "number" && typeof sp.top === "number"){
+        bar.style.bottom = "auto";
+        bar.style.transform = "none";
+        bar.style.left = Math.max(4, Math.min(chartBox.clientWidth - 260, sp.left)) + "px";
+        bar.style.top = Math.max(4, Math.min(chartBox.clientHeight - 36, sp.top)) + "px";
+      }
+    } catch(_){}
+
+    let pDrag = false, pMoved = false, psx = 0, psy = 0, pol = 0, pot = 0;
+    const onPDown = (cx, cy) => {
+      pDrag = true; pMoved = false;
+      const r = bar.getBoundingClientRect();
+      const hr = chartBox.getBoundingClientRect();
+      pol = r.left - hr.left;
+      pot = r.top - hr.top;
+      psx = cx; psy = cy;
+    };
+    const onPMove = (cx, cy) => {
+      if(!pDrag) return;
+      if(!pMoved && Math.hypot(cx - psx, cy - psy) < 4) return;
+      pMoved = true;
+      bar.style.bottom = "auto";
+      bar.style.transform = "none";
+      bar.style.left = Math.max(4, Math.min(chartBox.clientWidth - bar.offsetWidth - 4, pol + (cx - psx))) + "px";
+      bar.style.top = Math.max(4, Math.min(chartBox.clientHeight - bar.offsetHeight - 4, pot + (cy - psy))) + "px";
+    };
+    const onPUp = () => {
+      if(!pDrag) return;
+      pDrag = false;
+      if(pMoved){
+        try { localStorage.setItem("ch_period_bar_pos_v1", JSON.stringify({ left: parseFloat(bar.style.left), top: parseFloat(bar.style.top) })); } catch(_){}
+      }
+    };
+    bar.addEventListener("mousedown", e => { onPDown(e.clientX, e.clientY); });
+    window.addEventListener("mousemove", e => onPMove(e.clientX, e.clientY));
+    window.addEventListener("mouseup", onPUp);
+    bar.addEventListener("touchstart", e => { if(e.touches.length === 1) onPDown(e.touches.at(0).clientX, e.touches.at(0).clientY); }, { passive: true });
+    window.addEventListener("touchmove", e => { if(pDrag && e.touches.length === 1) onPMove(e.touches.at(0).clientX, e.touches.at(0).clientY); }, { passive: true });
+    window.addEventListener("touchend", onPUp);
 
     ["selHorizon", "selModeRendu", "selGranularite", "selGranulariteIntra"].forEach(id => {
       const el = document.getElementById(id);
