@@ -1820,7 +1820,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-2324</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-2331</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -14431,7 +14431,15 @@ window.addEventListener("load", () => {
       box.style.left = Math.max(4, Math.min(hw - box.offsetWidth - 4, window.__CH_PIE_MANUAL_XY.left)) + "px";
       box.style.top = Math.max(4, Math.min(hh - box.offsetHeight - 4, window.__CH_PIE_MANUAL_XY.top)) + "px";
     } else if(selPos === "AUTO" || !selPos){
-      box.style.left = Math.round(hw * 0.13) + "px";
+      const gEl = document.getElementById("ch-cockpit-gauge");
+      const hEl = document.getElementById("ch-hud-tools");
+      const bw = box.offsetWidth || (baseDiam + 28);
+      if(gEl && hEl && gEl.offsetWidth > 0 && hEl.offsetLeft > gEl.offsetLeft){
+        const gap = Math.max(12, hEl.offsetLeft - (gEl.offsetLeft + gEl.offsetWidth));
+        box.style.left = Math.max(12, Math.round(gEl.offsetLeft - gap - bw)) + "px";
+      } else {
+        box.style.left = Math.round(hw * 0.245) + "px";
+      }
       box.style.top = "8px";
     } else {
       const posArr = (Array.isArray(window.__CH_LAST_PIE_POS) && window.__CH_LAST_PIE_POS.length >= 2) ? window.__CH_LAST_PIE_POS : new Array("20%", "28%");
