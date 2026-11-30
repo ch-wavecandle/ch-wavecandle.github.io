@@ -1801,7 +1801,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1346</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1355</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -5711,7 +5711,7 @@ document.addEventListener("change", (e) => {
 
       // Si le flux live temporaire est vide (ex: week-end ou avant 08h30), charger automatiquement la dernière séance disponible
       if(document.getElementById("selHorizon")?.value !== "LIVE") return; const isEncoreMulti = globalData && Array.isArray(globalData.bougies) && !globalData.vagues;
-      const mauvValeur = globalData && globalData.ticker && globalData.ticker.toUpperCase() !== tk.toUpperCase();
+      const mauvValeur = !document.getElementById("chkAutoDernier")?.checked && globalData && globalData.ticker && globalData.ticker.toUpperCase() !== tk.toUpperCase();
       if ((isEncoreMulti || mauvValeur || !globalData) && typeof seancesLocales !== "undefined" && seancesLocales.length > 0) {
         const _tnD = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Tunis" })); const _tnFr = String(_tnD.getDate()).padStart(2,"0")+"/"+String(_tnD.getMonth()+1).padStart(2,"0")+"/"+_tnD.getFullYear(); const _av0830 = (_tnD.getDay()===0||_tnD.getDay()===6||(_tnD.getHours()*60+_tnD.getMinutes())<510); const dern = (_av0830 ? seancesLocales.find(s => s && s.date_fr !== _tnFr) : null) || seancesLocales;
         if (typeof chargerDonnees === "function") {
