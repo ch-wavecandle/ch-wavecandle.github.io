@@ -1820,7 +1820,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v01.12-0014</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v01.12-0027</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -3274,16 +3274,16 @@ async function chargerMultiSeances() {
       else if (gran === 'SEMAINE') { const numSem = Math.floor((dt.getDate()-1)/7)+1; cle = `${s.date_iso.slice(0,7)}-S${numSem}`; label = `S${numSem} ${moisAnnee}`; }
       else if (gran === 'MOIS') { cle = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}`; label = `${String(dt.getMonth()+1).padStart(2,'0')}/${dt.getFullYear()}`; }
       if (!buckets[cle]) {
-        buckets[cle] = { cle, label, date_deb_iso: s.date_iso, date_fin_iso: s.date_iso, mois_annee: moisAnnee, date_full: label, open: op.prix, high: op.prix, low: op.prix, close: op.prix, qte_ach: 0, montant_ach: 0, qte_ven: 0, montant_ven: 0, qte_neu: 0, montant_neu: 0, vol_tot: 0, montant_tot: 0, nb_ticks: 0 };
+        buckets[cle] = { cle, label, date_deb_iso: s.date_iso, date_fin_iso: s.date_iso, mois_annee: moisAnnee, date_full: label, open: op.prix, high: op.prix, low: op.prix, close: op.prix, qte_ach: 0, montant_ach: 0, qte_ven: 0, montant_ven: 0, qte_neu: 0, montant_neu: 0, ticks_ach: 0, ticks_ven: 0, ticks_neu: 0, last_qte: op.qte, last_sens: op.sens, last_heure: op.heure || "", vol_tot: 0, montant_tot: 0, nb_ticks: 0 };
         ordre.push(cle);
       }
       const b = buckets[cle];
       if (op.prix > b.high) b.high = op.prix;
       if (op.prix < b.low) b.low = op.prix;
-      b.close = op.prix; b.vol_tot += op.qte; b.montant_tot += op.qte * op.prix; b.nb_ticks++;
-      if (op.sens === 'ACHAT') { b.qte_ach += op.qte; b.montant_ach += op.qte * op.prix; qA += op.qte; vA += op.qte * op.prix; }
-      else if (op.sens === 'VENTE') { b.qte_ven += op.qte; b.montant_ven += op.qte * op.prix; qV += op.qte; vV += op.qte * op.prix; }
-      else { b.qte_neu += op.qte; b.montant_neu += op.qte * op.prix; qN += op.qte; vN += op.qte * op.prix; }
+      b.close = op.prix; b.last_qte = op.qte; b.last_sens = op.sens; b.last_heure = op.heure || b.last_heure || ""; b.vol_tot += op.qte; b.montant_tot += op.qte * op.prix; b.nb_ticks++;
+      if (op.sens === 'ACHAT') { b.ticks_ach++; b.qte_ach += op.qte; b.montant_ach += op.qte * op.prix; qA += op.qte; vA += op.qte * op.prix; }
+      else if (op.sens === 'VENTE') { b.ticks_ven++; b.qte_ven += op.qte; b.montant_ven += op.qte * op.prix; qV += op.qte; vV += op.qte * op.prix; }
+      else { b.ticks_neu++; b.qte_neu += op.qte; b.montant_neu += op.qte * op.prix; qN += op.qte; vN += op.qte * op.prix; }
     }
   }
   const bougies = ordre.map(k => { const b = buckets[k]; b.cmp = b.vol_tot > 0 ? b.montant_tot / b.vol_tot : b.close; return b; }).filter(b => b && b.cle && !String(b.cle).includes('NaN') && Number.isFinite(b.open) && Number.isFinite(b.high) && Number.isFinite(b.low) && Number.isFinite(b.close) && b.open > 0 && b.close > 0);
@@ -14503,8 +14503,8 @@ window.addEventListener("load", () => {
       const visB = bArr.slice(i0, i1 + 1);
       const lb = visB.at(-1) || bArr.at(-1);
       if(lb){
-        const qteB = Number(lb.vol_tot || lb.volume || 0);
-        const mntB = Number(lb.montant_tot || (Number(lb.close || 0) * qteB));
+        const qteB = Number(lb.last_qte || lb.vol_tot || lb.volume || 0);
+        const mntB = Number(lb.last_qte ? (Number(lb.close || 0) * qteB) : (lb.montant_tot || (Number(lb.close || 0) * qteB)));
         const _pb = (visB.length >= 2) ? visB.at(-2) : (i0 > 0 ? bArr.at(i0 - 1) : null); const _domS = Number(lb.qte_ach || 0) > Number(lb.qte_ven || 0) ? "ACHAT" : (Number(lb.qte_ven || 0) > Number(lb.qte_ach || 0) ? "VENTE" : "NEUTRE"); lastOp = { prix: lb.close, prevPrix: _pb ? Number(_pb.close || 0) : Number(lb.open || lb.close || 0), qte: qteB, montant: mntB, heure: lb.date_fr || lb.label || "", sens: (lb.last_sens || _domS), domSens: (lb.last_sens || _domS) };
       }
       visVolTot = visB.reduce((a, b) => a + Number(b.vol_tot || b.volume || 0), 0);
