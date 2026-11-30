@@ -1820,7 +1820,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-2331</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-2354</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -14481,7 +14481,7 @@ window.addEventListener("load", () => {
         const i0 = Math.max(0, Math.floor((dzStartPct / 100) * (allTicks.length - 1)));
         const i1 = Math.max(i0, Math.min(allTicks.length - 1, Math.ceil((dzEndPct / 100) * (allTicks.length - 1))));
         const visTicks = allTicks.slice(i0, i1 + 1);
-        lastOp = visTicks.at(-1) || allTicks.at(-1);
+        const _curT = visTicks.at(-1) || allTicks.at(-1); const _prevT = (visTicks.length >= 2) ? visTicks.at(-2) : (i0 > 0 ? allTicks.at(i0 - 1) : null); lastOp = _curT ? Object.assign({}, _curT, { prevPrix: _prevT ? Number(_prevT.prix || 0) : Number(_curT.prix || 0) }) : null;
         visVolTot = visTicks.reduce((a, t) => a + Number(t.qte || 0), 0);
         visTicksTot = visTicks.length;
         let qA = 0, mA = 0, tA = 0, qV = 0, mV = 0, tV = 0, qN = 0, mN = 0, tN = 0;
@@ -14505,7 +14505,7 @@ window.addEventListener("load", () => {
       if(lb){
         const qteB = Number(lb.vol_tot || lb.volume || 0);
         const mntB = Number(lb.montant_tot || (Number(lb.close || 0) * qteB));
-        lastOp = { prix: lb.close, qte: qteB, montant: mntB, heure: lb.date_fr || lb.label || "", sens: Number(lb.close || 0) >= Number(lb.open || 0) ? "ACHAT" : "VENTE" };
+        const _pb = (visB.length >= 2) ? visB.at(-2) : (i0 > 0 ? bArr.at(i0 - 1) : null); const _domS = Number(lb.qte_ach || 0) > Number(lb.qte_ven || 0) ? "ACHAT" : (Number(lb.qte_ven || 0) > Number(lb.qte_ach || 0) ? "VENTE" : "NEUTRE"); lastOp = { prix: lb.close, prevPrix: _pb ? Number(_pb.close || 0) : Number(lb.open || lb.close || 0), qte: qteB, montant: mntB, heure: lb.date_fr || lb.label || "", sens: _domS, domSens: _domS };
       }
       visVolTot = visB.reduce((a, b) => a + Number(b.vol_tot || b.volume || 0), 0);
       visTicksTot = visB.reduce((a, b) => a + Number(b.nb_ticks || 0), 0);
@@ -14759,11 +14759,22 @@ body.theme-clair .ch-dial-val-sub { color: #0f172a; text-shadow: none; }
     const lv = (gd && Array.isArray(gd.vagues) && gd.vagues.length) ? gd.vagues.at(-1) : null;
     const op = window.__CH_LAST_VISIBLE_OP || ((lv && Array.isArray(lv.ticks) && lv.ticks.length) ? lv.ticks.at(-1) : null);
     const dial = document.getElementById("cgCenterDial");
-    if(dial && op && op.sens){
-      const s = String(op.sens).toUpperCase();
-      if(s.includes("ACHAT")){ dial.style.borderColor = "#10b981"; if(elP) elP.style.color = "#10b981"; }
-      else if(s.includes("VENTE")){ dial.style.borderColor = "#ef4444"; if(elP) elP.style.color = "#ef4444"; }
-      else { dial.style.borderColor = "#f59e0b"; if(elP) elP.style.color = "#f59e0b"; }
+    if(dial && op){
+      const modeR = document.getElementById("selModeRendu")?.value || "VAGUES";
+      const isTickMode = (modeR === "VAGUES" || modeR === "BULLES");
+      let colHex = "#f59e0b";
+      if(isTickMode){
+        const pCur = Number(op.prix || 0);
+        const pPrev = Number(op.prevPrix || pCur);
+        if(pCur > pPrev) colHex = "#10b981";
+        else if(pCur < pPrev) colHex = "#ef4444";
+      } else {
+        const s = String(op.domSens || op.sens || "").toUpperCase();
+        if(s.includes("ACHAT")) colHex = "#10b981";
+        else if(s.includes("VENTE")) colHex = "#ef4444";
+      }
+      dial.style.borderColor = colHex;
+      if(elP) elP.style.color = colHex;
     }
   }
 
