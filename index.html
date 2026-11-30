@@ -1801,7 +1801,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1739</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1751</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -8839,13 +8839,13 @@ window.addEventListener("load", () => { setTimeout(applyInstitutionalRefactor, 2
       if (localStorage.getItem("ch_hud_collapsed") === "1") setHudCollapsed(true);
 
       // Position de depart en haut a gauche du graphique (52px, 38px) ou position sauvegardee
-      hudTools.style.left = "52px";
-      hudTools.style.top = "38px";
+      hudTools.style.left = "1035px";
+      hudTools.style.top = "8px";
       hudTools.style.right = "auto";
       hudTools.style.bottom = "auto";
       try {
         const pos = JSON.parse(localStorage.getItem("ch_hud_pos") || "null");
-        if(pos && typeof pos.x === "number" && typeof pos.y === "number"){
+        if(pos && typeof pos.x === "number" && typeof pos.y === "number" && !(pos.y < 60 && pos.x > 500 && pos.x < 1030)){
           hudTools.style.left = Math.max(4, pos.x) + "px";
           hudTools.style.top = Math.max(4, pos.y) + "px";
         }
@@ -14924,12 +14924,7 @@ body.theme-clair .ch-dial-val-sub { color: #0f172a; text-shadow: none; }
   function placeHudOptimal(){
     const hud = document.getElementById("ch-hud-tools");
     if(!hud) return;
-    if(!hud.dataset.chInitPlaced){ hud.dataset.chInitPlaced = "1"; setTimeout(() => {
-      hud.style.right = "auto";
-      hud.style.left = "1035px";
-      hud.style.top = "8px";
-      }, 300);
-    }
+    
     // S'assurer que le bouton Indicateurs est bien visible dans la boite a outils
     const btnInd = document.getElementById("btnIndicateurs") || Array.from(document.querySelectorAll("button")).find(b => /indicateur/i.test(b.textContent || ""));
     if(btnInd && !btnInd.closest("#ch-hud-tools")){
