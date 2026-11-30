@@ -1771,7 +1771,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-0347</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-0354</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -14297,79 +14297,13 @@ window.addEventListener("load", () => {
   setInterval(renderUnifiedPieWidget, 600);
 })();
 </script>
-<style id="ch-mobile-ui-polish-css">
+
+<style id="ch-safe-mobile-pie">
 @media (max-width: 960px) {
-  #chMobControls, #chMobFabBtn, #chMobFullBtn {
-    z-index: 100060 !important;
-    pointer-events: auto !important;
-  }
-  body.ch-drawer-open .topbar {
-    z-index: 100055 !important;
-    pointer-events: auto !important;
-  }
-  #ch-multi-loading-pill {
-    max-width: 88vw !important;
-    font-size: 11px !important;
-    padding: 7px 12px !important;
-    text-align: center !important;
-  }
-  #ch-pie-widget-box {
-    padding: 4px 8px !important;
-  }
+  #ch-pie-widget-box { padding: 4px 8px !important; }
+  #ch-pie-w-canvas { max-width: 105px !important; max-height: 105px !important; }
+  #ch-pie-w-top, #ch-pie-w-bot { font-size: 9.5px !important; }
 }
 </style>
-<script id="ch-mobile-ui-polish-js">
-(function(){
-  function isMobileViewport(){
-    return window.innerWidth <= 960;
-  }
-
-  function unlockMobileMenu(){ document.querySelectorAll("[id*='menu'],[class*='menu']").forEach(el => { if(el && el.style){ el.style.pointerEvents = "auto"; if(parseInt(el.style.zIndex||"0",10) < 100050 && el.offsetHeight > 40) el.style.zIndex = "100050"; } }); } function applyMobilePieTuning(){ unlockMobileMenu();
-    if(!isMobileViewport()) return;
-    const box = document.getElementById("ch-pie-widget-box");
-    const host = document.getElementById("chart-container");
-    if(!box || !host || box.style.display === "none") return;
-
-    const hw = host.clientWidth || window.innerWidth;
-    const hh = host.clientHeight || window.innerHeight;
-    const isPortrait = hh > hw;
-    const targetDiam = isPortrait
-      ? Math.max(84, Math.min(112, Math.round(hw * 0.24)))
-      : Math.max(82, Math.min(108, Math.round(hh * 0.25)));
-
-    const canvasDiv = document.getElementById("ch-pie-w-canvas");
-    const topDiv = document.getElementById("ch-pie-w-top");
-    const botDiv = document.getElementById("ch-pie-w-bot");
-    if(canvasDiv && parseInt(canvasDiv.style.width, 10) !== targetDiam){
-      canvasDiv.style.width = targetDiam + "px";
-      canvasDiv.style.height = targetDiam + "px";
-      try {
-        const sub = window.echarts && window.echarts.getInstanceByDom(canvasDiv);
-        if(sub){
-          sub.resize({ width: targetDiam, height: targetDiam });
-          sub.setOption({ series: [{ label: { fontSize: 8.5 } }] });
-        }
-      } catch(_){}
-    }
-    if(topDiv) topDiv.style.fontSize = "9.5px";
-    if(botDiv) botDiv.style.fontSize = "9.5px";
-
-    // Si l'utilisateur n'a pas deplace manuellement le camembert sur mobile, le placer dans une zone degagee
-    if(!window.__CH_PIE_MANUAL_XY){
-      const bw = box.offsetWidth || (targetDiam + 16);
-      const l = isPortrait
-        ? Math.max(6, Math.round((hw - bw) / 2))
-        : Math.max(6, hw - bw - 48);
-      const t = isPortrait ? 40 : 38;
-      box.style.left = l + "px";
-      box.style.top = t + "px";
-    }
-  }
-
-  window.addEventListener("resize", () => setTimeout(applyMobilePieTuning, 120));
-  window.addEventListener("orientationchange", () => setTimeout(applyMobilePieTuning, 200));
-  setInterval(applyMobilePieTuning, 700);
-})();
-</script>
 </body>
 </html>
