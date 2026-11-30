@@ -1801,7 +1801,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1536</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1550</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -1834,14 +1834,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
   </div>
 </div>
 
-<div class="kpi-grid">
-  <div class="kpi"><label>Dernier Cours</label><span class="yellow" id="kDernier">0.00 TND</span></div>
-  <div class="kpi"><label>Quantité Dernière Op.</label><span id="kQteDerniere">0</span></div>
-  <div class="kpi"><label>Montant Dernière Op.</label><span class="yellow" id="kMntDerniere">0.00 TND</span></div>
-  <div style="display:none;"><span id="kVolume">0</span><span id="kTicks">0</span><span id="kCmp">0.00 TND</span><span id="kAch">0</span><span id="kVen">0</span><span id="kNeu">0</span><span id="kEcart">0</span></div>
-</div>
-
-<div id="chart-container"></div>
+<div style="display:none;"><span id="kDernier">0.00 TND</span><span id="kQteDerniere">0</span><span id="kMntDerniere">0.00 TND</span><span id="kVolume">0</span><span id="kTicks">0</span><span id="kCmp">0.00 TND</span><span id="kAch">0</span><span id="kVen">0</span><span id="kNeu">0</span><span id="kEcart">0</span></div><div id="chart-container"></div>
 
 <div class="statusbar">
   <span id="statusText">Initialisation...</span>
@@ -14683,5 +14676,195 @@ window.addEventListener("load", () => {
 })();
 </script>
 
+<style id="ch-cockpit-style">
+#ch-cockpit-gauge {
+  position: absolute;
+  top: 42px;
+  right: 118px;
+  z-index: 46;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 25%, rgba(15, 23, 42, 0.92), rgba(2, 6, 23, 0.96));
+  border: 1.5px solid rgba(56, 189, 248, 0.50);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55), inset 0 0 14px rgba(56, 189, 248, 0.16);
+  backdrop-filter: blur(8px);
+  cursor: grab;
+  user-select: none;
+  font-family: Consolas, 'Segoe UI', monospace;
+}
+#ch-cockpit-gauge:active { cursor: grabbing; }
+body.theme-clair #ch-cockpit-gauge {
+  background: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.95), rgba(241, 245, 249, 0.97));
+  border-color: rgba(14, 116, 144, 0.45);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16), inset 0 0 10px rgba(14, 116, 144, 0.08);
+}
+.ch-dial-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 82px;
+  padding: 4px 9px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.68);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+body.theme-clair .ch-dial-side {
+  background: rgba(226, 232, 240, 0.75);
+  border-color: rgba(100, 116, 139, 0.28);
+}
+.ch-dial-center {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 132px;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 30%, rgba(30, 41, 59, 0.96), rgba(2, 6, 23, 0.99));
+  border: 2px solid #38bdf8;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.40), inset 0 0 10px rgba(56, 189, 248, 0.20);
+}
+body.theme-clair .ch-dial-center {
+  background: radial-gradient(circle at 50% 30%, #ffffff, #e2e8f0);
+  border-color: #0284c7;
+  box-shadow: 0 0 10px rgba(2, 132, 199, 0.22);
+}
+.ch-dial-lbl {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #94a3b8;
+  line-height: 1.1;
+}
+body.theme-clair .ch-dial-lbl { color: #475569; }
+.ch-dial-val-main {
+  font-size: 17px;
+  font-weight: 800;
+  color: #38bdf8;
+  line-height: 1.2;
+  margin-top: 1px;
+}
+body.theme-clair .ch-dial-val-main { color: #0369a1; }
+.ch-dial-val-sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.2;
+  margin-top: 1px;
+}
+body.theme-clair .ch-dial-val-sub { color: #0f172a; }
+.ch-dial-arc {
+  width: 100%;
+  height: 3px;
+  border-radius: 3px;
+  margin-top: 3px;
+  background: linear-gradient(90deg, #10b981 0%, #38bdf8 50%, #f59e0b 100%);
+  opacity: 0.9;
+}
+</style>
+<script id="ch-cockpit-gauge-script">
+(function(){
+  function mountCockpitGauge(){
+    const host = document.getElementById("chart-container");
+    if(!host || document.getElementById("ch-cockpit-gauge")) return;
+    if(getComputedStyle(host).position === "static") host.style.position = "relative";
+
+    const box = document.createElement("div");
+    box.id = "ch-cockpit-gauge";
+    box.title = "Compteur Dernière Opération : Dernier Cours, Quantité & Montant (Glisser pour déplacer)";
+    box.innerHTML = `
+      <div class="ch-dial-side">
+        <span class="ch-dial-lbl">QTÉ DERN. OP.</span>
+        <span class="ch-dial-val-sub" id="cgQte">0</span>
+        <div class="ch-dial-arc" style="background:linear-gradient(90deg,#38bdf8,#818cf8);"></div>
+      </div>
+      <div class="ch-dial-center" id="cgCenterDial">
+        <span class="ch-dial-lbl">DERNIER COURS</span>
+        <span class="ch-dial-val-main" id="cgPrix">0.00 TND</span>
+        <div class="ch-dial-arc" id="cgMainArc"></div>
+      </div>
+      <div class="ch-dial-side">
+        <span class="ch-dial-lbl">MONTANT OP.</span>
+        <span class="ch-dial-val-sub" id="cgMnt" style="color:#fbbf24;">0.00 TND</span>
+        <div class="ch-dial-arc" style="background:linear-gradient(90deg,#f59e0b,#ef4444);"></div>
+      </div>
+    `;
+    host.appendChild(box);
+
+    try {
+      const savedPos = JSON.parse(localStorage.getItem("ch_cockpit_pos_v1") || "null");
+      if(savedPos && typeof savedPos.left === "number" && typeof savedPos.top === "number"){
+        box.style.right = "auto";
+        box.style.left = Math.max(4, Math.min(host.clientWidth - 280, savedPos.left)) + "px";
+        box.style.top = Math.max(4, Math.min(host.clientHeight - 54, savedPos.top)) + "px";
+      }
+    } catch(_){}
+
+    let dragging = false, sx = 0, sy = 0, ol = 0, ot = 0;
+    const onDown = (cx, cy) => {
+      dragging = true;
+      const r = box.getBoundingClientRect();
+      const hr = host.getBoundingClientRect();
+      ol = r.left - hr.left;
+      ot = r.top - hr.top;
+      sx = cx; sy = cy;
+      box.style.right = "auto";
+      box.style.left = ol + "px";
+      box.style.top = ot + "px";
+    };
+    const onMove = (cx, cy) => {
+      if(!dragging) return;
+      const nl = Math.max(4, Math.min(host.clientWidth - box.offsetWidth - 4, ol + (cx - sx)));
+      const nt = Math.max(4, Math.min(host.clientHeight - box.offsetHeight - 4, ot + (cy - sy)));
+      box.style.left = nl + "px";
+      box.style.top = nt + "px";
+    };
+    const onUp = () => {
+      if(!dragging) return;
+      dragging = false;
+      try { localStorage.setItem("ch_cockpit_pos_v1", JSON.stringify({ left: parseFloat(box.style.left), top: parseFloat(box.style.top) })); } catch(_){}
+    };
+    box.addEventListener("mousedown", e => { e.preventDefault(); onDown(e.clientX, e.clientY); });
+    window.addEventListener("mousemove", e => onMove(e.clientX, e.clientY));
+    window.addEventListener("mouseup", onUp);
+    box.addEventListener("touchstart", e => { if(e.touches.length === 1) onDown(e.touches.at(0).clientX, e.touches.at(0).clientY); }, { passive: true });
+    window.addEventListener("touchmove", e => { if(dragging && e.touches.length === 1) onMove(e.touches.at(0).clientX, e.touches.at(0).clientY); }, { passive: true });
+    window.addEventListener("touchend", onUp);
+  }
+
+  function syncCockpitGauge(){
+    mountCockpitGauge();
+    const dTxt = document.getElementById("kDernier")?.textContent || "0.00 TND";
+    const qTxt = document.getElementById("kQteDerniere")?.textContent || "0";
+    const mTxt = document.getElementById("kMntDerniere")?.textContent || "0.00 TND";
+    const elP = document.getElementById("cgPrix");
+    const elQ = document.getElementById("cgQte");
+    const elM = document.getElementById("cgMnt");
+    if(elP && elP.textContent !== dTxt) elP.textContent = dTxt;
+    if(elQ && elQ.textContent !== qTxt) elQ.textContent = qTxt;
+    if(elM && elM.textContent !== mTxt) elM.textContent = mTxt;
+
+    const gd = (typeof globalData !== "undefined" && globalData) ? globalData : window.globalData;
+    const lv = (gd && Array.isArray(gd.vagues) && gd.vagues.length) ? gd.vagues.at(-1) : null;
+    const op = (lv && Array.isArray(lv.ticks) && lv.ticks.length) ? lv.ticks.at(-1) : null;
+    const dial = document.getElementById("cgCenterDial");
+    if(dial && op && op.sens){
+      const s = String(op.sens).toUpperCase();
+      if(s.includes("ACHAT")){ dial.style.borderColor = "#10b981"; if(elP) elP.style.color = "#10b981"; }
+      else if(s.includes("VENTE")){ dial.style.borderColor = "#ef4444"; if(elP) elP.style.color = "#ef4444"; }
+      else { dial.style.borderColor = "#f59e0b"; if(elP) elP.style.color = "#f59e0b"; }
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", mountCockpitGauge);
+  setInterval(syncCockpitGauge, 250);
+})();
+</script>
 </body>
 </html>
