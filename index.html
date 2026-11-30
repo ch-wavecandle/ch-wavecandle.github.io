@@ -1403,10 +1403,33 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
 </script>
 <style id="ch-hide-center-ticker-dup">
   #chart-container [style*="left: 50%"],
-  #chart-container [style*="left:50%"] {
+  #chart-container [style*="left:50%"],
+  #chart-container [style*="translateX(-50%)"] {
     display: none !important;
   }
 </style>
+<script id="ch-hide-center-ticker-js">
+(function(){
+  setInterval(() => {
+    const host = document.getElementById("chart-container");
+    const sel = document.getElementById("selTicker");
+    if(!host || !sel) return;
+    const tName = (sel.options[sel.selectedIndex]?.text || sel.value || "").trim();
+    if(!tName) return;
+    const hr = host.getBoundingClientRect();
+    host.querySelectorAll("div, span").forEach(el => {
+      if(el.closest("#ch-hud-tools, #ch-pie-widget-box, #ch-zoom-telemetry-hud-box")) return;
+      const txt = (el.textContent || "").trim();
+      if(txt === tName || (txt.includes(tName) && txt.length <= tName.length + 6)){
+        const r = el.getBoundingClientRect();
+        if(r.left > hr.left + hr.width * 0.25 && r.top < hr.top + 80){
+          el.style.setProperty("display", "none", "important");
+        }
+      }
+    });
+  }, 300);
+})();
+</script>
 </head>
 <body>
 <style>
@@ -1786,7 +1809,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-0920</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-0924</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
