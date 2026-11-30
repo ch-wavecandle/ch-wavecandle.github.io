@@ -26,6 +26,7 @@
 })();
 </script>
 <head>
+<style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }</style>
 <script id="ch-decoupled-backend-bridge">
 (function(){
   const HF_BACKEND = "https://hafdev-ch-wavecandle.hf.space";
@@ -303,7 +304,7 @@ window.CH_DisqueLocal = (function() {
     }
   }
 
-  window.__CH_DISK_ENGINE = { lire, META, enregistrerIndexMeta, getUserDir: () => userDir, setUserDir: async (d) => { userDir = d; try { await idbHandle("set", d); } catch(_){} } }; window.addEventListener("DOMContentLoaded", async () => {
+  window.__CH_DISK_ENGINE = { lire, sauver, META, enregistrerIndexMeta, getUserDir: () => userDir, setUserDir: async (d) => { userDir = d; try { await idbHandle("set", d); } catch(_){} } }; window.addEventListener("DOMContentLoaded", async () => {
     await getOpfs();
     const savedHandle = await idbHandle("get");
     if (savedHandle) {
@@ -1334,11 +1335,19 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
 </style>
 <style id="ch-topbar-zero-jump-css">
   /* Maintenir strictement la barre superieure sur 1 seule ligne fixe des la milliseconde 0 */
-  .topbar {
-    flex-wrap: nowrap !important;
-    min-height: 44px;
-    max-height: 44px;
-    overflow: visible !important;
+  @media (min-width: 961px) {
+    .topbar {
+      flex-wrap: nowrap !important;
+      min-height: 44px;
+      max-height: 44px;
+      overflow: visible !important;
+    }
+  }
+  @media (max-width: 960px) {
+    .topbar {
+      max-height: none !important;
+      height: 100dvh !important;
+    }
   }
   /* Masquer dans .topbar tout bouton/select/bloc destine a la boite Outils ou au menu Autres s'il tente de s'y inserer transitoirement */
   .topbar > #selExpandAxes,
@@ -1771,7 +1780,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-0354</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-0512</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -3988,7 +3997,7 @@ window.addEventListener('load', () => {
   }
 
   // Repérer et marquer le conteneur parent des cartes KPI pour le masquer en paysage
-  function marquerBandeKpi() {
+  function marquerBandeKpi() { if (window.innerWidth <= 960) return;
     const kpiEl = document.getElementById("kDernier") || document.getElementById("kCmp") || document.getElementById("kVolume");
     if (kpiEl) {
       let p = kpiEl.parentElement;
@@ -6347,7 +6356,7 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
 
 
 
-<script id="ch-slim-datazoom">(function(){const isMob=()=>window.innerWidth<=960&&(window.innerHeight<=560||window.innerWidth<=768);const fitAll=()=>{if(!isMob())return;const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;let barH=18;document.querySelectorAll("div,footer,section").forEach(el=>{const t=(el.innerText||"").trim();if(t.includes("Diagnostic")&&t.includes("CH-WAVECANDLE")&&el.offsetHeight>12&&el.offsetHeight<90){el.style.cssText+=";position:fixed!important;left:0!important;right:0!important;bottom:0!important;height:18px!important;min-height:18px!important;max-height:18px!important;padding:0 8px!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;overflow:hidden!important;z-index:50!important;";el.querySelectorAll("div,span").forEach(c=>{c.style.whiteSpace="nowrap";c.style.fontSize="8.8px";c.style.lineHeight="17px";});barH=18;}});document.querySelectorAll("[_echarts_instance_]").forEach(el=>{el.style.setProperty("position","fixed","important");el.style.setProperty("top","0","important");el.style.setProperty("left","0","important");el.style.setProperty("width","100vw","important");el.style.setProperty("height",(vh-barH)+"px","important");el.style.setProperty("max-height",(vh-barH)+"px","important");el.style.setProperty("margin","0","important");el.style.setProperty("padding","0","important");});};const smartLayout=function(opt){if(!opt||typeof opt!=="object")return;const mob=isMob();const dzW=mob?6:13,dzH=mob?6:13;if(opt.dataZoom){const list=Array.isArray(opt.dataZoom)?opt.dataZoom:[opt.dataZoom];list.forEach(dz=>{if(!dz||typeof dz!=="object"||dz.type==="inside")return;const isVert=dz.orient==="vertical"||(dz.yAxisIndex!==undefined&&dz.xAxisIndex===undefined);if(isVert){const hasSub=Array.isArray(opt.grid)&&opt.grid.filter(x=>x&&x.show!==false).length>1;dz.width=mob?18:36;dz.right=8;dz.top=32;dz.height=hasSub?"40%":Math.max(260,(document.getElementById('chart-container')?.clientHeight||520)-92);delete dz.bottom;dz.handleSize=mob?16:22;}else{dz.height=12;dz.bottom=6;dz.showDetail=false;dz.handleSize=mob?"65%":"90%";}});}if(opt.grid){const grids=Array.isArray(opt.grid)?opt.grid:[opt.grid];const first=grids[0];if(first&&typeof first==="object"){first.top=mob?24:24;first.left=mob?16:48;}const last=grids[grids.length-1];if(last&&typeof last==="object"){last.bottom=mob?(dzH+34):62;last.right=grids.length>1?100:(mob?(dzW+36):50);}}if(opt.xAxis){(Array.isArray(opt.xAxis)?opt.xAxis:[opt.xAxis]).forEach(x=>{if(x&&x.axisLabel){x.axisLabel.fontSize=mob?8.5:11;x.axisLabel.margin=mob?2:6;}});}if(opt.yAxis){(Array.isArray(opt.yAxis)?opt.yAxis:[opt.yAxis]).forEach(y=>{if(y&&y.axisLabel){y.axisLabel.fontSize=mob?8.5:11;y.axisLabel.margin=mob?2:6;}});}};const patchInst=function(inst){if(!inst||inst.__chSlimDZ||typeof inst.setOption!=="function")return inst;inst.__chSlimDZ=true;const orig=inst.setOption.bind(inst);inst.setOption=function(opt,notMerge,lazyUpdate){try{fitAll();smartLayout(opt);if(opt&&Array.isArray(opt.series)){opt.series.forEach(s=>{if(s&&typeof s==="object"){s.large=false;s.progressive=0;s.progressiveThreshold=100000;if((s.id==="pieCamembert"||s.type==="pie")&&inst.getDom&&inst.getDom()?.id==="chart-container"){s.radius=new Array(0,0);s.label={show:false};s.data=new Array();}}});}}catch(e){}return orig(opt,notMerge,lazyUpdate);};try{fitAll();inst.resize({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))});}catch(e){}return inst;};const hook=function(){if(!window.echarts||window.echarts.__chHooked)return;window.echarts.__chHooked=true;const origInit=window.echarts.init.bind(window.echarts);window.echarts.init=function(dom,theme,opts){fitAll();const o=Object.assign({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))},opts||{});return patchInst(origInit(dom,theme,o));};document.querySelectorAll("[_echarts_instance_]").forEach(el=>{try{patchInst(window.echarts.getInstanceByDom(el));}catch(e){}});};const onResize=()=>{fitAll();document.querySelectorAll("[_echarts_instance_]").forEach(el=>{try{const ins=window.echarts.getInstanceByDom(el);if(ins)ins.resize({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))});}catch(e){}});};hook();window.addEventListener("load",()=>{fitAll();hook();onResize();});window.addEventListener("resize",onResize);if(window.visualViewport)window.visualViewport.addEventListener("resize",onResize);setTimeout(onResize,400);})();</script>
+<script id="ch-slim-datazoom">(function(){const isMob=()=>window.innerWidth<=960&&(window.innerHeight<=560||window.innerWidth<=768);const fitAll=()=>{if(!isMob())return;const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;let barH=18;document.querySelectorAll("div,footer,section").forEach(el=>{const t=(el.innerText||"").trim();if(t.includes("Diagnostic")&&t.includes("CH-WAVECANDLE")&&el.offsetHeight>12&&el.offsetHeight<90){el.style.cssText+=";position:fixed!important;left:0!important;right:0!important;bottom:0!important;height:18px!important;min-height:18px!important;max-height:18px!important;padding:0 8px!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;overflow:hidden!important;z-index:50!important;";el.querySelectorAll("div,span").forEach(c=>{c.style.whiteSpace="nowrap";c.style.fontSize="8.8px";c.style.lineHeight="17px";});barH=18;}});document.querySelectorAll("[_echarts_instance_]:not(#ch-pie-w-canvas)").forEach(el=>{el.style.setProperty("position","fixed","important");el.style.setProperty("top","0","important");el.style.setProperty("left","0","important");el.style.setProperty("width","100vw","important");el.style.setProperty("height",(vh-barH)+"px","important");el.style.setProperty("max-height",(vh-barH)+"px","important");el.style.setProperty("margin","0","important");el.style.setProperty("padding","0","important");});};const smartLayout=function(opt){if(!opt||typeof opt!=="object")return;const mob=isMob();const dzW=mob?6:13,dzH=mob?6:13;if(opt.dataZoom){const list=Array.isArray(opt.dataZoom)?opt.dataZoom:[opt.dataZoom];list.forEach(dz=>{if(!dz||typeof dz!=="object"||dz.type==="inside")return;const isVert=dz.orient==="vertical"||(dz.yAxisIndex!==undefined&&dz.xAxisIndex===undefined);if(isVert){const hasSub=Array.isArray(opt.grid)&&opt.grid.filter(x=>x&&x.show!==false).length>1;dz.width=mob?18:36;dz.right=8;dz.top=32;dz.height=hasSub?"40%":Math.max(260,(document.getElementById('chart-container')?.clientHeight||520)-92);delete dz.bottom;dz.handleSize=mob?16:22;}else{dz.height=12;dz.bottom=6;dz.showDetail=false;dz.handleSize=mob?"65%":"90%";}});}if(opt.grid){const grids=Array.isArray(opt.grid)?opt.grid:[opt.grid];const first=grids[0];if(first&&typeof first==="object"){first.top=mob?24:24;first.left=mob?16:48;}const last=grids[grids.length-1];if(last&&typeof last==="object"){last.bottom=mob?(dzH+34):62;last.right=grids.length>1?100:(mob?(dzW+36):50);}}if(opt.xAxis){(Array.isArray(opt.xAxis)?opt.xAxis:[opt.xAxis]).forEach(x=>{if(x&&x.axisLabel){x.axisLabel.fontSize=mob?8.5:11;x.axisLabel.margin=mob?2:6;}});}if(opt.yAxis){(Array.isArray(opt.yAxis)?opt.yAxis:[opt.yAxis]).forEach(y=>{if(y&&y.axisLabel){y.axisLabel.fontSize=mob?8.5:11;y.axisLabel.margin=mob?2:6;}});}};const patchInst=function(inst){if(!inst||inst.__chSlimDZ||typeof inst.setOption!=="function")return inst;inst.__chSlimDZ=true;const orig=inst.setOption.bind(inst);inst.setOption=function(opt,notMerge,lazyUpdate){try{smartLayout(opt);if(opt&&Array.isArray(opt.series)){opt.series.forEach(s=>{if(s&&typeof s==="object"){s.large=false;s.progressive=0;s.progressiveThreshold=100000;if((s.id==="pieCamembert"||s.type==="pie")&&inst.getDom&&inst.getDom()?.id==="chart-container"){s.radius=new Array(0,0);s.label={show:false};s.data=new Array();}}});}}catch(e){}return orig(opt,notMerge,lazyUpdate);};try{fitAll();inst.resize({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))});}catch(e){}return inst;};const hook=function(){if(!window.echarts||window.echarts.__chHooked)return;window.echarts.__chHooked=true;const origInit=window.echarts.init.bind(window.echarts);window.echarts.init=function(dom,theme,opts){fitAll();const o=Object.assign({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))},opts||{});return patchInst(origInit(dom,theme,o));};document.querySelectorAll("[_echarts_instance_]:not(#ch-pie-w-canvas)").forEach(el=>{try{patchInst(window.echarts.getInstanceByDom(el));}catch(e){}});};const onResize=()=>{fitAll();document.querySelectorAll("[_echarts_instance_]:not(#ch-pie-w-canvas)").forEach(el=>{try{const ins=window.echarts.getInstanceByDom(el);if(ins)ins.resize({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))});}catch(e){}});};hook();window.addEventListener("load",()=>{fitAll();hook();onResize();});window.addEventListener("resize",onResize);if(window.visualViewport)window.visualViewport.addEventListener("resize",onResize);setTimeout(onResize,400);})();</script>
 
 
 
@@ -6484,7 +6493,7 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
   }
   function refreshCharts(){
     if(!window.echarts) return;
-    document.querySelectorAll("[_echarts_instance_]").forEach(el => {
+    document.querySelectorAll("[_echarts_instance_]:not(#ch-pie-w-canvas)").forEach(el => {
       try {
         const inst = window.echarts.getInstanceByDom(el);
         if(!inst) return;
@@ -6519,7 +6528,7 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
       const origInit = window.echarts.init.bind(window.echarts);
       window.echarts.init = function(){ return patchInst(origInit.apply(null, arguments)); };
     }
-    document.querySelectorAll("[_echarts_instance_]").forEach(el => { try { patchInst(window.echarts.getInstanceByDom(el)); } catch(e){} });
+    document.querySelectorAll("[_echarts_instance_]:not(#ch-pie-w-canvas)").forEach(el => { try { patchInst(window.echarts.getInstanceByDom(el)); } catch(e){} });
   }
   function injectTopBarItems(){
     const indBtn = Array.from(document.querySelectorAll("button")).find(b => /indicateurs/i.test(b.textContent || ""));
@@ -7625,7 +7634,7 @@ window.addEventListener("load", () => {
     if(typeof chart !== "undefined" && chart && typeof chart.resize === "function"){
       chart.resize();
     } else if(window.echarts){
-      document.querySelectorAll("[_echarts_instance_]").forEach(el => {
+      document.querySelectorAll("[_echarts_instance_]:not(#ch-pie-w-canvas)").forEach(el => {
         try { window.echarts.getInstanceByDom(el)?.resize(); } catch(e){}
       });
     }
@@ -12990,8 +12999,7 @@ window.addEventListener("load", () => {
       while(cursor < total && !bulkAbort){
         const relPath = allFiles.at(cursor++);
         try {
-          const resp = await fetch("/bvmt_api/files/" + relPath.split("/").map(encodeURIComponent).join("/"));
-          const txt = resp.ok ? await resp.text() : "";
+          let txt = await eng.lire(relPath); if(!txt || txt.length <= 10){ const r = await fetch("/bvmt_api/files/" + relPath.split("/").map(encodeURIComponent).join("/")); txt = r.ok ? await r.text() : ""; if(txt && txt.length > 10 && typeof eng.sauver === "function") await eng.sauver(relPath, txt); }
           if(choice.dir && txt && txt.length > 10){
             const parts = relPath.replace(/^Historique\//, "").split("/");
             const folderName = parts.length >= 2 ? parts.at(0) : "bourse_historique_reel";
@@ -13063,7 +13071,7 @@ window.addEventListener("load", () => {
     });
   }, 400);
 
-  async function verifyAndHealLocalFolderOnBoot(){
+  async function verifyAndHealLocalFolderOnBoot(){ if(window.innerWidth <= 960 || localStorage.getItem("ch_boot_cache_verified") === "1") return; localStorage.setItem("ch_boot_cache_verified", "1");
     const eng = window.__CH_DISK_ENGINE;
     if(!eng || typeof eng.getUserDir !== "function") return;
     const dir = eng.getUserDir();
@@ -13620,7 +13628,7 @@ window.addEventListener("load", () => {
       const ctrlBar = hud.querySelector(".ch-hud-ctrl-bar");
       if(ctrlBar) hud.appendChild(mSel);
     }
-    if(mSel && mSel.closest("#ch-hud-tools")){
+    if(hud){ if(!document.getElementById("ch-mob-ind-shortcut")){ const bInd = document.createElement("button"); bInd.id = "ch-mob-ind-shortcut"; bInd.type = "button"; bInd.textContent = "📊 Indicateurs"; bInd.style.cssText = "width:100%;padding:6px 10px;background:rgba(14,165,233,0.18);border:1px solid rgba(56,189,248,0.5);border-radius:6px;color:#38bdf8;font-weight:700;cursor:pointer;"; bInd.onclick = () => { hud.classList.remove("ch-mob-modal-open"); const realInd = document.getElementById("btnIndicateurs") || Array.from(document.querySelectorAll("button")).find(x => /indicat/i.test(x.textContent||"") && x.id !== "ch-mob-ind-shortcut"); if(realInd) realInd.click(); }; hud.appendChild(bInd); } ["selModeRendu","selOutilDessin","btnUndoDessin","btnClearDessin","selPosCamembert","selExpandAxes"].forEach(id => { const el = document.getElementById(id); if(el && !el.closest("#ch-hud-tools")) hud.appendChild(el); if(el && el.closest("#ch-hud-tools")) el.style.setProperty("display", el.tagName === "BUTTON" ? "inline-flex" : "block", "important"); }); } if(mSel && mSel.closest("#ch-hud-tools")){
       mSel.style.setProperty("display", "block", "important");
       mSel.style.width = "100%";
 
@@ -13927,7 +13935,8 @@ window.addEventListener("load", () => {
             const pop = window.open("", "ch_gpu_win_guide", "width=385,height=390,left=8,top=20,menubar=no,toolbar=no,location=no,status=no");
             if(pop){
               pop.document.write(`<!doctype html><html>
-<head><meta charset="utf-8"><title>Guide GPU — ${appName}</title></head><body style="margin:0;">${guideBodyHtml}</body></html>`);
+<head>
+<style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }</style><meta charset="utf-8"><title>Guide GPU — ${appName}</title></head><body style="margin:0;">${guideBodyHtml}</body></html>`);
               pop.document.close();
               setTimeout(() => { try { pop.focus(); } catch(_){} }, 500);
             }
@@ -14298,12 +14307,119 @@ window.addEventListener("load", () => {
 })();
 </script>
 
+
 <style id="ch-safe-mobile-pie">
 @media (max-width: 960px) {
-  #ch-pie-widget-box { padding: 4px 8px !important; }
-  #ch-pie-w-canvas { max-width: 105px !important; max-height: 105px !important; }
-  #ch-pie-w-top, #ch-pie-w-bot { font-size: 9.5px !important; }
+  .kpi, div:has(> .kpi), .ch-kpi-strip, [class*="kpi-strip"], div:has(> .kpi-card), #kpiStrip {
+    display: none !important;
+    height: 0 !important;
+  }
+  /* Supprimer le doublon de boite Outils (#ch-mob-tools-fab) et garder uniquement #ch-mob-tools-pill */
+  #ch-mob-tools-fab {
+    display: none !important;
+  }
+  body.ch-drawer-open #ch-mob-tools-pill, body.ch-drawer-open [id*="tools"],
+  body.ch-drawer-open #ch-hud-tools {
+    display: none !important;
+  }
+  #chMobControls {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 4px !important;
+    max-width: 100vw !important;
+    overflow: hidden !important;
+  }
+  #chMobControls select {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    max-width: 52vw !important;
+  }
+  #chMobControls button {
+    flex: 0 0 auto !important;
+    padding: 0 8px !important;
+  }
+  /* Rendre le bouton/selecteur Indicateurs toujours visible dans le tiroir Menu mobile */
+  body.ch-drawer-open #btnIndicateurs,
+  body.ch-drawer-open [id*="indicat"],
+  body.ch-drawer-open .ch-pop-wrap {
+    display: flex !important;
+    width: 100% !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  #ch-hud-tools.ch-mob-modal-open {
+    max-height: 78dvh !important;
+    overflow-y: auto !important;
+  }
+  script, style { display: none !important; } #ch-hud-tools.ch-mob-modal-open > div, #ch-hud-tools.ch-mob-modal-open > select, #ch-hud-tools.ch-mob-modal-open > button {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  #ch-hud-tools.ch-mob-modal-open select,
+  #ch-hud-tools.ch-mob-modal-open button {
+    display: inline-flex !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  #ch-pie-widget-box {
+    padding: 4px 8px !important;
+    z-index: 40 !important;
+  }
+  #ch-pie-w-canvas {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    inset: auto !important;
+    width: 92px !important;
+    height: 92px !important;
+    max-width: 92px !important;
+    max-height: 92px !important;
+  }
+  #ch-pie-w-top, #ch-pie-w-bot {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    font-size: 9.5px !important;
+    line-height: 1.15 !important;
+  }
 }
 </style>
+<script id="ch-mobile-clean-sync">
+(function(){
+  function syncMobileClean(){ const sMain = document.getElementById("selTicker"); const sMob = document.querySelector("#chMobControls select"); if(sMain && sMob){ if(sMob.options.length !== sMain.options.length){ sMob.innerHTML = sMain.innerHTML; } if(sMob.value !== sMain.value){ sMob.value = sMain.value; } }
+    if(window.innerWidth > 960) return;
+    // Masquer tout ruban KPI dynamique qui tenterait de reapparaitre
+    document.querySelectorAll("div").forEach(el => {
+      if(el.children && el.children.length >= 4 && el.offsetHeight > 28 && el.offsetHeight < 95){
+        const txt = el.textContent || "";
+        if(txt.includes("DERNIER COURS") && txt.includes("CMP PONDÉRÉ")){
+          el.style.setProperty("display", "none", "important");
+        }
+      }
+    });
+    // Masquer les boutons PC inutiles dans le tiroir mobile
+    document.querySelectorAll("header button, div:has(> #selTicker) button").forEach(b => {
+      const t = (b.textContent || "").trim();
+      if(t.includes("Démarrage Auto") || t.includes("dossier de cache") || t.includes("Déconnexion")){
+        b.style.setProperty("display", "none", "important");
+      }
+    });
+    // Garantir que le camembert unifie reste bien place en zone libre sur smartphone
+    const box = document.getElementById("ch-pie-widget-box");
+    const host = document.getElementById("chart-container");
+    if(box && host && box.style.display !== "none" && !window.__CH_PIE_MANUAL_XY){
+      const hw = host.clientWidth || window.innerWidth;
+      const bw = box.offsetWidth || 120;
+      box.style.left = Math.max(46, Math.min(hw - bw - 48, 52)) + "px";
+      box.style.top = "52px";
+    }
+  }
+  window.addEventListener("resize", syncMobileClean);
+  setInterval(syncMobileClean, 600);
+})();
+</script>
 </body>
 </html>
