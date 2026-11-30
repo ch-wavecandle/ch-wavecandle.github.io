@@ -241,14 +241,7 @@ window.CH_DisqueLocal = (function() {
     const locMeta = LOCAL_MANIFEST[clean];
 
     if (MEM.has(clean)) {
-      if (!srvMeta || (locMeta && locMeta.size === srvMeta.size && locMeta.mtime === srvMeta.mtime)) {
-        hits++; majBadge(); return MEM.get(clean);
-      }
-    }
-
-    // Si le serveur indique une taille/date différente de notre manifeste local, on retélécharge
-    if (srvMeta && locMeta && (locMeta.size !== srvMeta.size || locMeta.mtime !== srvMeta.mtime)) {
-      return null;
+      hits++; majBadge(); return MEM.get(clean);
     }
 
     const fname = toSafeName(clean);
@@ -1809,7 +1802,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1255</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1302</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -3864,8 +3857,30 @@ async function demarrageAutomatiqueHttp() {
       kind: 'file',
       name: nom,
       getFile: async () => {
+        const eng = window.__CH_DISK_ENGINE;
+        if (eng && typeof eng.lire === 'function') {
+          const cachedTxt = await eng.lire(cheminRel);
+          if (cachedTxt && cachedTxt.length > 10) {
+            setTimeout(async () => {
+              try {
+                const srvM = eng.META && eng.META.get(cheminRel.replace(/^\/+/, '').replace(/^Historique\//, ''));
+                if (srvM && srvM.size && Math.abs(srvM.size - cachedTxt.length) > 20) {
+                  const rUpd = await fetch('/bvmt_api/files/' + cheminRel);
+                  if (rUpd.ok) {
+                    const freshTxt = await rUpd.text();
+                    if (freshTxt && freshTxt.length > 10 && typeof eng.sauver === 'function') await eng.sauver(cheminRel, freshTxt);
+                  }
+                }
+              } catch(_) {}
+            }, 1500);
+            return { name: nom, lastModified: mtime, size: cachedTxt.length, text: async () => cachedTxt };
+          }
+        }
         const resp = await fetch('/bvmt_api/files/' + cheminRel);
-        const txt = await resp.text();
+        const txt = resp.ok ? await resp.text() : '';
+        if (txt && txt.length > 10 && eng && typeof eng.sauver === 'function') {
+          await eng.sauver(cheminRel, txt);
+        }
         return { name: nom, lastModified: mtime, size: txt.length, text: async () => txt };
       }
     });
