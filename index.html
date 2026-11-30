@@ -1801,7 +1801,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1500</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1510</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -6888,7 +6888,7 @@ window.addEventListener("load", () => {
     setSelectIfChanged("selGranulariteIntra", ctx.granulariteIntra);
     setSelectIfChanged("selModeRendu", ctx.modeRendu || pr.mode);
     setSelectIfChanged("selFiltreBlocs", ctx.filtreBlocs);
-    setSelectIfChanged("selPosCamembert", ctx.posCamembert);
+    if(ctx.posCamembert && ctx.posCamembert !== "MASQUE") setSelectIfChanged("selPosCamembert", ctx.posCamembert);
 
     // 4. Appliquer les indicateurs coches
     if(Array.isArray(pr.indicators)){
@@ -14326,7 +14326,7 @@ window.addEventListener("load", () => {
     canvasDiv.style.height = baseDiam + "px";
 
     const txtTitre = (typeof window._dernierPieTitre === "string" && window._dernierPieTitre) ? window._dernierPieTitre : ((typeof globalData !== "undefined" && globalData && globalData.date_deb_fr) ? `${globalData.date_deb_fr} → ${globalData.date_fin_fr}` : "");
-    const _gdTop = window.globalData; const _lvTop = (_gdTop && Array.isArray(_gdTop.vagues) && _gdTop.vagues.length) ? _gdTop.vagues[_gdTop.vagues.length - 1] : null; const _opTop = (_lvTop && Array.isArray(_lvTop.ticks) && _lvTop.ticks.length) ? _lvTop.ticks[_lvTop.ticks.length - 1] : ((_gdTop && Array.isArray(_gdTop.bougies) && _gdTop.bougies.length) ? { prix: _gdTop.bougies[_gdTop.bougies.length - 1].close, heure: _gdTop.bougies[_gdTop.bougies.length - 1].label } : null); const _extraTop = (_opTop && Number(_opTop.prix) > 0) ? ` • Dernier : ${Number(_opTop.prix).toFixed(3).replace(/0$/, "")} TND${_opTop.heure ? " (" + _opTop.heure + ")" : ""}` : ""; topDiv.textContent = txtTitre + _extraTop;
+    const _gdTop = window.globalData; const _lvTop = (_gdTop && Array.isArray(_gdTop.vagues) && _gdTop.vagues.length) ? _gdTop.vagues[_gdTop.vagues.length - 1] : null; const _opTop = (_lvTop && Array.isArray(_lvTop.ticks) && _lvTop.ticks.length) ? __lvTop.ticks.at(-1) : ((_gdTop && Array.isArray(_gdTop.bougies) && _gdTop.bougies.length) ? { prix: _gdTop.bougies[_gdTop.bougies.length - 1].close, heure: _gdTop.bougies[_gdTop.bougies.length - 1].label } : null); const _extraTop = (_opTop && Number(_opTop.prix) > 0) ? ` • Dernier : ${Number(_opTop.prix).toFixed(3).replace(/0$/, "")} TND${_opTop.heure ? " (" + _opTop.heure + ")" : ""}` : ""; topDiv.textContent = txtTitre + _extraTop;
     topDiv.style.color = isClair ? "#92400E" : "#FFD700"; topDiv.style.textShadow = isClair ? "none" : "0 1px 3px #000";
     topDiv.style.fontSize = Math.max(9.5, Math.round(11.5 * wScale)) + "px";
 
@@ -14621,10 +14621,10 @@ window.addEventListener("load", () => {
     if(!gd) return;
     let lastOp = null;
     if(Array.isArray(gd.vagues) && gd.vagues.length > 0){
-      const lv = gd.vagues[gd.vagues.length - 1];
-      if(lv && Array.isArray(lv.ticks) && lv.ticks.length > 0) lastOp = lv.ticks[lv.ticks.length - 1];
+      const lv = gd.vagues.at(-1);
+      if(lv && Array.isArray(lv.ticks) && lv.ticks.length > 0) lastOp = lv.ticks.at(-1);
     } else if(Array.isArray(gd.bougies) && gd.bougies.length > 0){
-      const lb = gd.bougies[gd.bougies.length - 1];
+      const lb = gd.bougies.at(-1);
       if(lb) lastOp = { prix: lb.close, qte: lb.volume || 0, heure: lb.label || "" };
     }
     const elD = document.getElementById("kDernier");
@@ -14641,14 +14641,15 @@ window.addEventListener("load", () => {
     const topDiv = document.getElementById("ch-pie-w-top");
     const botDiv = document.getElementById("ch-pie-w-bot");
     if(topDiv && lastOp && Number(lastOp.prix || 0) > 0){
-      const baseTop = (topDiv.textContent || "").split("•")[0].trim();
+      const baseTop = (topDiv.textContent || "").split("•").at(0).trim();
       const hrTxt = lastOp.heure ? ` (${lastOp.heure})` : "";
       topDiv.textContent = `${baseTop} • Dernier : ${Number(lastOp.prix).toFixed(3).replace(/0$/, "")} TND${hrTxt}`;
     }
-    if(botDiv && gd.stats){
-      const baseBot = (botDiv.textContent || "").split("•")[0].trim();
-      const volTot = Number(gd.stats.volume_total || gd.stats.volTotal || 0);
-      const nbTicks = Number(gd.stats.nb_ticks || gd.stats.ticksTotaux || 0);
+    if(botDiv){
+      const baseBot = (botDiv.textContent || "").split("•").at(0).trim();
+      const st = gd.stats || {};
+      const volTot = Number(st.volume_total || st.volTotal || 0) || (Array.isArray(gd.bougies) ? gd.bougies.reduce((a,b)=>a+Number(b.volume||0),0) : (Array.isArray(gd.vagues) ? gd.vagues.reduce((a,v)=>a+Number(v.cumul||0),0) : 0));
+      const nbTicks = Number(st.nb_ticks || st.ticksTotaux || 0) || (Array.isArray(gd.vagues) ? gd.vagues.reduce((a,v)=>a+(Array.isArray(v.ticks)?v.ticks.length:0),0) : 0);
       if(volTot > 0 || nbTicks > 0){
         botDiv.textContent = `${baseBot} • Vol : ${volTot.toLocaleString("fr-FR")} • Ticks : ${nbTicks.toLocaleString("fr-FR")}`;
       }
