@@ -1801,7 +1801,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1857</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1907</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -13865,7 +13865,7 @@ window.addEventListener("load", () => {
     const isWin = /windows/i.test(ua);
     const isAndroid = /android/i.test(ua);
     const isIOS = /iphone|ipad|ipod/i.test(ua);
-    const usingIGpuOnProStation = isWin && /intel|uhd|iris|vega/i.test(hw.shortGpu) && !/arc|nvidia|radeon rx/i.test(hw.shortGpu);
+    const usingIGpuOnProStation = isWin && (hw.cores >= 8) && /uhd|iris|vega|radeon\(tm\) graphics/i.test(hw.shortGpu) && !/hd graphics|arc|nvidia|radeon rx/i.test(hw.shortGpu);
 
     banner.style.cssText = `margin:4px 0 6px;padding:6px 8px;background:rgba(15,23,42,0.92);border:1px solid ${col}66;border-radius:6px;font-size:11px;font-family:Consolas,monospace;color:#e2e8f0;display:flex;flex-direction:column;gap:5px;`;
     let htmlRow = `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;"><span>🎮 <b>GPU actif :</b> ${hw.shortGpu}</span><span style="color:${col};font-weight:700;">[${hw.tier} | DPR:${hw.dprCap}x | ${hw.cores} cœurs]</span></div>`;
@@ -13920,7 +13920,7 @@ window.addEventListener("load", () => {
     const isWin = /windows/i.test(ua);
     const isAndroid = /android/i.test(ua);
     const isIOS = /iphone|ipad|ipod/i.test(ua);
-    const usingIGpuOnProStation = isWin && /intel|uhd|iris|vega/i.test(hw.shortGpu) && !/arc|nvidia|radeon rx/i.test(hw.shortGpu);
+    const usingIGpuOnProStation = isWin && (hw.cores >= 8) && /uhd|iris|vega|radeon\(tm\) graphics/i.test(hw.shortGpu) && !/hd graphics|arc|nvidia|radeon rx/i.test(hw.shortGpu);
     const isMobileProAndroid = isAndroid && hw.tier === "MOBILE-PRO";
     const isMobileProIOS = isIOS && hw.tier === "MOBILE-PRO";
 
