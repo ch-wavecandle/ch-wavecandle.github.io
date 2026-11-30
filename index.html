@@ -1809,7 +1809,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1211</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1218</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -14480,56 +14480,64 @@ window.addEventListener("load", () => {
   setInterval(hideIntegratedGpuBanner, 500);
 })();
 </script>
-<script id="ch-direct-mode-multi-engine">
-(function(){
-  function forceRedrawMode(){
-    const selR = document.getElementById("selModeRendu");
-    const selH = document.getElementById("selHorizon");
-    if(!selR || !window.globalData) return;
-    const h = selH ? selH.value : "LIVE";
-    const m = selR.value || "CHANDELIERS";
-    try {
-      const rawMap = JSON.parse(localStorage.getItem("ch_rendu_map_v1") || "{}");
-      rawMap[h] = m;
-      localStorage.setItem("ch_rendu_map_v1", JSON.stringify(rawMap));
-    } catch(_){}
-    if(h === "MULTI"){
-      if(typeof window.dessinerChandeliersMulti === "function") window.dessinerChandeliersMulti(window.globalData);
-    } else if(m === "CHANDELIERS" || m === "JAPON"){
-      const pas = document.getElementById("selGranulariteIntra")?.value || "15";
-      if(typeof window.dessinerChandeliersIntraday === "function") window.dessinerChandeliersIntraday(window.globalData, pas);
-      else if(typeof window.dessinerGraphique === "function") window.dessinerGraphique(window.globalData);
-    } else {
-      if(typeof window.dessinerGraphique === "function") window.dessinerGraphique(window.globalData);
-    }
-  }
 
-  let initChandeliersDone = false;
+<script id="ch-clean-horizon-rendu">
+(function(){
+  // Re-autoriser la permission du Dossier PC en 1 clic si deja memorise dans IndexedDB
+  window.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+      const btnDir = Array.from(document.querySelectorAll("#chCacheBarWrap button")).at(0);
+      if(btnDir && !btnDir.dataset.chQuickPerm){
+        btnDir.dataset.chQuickPerm = "1";
+        const origClick = btnDir.onclick;
+        btnDir.onclick = async (ev) => {
+          try {
+            const eng = window.__CH_DISK_ENGINE;
+            if(eng && !eng.getUserDir() && typeof idbHandle === "function"){
+              const h = await idbHandle("get");
+              if(h && h.requestPermission){
+                const p = await h.requestPermission({ mode: "readwrite" });
+                if(p === "granted" && typeof eng.setUserDir === "function"){
+                  await eng.setUserDir(h);
+                  btnDir.textContent = "📂 " + h.name;
+                  btnDir.style.color = "#4ade80";
+                  btnDir.style.borderColor = "#4ade80";
+                  return;
+                }
+              }
+            }
+          } catch(_){}
+          if(typeof origClick === "function") origClick.call(btnDir, ev);
+        };
+      }
+    }, 600);
+  });
+
+  // Synchroniser proprement le choix utilisateur de Mode de rendu et d'Horizon sans bloquer les autres modes
+  let lastH = "";
   setInterval(() => {
-    const selR = document.getElementById("selModeRendu");
     const selH = document.getElementById("selHorizon");
-    if(selR && !selR.dataset.chDirectRendu){
-      selR.dataset.chDirectRendu = "1";
-      selR.addEventListener("change", () => setTimeout(forceRedrawMode, 10));
-    }
-    if(selH && !selH.dataset.chDirectMulti){
-      selH.dataset.chDirectMulti = "1";
-      selH.addEventListener("change", () => {
-        if(selH.value === "MULTI"){
-          if(typeof window.arreterModeLive === "function") try { window.arreterModeLive(); } catch(_){}
-          if(typeof window.chargerMultiSeances === "function") setTimeout(() => window.chargerMultiSeances(), 20);
+    const selR = document.getElementById("selModeRendu");
+    if(!selH || !selR) return;
+    if(!selR.dataset.chCleanRenduBound){
+      selR.dataset.chCleanRenduBound = "1";
+      selR.addEventListener("change", () => {
+        const h = selH.value || "LIVE";
+        if(!window.globalData) return;
+        if(h === "MULTI"){
+          if(typeof window.dessinerChandeliersMulti === "function") window.dessinerChandeliersMulti(window.globalData);
+        } else {
+          if(typeof window.dessinerGraphique === "function") window.dessinerGraphique(window.globalData);
         }
       });
     }
-    if(!initChandeliersDone && selR && window.globalData && Array.isArray(window.globalData.vagues) && window.globalData.vagues.length > 0){
-      const optCh = Array.from(selR.options).find(o => o.value === "CHANDELIERS");
-      if(optCh){
-        initChandeliersDone = true;
-        selR.value = "CHANDELIERS";
-        forceRedrawMode();
+    if(selH.value !== lastH){
+      lastH = selH.value;
+      if(lastH === "MULTI" && typeof window.chargerMultiSeances === "function"){
+        window.chargerMultiSeances();
       }
     }
-  }, 350);
+  }, 300);
 })();
 </script>
 </body>
