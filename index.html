@@ -1801,7 +1801,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1604</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1610</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -8547,7 +8547,7 @@ window.addEventListener("load", () => {
     lblBoiteOutils.appendChild(chkBoiteOutils);
     lblBoiteOutils.appendChild(document.createTextNode("\uD83E\uDDF0 Bo\u00EEte Outils"));
     rAff.appendChild(lblBoiteOutils);
-    rAff.style.display = ""; panelAutres.appendChild(rAff); setTimeout(() => { panelAutres.querySelectorAll("button, label").forEach(el => { if(/masque\s*automatique\s*barre\s*info/i.test(el.textContent || "")) el.style.display = "none"; }); }, 50);
+    rAff.style.display = ""; panelAutres.appendChild(rAff); new MutationObserver(() => { panelAutres.querySelectorAll("button, label, div").forEach(el => { if(el.children.length <= 2 && /masque\s*automatique\s*barre\s*info/i.test(el.textContent || "")) el.remove(); }); }).observe(panelAutres, { childList: true, subtree: true });
     autresWrap.appendChild(btnAutres); autresWrap.appendChild(panelAutres);
 
     const helpWrap = document.createElement("div");
