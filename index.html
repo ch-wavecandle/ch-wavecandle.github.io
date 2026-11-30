@@ -1820,7 +1820,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v01.12-0043</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v01.12-0056</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -3417,8 +3417,8 @@ function demarrerModeLive() {
   arreterModeLive();
   liveEnPause = false;
   document.getElementById('btnPauseLive').innerText = "Pause";
-  ['selDateReplay','selCadenceLive','boxHorlogeMarche'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'inline-block'; });
-  document.getElementById('lblAutoDernier').style.display = 'inline-flex'; const _sr = document.getElementById('selDateReplay'); if (_sr && typeof seancesLocales !== 'undefined' && seancesLocales.length > 0) { const _v = _sr.value; _sr.innerHTML = seancesLocales.map(s => '<option value="' + s.date_iso + '">Replay : ' + s.date_fr + '</option>').join(''); if (_v && seancesLocales.some(s => s.date_iso === _v)) _sr.value = _v; }
+  ['selCadenceLive','boxHorlogeMarche'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'inline-block'; });
+  document.getElementById('lblAutoDernier').style.display = 'inline-flex'; const _sr = document.getElementById('selDateReplay'); if (_sr && typeof seancesLocales !== 'undefined' && seancesLocales.length > 0) { const _v = _sr.value; _sr.innerHTML = seancesLocales.map(s => '<option value="' + s.date_iso + '">Replay : ' + s.date_fr + '</option>').join(''); if (_v && seancesLocales.some(s => s.date_iso === _v)) _sr.value = _v; _sr.style.display = "inline-block"; _sr.style.minWidth = "145px"; } else if (_sr) { _sr.style.display = "none"; }
   const selRep = document.getElementById('selDateReplay');
   if (selRep && typeof seancesLocales !== 'undefined' && seancesLocales.length > 0) {
     const valAct = selRep.value;
