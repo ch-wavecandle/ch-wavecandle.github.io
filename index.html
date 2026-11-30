@@ -1809,7 +1809,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1153</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1211</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -11845,7 +11845,7 @@ window.addEventListener("load", () => {
       selR.addEventListener("change", (e) => {
         if(applyingSavedRendu) return;
         // N'enregistrer que les choix explicites (utilisateur PC ou Action-Sheet mobile), jamais les resets internes
-        if(e && e.isTrusted === false && !window.__CH_MOB_SHEET_SELECTING) return;
+        // Autoriser aussi la synchronisation initiale du mode Chandeliers 3D
         const h = selH.value || "LIVE";
         const map = loadRenduMap();
         map[h] = selR.value;
@@ -14464,8 +14464,8 @@ window.addEventListener("load", () => {
     document.querySelectorAll("div").forEach(el => {
       const txt = (el.textContent || "");
       if(txt.includes("Accélération Graphique Disponible") && el.offsetHeight > 40 && el.offsetHeight < 260){
-        const hasDedicated = /nvidia|geforce|rtx|gtx|radeon|amd|quadro|arc\s*a\d/i.test(txt);
-        if(!hasDedicated || localStorage.getItem("ch_hide_gpu_banner") === "1"){
+        const isIntegratedOnly = /utilise actuellement intel\(r\)\s*(hd|uhd|iris)/i.test(txt);
+        if(isIntegratedOnly || localStorage.getItem("ch_hide_gpu_banner") === "1"){
           el.style.setProperty("display", "none", "important");
         }
         el.querySelectorAll("button").forEach(b => {
@@ -14478,6 +14478,58 @@ window.addEventListener("load", () => {
     });
   }
   setInterval(hideIntegratedGpuBanner, 500);
+})();
+</script>
+<script id="ch-direct-mode-multi-engine">
+(function(){
+  function forceRedrawMode(){
+    const selR = document.getElementById("selModeRendu");
+    const selH = document.getElementById("selHorizon");
+    if(!selR || !window.globalData) return;
+    const h = selH ? selH.value : "LIVE";
+    const m = selR.value || "CHANDELIERS";
+    try {
+      const rawMap = JSON.parse(localStorage.getItem("ch_rendu_map_v1") || "{}");
+      rawMap[h] = m;
+      localStorage.setItem("ch_rendu_map_v1", JSON.stringify(rawMap));
+    } catch(_){}
+    if(h === "MULTI"){
+      if(typeof window.dessinerChandeliersMulti === "function") window.dessinerChandeliersMulti(window.globalData);
+    } else if(m === "CHANDELIERS" || m === "JAPON"){
+      const pas = document.getElementById("selGranulariteIntra")?.value || "15";
+      if(typeof window.dessinerChandeliersIntraday === "function") window.dessinerChandeliersIntraday(window.globalData, pas);
+      else if(typeof window.dessinerGraphique === "function") window.dessinerGraphique(window.globalData);
+    } else {
+      if(typeof window.dessinerGraphique === "function") window.dessinerGraphique(window.globalData);
+    }
+  }
+
+  let initChandeliersDone = false;
+  setInterval(() => {
+    const selR = document.getElementById("selModeRendu");
+    const selH = document.getElementById("selHorizon");
+    if(selR && !selR.dataset.chDirectRendu){
+      selR.dataset.chDirectRendu = "1";
+      selR.addEventListener("change", () => setTimeout(forceRedrawMode, 10));
+    }
+    if(selH && !selH.dataset.chDirectMulti){
+      selH.dataset.chDirectMulti = "1";
+      selH.addEventListener("change", () => {
+        if(selH.value === "MULTI"){
+          if(typeof window.arreterModeLive === "function") try { window.arreterModeLive(); } catch(_){}
+          if(typeof window.chargerMultiSeances === "function") setTimeout(() => window.chargerMultiSeances(), 20);
+        }
+      });
+    }
+    if(!initChandeliersDone && selR && window.globalData && Array.isArray(window.globalData.vagues) && window.globalData.vagues.length > 0){
+      const optCh = Array.from(selR.options).find(o => o.value === "CHANDELIERS");
+      if(optCh){
+        initChandeliersDone = true;
+        selR.value = "CHANDELIERS";
+        forceRedrawMode();
+      }
+    }
+  }, 350);
 })();
 </script>
 </body>
