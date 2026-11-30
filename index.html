@@ -1820,7 +1820,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-2203</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-2217</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -10160,13 +10160,22 @@ body.theme-clair .ch-per-btn:hover {
     bar.insertBefore(grip, bar.firstChild);
     chartBox.appendChild(bar);
 
+    bar.style.display = "flex";
     try {
       const sp = JSON.parse(localStorage.getItem("ch_period_bar_pos_v1") || "null");
-      if(sp && typeof sp.left === "number" && typeof sp.top === "number"){
+      const cw = chartBox.clientWidth || window.innerWidth;
+      const ch = chartBox.clientHeight || window.innerHeight;
+      if(sp && typeof sp.left === "number" && typeof sp.top === "number" && cw > 300 && ch > 200 && sp.left >= 4 && sp.left <= cw - 220 && sp.top >= 4 && sp.top <= ch - 34){
         bar.style.bottom = "auto";
         bar.style.transform = "none";
-        bar.style.left = Math.max(4, Math.min(chartBox.clientWidth - 260, sp.left)) + "px";
-        bar.style.top = Math.max(4, Math.min(chartBox.clientHeight - 36, sp.top)) + "px";
+        bar.style.left = sp.left + "px";
+        bar.style.top = sp.top + "px";
+      } else {
+        localStorage.removeItem("ch_period_bar_pos_v1");
+        bar.style.bottom = "42px";
+        bar.style.top = "auto";
+        bar.style.left = "50%";
+        bar.style.transform = "translateX(-50%)";
       }
     } catch(_){}
 
