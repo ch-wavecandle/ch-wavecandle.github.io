@@ -1809,7 +1809,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1143</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1153</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -13652,7 +13652,14 @@ window.addEventListener("load", () => {
       btnPause.style.cssText = isLive ? "display:inline-flex !important;align-items:center;justify-content:center;flex-shrink:0 !important;white-space:nowrap !important;min-width:max-content !important;padding:4px 10px !important;width:auto !important;" : "display:none !important;";
     }
 
-    // 2. Garantir que selModeRendu est toujours present et visible dans la boite Outils des le demarrage
+    // 2. Garantir que selModeRendu est toujours present, synchronise sur CHANDELIERS au demarrage et visible dans la boite Outils
+    if(mSel && !window.__CH_INIT_MODE_SYNCED){
+      window.__CH_INIT_MODE_SYNCED = true;
+      if(!mSel.value || mSel.value === "POLYGONE" || mSel.value === "POLY"){
+        mSel.value = "CHANDELIERS";
+      }
+      setTimeout(() => { try { mSel.dispatchEvent(new Event("change", { bubbles: true })); } catch(_){} }, 80);
+    }
     if(mSel && hud && mSel.parentElement !== hud){
       const ctrlBar = hud.querySelector(".ch-hud-ctrl-bar");
       if(ctrlBar) hud.appendChild(mSel);
@@ -14449,6 +14456,28 @@ window.addEventListener("load", () => {
   }
   window.addEventListener("resize", syncMobileClean);
   setInterval(syncMobileClean, 600);
+})();
+</script>
+<script id="ch-gpu-nodedicated-guard">
+(function(){
+  function hideIntegratedGpuBanner(){
+    document.querySelectorAll("div").forEach(el => {
+      const txt = (el.textContent || "");
+      if(txt.includes("Accélération Graphique Disponible") && el.offsetHeight > 40 && el.offsetHeight < 260){
+        const hasDedicated = /nvidia|geforce|rtx|gtx|radeon|amd|quadro|arc\s*a\d/i.test(txt);
+        if(!hasDedicated || localStorage.getItem("ch_hide_gpu_banner") === "1"){
+          el.style.setProperty("display", "none", "important");
+        }
+        el.querySelectorAll("button").forEach(b => {
+          if(/ne plus afficher|script 1-clic/i.test(b.textContent || "") && !b.__chGpuHooked){
+            b.__chGpuHooked = true;
+            b.addEventListener("click", () => { try { localStorage.setItem("ch_hide_gpu_banner", "1"); } catch(_){} });
+          }
+        });
+      }
+    });
+  }
+  setInterval(hideIntegratedGpuBanner, 500);
 })();
 </script>
 </body>
