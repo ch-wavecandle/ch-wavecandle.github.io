@@ -1771,7 +1771,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-0335</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-0347</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -14299,49 +14299,19 @@ window.addEventListener("load", () => {
 </script>
 <style id="ch-mobile-ui-polish-css">
 @media (max-width: 960px) {
-  .topbar {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    align-items: center !important;
-    gap: 5px !important;
-    padding: 3px 6px !important;
-    min-height: 34px !important;
-    max-height: 36px !important;
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
-    -webkit-overflow-scrolling: touch !important;
-    scrollbar-width: none !important;
-  }
-  .topbar::-webkit-scrollbar { display: none !important; }
-  .topbar > button, .topbar > select, .topbar > span {
-    flex: 0 0 auto !important;
-    font-size: 11px !important;
-    padding: 3px 7px !important;
-    height: 26px !important;
-  }
-  #ch-mob-menu-btn, #ch-mob-menu-drawer, [id*="mob-menu"], [class*="mob-menu"] {
-    z-index: 100050 !important;
+  #chMobControls, #chMobFabBtn, #chMobFullBtn {
+    z-index: 100060 !important;
     pointer-events: auto !important;
-    height: auto !important;
-    max-height: none !important;
   }
-  #ch-auto-ver-badge {
-    font-size: 9.5px !important;
-    padding: 2px 6px !important;
+  body.ch-drawer-open .topbar {
+    z-index: 100055 !important;
+    pointer-events: auto !important;
   }
   #ch-multi-loading-pill {
     max-width: 88vw !important;
     font-size: 11px !important;
     padding: 7px 12px !important;
     text-align: center !important;
-  }
-  #ch-hud-tools {
-    bottom: 24px !important;
-    left: 6px !important;
-    padding: 4px 7px !important;
-    font-size: 10px !important;
-    transform: scale(0.9);
-    transform-origin: bottom left;
   }
   #ch-pie-widget-box {
     padding: 4px 8px !important;
