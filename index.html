@@ -1820,7 +1820,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v01.12-0027</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v01.12-0043</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -14478,9 +14478,32 @@ window.addEventListener("load", () => {
       const allTicks = [];
       gd.vagues.forEach(v => { if(v && Array.isArray(v.ticks)) v.ticks.forEach(t => allTicks.push(Object.assign({}, t, { sens: t.sens || v.sens || "" }))); });
       if(allTicks.length > 0){
-        const i0 = Math.max(0, Math.floor((dzStartPct / 100) * (allTicks.length - 1)));
-        const i1 = Math.max(i0, Math.min(allTicks.length - 1, Math.ceil((dzEndPct / 100) * (allTicks.length - 1))));
-        const visTicks = allTicks.slice(i0, i1 + 1);
+        const modeCur = document.getElementById("selModeRendu")?.value || "VAGUES";
+        let visTicks = null, i0 = 0;
+        if((modeCur === "CHANDELIERS" || modeCur === "JAPON") && typeof chart !== "undefined" && chart && typeof chart.getOption === "function"){
+          try {
+            const optX = chart.getOption();
+            const xArr = (optX && Array.isArray(optX.xAxis) && optX.xAxis.at(0) && Array.isArray(optX.xAxis.at(0).data)) ? optX.xAxis.at(0).data : null;
+            if(xArr && xArr.length > 0 && /^\d{2}:\d{2}/.test(String(xArr.at(0)))){
+              const xi0 = Math.max(0, Math.floor((dzStartPct / 100) * (xArr.length - 1)));
+              const xi1 = Math.max(xi0, Math.min(xArr.length - 1, Math.ceil((dzEndPct / 100) * (xArr.length - 1))));
+              const s0 = String(xArr.at(xi0)).slice(0, 5) + ":00";
+              const stepM = Math.max(1, parseInt(document.getElementById("selGranulariteIntra")?.value || "15", 10));
+              const pEnd = String(xArr.at(xi1)).slice(0, 5).split(":");
+              const totEndM = (parseInt(pEnd.at(0), 10) * 60) + parseInt(pEnd.at(1), 10) + stepM;
+              const eH = String(Math.floor(totEndM / 60)).padStart(2, "0");
+              const eM = String(totEndM % 60).padStart(2, "0");
+              const s1 = `${eH}:${eM}:00`;
+              visTicks = allTicks.filter(t => { const h = String(t.heure || ""); return h >= s0 && h < s1; });
+              i0 = visTicks.length > 0 ? allTicks.indexOf(visTicks.at(0)) : 0;
+            }
+          } catch(_){}
+        }
+        if(!visTicks || visTicks.length === 0){
+          i0 = Math.max(0, Math.floor((dzStartPct / 100) * (allTicks.length - 1)));
+          const i1 = Math.max(i0, Math.min(allTicks.length - 1, Math.ceil((dzEndPct / 100) * (allTicks.length - 1))));
+          visTicks = allTicks.slice(i0, i1 + 1);
+        }
         const _curT = visTicks.at(-1) || allTicks.at(-1); const _prevT = (visTicks.length >= 2) ? visTicks.at(-2) : (i0 > 0 ? allTicks.at(i0 - 1) : null); lastOp = _curT ? Object.assign({}, _curT, { prevPrix: _prevT ? Number(_prevT.prix || 0) : Number(_curT.prix || 0) }) : null;
         visVolTot = visTicks.reduce((a, t) => a + Number(t.qte || 0), 0);
         visTicksTot = visTicks.length;
