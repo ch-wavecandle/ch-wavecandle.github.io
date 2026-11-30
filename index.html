@@ -1771,7 +1771,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-0314</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-0335</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -14313,11 +14313,17 @@ window.addEventListener("load", () => {
     scrollbar-width: none !important;
   }
   .topbar::-webkit-scrollbar { display: none !important; }
-  .topbar > * {
+  .topbar > button, .topbar > select, .topbar > span {
     flex: 0 0 auto !important;
     font-size: 11px !important;
     padding: 3px 7px !important;
     height: 26px !important;
+  }
+  #ch-mob-menu-btn, #ch-mob-menu-drawer, [id*="mob-menu"], [class*="mob-menu"] {
+    z-index: 100050 !important;
+    pointer-events: auto !important;
+    height: auto !important;
+    max-height: none !important;
   }
   #ch-auto-ver-badge {
     font-size: 9.5px !important;
@@ -14348,7 +14354,7 @@ window.addEventListener("load", () => {
     return window.innerWidth <= 960;
   }
 
-  function applyMobilePieTuning(){
+  function unlockMobileMenu(){ document.querySelectorAll("[id*='menu'],[class*='menu']").forEach(el => { if(el && el.style){ el.style.pointerEvents = "auto"; if(parseInt(el.style.zIndex||"0",10) < 100050 && el.offsetHeight > 40) el.style.zIndex = "100050"; } }); } function applyMobilePieTuning(){ unlockMobileMenu();
     if(!isMobileViewport()) return;
     const box = document.getElementById("ch-pie-widget-box");
     const host = document.getElementById("chart-container");
