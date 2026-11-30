@@ -1801,7 +1801,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1820</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1837</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -14373,18 +14373,18 @@ window.addEventListener("load", () => {
     canvasDiv.style.height = baseDiam + "px";
 
     const txtTitre = (typeof window._dernierPieTitre === "string" && window._dernierPieTitre) ? window._dernierPieTitre : ((typeof globalData !== "undefined" && globalData) ? (globalData.date_deb_fr ? `${globalData.date_deb_fr} → ${globalData.date_fin_fr}` : (globalData.date_fr || "")) : "");
-    const _gdTop = (typeof globalData !== "undefined" && globalData) ? globalData : window.globalData; const _lvTop = (_gdTop && Array.isArray(_gdTop.vagues) && _gdTop.vagues.length) ? _gdTop.vagues[_gdTop.vagues.length - 1] : null; const _opTop = (_lvTop && Array.isArray(_lvTop.ticks) && _lvTop.ticks.length) ? _lvTop.ticks.at(-1) : ((_gdTop && Array.isArray(_gdTop.bougies) && _gdTop.bougies.length) ? { prix: _gdTop.bougies[_gdTop.bougies.length - 1].close, heure: _gdTop.bougies[_gdTop.bougies.length - 1].label } : null); const _extraTop = (_opTop && Number(_opTop.prix) > 0) ? ` • Dernier : ${Number(_opTop.prix).toFixed(3).replace(/0$/, "")} TND${_opTop.heure ? " (" + _opTop.heure + ")" : ""}` : ""; topDiv.textContent = txtTitre + _extraTop;
+    const _gdTop = (typeof globalData !== "undefined" && globalData) ? globalData : window.globalData; const _lvTop = (_gdTop && Array.isArray(_gdTop.vagues) && _gdTop.vagues.length) ? _gdTop.vagues[_gdTop.vagues.length - 1] : null; const _opTop = (_lvTop && Array.isArray(_lvTop.ticks) && _lvTop.ticks.length) ? _lvTop.ticks.at(-1) : ((_gdTop && Array.isArray(_gdTop.bougies) && _gdTop.bougies.length) ? { prix: _gdTop.bougies[_gdTop.bougies.length - 1].close, heure: _gdTop.bougies[_gdTop.bougies.length - 1].label } : null); const _extraTop = (_opTop && Number(_opTop.prix) > 0) ? ` • Dernier : ${Number(_opTop.prix).toFixed(3).replace(/0$/, "")} TND${_opTop.heure ? " (" + _opTop.heure + ")" : ""}` : ""; const _newTopTxt = txtTitre + _extraTop; if(!window.__CH_PIE_KPI_LOCK && topDiv.textContent !== _newTopTxt) topDiv.textContent = _newTopTxt;
     topDiv.style.color = isClair ? "#92400E" : "#FFD700"; topDiv.style.textShadow = isClair ? "none" : "0 1px 3px #000";
     topDiv.style.fontSize = Math.max(9.5, Math.round(11.5 * wScale)) + "px";
 
     const agr = (typeof infoAgressivite === "function") ? infoAgressivite(st) : { texte: "", couleur: "#80FFAA" };
-    const _gdBot = (typeof globalData !== "undefined" && globalData) ? globalData : window.globalData; const _stBot = _gdBot && _gdBot.stats ? _gdBot.stats : null; const _vBot = (_stBot && Number(_stBot.volume_total || _stBot.volTotal || 0) > 0) ? Number(_stBot.volume_total || _stBot.volTotal) : ((_gdBot && Array.isArray(_gdBot.bougies)) ? _gdBot.bougies.reduce((a, b) => a + Number(b.volume || 0), 0) : ((_gdBot && Array.isArray(_gdBot.vagues)) ? _gdBot.vagues.reduce((a, v) => a + Number(v.cumul || 0), 0) : 0)); const _tBot = _stBot ? Number(_stBot.nb_ticks || _stBot.ticksTotaux || 0) : 0; const _extraBot = (_vBot > 0 || _tBot > 0) ? ` • Vol : ${_vBot.toLocaleString("fr-FR")} • Ticks : ${_tBot.toLocaleString("fr-FR")}` : ""; botDiv.textContent = (agr.texte || "") + _extraBot;
+    const _gdBot = (typeof globalData !== "undefined" && globalData) ? globalData : window.globalData; const _stBot = _gdBot && _gdBot.stats ? _gdBot.stats : null; const _vBot = (_stBot && Number(_stBot.volume_total || _stBot.volTotal || 0) > 0) ? Number(_stBot.volume_total || _stBot.volTotal) : ((_gdBot && Array.isArray(_gdBot.bougies)) ? _gdBot.bougies.reduce((a, b) => a + Number(b.volume || 0), 0) : ((_gdBot && Array.isArray(_gdBot.vagues)) ? _gdBot.vagues.reduce((a, v) => a + Number(v.cumul || 0), 0) : 0)); const _tBot = _stBot ? Number(_stBot.nb_ticks || _stBot.ticksTotaux || 0) : 0; const _extraBot = (_vBot > 0 || _tBot > 0) ? ` • Vol : ${_vBot.toLocaleString("fr-FR")} • Ticks : ${_tBot.toLocaleString("fr-FR")}` : ""; const _newBotTxt = (agr.texte || "") + _extraBot; if(!window.__CH_PIE_KPI_LOCK && botDiv.textContent !== _newBotTxt) botDiv.textContent = _newBotTxt;
     botDiv.style.color = isClair ? (agr.couleur === "#80FFAA" || agr.couleur === "#047857" ? "#047857" : (agr.couleur === "#FF8A8A" || agr.couleur === "#DC2626" ? "#B91C1C" : "#92400E")) : (agr.couleur || "#80FFAA");
     botDiv.style.fontSize = Math.max(9.5, Math.round(11.5 * wScale)) + "px"; botDiv.style.textShadow = isClair ? "none" : "0 1px 3px #000";
 
     let sub = stObj.pieSubChart;
     if(!sub || sub.isDisposed()){ sub = echarts.init(canvasDiv, null, { renderer: "canvas" }); stObj.setSubChart(sub); }
-    else { sub.resize({ width: baseDiam, height: baseDiam }); }
+    else if(stObj.lastDiam !== baseDiam) { stObj.lastDiam = baseDiam; sub.resize({ width: baseDiam, height: baseDiam }); }
 
     const parts = (typeof genererDataCamembert === "function") ? genererDataCamembert(st) : [];
     const innerFs = Math.max(8.5, Math.round(10.5 * wScale));
@@ -14625,42 +14625,6 @@ window.addEventListener("load", () => {
         if(typeof window.chargerMultiSeances === "function") window.chargerMultiSeances();
       }
     }
-    if(window.globalData){
-      let lastOp = null;
-      if(Array.isArray(window.globalData.vagues) && window.globalData.vagues.length > 0){
-        const lv = window.globalData.vagues[window.globalData.vagues.length - 1];
-        if(lv && Array.isArray(lv.ticks) && lv.ticks.length > 0) lastOp = lv.ticks[lv.ticks.length - 1];
-      } else if(Array.isArray(window.globalData.bougies) && window.globalData.bougies.length > 0){
-        const lb = window.globalData.bougies[window.globalData.bougies.length - 1];
-        if(lb) lastOp = { prix: lb.close, qte: lb.volume || 0, heure: lb.label || "" };
-      }
-      const elQ = document.getElementById("kQteDerniere");
-      const elM = document.getElementById("kMntDerniere");
-      const elD = document.getElementById("kDernier");
-      if(lastOp){
-        const px = Number(lastOp.prix || 0);
-        const qt = Number(lastOp.qte || 0);
-        const mnt = px * qt;
-        if(elD && px > 0) elD.textContent = px.toFixed(2) + " TND";
-        if(elQ) elQ.textContent = qt.toLocaleString("fr-FR");
-        if(elM) elM.textContent = mnt.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TND";
-      }
-      const topDiv = document.getElementById("ch-pie-w-top");
-      const botDiv = document.getElementById("ch-pie-w-bot");
-      if(topDiv && lastOp && Number(lastOp.prix || 0) > 0){
-        const baseTop = (topDiv.textContent || "").split("•")[0].trim();
-        const hrTxt = lastOp.heure ? ` (${lastOp.heure})` : "";
-        topDiv.textContent = `${baseTop} • Dernier : ${Number(lastOp.prix).toFixed(2)} TND${hrTxt}`;
-      }
-      if(botDiv && window.globalData.stats){
-        const baseBot = (botDiv.textContent || "").split("•")[0].trim();
-        const volTot = Number(window.globalData.stats.volume_total || window.globalData.stats.volTotal || 0);
-        const nbTicks = Number(window.globalData.stats.nb_ticks || window.globalData.stats.ticksTotaux || 0);
-        if(volTot > 0 || nbTicks > 0){
-          botDiv.textContent = `${baseBot} • Vol : ${volTot.toLocaleString("fr-FR")} • Ticks : ${nbTicks.toLocaleString("fr-FR")}`;
-        }
-      }
-    }
   }, 300);
 })();
 </script>
@@ -14732,7 +14696,7 @@ window.addEventListener("load", () => {
 
     const topDiv = document.getElementById("ch-pie-w-top");
     const botDiv = document.getElementById("ch-pie-w-bot");
-    if(topDiv && lastOp && Number(lastOp.prix || 0) > 0){
+    if(topDiv && lastOp && Number(lastOp.prix || 0) > 0){ window.__CH_PIE_KPI_LOCK = true;
       const rawTop = (topDiv.textContent || "").split("•").at(0).trim();
       const baseTop = rawTop || (gd.date_deb_fr ? `${gd.date_deb_fr} → ${gd.date_fin_fr}` : (gd.date_fr || ""));
       const hrTxt = lastOp.heure ? ` (${lastOp.heure})` : "";
