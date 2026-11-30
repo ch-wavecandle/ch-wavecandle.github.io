@@ -1801,7 +1801,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1319</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1335</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -3119,10 +3119,11 @@ function _parserLignesCsvImpl(texte) {
 
 function trouverDerniereOpChrono(ops) {
   if (!ops || !ops.length) return null;
-  let meilleure = ops[0], maxSec = -1;
+  let meilleure = ops[ops.length - 1], maxSec = -1;
   for (let i = 0; i < ops.length; i++) {
-    const p = String(ops[i].heure || "00:00:00").split(':');
-    const sec = (parseInt(p[0]||"0",10)*3600) + (parseInt(p[1]||"0",10)*60) + parseInt(p[2]||"0",10);
+    const rawH = String(ops[i].heure || ops[i].heure_op || ops[i].time || "");
+    const m = rawH.match(/(\d{1,2})[:hH](\d{2})(?:[:mM](\d{2}))?/);
+    const sec = m ? (parseInt(m, 10) * 3600 + parseInt(m, 10) * 60 + parseInt(m || "0", 10)) : i;
     if (sec >= maxSec) { maxSec = sec; meilleure = ops[i]; }
   }
   return meilleure;
@@ -3367,7 +3368,14 @@ async function rafraichirFluxLive(forcer = false) {
     let ticker = document.getElementById('selTicker').value || "";
     if (document.getElementById('chkAutoDernier').checked && parsed.ops.length > 0) {
       const opRec = trouverDerniereOpChrono(parsed.ops);
-      if (opRec) ticker = opRec.ticker;
+      if (opRec && opRec.ticker) {
+        ticker = opRec.ticker.trim();
+        const selT0 = document.getElementById('selTicker');
+        if (selT0) {
+          const matchOpt = Array.from(selT0.options).find(o => o.value.trim().toUpperCase() === ticker.toUpperCase());
+          if (matchOpt) ticker = matchOpt.value;
+        }
+      }
     }
     const data = construireObjetSeance({ date_iso: dIso, date_fr: dFr }, parsed.ops, parsed.tickers, ticker);
     globalData = data;
