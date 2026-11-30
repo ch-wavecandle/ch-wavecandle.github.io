@@ -1771,7 +1771,6 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="HEURE">Bougie : Heure</option>
     <option value="5M">Bougie : 05 Minutes</option><option value="10M">Bougie : 10 Minutes</option><option value="15M">Bougie : 15 Minutes</option><option value="30M">Bougie : 30 Minutes</option>
     <option value="SEMAINE">Bougie : Semaine</option><option value="MOIS">Bougie : Mois</option><option value="TRIMESTRE">Bougie : Trimestre</option><option value="SEMESTRE">Bougie : Semestre</option><option value="ANNEE">Bougie : Année</option>
-    <option value="MOIS">Bougie : Mois</option>
   </select>
   <select id="selCadenceLive" style="display:none;">
     <option value="500">Rafraîchir : 0,5 sec</option>
@@ -1802,7 +1801,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1302</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1319</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -1814,7 +1813,6 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="10">Période : 10 min</option>
     <option value="15" selected>Période : 15 min</option>
     <option value="30">Période : 30 min</option><option value="60">Période : 1 h</option>
-    <option value="60">Période : 1 heure</option>
   </select>
   <div style="margin-left:auto; display:flex; gap:16px; font-size:12px; align-items:center;">
     <select id="selOutilDessin" style="display:none;" title="Outils de tracé et mesure technique">
@@ -3545,7 +3543,13 @@ document.getElementById('selCadenceLive').onchange = () => { if (document.getEle
 document.getElementById('selSourceLive').onchange = () => { dernierTailleLive = ''; if (document.getElementById('selHorizon').value === 'LIVE') rafraichirFluxLive(true); };
 document.getElementById('btnPauseLive').onclick = e => { liveEnPause = !liveEnPause; e.target.innerText = liveEnPause ? "Reprendre" : "Pause"; if (!liveEnPause) rafraichirFluxLive(false); };
 document.getElementById('chkAutoDernier').onchange = () => { if (document.getElementById('selHorizon').value === 'LIVE') rafraichirFluxLive(true); };
-document.getElementById('selGranularite').onchange = () => { if (document.getElementById('selHorizon').value === 'MULTI') chargerMultiSeances(); };
+document.getElementById('selGranularite').onchange = () => {
+  window.__CH_SAVED_PERIOD_ZOOM = null;
+  if (typeof chart !== 'undefined' && chart) {
+    try { chart.setOption({ yAxis: [{ min: null, max: null }, { min: null, max: null }] }); chart.dispatchAction({ type: 'dataZoom', start: 0, end: 100 }); } catch(_) {}
+  }
+  if (document.getElementById('selHorizon').value === 'MULTI') chargerMultiSeances();
+};
 document.getElementById('selTicker').onchange = e => {
   const m = document.getElementById('selHorizon').value;
   if (m === 'MULTI') chargerMultiSeances();
@@ -3565,6 +3569,10 @@ document.getElementById('selModeRendu').onchange = e => {
 };
 if (document.getElementById('selGranulariteIntra')) {
   document.getElementById('selGranulariteIntra').onchange = () => {
+    window.__CH_SAVED_PERIOD_ZOOM = null;
+    if (typeof chart !== 'undefined' && chart) {
+      try { chart.setOption({ yAxis: [{ min: null, max: null }, { min: null, max: null }] }); chart.dispatchAction({ type: 'dataZoom', start: 0, end: 100 }); } catch(_) {}
+    }
     if (globalData && document.getElementById('selHorizon').value !== 'MULTI') dessinerGraphique(globalData);
   };
 }
