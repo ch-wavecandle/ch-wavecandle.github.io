@@ -1820,7 +1820,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-2255</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-2320</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -2180,11 +2180,11 @@ function genererDataCamembert(st) { if(st && ((st.qte_ach||0)+(st.qte_ven||0)+(s
   const cNeu = Number(src.cmp_neu || 0) || 0;
 
   const parts = [
-    { value: qAch, name: 'ACHAT', cmp: cAch, label: { color: estThemeClair() ? '#FFFFFF' : '#80FFAA' }, itemStyle: { color: 'rgba(35, 85, 22, 0.90)', borderColor: '#00FF66', borderWidth: 1.2 } },
-    { value: qVen, name: 'VENTE', cmp: cVen, label: { color: estThemeClair() ? '#FFFFFF' : '#FF8A8A' }, itemStyle: { color: 'rgba(145, 12, 12, 0.90)', borderColor: '#FF3B3B', borderWidth: 1.2 } }
+    { value: qAch, name: 'ACHAT', cmp: cAch, ticks: Number(src.ticks_ach || 0), label: { color: estThemeClair() ? '#FFFFFF' : '#80FFAA' }, itemStyle: { color: 'rgba(35, 85, 22, 0.90)', borderColor: '#00FF66', borderWidth: 1.2 } },
+    { value: qVen, name: 'VENTE', cmp: cVen, ticks: Number(src.ticks_ven || 0), label: { color: estThemeClair() ? '#FFFFFF' : '#FF8A8A' }, itemStyle: { color: 'rgba(145, 12, 12, 0.90)', borderColor: '#FF3B3B', borderWidth: 1.2 } }
   ];
   if (qNeu > 0) {
-    parts.push({ value: qNeu, name: 'NEUTRE', cmp: cNeu, label: { color: '#E0E0E0' }, itemStyle: { color: 'rgba(95, 95, 95, 0.90)', borderColor: '#BBBBBB', borderWidth: 1.2 } });
+    parts.push({ value: qNeu, name: 'NEUTRE', cmp: cNeu, ticks: Number(src.ticks_neu || 0), label: { color: '#E0E0E0' }, itemStyle: { color: 'rgba(95, 95, 95, 0.90)', borderColor: '#BBBBBB', borderWidth: 1.2 } });
   }
   return parts;
 }
@@ -14399,391 +14399,26 @@ window.addEventListener("load", () => {
     const canvasDiv = document.getElementById("ch-pie-w-canvas");
     const topDiv = document.getElementById("ch-pie-w-top");
     const botDiv = document.getElementById("ch-pie-w-bot");
-    canvasDiv.style.width = baseDiam + "px";
-    canvasDiv.style.height = baseDiam + "px";
-
-    const txtTitre = (typeof window.__CH_VISIBLE_PIE_TITLE === "string" && window.__CH_VISIBLE_PIE_TITLE) ? window.__CH_VISIBLE_PIE_TITLE : ((typeof globalData !== "undefined" && globalData) ? (globalData.date_deb_fr ? `${globalData.date_deb_fr} → ${globalData.date_fin_fr}` : (globalData.date_fr || "")) : "");
-    const _gdTop = (typeof globalData !== "undefined" && globalData) ? globalData : window.globalData; const _lvTop = (_gdTop && Array.isArray(_gdTop.vagues) && _gdTop.vagues.length) ? _gdTop.vagues[_gdTop.vagues.length - 1] : null; const _opTop = (_lvTop && Array.isArray(_lvTop.ticks) && _lvTop.ticks.length) ? _lvTop.ticks.at(-1) : ((_gdTop && Array.isArray(_gdTop.bougies) && _gdTop.bougies.length) ? { prix: _gdTop.bougies[_gdTop.bougies.length - 1].close, heure: _gdTop.bougies[_gdTop.bougies.length - 1].label } : null); const _extraTop = (_opTop && Number(_opTop.prix) > 0) ? ` • Dernier : ${Number(_opTop.prix).toFixed(3).replace(/0$/, "")} TND${_opTop.heure ? " (" + _opTop.heure + ")" : ""}` : ""; const _newTopTxt = txtTitre + _extraTop; if(!window.__CH_PIE_KPI_LOCK && topDiv.textContent !== _newTopTxt) topDiv.textContent = _newTopTxt;
-    topDiv.style.color = isClair ? "#92400E" : "#FFD700"; topDiv.style.textShadow = isClair ? "none" : "0 1px 3px #000";
-    topDiv.style.fontSize = Math.max(9.5, Math.round(11.5 * wScale)) + "px"; topDiv.style.whiteSpace = "pre-line"; topDiv.style.textAlign = "center"; topDiv.style.lineHeight = "1.25";
-
-    const agr = (typeof infoAgressivite === "function") ? infoAgressivite(st) : { texte: "", couleur: "#80FFAA" };
-    const _gdBot = (typeof globalData !== "undefined" && globalData) ? globalData : window.globalData; const _stBot = _gdBot && _gdBot.stats ? _gdBot.stats : null; const _vBot = (_stBot && Number(_stBot.volume_total || _stBot.volTotal || 0) > 0) ? Number(_stBot.volume_total || _stBot.volTotal) : ((_gdBot && Array.isArray(_gdBot.bougies)) ? _gdBot.bougies.reduce((a, b) => a + Number(b.volume || 0), 0) : ((_gdBot && Array.isArray(_gdBot.vagues)) ? _gdBot.vagues.reduce((a, v) => a + Number(v.cumul || 0), 0) : 0)); const _tBot = _stBot ? Number(_stBot.nb_ticks || _stBot.ticksTotaux || 0) : 0; const _extraBot = (_vBot > 0 || _tBot > 0) ? ` • Vol : ${_vBot.toLocaleString("fr-FR")} • Ticks : ${_tBot.toLocaleString("fr-FR")}` : ""; const _newBotTxt = (agr.texte || "") + _extraBot; if(!window.__CH_PIE_KPI_LOCK && botDiv.textContent !== _newBotTxt) botDiv.textContent = _newBotTxt;
-    botDiv.style.color = isClair ? (agr.couleur === "#80FFAA" || agr.couleur === "#047857" ? "#047857" : (agr.couleur === "#FF8A8A" || agr.couleur === "#DC2626" ? "#B91C1C" : "#92400E")) : (agr.couleur || "#80FFAA");
-    botDiv.style.fontSize = Math.max(9.5, Math.round(11.5 * wScale)) + "px"; botDiv.style.textShadow = isClair ? "none" : "0 1px 3px #000";
-
-    let sub = stObj.pieSubChart;
-    if(!sub || sub.isDisposed()){ sub = echarts.init(canvasDiv, null, { renderer: "canvas" }); stObj.setSubChart(sub); }
-    else if(stObj.lastDiam !== baseDiam) { stObj.lastDiam = baseDiam; sub.resize({ width: baseDiam, height: baseDiam }); }
-
-    const parts = (typeof genererDataCamembert === "function") ? genererDataCamembert(st) : [];
-    const innerFs = Math.max(8.5, Math.round(10.5 * wScale));
-    sub.setOption({
-      animation: false, backgroundColor: "transparent",
-      series: [{
-        type: "pie", radius: ["0%", "96%"], center: ["50%", "50%"], silent: true,
-        label: { show: true, position: "inside", fontWeight: "bold", fontFamily: "Consolas", fontSize: innerFs,
-          formatter: p => (!p || p.value == null) ? "" : `${Number(p.value).toLocaleString("fr-FR")}${p.data && p.data.cmp > 0 ? "\nCMP:" + Number(p.data.cmp).toFixed(2) : ""}` },
-        labelLine: { show: false }, data: parts
-      }]
-    }, true);
-
-    if(window.__CH_PIE_MANUAL_XY && (selPos === "MANUEL" || selPos === "AUTO")){
-      box.style.left = Math.max(4, Math.min(hw - box.offsetWidth - 4, window.__CH_PIE_MANUAL_XY.left)) + "px";
-      box.style.top = Math.max(4, Math.min(hh - box.offsetHeight - 4, window.__CH_PIE_MANUAL_XY.top)) + "px";
-    } else if(selPos === "AUTO" || !selPos){
-      box.style.left = Math.round(hw * 0.13) + "px";
-      box.style.top = "8px";
-    } else {
-      const posArr = (Array.isArray(window.__CH_LAST_PIE_POS) && window.__CH_LAST_PIE_POS.length >= 2) ? window.__CH_LAST_PIE_POS : new Array("20%", "28%");
-      const cx = (parseFloat(posArr.at(0)) / 100) * hw;
-      const cy = (parseFloat(posArr.at(1)) / 100) * hh;
-      const bw = box.offsetWidth || (baseDiam + 28), bh = box.offsetHeight || (baseDiam + 56);
-      box.style.left = Math.max(6, Math.min(hw - bw - 6, Math.round(cx - bw / 2))) + "px";
-      box.style.top = Math.max(6, Math.min(hh - bh - 6, Math.round(cy - bh / 2))) + "px";
-    }
-  }
-
-  window.__CH_RENDER_PIE_WIDGET = renderUnifiedPieWidget;
-  window.placerLabelAgressivite = function(posPct, st){
-    if(Array.isArray(posPct) && posPct.length >= 2) window._dernierPiePos = posPct;
-    if(st) window._dernierPieSt = st;
-    if(typeof chart !== "undefined" && chart){
-      try { chart.setOption({ title: [{ show: false }, { show: false }], series: [{ id: "pieCamembert", radius: new Array(0, 0), label: { show: false } }], graphic: [{ id: "grpAgressivitePie", $action: "remove" }] }); } catch(_){}
-    }
-    renderUnifiedPieWidget();
-  };
-  window.__CH_APPLY_PIE_ENTITY = renderUnifiedPieWidget;
-  window.addEventListener("resize", () => setTimeout(renderUnifiedPieWidget, 80));
-  setInterval(renderUnifiedPieWidget, 600);
-})();
-</script>
-
-
-<style id="ch-safe-mobile-pie">
-@media (max-width: 960px) {
-  .kpi, div:has(> .kpi), .ch-kpi-strip, [class*="kpi-strip"], div:has(> .kpi-card), #kpiStrip {
-    display: none !important;
-    height: 0 !important;
-  }
-  /* Supprimer le doublon de boite Outils (#ch-mob-tools-fab) et garder uniquement #ch-mob-tools-pill */
-  #ch-mob-tools-fab {
-    display: none !important;
-  }
-  body.ch-drawer-open #ch-mob-tools-pill, body.ch-drawer-open [id*="tools"],
-  body.ch-drawer-open #ch-hud-tools {
-    display: none !important;
-  }
-  #chMobControls {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    align-items: center !important;
-    gap: 4px !important;
-    max-width: 100vw !important;
-    overflow: hidden !important;
-  }
-  #chMobControls select {
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    max-width: 52vw !important;
-  }
-  #chMobControls button {
-    flex: 0 0 auto !important;
-    padding: 0 8px !important;
-  }
-  /* Rendre le bouton/selecteur Indicateurs toujours visible dans le tiroir Menu mobile */
-  body.ch-drawer-open #btnIndicateurs,
-  body.ch-drawer-open [id*="indicat"],
-  body.ch-drawer-open .ch-pop-wrap {
-    display: flex !important;
-    width: 100% !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-  }
-  #ch-hud-tools.ch-mob-modal-open {
-    max-height: 78dvh !important;
-    overflow-y: auto !important;
-  }
-  script, style { display: none !important; } #ch-hud-tools.ch-mob-modal-open > div, #ch-hud-tools.ch-mob-modal-open > select, #ch-hud-tools.ch-mob-modal-open > button {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-  }
-  #ch-hud-tools.ch-mob-modal-open select,
-  #ch-hud-tools.ch-mob-modal-open button {
-    display: inline-flex !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-  }
-  #ch-pie-widget-box {
-    padding: 4px 8px !important;
-    z-index: 40 !important;
-  }
-  #ch-pie-w-canvas {
-    position: relative !important;
-    left: auto !important;
-    top: auto !important;
-    inset: auto !important;
-    width: 92px !important;
-    height: 92px !important;
-    max-width: 92px !important;
-    max-height: 92px !important;
-  }
-  #ch-pie-w-top, #ch-pie-w-bot {
-    position: relative !important;
-    left: auto !important;
-    top: auto !important;
-    font-size: 9.5px !important;
-    line-height: 1.15 !important;
-  }
-}
-</style>
-<script id="ch-mobile-clean-sync">
-(function(){
-  function syncMobileClean(){ const sMain = document.getElementById("selTicker"); const sMob = document.querySelector("#chMobControls select"); if(sMain && sMob){ if(sMob.options.length !== sMain.options.length){ sMob.innerHTML = sMain.innerHTML; } if(sMob.value !== sMain.value){ sMob.value = sMain.value; } }
-    if(window.innerWidth > 960) return;
-    // Masquer tout ruban KPI dynamique qui tenterait de reapparaitre
-    document.querySelectorAll("div").forEach(el => {
-      if(el.children && el.children.length >= 4 && el.offsetHeight > 28 && el.offsetHeight < 95){
-        const txt = el.textContent || "";
-        if(txt.includes("DERNIER COURS") && txt.includes("CMP PONDÉRÉ")){
-          el.style.setProperty("display", "none", "important");
-        }
-      }
-    });
-    // Masquer les boutons PC inutiles dans le tiroir mobile
-    document.querySelectorAll("header button, div:has(> #selTicker) button").forEach(b => {
-      const t = (b.textContent || "").trim();
-      if(t.includes("Démarrage Auto") || t.includes("dossier de cache") || t.includes("Déconnexion")){
-        b.style.setProperty("display", "none", "important");
-      }
-    });
-    // Garantir que le camembert unifie reste bien place en zone libre sur smartphone
-    const box = document.getElementById("ch-pie-widget-box");
-    const host = document.getElementById("chart-container");
-    if(box && host && box.style.display !== "none" && !window.__CH_PIE_MANUAL_XY){
-      const hw = host.clientWidth || window.innerWidth;
-      const bw = box.offsetWidth || 120;
-      box.style.left = Math.max(46, Math.min(hw - bw - 48, 52)) + "px";
-      box.style.top = "52px";
-    }
-  }
-  window.addEventListener("resize", syncMobileClean);
-  setInterval(syncMobileClean, 600);
-})();
-</script>
-<script id="ch-gpu-nodedicated-guard">
-(function(){
-  function hideIntegratedGpuBanner(){
-    document.querySelectorAll("div").forEach(el => {
-      const txt = (el.textContent || "");
-      if(txt.includes("Accélération Graphique Disponible") && el.offsetHeight > 40 && el.offsetHeight < 260){
-        const isIntegratedOnly = /utilise actuellement intel\(r\)\s*(hd|uhd|iris)/i.test(txt);
-        if(isIntegratedOnly || localStorage.getItem("ch_hide_gpu_banner") === "1"){
-          el.style.setProperty("display", "none", "important");
-        }
-        el.querySelectorAll("button").forEach(b => {
-          if(/ne plus afficher|script 1-clic/i.test(b.textContent || "") && !b.__chGpuHooked){
-            b.__chGpuHooked = true;
-            b.addEventListener("click", () => { try { localStorage.setItem("ch_hide_gpu_banner", "1"); } catch(_){} });
-          }
-        });
-      }
-    });
-  }
-  setInterval(hideIntegratedGpuBanner, 500);
-})();
-</script>
-
-<script id="ch-clean-horizon-rendu">
-(function(){
-  // Re-autoriser la permission du Dossier PC en 1 clic si deja memorise dans IndexedDB
-  window.addEventListener("DOMContentLoaded", () => {
-    setTimeout(() => {
-      const btnDir = Array.from(document.querySelectorAll("#chCacheBarWrap button")).at(0);
-      if(btnDir && !btnDir.dataset.chQuickPerm){
-        btnDir.dataset.chQuickPerm = "1";
-        const origClick = btnDir.onclick;
-        btnDir.onclick = async (ev) => {
-          try {
-            const eng = window.__CH_DISK_ENGINE;
-            if(eng && !eng.getUserDir() && typeof idbHandle === "function"){
-              const h = await idbHandle("get");
-              if(h && h.requestPermission){
-                const p = await h.requestPermission({ mode: "readwrite" });
-                if(p === "granted" && typeof eng.setUserDir === "function"){
-                  await eng.setUserDir(h);
-                  btnDir.textContent = "📂 " + h.name;
-                  btnDir.style.color = "#4ade80";
-                  btnDir.style.borderColor = "#4ade80";
-                  return;
-                }
-              }
-            }
-          } catch(_){}
-          if(typeof origClick === "function") origClick.call(btnDir, ev);
-        };
-      }
-    }, 600);
-  });
-
-  // Synchroniser proprement le choix utilisateur de Mode de rendu et d'Horizon sans bloquer les autres modes
-  let lastH = "";
-  setInterval(() => {
-    const selH = document.getElementById("selHorizon");
-    const selR = document.getElementById("selModeRendu");
-    if(!selH || !selR) return;
-    if(!selR.dataset.chCleanRenduBound){
-      selR.dataset.chCleanRenduBound = "1";
-      selR.addEventListener("change", () => {
-        const h = selH.value || "LIVE";
-        if(!window.globalData) return;
-        if(h === "MULTI"){
-          if(typeof window.dessinerChandeliersMulti === "function") window.dessinerChandeliersMulti(window.globalData);
-        } else {
-          if(typeof window.dessinerGraphique === "function") window.dessinerGraphique(window.globalData);
-        }
-      });
-    }
-    if(selH.value !== lastH){
-      lastH = selH.value;
-      if(lastH === "MULTI"){
-        if(selR.value !== "CHANDELIERS" && selR.value !== "JAPON"){
-          selR.value = "CHANDELIERS";
-        }
-        if(typeof window.chargerMultiSeances === "function") window.chargerMultiSeances();
-      }
-    }
-  }, 300);
-})();
-</script>
-<script id="ch-pie-kpi-yscale-patch">
-(function(){
-  function updatePieAndTopKpis(){
-    const gd = (typeof globalData !== "undefined" && globalData) ? globalData : window.globalData;
-    if(!gd) return;
-
-    // Lire la fenetre de zoom active (dataZoom) sur le graphique
-    let dzStartPct = 0, dzEndPct = 100;
-    if(typeof chart !== "undefined" && chart && typeof chart.getOption === "function"){
-      try {
-        const opt = chart.getOption();
-        const dz = (opt && Array.isArray(opt.dataZoom)) ? (opt.dataZoom.find(d => d && (d.id === "zoomX_slider" || d.id === "zoomX_inside" || d.xAxisIndex === 0)) || opt.dataZoom.at(0)) : null;
-        if(dz && typeof dz.start === "number" && typeof dz.end === "number"){
-          dzStartPct = Math.max(0, Math.min(100, dz.start));
-          dzEndPct = Math.max(dzStartPct, Math.min(100, dz.end));
-        }
-      } catch(_){}
-    }
-
-    let lastOp = null;
-    let visVolTot = 0, visTicksTot = 0;
-
-    if(Array.isArray(gd.vagues) && gd.vagues.length > 0){
-      const allTicks = [];
-      gd.vagues.forEach(v => {
-        if(v && Array.isArray(v.ticks)){
-          v.ticks.forEach(t => allTicks.push(Object.assign({}, t, { sens: t.sens || v.sens || "" })));
-        }
-      });
-      if(allTicks.length > 0){
-        const i0 = Math.max(0, Math.floor((dzStartPct / 100) * (allTicks.length - 1)));
-        const i1 = Math.max(i0, Math.min(allTicks.length - 1, Math.ceil((dzEndPct / 100) * (allTicks.length - 1))));
-        const visTicks = allTicks.slice(i0, i1 + 1);
-        lastOp = visTicks.at(-1) || allTicks.at(-1);
-        visVolTot = visTicks.reduce((a, t) => a + Number(t.qte || 0), 0);
-        visTicksTot = visTicks.length;
-      }
-    } else if(Array.isArray(gd.bougies) && gd.bougies.length > 0){
-      const bArr = gd.bougies;
-      const i0 = Math.max(0, Math.floor((dzStartPct / 100) * (bArr.length - 1)));
-      const i1 = Math.max(i0, Math.min(bArr.length - 1, Math.ceil((dzEndPct / 100) * (bArr.length - 1))));
-      const visB = bArr.slice(i0, i1 + 1);
-      const lb = visB.at(-1) || bArr.at(-1);
-      if(lb){
-        const qteB = Number(lb.vol_tot || lb.volume || 0);
-        const mntB = Number(lb.montant_tot || (Number(lb.close || 0) * qteB));
-        const sensB = Number(lb.close || 0) >= Number(lb.open || 0) ? "ACHAT" : "VENTE";
-        lastOp = { prix: lb.close, qte: qteB, montant: mntB, heure: lb.date_fr || lb.label || "", sens: sensB };
-      }
-      visVolTot = visB.reduce((a, b) => a + Number(b.vol_tot || b.volume || 0), 0);
-      visTicksTot = visB.reduce((a, b) => a + Number(b.nb_ticks || 0), 0);
-    }
-
-    const elD = document.getElementById("kDernier");
-    const elQ = document.getElementById("kQteDerniere");
-    const elM = document.getElementById("kMntDerniere");
-    if(lastOp){
-      const px = Number(lastOp.prix || 0);
-      const qt = Number(lastOp.qte || 0);
-      const mnt = (typeof lastOp.montant === "number" && lastOp.montant > 0) ? lastOp.montant : (px * qt);
-      if(elD && px > 0) elD.textContent = px.toFixed(3).replace(/0$/, "") + " TND";
-      if(elQ) elQ.textContent = qt.toLocaleString("fr-FR");
-      if(elM) elM.textContent = mnt.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 3 }) + " TND";
-      window.__CH_LAST_VISIBLE_OP = lastOp;
-    }
-
-    // Calculer les stats exactes (Achat / Vente / Neutre + CMP) et le titre exact de la fenetre visible a l'ecran
-    let visSt = null, visTitle = "";
-    if(Array.isArray(gd.vagues) && gd.vagues.length > 0){
-      const allT = [];
-      gd.vagues.forEach(v => { if(v && Array.isArray(v.ticks)) v.ticks.forEach(t => allT.push(Object.assign({}, t, { sens: t.sens || v.sens || "" }))); });
-      if(allT.length > 0){
-        const j0 = Math.max(0, Math.floor((dzStartPct / 100) * (allT.length - 1)));
-        const j1 = Math.max(j0, Math.min(allT.length - 1, Math.ceil((dzEndPct / 100) * (allT.length - 1))));
-        const subT = allT.slice(j0, j1 + 1);
-        let qA = 0, mA = 0, qV = 0, mV = 0, qN = 0, mN = 0;
-        subT.forEach(t => {
-          const q = Number(t.qte || 0), p = Number(t.prix || 0);
-          if(t.sens === "ACHAT"){ qA += q; mA += q * p; }
-          else if(t.sens === "VENTE"){ qV += q; mV += q * p; }
-          else { qN += q; mN += q * p; }
-        });
-        visSt = { qte_ach: qA, cmp_ach: qA > 0 ? mA / qA : 0, qte_ven: qV, cmp_ven: qV > 0 ? mV / qV : 0, qte_neu: qN, cmp_neu: qN > 0 ? mN / qN : 0 };
-        const dSeance = gd.date_fr || document.getElementById("selDateLive")?.value || "";
-        const h0 = subT.at(0)?.heure || "";
-        const h1 = subT.at(-1)?.heure || "";
-        visTitle = (dSeance && h0 && h1) ? `${dSeance}\n(${h0} → ${h1})` : (dSeance || (h0 && h1 ? `(${h0} → ${h1})` : ""));
-      }
-    } else if(Array.isArray(gd.bougies) && gd.bougies.length > 0){
-      const bArr = gd.bougies;
-      const j0 = Math.max(0, Math.floor((dzStartPct / 100) * (bArr.length - 1)));
-      const j1 = Math.max(j0, Math.min(bArr.length - 1, Math.ceil((dzEndPct / 100) * (bArr.length - 1))));
-      const subB = bArr.slice(j0, j1 + 1);
-      let qA = 0, mA = 0, qV = 0, mV = 0, qN = 0, mN = 0;
-      subB.forEach(b => {
-        qA += Number(b.qte_ach || 0); mA += Number(b.montant_ach || 0);
-        qV += Number(b.qte_ven || 0); mV += Number(b.montant_ven || 0);
-        qN += Number(b.qte_neu || 0); mN += Number(b.montant_neu || 0);
-      });
-      visSt = { qte_ach: qA, cmp_ach: qA > 0 ? mA / qA : 0, qte_ven: qV, cmp_ven: qV > 0 ? mV / qV : 0, qte_neu: qN, cmp_neu: qN > 0 ? mN / qN : 0 };
-      const d0 = subB.at(0)?.date_fr || subB.at(0)?.label || gd.date_deb_fr || "";
-      const d1 = subB.at(-1)?.date_fr || subB.at(-1)?.label || gd.date_fin_fr || "";
-      visTitle = (d0 && d1 && d0 !== d1) ? `${d0} → ${d1}` : (d0 || d1 || "");
-    }
-    if(visSt && (visSt.qte_ach + visSt.qte_ven + visSt.qte_neu > 0)){
-      window.__CH_VISIBLE_PIE_ST = visSt;
-      window.__CH_LAST_PIE_ST = visSt;
-    }
-    if(visTitle) window.__CH_VISIBLE_PIE_TITLE = visTitle;
-
-    const topDiv = document.getElementById("ch-pie-w-top");
-    const botDiv = document.getElementById("ch-pie-w-bot");
-    if(topDiv && lastOp && Number(lastOp.prix || 0) > 0){ window.__CH_PIE_KPI_LOCK = true;
-      const baseTop = visTitle || (gd.date_deb_fr ? `${gd.date_deb_fr} → ${gd.date_fin_fr}` : (gd.date_fr || ""));
-      const hrTxt = (lastOp.heure && !String(baseTop).includes("→")) ? ` (${lastOp.heure})` : "";
-      const nextTop = `${baseTop} • Dernier : ${Number(lastOp.prix).toFixed(3).replace(/0$/, "")} TND${hrTxt}`;
+    if(topDiv){
+      window.__CH_PIE_KPI_LOCK = true;
+      const nextTop = visTitle || (gd.date_deb_fr ? `${gd.date_deb_fr} → ${gd.date_fin_fr}` : (gd.date_fr || ""));
       if(topDiv.textContent !== nextTop) topDiv.textContent = nextTop;
     }
     if(botDiv){
-      const baseBot = (botDiv.textContent || "").split("•").at(0).trim();
-      const st = gd.stats || {};
+      window.__CH_PIE_KPI_LOCK = true;
+      const st = window.__CH_VISIBLE_PIE_ST || gd.stats || {};
       const volTot = visVolTot || Number(st.volume || st.volume_total || st.volTotal || 0);
       const nbTicks = visTicksTot || Number(st.nb_ticks || st.ticksTotaux || 0);
-      if(volTot > 0 || nbTicks > 0){
-        botDiv.textContent = `${baseBot} • Vol : ${volTot.toLocaleString("fr-FR")} • Ticks : ${nbTicks.toLocaleString("fr-FR")}`;
-      }
+      const agr = (typeof infoAgressivite === "function") ? infoAgressivite(st) : { texte: "", couleur: "#80FFAA" };
+      const isClair = (typeof estThemeClair === "function") ? estThemeClair() : false;
+      const goldCol = isClair ? "#92400E" : "#FFD700";
+      const agrCol = isClair ? (agr.couleur === "#80FFAA" || agr.couleur === "#047857" ? "#047857" : (agr.couleur === "#FF8A8A" || agr.couleur === "#DC2626" ? "#B91C1C" : "#92400E")) : (agr.couleur || "#80FFAA");
+      const l1 = (volTot > 0 || nbTicks > 0) ? `<div style="color:${goldCol};font-weight:700;">Vol : ${volTot.toLocaleString("fr-FR")} • Ticks : ${nbTicks.toLocaleString("fr-FR")}</div>` : "";
+      const l2 = agr.texte ? `<div style="color:${agrCol};font-weight:700;">${agr.texte}</div>` : "";
+      const nextHtml = l1 + l2;
+      botDiv.style.textAlign = "center";
+      botDiv.style.lineHeight = "1.3";
+      if(botDiv.innerHTML !== nextHtml) botDiv.innerHTML = nextHtml;
     }
   }  setInterval(updatePieAndTopKpis, 300);
 
