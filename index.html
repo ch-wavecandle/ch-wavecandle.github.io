@@ -1809,7 +1809,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1222</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1255</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -3196,8 +3196,12 @@ async function chargerDonnees(dateIso = "", ticker = "", strict = false) {
     return;
   }
   if (!sChoisie) sChoisie = seancesLocales[0];
-  const txt = await (await sChoisie.handle.getFile()).text();
-  const parsed = parserLignesCsv(txt);
+  let parsed = sChoisie._parsedCache;
+  if (!parsed) {
+    const txt = await (await sChoisie.handle.getFile()).text();
+    parsed = parserLignesCsv(txt);
+    if (parsed && parsed.ops && parsed.ops.length > 0) sChoisie._parsedCache = parsed;
+  }
   const data = construireObjetSeance(sChoisie, parsed.ops, parsed.tickers, ticker);
   globalData = data;
   const selT = document.getElementById('selTicker');
@@ -3236,9 +3240,13 @@ async function chargerMultiSeances() {
   for (let i = 0; i < asc.length; i += BATCH_SIZE) {
     const lot = asc.slice(i, i + BATCH_SIZE);
     await Promise.all(lot.map(async (s, offset) => {
-      const fObj = await s.handle.getFile();
-      const txt = await fObj.text();
-      const parsed = parserLignesCsv(txt);
+      let parsed = s._parsedCache;
+      if (!parsed) {
+        const fObj = await s.handle.getFile();
+        const txt = await fObj.text();
+        parsed = parserLignesCsv(txt);
+        if (parsed && parsed.ops && parsed.ops.length > 0 && !s.est_live) s._parsedCache = parsed;
+      }
       seancesParsed[i + offset] = { s, parsed };
     }));
   }
@@ -14533,8 +14541,47 @@ window.addEventListener("load", () => {
     }
     if(selH.value !== lastH){
       lastH = selH.value;
-      if(lastH === "MULTI" && typeof window.chargerMultiSeances === "function"){
-        window.chargerMultiSeances();
+      if(lastH === "MULTI"){
+        if(selR.value !== "CHANDELIERS" && selR.value !== "JAPON"){
+          selR.value = "CHANDELIERS";
+        }
+        if(typeof window.chargerMultiSeances === "function") window.chargerMultiSeances();
+      }
+    }
+    if(window.globalData){
+      let lastOp = null;
+      if(Array.isArray(window.globalData.vagues) && window.globalData.vagues.length > 0){
+        const lv = window.globalData.vagues[window.globalData.vagues.length - 1];
+        if(lv && Array.isArray(lv.ticks) && lv.ticks.length > 0) lastOp = lv.ticks[lv.ticks.length - 1];
+      } else if(Array.isArray(window.globalData.bougies) && window.globalData.bougies.length > 0){
+        const lb = window.globalData.bougies[window.globalData.bougies.length - 1];
+        if(lb) lastOp = { prix: lb.close, qte: lb.volume || 0, heure: lb.label || "" };
+      }
+      const elQ = document.getElementById("kQteDerniere");
+      const elM = document.getElementById("kMntDerniere");
+      const elD = document.getElementById("kDernier");
+      if(lastOp){
+        const px = Number(lastOp.prix || 0);
+        const qt = Number(lastOp.qte || 0);
+        const mnt = px * qt;
+        if(elD && px > 0) elD.textContent = px.toFixed(2) + " TND";
+        if(elQ) elQ.textContent = qt.toLocaleString("fr-FR");
+        if(elM) elM.textContent = mnt.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TND";
+      }
+      const topDiv = document.getElementById("ch-pie-w-top");
+      const botDiv = document.getElementById("ch-pie-w-bot");
+      if(topDiv && lastOp && Number(lastOp.prix || 0) > 0){
+        const baseTop = (topDiv.textContent || "").split("•")[0].trim();
+        const hrTxt = lastOp.heure ? ` (${lastOp.heure})` : "";
+        topDiv.textContent = `${baseTop} • Dernier : ${Number(lastOp.prix).toFixed(2)} TND${hrTxt}`;
+      }
+      if(botDiv && window.globalData.stats){
+        const baseBot = (botDiv.textContent || "").split("•")[0].trim();
+        const volTot = Number(window.globalData.stats.volume_total || window.globalData.stats.volTotal || 0);
+        const nbTicks = Number(window.globalData.stats.nb_ticks || window.globalData.stats.ticksTotaux || 0);
+        if(volTot > 0 || nbTicks > 0){
+          botDiv.textContent = `${baseBot} • Vol : ${volTot.toLocaleString("fr-FR")} • Ticks : ${nbTicks.toLocaleString("fr-FR")}`;
+        }
       }
     }
   }, 300);
