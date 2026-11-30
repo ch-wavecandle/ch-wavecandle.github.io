@@ -1801,7 +1801,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1808</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1820</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -14669,43 +14669,85 @@ window.addEventListener("load", () => {
   function updatePieAndTopKpis(){
     const gd = (typeof globalData !== "undefined" && globalData) ? globalData : window.globalData;
     if(!gd) return;
-    let lastOp = null;
-    if(Array.isArray(gd.vagues) && gd.vagues.length > 0){
-      const lv = gd.vagues.at(-1);
-      if(lv && Array.isArray(lv.ticks) && lv.ticks.length > 0) lastOp = lv.ticks.at(-1);
-    } else if(Array.isArray(gd.bougies) && gd.bougies.length > 0){
-      const lb = gd.bougies.at(-1);
-      if(lb) lastOp = { prix: lb.close, qte: lb.volume || 0, heure: lb.label || "" };
+
+    // Lire la fenetre de zoom active (dataZoom) sur le graphique
+    let dzStartPct = 0, dzEndPct = 100;
+    if(typeof chart !== "undefined" && chart && typeof chart.getOption === "function"){
+      try {
+        const opt = chart.getOption();
+        const dz = (opt && Array.isArray(opt.dataZoom)) ? (opt.dataZoom.find(d => d && (d.id === "zoomX_slider" || d.id === "zoomX_inside" || d.xAxisIndex === 0)) || opt.dataZoom.at(0)) : null;
+        if(dz && typeof dz.start === "number" && typeof dz.end === "number"){
+          dzStartPct = Math.max(0, Math.min(100, dz.start));
+          dzEndPct = Math.max(dzStartPct, Math.min(100, dz.end));
+        }
+      } catch(_){}
     }
+
+    let lastOp = null;
+    let visVolTot = 0, visTicksTot = 0;
+
+    if(Array.isArray(gd.vagues) && gd.vagues.length > 0){
+      const allTicks = [];
+      gd.vagues.forEach(v => {
+        if(v && Array.isArray(v.ticks)){
+          v.ticks.forEach(t => allTicks.push(Object.assign({}, t, { sens: t.sens || v.sens || "" })));
+        }
+      });
+      if(allTicks.length > 0){
+        const i0 = Math.max(0, Math.floor((dzStartPct / 100) * (allTicks.length - 1)));
+        const i1 = Math.max(i0, Math.min(allTicks.length - 1, Math.ceil((dzEndPct / 100) * (allTicks.length - 1))));
+        const visTicks = allTicks.slice(i0, i1 + 1);
+        lastOp = visTicks.at(-1) || allTicks.at(-1);
+        visVolTot = visTicks.reduce((a, t) => a + Number(t.qte || 0), 0);
+        visTicksTot = visTicks.length;
+      }
+    } else if(Array.isArray(gd.bougies) && gd.bougies.length > 0){
+      const bArr = gd.bougies;
+      const i0 = Math.max(0, Math.floor((dzStartPct / 100) * (bArr.length - 1)));
+      const i1 = Math.max(i0, Math.min(bArr.length - 1, Math.ceil((dzEndPct / 100) * (bArr.length - 1))));
+      const visB = bArr.slice(i0, i1 + 1);
+      const lb = visB.at(-1) || bArr.at(-1);
+      if(lb){
+        const qteB = Number(lb.vol_tot || lb.volume || 0);
+        const mntB = Number(lb.montant_tot || (Number(lb.close || 0) * qteB));
+        const sensB = Number(lb.close || 0) >= Number(lb.open || 0) ? "ACHAT" : "VENTE";
+        lastOp = { prix: lb.close, qte: qteB, montant: mntB, heure: lb.date_fr || lb.label || "", sens: sensB };
+      }
+      visVolTot = visB.reduce((a, b) => a + Number(b.vol_tot || b.volume || 0), 0);
+      visTicksTot = visB.reduce((a, b) => a + Number(b.nb_ticks || 0), 0);
+    }
+
     const elD = document.getElementById("kDernier");
     const elQ = document.getElementById("kQteDerniere");
     const elM = document.getElementById("kMntDerniere");
     if(lastOp){
       const px = Number(lastOp.prix || 0);
       const qt = Number(lastOp.qte || 0);
-      const mnt = px * qt;
+      const mnt = (typeof lastOp.montant === "number" && lastOp.montant > 0) ? lastOp.montant : (px * qt);
       if(elD && px > 0) elD.textContent = px.toFixed(3).replace(/0$/, "") + " TND";
       if(elQ) elQ.textContent = qt.toLocaleString("fr-FR");
       if(elM) elM.textContent = mnt.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 3 }) + " TND";
+      window.__CH_LAST_VISIBLE_OP = lastOp;
     }
+
     const topDiv = document.getElementById("ch-pie-w-top");
     const botDiv = document.getElementById("ch-pie-w-bot");
     if(topDiv && lastOp && Number(lastOp.prix || 0) > 0){
-      const rawTop = (topDiv.textContent || "").split("•").at(0).trim(); const baseTop = rawTop || (gd.date_deb_fr ? `${gd.date_deb_fr} → ${gd.date_fin_fr}` : (gd.date_fr || ""));
+      const rawTop = (topDiv.textContent || "").split("•").at(0).trim();
+      const baseTop = rawTop || (gd.date_deb_fr ? `${gd.date_deb_fr} → ${gd.date_fin_fr}` : (gd.date_fr || ""));
       const hrTxt = lastOp.heure ? ` (${lastOp.heure})` : "";
       topDiv.textContent = `${baseTop} • Dernier : ${Number(lastOp.prix).toFixed(3).replace(/0$/, "")} TND${hrTxt}`;
     }
     if(botDiv){
       const baseBot = (botDiv.textContent || "").split("•").at(0).trim();
       const st = gd.stats || {};
-      const volTot = Number(st.volume_total || st.volTotal || 0) || (Array.isArray(gd.bougies) ? gd.bougies.reduce((a,b)=>a+Number(b.volume||0),0) : (Array.isArray(gd.vagues) ? gd.vagues.reduce((a,v)=>a+Number(v.cumul||0),0) : 0));
-      const nbTicks = Number(st.nb_ticks || st.ticksTotaux || 0) || (Array.isArray(gd.vagues) ? gd.vagues.reduce((a,v)=>a+(Array.isArray(v.ticks)?v.ticks.length:0),0) : 0);
+      const volTot = visVolTot || Number(st.volume || st.volume_total || st.volTotal || 0);
+      const nbTicks = visTicksTot || Number(st.nb_ticks || st.ticksTotaux || 0);
       if(volTot > 0 || nbTicks > 0){
         botDiv.textContent = `${baseBot} • Vol : ${volTot.toLocaleString("fr-FR")} • Ticks : ${nbTicks.toLocaleString("fr-FR")}`;
       }
     }
-  }
-  setInterval(updatePieAndTopKpis, 300);
+  }  setInterval(updatePieAndTopKpis, 300);
 
   // Axe Y prix a 3 decimales pour eviter les graduations dupliquees sur les titres a faible cours (ex: CELLCOM 1.310 - 1.312)
   setInterval(() => {
@@ -14906,7 +14948,7 @@ body.theme-clair .ch-dial-val-sub { color: #0f172a; text-shadow: none; }
 
     const gd = (typeof globalData !== "undefined" && globalData) ? globalData : window.globalData;
     const lv = (gd && Array.isArray(gd.vagues) && gd.vagues.length) ? gd.vagues.at(-1) : null;
-    const op = (lv && Array.isArray(lv.ticks) && lv.ticks.length) ? lv.ticks.at(-1) : null;
+    const op = window.__CH_LAST_VISIBLE_OP || ((lv && Array.isArray(lv.ticks) && lv.ticks.length) ? lv.ticks.at(-1) : null);
     const dial = document.getElementById("cgCenterDial");
     if(dial && op && op.sens){
       const s = String(op.sens).toUpperCase();
