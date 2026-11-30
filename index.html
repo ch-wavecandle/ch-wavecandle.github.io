@@ -1801,7 +1801,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1751</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1808</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -3270,7 +3270,8 @@ async function chargerMultiSeances() {
   const bougies = ordre.map(k => { const b = buckets[k]; b.cmp = b.vol_tot > 0 ? b.montant_tot / b.vol_tot : b.close; return b; }).filter(b => b && b.cle && !String(b.cle).includes('NaN') && Number.isFinite(b.open) && Number.isFinite(b.high) && Number.isFinite(b.low) && Number.isFinite(b.close) && b.open > 0 && b.close > 0);
   const vTot = qA + qV + qN, mTot = vA + vV + vN;
   globalData = { ticker, granularite: gran, date_deb_fr: asc[0].date_fr, date_fin_fr: asc[asc.length - 1].date_fr, bougies, stats: { dernier: bougies.length ? bougies[bougies.length - 1].close : 0, volume: vTot, nb_ticks: bougies.reduce((a, x) => a + x.nb_ticks, 0), cmp: vTot > 0 ? mTot / vTot : 0, qte_ach: qA, cmp_ach: qA > 0 ? vA / qA : 0, qte_ven: qV, cmp_ven: qV > 0 ? vV / qV : 0, qte_neu: qN, cmp_neu: qN > 0 ? vN / qN : 0, ecart_qte: qA - qV, h_deb_derniere: bougies.length ? bougies[0].date_full : '--', h_fin_derniere: bougies.length ? bougies[bougies.length - 1].date_full : '--' } };
-  chart.clear();
+  if (!window.__CH_MULTI_CACHE_SHOWN) chart.clear();
+  window.__CH_MULTI_CACHE_SHOWN = false;
   appliquerStatsBandeau({ ...globalData.stats, h_deb: globalData.stats.h_deb_derniere, h_fin: globalData.stats.h_fin_derniere });
   dessinerChandeliersMulti(globalData);
   document.getElementById('statusText').innerText = `Multi-Séances (${globalData.date_deb_fr} → ${globalData.date_fin_fr}) — ${bougies.length} chandeliers`;
@@ -5747,8 +5748,9 @@ document.addEventListener("change", (e) => {
       if (_MEM_MULTI_CACHE.has(key)) {
         const snap = _MEM_MULTI_CACHE.get(key);
         globalData = snap;
-        chart.clear();
-        appliquerStatsBandeau({ ...globalData.stats, h_deb: globalData.stats.h_deb_derniere, h_fin: globalData.stats.h_fin_derniere });
+        if (!window.__CH_MULTI_CACHE_SHOWN) chart.clear();
+  window.__CH_MULTI_CACHE_SHOWN = false;
+  appliquerStatsBandeau({ ...globalData.stats, h_deb: globalData.stats.h_deb_derniere, h_fin: globalData.stats.h_fin_derniere });
         dessinerChandeliersMulti(globalData);
         const stEl = document.getElementById("statusText");
         if (stEl) stEl.innerText = `Multi-Séances (${globalData.date_deb_fr} → ${globalData.date_fin_fr}) — ${globalData.bougies.length} chandeliers [Mémoire rapide]`;
@@ -8312,7 +8314,7 @@ window.addEventListener("load", () => {
         }
         if(cachedObj && Array.isArray(cachedObj.bougies) && cachedObj.bougies.length > 0){
           MULTI_MEM[key] = cachedObj;
-          window.globalData = cachedObj;
+          window.globalData = cachedObj; globalData = cachedObj; window.__CH_MULTI_CACHE_SHOWN = true;
           if(typeof dessinerChandeliersMulti === "function"){
             dessinerChandeliersMulti(cachedObj);
           }
