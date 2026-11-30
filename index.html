@@ -1801,7 +1801,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1339</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1346</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -3367,7 +3367,7 @@ async function rafraichirFluxLive(forcer = false) {
     const rawLiveCsv = await dernierFichier.text(); if (document.getElementById("selHorizon")?.value !== "LIVE") return; const parsed = parserLignesCsv(rawLiveCsv);
     let ticker = document.getElementById('selTicker').value || "";
     if (document.getElementById('chkAutoDernier').checked && parsed.ops.length > 0) {
-      const opRec = trouverDerniereOpChrono(parsed.ops);
+      const opRec = parsed.ops[parsed.ops.length - 1] || trouverDerniereOpChrono(parsed.ops);
       if (opRec && opRec.ticker) {
         ticker = opRec.ticker.trim();
         const selT0 = document.getElementById('selTicker');
@@ -3874,7 +3874,7 @@ async function demarrageAutomatiqueHttp() {
       name: nom,
       getFile: async () => {
         const eng = window.__CH_DISK_ENGINE;
-        if (eng && typeof eng.lire === 'function') {
+        if (eng && typeof eng.lire === 'function' && !cheminRel.includes('temp_')) {
           const cachedTxt = await eng.lire(cheminRel);
           if (cachedTxt && cachedTxt.length > 10) {
             setTimeout(async () => {
