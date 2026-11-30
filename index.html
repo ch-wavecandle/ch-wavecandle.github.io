@@ -1801,7 +1801,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1837</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v30.11-1857</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -5620,8 +5620,10 @@ document.addEventListener("change", (e) => {
 <script>
 (function() {
   function initIndUI() {
-    const topbar = document.querySelector(".topbar");
-    if (topbar && !document.getElementById("btnOpenIndicators")) {
+    const attachIndToHudOnly = () => {
+      const hudBox = document.getElementById("ch-hud-tools");
+      if (!hudBox) { setTimeout(attachIndToHudOnly, 150); return; }
+      if (document.getElementById("btnOpenIndicators")) return;
       const btn = document.createElement("button");
       btn.id = "btnOpenIndicators";
       btn.type = "button";
@@ -5629,10 +5631,9 @@ document.addEventListener("change", (e) => {
       btn.style.cssText = "border-color:#A855F7; color:#C084FC; font-weight:bold;";
       btn.textContent = "📐 Indicateurs";
       btn.onclick = () => document.getElementById("chIndPopover")?.classList.toggle("open");
-      const btnChat = document.getElementById("btnOpenChat");
-      if (btnChat) topbar.insertBefore(btn, btnChat);
-      else topbar.appendChild(btn);
-    }
+      hudBox.appendChild(btn);
+    };
+    attachIndToHudOnly();
 
     const bClose = document.getElementById("btnCloseInd");
     if (bClose) bClose.onclick = () => document.getElementById("chIndPopover")?.classList.remove("open");
@@ -13746,7 +13747,7 @@ window.addEventListener("load", () => {
       const ctrlBar = hud.querySelector(".ch-hud-ctrl-bar");
       if(ctrlBar) hud.appendChild(mSel);
     }
-    if(hud){ ["selModeRendu","selOutilDessin","btnUndoDessin","btnClearDessin","selExpandAxes","btnIndicateurs"].forEach(id => { const el = document.getElementById(id); if(el && !el.closest("#ch-hud-tools")) hud.appendChild(el); if(el && el.closest("#ch-hud-tools")) el.style.setProperty("display", el.tagName === "BUTTON" ? "inline-flex" : "block", "important"); }); } if(mSel && mSel.closest("#ch-hud-tools")){
+    if(hud){ ["selModeRendu","selOutilDessin","btnUndoDessin","btnClearDessin","selExpandAxes","btnOpenIndicators"].forEach(id => { const el = document.getElementById(id); if(el && !el.closest("#ch-hud-tools")) hud.appendChild(el); if(el && el.closest("#ch-hud-tools")) el.style.setProperty("display", el.tagName === "BUTTON" ? "inline-flex" : "block", "important"); }); } if(mSel && mSel.closest("#ch-hud-tools")){
       mSel.style.setProperty("display", "block", "important");
       mSel.style.width = "100%";
 
@@ -14934,7 +14935,7 @@ body.theme-clair .ch-dial-val-sub { color: #0f172a; text-shadow: none; }
     if(!hud) return;
     
     // S'assurer que le bouton Indicateurs est bien visible dans la boite a outils
-    const btnInd = document.getElementById("btnIndicateurs") || Array.from(document.querySelectorAll("button")).find(b => /indicateur/i.test(b.textContent || ""));
+    const btnInd = document.getElementById("btnOpenIndicators") || Array.from(document.querySelectorAll("button")).find(b => /indicateur/i.test(b.textContent || ""));
     if(btnInd && !btnInd.closest("#ch-hud-tools")){
       hud.appendChild(btnInd);
       btnInd.style.setProperty("display", "inline-flex", "important");
