@@ -1820,7 +1820,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v01.12-0223</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v01.12-0227</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -8002,11 +8002,17 @@ window.addEventListener("load", () => {
         const lastLbl = x0.data.at(-1);
         const futLabels = generateFutureCategoryLabels(lastLbl, extra, granVal);
         const extData = x0.data.concat(futLabels);
+        const xCnt = Math.max(1, Array.isArray(opt.xAxis) ? opt.xAxis.length : 1);
+        var xAxisAllPatch = Array.from({ length: xCnt }, () => ({ data: extData, max: extData.length - 1 }));
 
         chart.setOption({
           xAxis: xAxisAllPatch,
           yAxis: yPatch
         });
+        try {
+          chart.dispatchAction({ type: "dataZoom", dataZoomId: "zoomX_inside", start: 0, end: 100, startValue: null, endValue: null });
+          chart.dispatchAction({ type: "dataZoom", dataZoomId: "zoomX_slider", start: 0, end: 100, startValue: null, endValue: null });
+        } catch(_) {}
       } else {
         chart.setOption({ yAxis: yPatch });
       }
