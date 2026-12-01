@@ -6287,7 +6287,21 @@ document.addEventListener("change", (e) => {
             };
 
             if (m.pdf_thumb) _MEDIA_CACHE.set(m.media_id + "_thumb", m.pdf_thumb);
-            if (!_MEDIA_CACHE.has(m.media_id + "_thumb")) { const idbTh = await _idbChatMedia("get", m.media_id + "_thumb"); if (idbTh && idbTh.data_url) _MEDIA_CACHE.set(m.media_id + "_thumb", idbTh.data_url); } if (_MEDIA_CACHE.has(m.media_id + "_thumb") || _MEDIA_CACHE.has(m.media_id)) {
+            _idbChatMedia("get", m.media_id + "_thumb").then(idbTh => {
+              if (idbTh && idbTh.data_url) _MEDIA_CACHE.set(m.media_id + "_thumb", idbTh.data_url);
+              if (_MEDIA_CACHE.has(m.media_id + "_thumb") || _MEDIA_CACHE.has(m.media_id)) {
+                afficherImgPdf(_MEDIA_CACHE.get(m.media_id + "_thumb"), _MEDIA_CACHE.get(m.media_id));
+              } else {
+                window.__CH_GET_CHAT_MEDIA_PERSIST(core, m.media_id, false).then(r => {
+                  if (r && r.status === 200) {
+                    if (r.data_url) _MEDIA_CACHE.set(m.media_id, r.data_url);
+                    if (r.pdf_thumb) _MEDIA_CACHE.set(m.media_id + "_thumb", r.pdf_thumb);
+                    afficherImgPdf(r.pdf_thumb, r.data_url);
+                  }
+                });
+              }
+            });
+            if (false) {
               afficherImgPdf(_MEDIA_CACHE.get(m.media_id + "_thumb"), _MEDIA_CACHE.get(m.media_id));
             } else {
               window.__CH_GET_CHAT_MEDIA_PERSIST(core, m.media_id, false).then(r => {
