@@ -1820,7 +1820,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v01.12-0308</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v01.12-0316</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -2261,7 +2261,7 @@ function construireElementsDessin() {
     if (d.type === 'CRAYON_LIBRE' && Array.isArray(d.points) && d.points.length > 1) {
       const rawPx = [];
       d.points.forEach(pt => {
-        const p = chart.convertToPixel((typeof coordFinder !== 'undefined' ? coordFinder : { xAxisIndex: 0, yAxisIndex: 0 }), [pt.at(0), pt.at(1)]);
+        const p = convDataToPixGrid(gIdx, pt.at(0), pt.at(1));
         if (Array.isArray(p) && !isNaN(p.at(0)) && !isNaN(p.at(1))) {
           if (rawPx.length === 0 || Math.hypot(p.at(0) - rawPx[rawPx.length - 1].at(0), p.at(1) - rawPx[rawPx.length - 1].at(1)) >= 18) {
             rawPx.push([p.at(0), p.at(1)]);
@@ -2279,13 +2279,13 @@ function construireElementsDessin() {
           chC.push({ type: 'circle', shape: { cx: pDeb.at(0), cy: pDeb.at(1), r: 6 }, style: { fill: '#FFFFFF', stroke: colC, lineWidth: 2.2 } });
           chC.push({ type: 'circle', shape: { cx: pFin.at(0), cy: pFin.at(1), r: 6 }, style: { fill: '#FFFFFF', stroke: colC, lineWidth: 2.2 } });
         }
-        elems.push({ id: 'usr_draw_' + idx, type: 'group', clipPath: (typeof clipBox !== 'undefined' ? clipBox : undefined), silent: true, z: 112, children: chC });
+        if (gridRect && ((y1 < gridRect.y && y2 < gridRect.y) || (y1 > gridRect.y + gridRect.height && y2 > gridRect.y + gridRect.height))) return; elems.push({ id: 'usr_draw_' + idx, type: 'group', clipPath: gridRect ? { type: 'rect', shape: { x: gridRect.x, y: gridRect.y, width: gridRect.width, height: gridRect.height } } : undefined, silent: true, z: 112, children: chC });
       }
       return;
     }
 
-    const p1 = chart.convertToPixel((typeof coordFinder !== 'undefined' ? coordFinder : { xAxisIndex: 0, yAxisIndex: 0 }), [d.x1, d.y1]);
-    const p2 = chart.convertToPixel((typeof coordFinder !== 'undefined' ? coordFinder : { xAxisIndex: 0, yAxisIndex: 0 }), [d.x2, d.y2]);
+    const p1 = convDataToPixGrid(gIdx, d.x1, d.y1);
+    const p2 = convDataToPixGrid(gIdx, d.x2, d.y2);
     if (!Array.isArray(p1) || !Array.isArray(p2) || isNaN(p1.at(0)) || isNaN(p1.at(1)) || isNaN(p2.at(0)) || isNaN(p2.at(1))) return;
 
     const x1 = p1.at(0), y1 = p1.at(1), x2 = p2.at(0), y2 = p2.at(1);
@@ -2316,7 +2316,7 @@ function construireElementsDessin() {
         chR.push({ type: 'circle', shape: { cx: x1, cy: y1, r: 6 }, style: { fill: '#FFFFFF', stroke: '#00E5FF', lineWidth: 2.2 } });
         chR.push({ type: 'circle', shape: { cx: x2, cy: y2, r: 6 }, style: { fill: '#FFFFFF', stroke: '#00E5FF', lineWidth: 2.2 } });
       }
-      elems.push({ id: 'usr_draw_' + idx, type: 'group', clipPath: (typeof clipBox !== 'undefined' ? clipBox : undefined), silent: true, z: 105, children: chR });
+      if (gridRect && ((y1 < gridRect.y && y2 < gridRect.y) || (y1 > gridRect.y + gridRect.height && y2 > gridRect.y + gridRect.height))) return; elems.push({ id: 'usr_draw_' + idx, type: 'group', clipPath: gridRect ? { type: 'rect', shape: { x: gridRect.x, y: gridRect.y, width: gridRect.width, height: gridRect.height } } : undefined, silent: true, z: 105, children: chR });
     }
     else if (d.type === 'COURBE_LIBRE') {
       const dist = Math.hypot(x2 - x1, y2 - y1);
@@ -2331,8 +2331,8 @@ function construireElementsDessin() {
         if (Array.isArray(p13) && !isNaN(p13.at(0))) { d.cx = p13.at(0); d.cy = p13.at(1); }
         if (Array.isArray(p23) && !isNaN(p23.at(0))) { d.cx2 = p23.at(0); d.cy2 = p23.at(1); }
       }
-      const pCtrl1 = chart.convertToPixel((typeof coordFinder !== 'undefined' ? coordFinder : { xAxisIndex: 0, yAxisIndex: 0 }), [d.cx, d.cy]);
-      const pCtrl2 = chart.convertToPixel((typeof coordFinder !== 'undefined' ? coordFinder : { xAxisIndex: 0, yAxisIndex: 0 }), [d.cx2 !== undefined ? d.cx2 : d.cx, d.cy2 !== undefined ? d.cy2 : d.cy]);
+      const pCtrl1 = convDataToPixGrid(gIdx, d.cx, d.cy);
+      const pCtrl2 = convDataToPixGrid(gIdx, d.cx2 !== undefined ? d.cx2 : d.cx, d.cy2 !== undefined ? d.cy2 : d.cy);
       const cpx1 = Array.isArray(pCtrl1) && !isNaN(pCtrl1.at(0)) ? pCtrl1.at(0) : (x1 + x2) / 2;
       const cpy1 = Array.isArray(pCtrl1) && !isNaN(pCtrl1.at(1)) ? pCtrl1.at(1) : (y1 + y2) / 2;
       const cpx2 = Array.isArray(pCtrl2) && !isNaN(pCtrl2.at(0)) ? pCtrl2.at(0) : cpx1;
@@ -2355,7 +2355,7 @@ function construireElementsDessin() {
         chB.push({ type: 'circle', shape: { cx: cpx2, cy: cpy2, r: 5.5 }, style: { fill: '#FB923C', stroke: colLigne, lineWidth: 2 } });
         chB.push({ type: 'circle', shape: { cx: x2, cy: y2, r: 6 }, style: { fill: '#FFFFFF', stroke: colLigne, lineWidth: 2.2 } });
       }
-      elems.push({ id: 'usr_draw_' + idx, type: 'group', clipPath: (typeof clipBox !== 'undefined' ? clipBox : undefined), silent: true, z: 112, children: chB });
+      if (gridRect && ((y1 < gridRect.y && y2 < gridRect.y) || (y1 > gridRect.y + gridRect.height && y2 > gridRect.y + gridRect.height))) return; elems.push({ id: 'usr_draw_' + idx, type: 'group', clipPath: gridRect ? { type: 'rect', shape: { x: gridRect.x, y: gridRect.y, width: gridRect.width, height: gridRect.height } } : undefined, silent: true, z: 112, children: chB });
     } else {
       const estMesure = (d.type === 'MESURE' || d.type === 'MESURE_TEMPS');
       const estMesureTemps = (d.type === 'MESURE_TEMPS');
@@ -2419,7 +2419,7 @@ function construireElementsDessin() {
           textVerticalAlign: 'middle'
         }
       });
-      elems.push({ id: 'usr_draw_' + idx, type: 'group', clipPath: (typeof clipBox !== 'undefined' ? clipBox : undefined), silent: true, z: 110, children: children });
+      if (gridRect && ((y1 < gridRect.y && y2 < gridRect.y) || (y1 > gridRect.y + gridRect.height && y2 > gridRect.y + gridRect.height))) return; elems.push({ id: 'usr_draw_' + idx, type: 'group', clipPath: gridRect ? { type: 'rect', shape: { x: gridRect.x, y: gridRect.y, width: gridRect.width, height: gridRect.height } } : undefined, silent: true, z: 110, children: children });
     }
   });
   return elems;
@@ -3607,6 +3607,18 @@ if (document.getElementById('selFiltreBlocs')) {
 }
 
 const zr = chart.getZr();
+function convPixToDataGrid(gIdx, px, py) {
+  const pX = chart.convertFromPixel({ xAxisIndex: 0, yAxisIndex: 0 }, [px, py]);
+  const pY = chart.convertFromPixel({ xAxisIndex: gIdx, yAxisIndex: gIdx }, [px, py]);
+  if (!Array.isArray(pX) || !Array.isArray(pY)) return null;
+  return [pX[0], pY[1]];
+}
+function convDataToPixGrid(gIdx, dx, dy) {
+  const pX = chart.convertToPixel({ xAxisIndex: 0, yAxisIndex: 0 }, [dx, 0]);
+  const pY = chart.convertToPixel({ xAxisIndex: gIdx, yAxisIndex: gIdx }, [0, dy]);
+  if (!Array.isArray(pX) || !Array.isArray(pY)) return null;
+  return [pX[0], pY[1]];
+}
 function detecterGridIndexAuPoint(px, py) {
   try {
     const mdl = chart.getModel();
@@ -3625,7 +3637,7 @@ zr.on('mousedown', params => {
   const gIdx = detecterGridIndexAuPoint(params.offsetX, params.offsetY);
   const outil = outilActif();
   if (outil === 'AUCUN' || !globalData) return;
-  const ptData = chart.convertFromPixel((typeof coordFinder !== 'undefined' ? coordFinder : { xAxisIndex: (typeof gIdx !== 'undefined' ? gIdx : 0), yAxisIndex: (typeof gIdx !== 'undefined' ? gIdx : 0) }), [params.offsetX, params.offsetY]);
+  const gIdxUse = (typeof gIdx !== 'undefined') ? gIdx : ((typeof dessinEnCours !== 'undefined' && dessinEnCours && Number.isInteger(dessinEnCours.gridIdx)) ? dessinEnCours.gridIdx : 0); const ptData = convPixToDataGrid(gIdxUse, params.offsetX, params.offsetY);
   if (!Array.isArray(ptData) || isNaN(ptData[0]) || isNaN(ptData[1])) return;
   if (outil === 'SUPPORT' || outil === 'RESISTANCE') {
     dessinsUtilisateur.push({ type: outil, gridIdx: gIdx, x1: ptData[0], y1: ptData[1], x2: ptData[0], y2: ptData[1] });
@@ -3637,7 +3649,7 @@ zr.on('mousedown', params => {
 
 zr.on('mousemove', params => {
   if (!dessinEnCours) return;
-  const ptData = chart.convertFromPixel((typeof coordFinder !== 'undefined' ? coordFinder : { xAxisIndex: (typeof gIdx !== 'undefined' ? gIdx : 0), yAxisIndex: (typeof gIdx !== 'undefined' ? gIdx : 0) }), [params.offsetX, params.offsetY]);
+  const gIdxUse = (typeof gIdx !== 'undefined') ? gIdx : ((typeof dessinEnCours !== 'undefined' && dessinEnCours && Number.isInteger(dessinEnCours.gridIdx)) ? dessinEnCours.gridIdx : 0); const ptData = convPixToDataGrid(gIdxUse, params.offsetX, params.offsetY);
   if (!Array.isArray(ptData) || isNaN(ptData[0]) || isNaN(ptData[1])) return;
   if (dessinEnCours.type === "CRAYON_LIBRE") { if (!Array.isArray(dessinEnCours.points)) dessinEnCours.points = [[dessinEnCours.x1, dessinEnCours.y1]]; dessinEnCours.points.push([ptData[0], ptData[1]]); } dessinEnCours.x2 = ptData[0]; dessinEnCours.y2 = ptData[1];
   rafraichirDessinsGraphique();
@@ -8165,8 +8177,8 @@ window.addEventListener("load", () => {
         }
       }
 
-      const p1 = chart.convertToPixel((typeof coordFinder !== 'undefined' ? coordFinder : { xAxisIndex: 0, yAxisIndex: 0 }), [d.x1, d.y1]);
-      const p2 = chart.convertToPixel((typeof coordFinder !== 'undefined' ? coordFinder : { xAxisIndex: 0, yAxisIndex: 0 }), [d.x2, d.y2]);
+      const p1 = convDataToPixGrid(gIdx, d.x1, d.y1);
+    const p2 = convDataToPixGrid(gIdx, d.x2, d.y2);
       if(Array.isArray(p1) && Math.hypot(mx - p1.at(0), my - p1.at(1)) <= hitRadius) return { idx: i, pointKey: "p1" };
       if(Array.isArray(p2) && Math.hypot(mx - p2.at(0), my - p2.at(1)) <= hitRadius) return { idx: i, pointKey: "p2" };
 
