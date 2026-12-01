@@ -6082,6 +6082,44 @@ document.addEventListener("change", (e) => {
 <script>
 (function() {
   const _MEDIA_CACHE = new Map();
+  function _idbChatMedia(mode, key, val) {
+    return new Promise((resolve) => {
+      try {
+        const req = indexedDB.open("CH_ChatMedia_DB", 1);
+        req.onupgradeneeded = (e) => {
+          if (!e.target.result.objectStoreNames.contains("media")) {
+            e.target.result.createObjectStore("media");
+          }
+        };
+        req.onsuccess = (e) => {
+          const db = e.target.result;
+          const tx = db.transaction("media", mode === "set" ? "readwrite" : "readonly");
+          const st = tx.objectStore("media");
+          const op = mode === "set" ? st.put(val, key) : st.get(key);
+          op.onsuccess = () => resolve(op.result || null);
+          op.onerror = () => resolve(null);
+        };
+        req.onerror = () => resolve(null);
+      } catch (_) { resolve(null); }
+    });
+  }
+  window.__CH_GET_CHAT_MEDIA_PERSIST = async function(core, mediaId, forceReload = false) {
+    if (!mediaId) return null;
+    if (!forceReload && _MEDIA_CACHE.has(mediaId)) return _MEDIA_CACHE.get(mediaId);
+    if (!forceReload) {
+      const cachedObj = await _idbChatMedia("get", mediaId);
+      if (cachedObj && cachedObj.data_url) {
+        _MEDIA_CACHE.set(mediaId, cachedObj.data_url);
+        return cachedObj;
+      }
+    }
+    const r = await core.rpc({ cmd: "chat_get_media", media_id: mediaId, force: !!forceReload });
+    if (r && r.status === 200 && r.data_url) {
+      _MEDIA_CACHE.set(mediaId, r.data_url);
+      _idbChatMedia("set", mediaId, r);
+    }
+    return r;
+  };
 
   function hookChatOptimise() {
     const core = window.__CH_CHAT_CORE;
@@ -6225,7 +6263,7 @@ document.addEventListener("change", (e) => {
                     cvs.height = vp.height;
                     return page.render({ canvasContext: cvs.getContext("2d"), viewport: vp }).promise.then(() => {
                       const dataPng = cvs.toDataURL("image/png");
-                      _MEDIA_CACHE.set(m.media_id + "_thumb", dataPng);
+                      _MEDIA_CACHE.set(m.media_id + "_thumb", dataPng); _idbChatMedia("set", m.media_id + "_thumb", { data_url: dataPng });
                       pWrap.innerHTML = "";
                       const pImg = document.createElement("img");
                       pImg.src = dataPng;
@@ -6249,10 +6287,10 @@ document.addEventListener("change", (e) => {
             };
 
             if (m.pdf_thumb) _MEDIA_CACHE.set(m.media_id + "_thumb", m.pdf_thumb);
-            if (_MEDIA_CACHE.has(m.media_id + "_thumb") || _MEDIA_CACHE.has(m.media_id)) {
+            if (!_MEDIA_CACHE.has(m.media_id + "_thumb")) { const idbTh = await _idbChatMedia("get", m.media_id + "_thumb"); if (idbTh && idbTh.data_url) _MEDIA_CACHE.set(m.media_id + "_thumb", idbTh.data_url); } if (_MEDIA_CACHE.has(m.media_id + "_thumb") || _MEDIA_CACHE.has(m.media_id)) {
               afficherImgPdf(_MEDIA_CACHE.get(m.media_id + "_thumb"), _MEDIA_CACHE.get(m.media_id));
             } else {
-              core.rpc({ cmd: "chat_get_media", media_id: m.media_id }).then(r => {
+              window.__CH_GET_CHAT_MEDIA_PERSIST(core, m.media_id, false).then(r => {
                 if (r && r.status === 200) {
                   if (r.data_url) _MEDIA_CACHE.set(m.media_id, r.data_url);
                   if (r.pdf_thumb) _MEDIA_CACHE.set(m.media_id + "_thumb", r.pdf_thumb);
@@ -6310,7 +6348,7 @@ document.addEventListener("change", (e) => {
           if (_MEDIA_CACHE.has(m.media_id)) {
             imgEl.src = _MEDIA_CACHE.get(m.media_id);
           } else {
-            core.rpc({ cmd: "chat_get_media", media_id: m.media_id }).then(r => {
+            window.__CH_GET_CHAT_MEDIA_PERSIST(core, m.media_id, false).then(r => {
               if (r && r.status === 200 && r.data_url && imgEl.isConnected) {
                 _MEDIA_CACHE.set(m.media_id, r.data_url);
                 imgEl.src = r.data_url;
