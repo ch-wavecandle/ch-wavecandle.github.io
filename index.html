@@ -1820,7 +1820,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v01.12-0227</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v01.12-0235</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -8017,7 +8017,7 @@ window.addEventListener("load", () => {
         chart.setOption({ yAxis: yPatch });
       }
 
-      if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique(); if(typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); if(typeof window.CH_TECH_RENDER === "function") { window.CH_TECH_RENDER(); if(typeof xAxisAllPatch !== "undefined") chart.setOption({ xAxis: xAxisAllPatch }); }
+      if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique(); if(currentExpandMode === "AUTO" && typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); if(typeof window.CH_TECH_RENDER === "function") window.CH_TECH_RENDER(); if(currentExpandMode !== "AUTO" && typeof xAxisAllPatch !== "undefined" && xAxisAllPatch) { chart.setOption({ xAxis: xAxisAllPatch }); try { chart.dispatchAction({ type: "dataZoom", dataZoomId: "zoomX_inside", start: 0, end: 100, startValue: null, endValue: null }); chart.dispatchAction({ type: "dataZoom", dataZoomId: "zoomX_slider", start: 0, end: 100, startValue: null, endValue: null }); } catch(_){} }
     } catch(e){} finally {
       setTimeout(() => { applyingAxis = false; }, 80);
     }
@@ -8174,7 +8174,7 @@ window.addEventListener("load", () => {
       selOutil.addEventListener("change", () => {
         if(selOutil.value !== "AUCUN"){
           selectedDrawIdx = -1;
-          if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique(); if(typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); if(typeof window.CH_TECH_RENDER === "function") { window.CH_TECH_RENDER(); if(typeof xAxisAllPatch !== "undefined") chart.setOption({ xAxis: xAxisAllPatch }); }
+          if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique(); if(currentExpandMode === "AUTO" && typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); if(typeof window.CH_TECH_RENDER === "function") window.CH_TECH_RENDER(); if(currentExpandMode !== "AUTO" && typeof xAxisAllPatch !== "undefined" && xAxisAllPatch) { chart.setOption({ xAxis: xAxisAllPatch }); try { chart.dispatchAction({ type: "dataZoom", dataZoomId: "zoomX_inside", start: 0, end: 100, startValue: null, endValue: null }); chart.dispatchAction({ type: "dataZoom", dataZoomId: "zoomX_slider", start: 0, end: 100, startValue: null, endValue: null }); } catch(_){} }
         }
       });
     }
@@ -8188,7 +8188,7 @@ window.addEventListener("load", () => {
       if(!hit){
         if(selectedDrawIdx !== -1){
           selectedDrawIdx = -1;
-          if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique(); if(typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); if(typeof window.CH_TECH_RENDER === "function") { window.CH_TECH_RENDER(); if(typeof xAxisAllPatch !== "undefined") chart.setOption({ xAxis: xAxisAllPatch }); }
+          if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique(); if(currentExpandMode === "AUTO" && typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); if(typeof window.CH_TECH_RENDER === "function") window.CH_TECH_RENDER(); if(currentExpandMode !== "AUTO" && typeof xAxisAllPatch !== "undefined" && xAxisAllPatch) { chart.setOption({ xAxis: xAxisAllPatch }); try { chart.dispatchAction({ type: "dataZoom", dataZoomId: "zoomX_inside", start: 0, end: 100, startValue: null, endValue: null }); chart.dispatchAction({ type: "dataZoom", dataZoomId: "zoomX_slider", start: 0, end: 100, startValue: null, endValue: null }); } catch(_){} }
         }
         return;
       }
@@ -8203,7 +8203,7 @@ window.addEventListener("load", () => {
         if(hit.pointKey === "ctrl1" || hit.pointKey === "ctrl2") d.ctrlEdited = true;
         dragTarget = { idx: hit.idx, pointKey: hit.pointKey };
       }
-      if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique(); if(typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); if(typeof window.CH_TECH_RENDER === "function") { window.CH_TECH_RENDER(); if(typeof xAxisAllPatch !== "undefined") chart.setOption({ xAxis: xAxisAllPatch }); }
+      if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique(); if(currentExpandMode === "AUTO" && typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); if(typeof window.CH_TECH_RENDER === "function") window.CH_TECH_RENDER(); if(currentExpandMode !== "AUTO" && typeof xAxisAllPatch !== "undefined" && xAxisAllPatch) { chart.setOption({ xAxis: xAxisAllPatch }); try { chart.dispatchAction({ type: "dataZoom", dataZoomId: "zoomX_inside", start: 0, end: 100, startValue: null, endValue: null }); chart.dispatchAction({ type: "dataZoom", dataZoomId: "zoomX_slider", start: 0, end: 100, startValue: null, endValue: null }); } catch(_){} }
     });
 
     zr.on("mousemove", (params) => {
@@ -8241,13 +8241,13 @@ window.addEventListener("load", () => {
         const dy = pt.at(1) - dragTarget.startDataY;
         d.points = dragTarget.origPoints.map(op => [op.at(0) + dx, op.at(1) + dy]);
       }
-      if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique(); if(typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); if(typeof window.CH_TECH_RENDER === "function") { window.CH_TECH_RENDER(); if(typeof xAxisAllPatch !== "undefined") chart.setOption({ xAxis: xAxisAllPatch }); }
+      if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique(); if(currentExpandMode === "AUTO" && typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); if(typeof window.CH_TECH_RENDER === "function") window.CH_TECH_RENDER(); if(currentExpandMode !== "AUTO" && typeof xAxisAllPatch !== "undefined" && xAxisAllPatch) { chart.setOption({ xAxis: xAxisAllPatch }); try { chart.dispatchAction({ type: "dataZoom", dataZoomId: "zoomX_inside", start: 0, end: 100, startValue: null, endValue: null }); chart.dispatchAction({ type: "dataZoom", dataZoomId: "zoomX_slider", start: 0, end: 100, startValue: null, endValue: null }); } catch(_){} }
     });
 
     zr.on("mouseup", () => {
       if(dragTarget){
         dragTarget = null;
-        if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique(); if(typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); if(typeof window.CH_TECH_RENDER === "function") { window.CH_TECH_RENDER(); if(typeof xAxisAllPatch !== "undefined") chart.setOption({ xAxis: xAxisAllPatch }); }
+        if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique(); if(currentExpandMode === "AUTO" && typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); if(typeof window.CH_TECH_RENDER === "function") window.CH_TECH_RENDER(); if(currentExpandMode !== "AUTO" && typeof xAxisAllPatch !== "undefined" && xAxisAllPatch) { chart.setOption({ xAxis: xAxisAllPatch }); try { chart.dispatchAction({ type: "dataZoom", dataZoomId: "zoomX_inside", start: 0, end: 100, startValue: null, endValue: null }); chart.dispatchAction({ type: "dataZoom", dataZoomId: "zoomX_slider", start: 0, end: 100, startValue: null, endValue: null }); } catch(_){} }
       }
     });
   }
@@ -10017,7 +10017,7 @@ window.addEventListener("load", () => {
       window.dessinerChandeliersMulti = function(){
         const res = origMulti.apply(this, arguments);
         syncDessinsTimestamps(true); if(typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); 
-        if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique(); if(typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); if(typeof window.CH_TECH_RENDER === "function") { window.CH_TECH_RENDER(); if(typeof xAxisAllPatch !== "undefined") chart.setOption({ xAxis: xAxisAllPatch }); }
+        if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique(); if(currentExpandMode === "AUTO" && typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); if(typeof window.CH_TECH_RENDER === "function") window.CH_TECH_RENDER(); if(currentExpandMode !== "AUTO" && typeof xAxisAllPatch !== "undefined" && xAxisAllPatch) { chart.setOption({ xAxis: xAxisAllPatch }); try { chart.dispatchAction({ type: "dataZoom", dataZoomId: "zoomX_inside", start: 0, end: 100, startValue: null, endValue: null }); chart.dispatchAction({ type: "dataZoom", dataZoomId: "zoomX_slider", start: 0, end: 100, startValue: null, endValue: null }); } catch(_){} }
         return res;
       };
       window.dessinerChandeliersMulti.__chTimeAnchored = true;
@@ -10028,7 +10028,7 @@ window.addEventListener("load", () => {
       window.dessinerGraphique = function(){
         const res = origSingle.apply(this, arguments);
         syncDessinsTimestamps(true); if(typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); 
-        if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique(); if(typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); if(typeof window.CH_TECH_RENDER === "function") { window.CH_TECH_RENDER(); if(typeof xAxisAllPatch !== "undefined") chart.setOption({ xAxis: xAxisAllPatch }); }
+        if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique(); if(currentExpandMode === "AUTO" && typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); if(typeof window.CH_TECH_RENDER === "function") window.CH_TECH_RENDER(); if(currentExpandMode !== "AUTO" && typeof xAxisAllPatch !== "undefined" && xAxisAllPatch) { chart.setOption({ xAxis: xAxisAllPatch }); try { chart.dispatchAction({ type: "dataZoom", dataZoomId: "zoomX_inside", start: 0, end: 100, startValue: null, endValue: null }); chart.dispatchAction({ type: "dataZoom", dataZoomId: "zoomX_slider", start: 0, end: 100, startValue: null, endValue: null }); } catch(_){} }
         return res;
       };
       window.dessinerGraphique.__chTimeAnchored = true;
