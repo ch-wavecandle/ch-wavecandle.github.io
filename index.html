@@ -258,7 +258,7 @@ window.CH_DisqueLocal = (function() {
         if (txt && txt.length > 10) {
           MEM.set(clean, txt);
           if (srvMeta && !locMeta) {
-            LOCAL_MANIFEST[clean] = { size: srvMeta.size, mtime: srvMeta.mtime };
+            LOCAL_MANIFEST[clean] = { size: srvMeta.size, mtime: srvMeta.mtime, hash: srvMeta.hash || "" };
             sauverManifeste();
           }
           hits++; majBadge(); return txt;
@@ -274,7 +274,7 @@ window.CH_DisqueLocal = (function() {
     const srvMeta = META.get(clean);
     MEM.set(clean, text);
     if (srvMeta) {
-      LOCAL_MANIFEST[clean] = { size: srvMeta.size, mtime: srvMeta.mtime };
+      LOCAL_MANIFEST[clean] = { size: srvMeta.size, mtime: srvMeta.mtime, hash: srvMeta.hash || "" };
       sauverManifeste();
     }
     dls++; majBadge();
@@ -374,7 +374,13 @@ window.CH_DisqueLocal = (function() {
       const clean = k.replace(/^\/+/, "");
       const withPrefix = clean.startsWith("Historique/") ? clean : ("Historique/" + clean);
       const locMeta = LOCAL_MANIFEST[withPrefix] || LOCAL_MANIFEST[clean];
-      if (!locMeta || locMeta.size !== srvMeta.size || locMeta.mtime !== srvMeta.mtime) {
+      const memeHash = (srvMeta.hash && locMeta && locMeta.hash && srvMeta.hash === locMeta.hash);
+      const memeTailleSansHash = (!srvMeta.hash && locMeta && locMeta.size === srvMeta.size && locMeta.mtime === srvMeta.mtime);
+      if (memeHash && locMeta.mtime !== srvMeta.mtime) {
+        LOCAL_MANIFEST[withPrefix] = { size: srvMeta.size, mtime: srvMeta.mtime, hash: srvMeta.hash };
+        sauverManifeste();
+      }
+      if (!memeHash && !memeTailleSansHash) {
         aMettreAJour.push(withPrefix);
       }
     }
@@ -4545,7 +4551,7 @@ window.addEventListener('load', () => {
 
     reinitialiserControlesInitiaux();
 
-    if (!snap || !snap.data || !Array.isArray(snap.data.vagues) || snap.data.vagues.length === 0 || (snap.ticker && snap.ticker.length > 24)) return;
+    if (!snap || !snap.data || !Array.isArray(snap.data.vagues) || snap.data.vagues.length === 0) return;
     try {
       const inpD = document.getElementById("txtDateSeance");
       if (inpD && snap.date_fr) inpD.value = snap.date_fr;
