@@ -1820,7 +1820,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v01.12-0120</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v01.12-0129</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -5603,6 +5603,27 @@ window.__chInjecterIndicateurs = function() {
     yAxes.push(yOsc);
   });
 
+  const _expMode = document.getElementById("selExpandAxes")?.value || "AUTO";
+  const _hCur = document.getElementById("selHorizon")?.value || "";
+  if(_hCur === "MULTI" && _expMode !== "AUTO" && Array.isArray(xAxes) && xAxes.length > 0 && Array.isArray(xAxes.at(0).data) && xAxes.at(0).data.length > 0){
+    const _baseX = xAxes.at(0).data.slice();
+    let _extra = Math.max(4, Math.round(_baseX.length * 0.25));
+    if(_expMode === "FUTUR50") _extra = Math.max(8, Math.round(_baseX.length * 0.50));
+    else if(_expMode === "MOIS3") _extra = 65;
+    else if(_expMode === "MOIS6") _extra = 130;
+    else if(_expMode === "AN1") _extra = 252;
+    const _granV = document.getElementById("selGranularite")?.value || "JOUR";
+    const _futL = (typeof generateFutureCategoryLabels === "function") ? generateFutureCategoryLabels(_baseX.at(-1), _extra, _granV) : Array.from({ length: _extra }, (_, k) => "+" + (k + 1));
+    const _extD = _baseX.concat(_futL);
+    xAxes.forEach(xa => { xa.data = _extD; xa.max = _extD.length - 1; });
+    if(yAxes && yAxes.at(0) && typeof yAxes.at(0).min === "number" && typeof yAxes.at(0).max === "number"){
+      const _rMap = { FUTUR25: 0.25, FUTUR50: 0.50, MOIS3: 0.75, MOIS6: 1.10, AN1: 1.60 };
+      const _padR = _rMap[_expMode] || 0.25;
+      const _sp = Math.max(0.05, yAxes.at(0).max - yAxes.at(0).min);
+      yAxes.at(0).min = Number(Math.max(0.01, yAxes.at(0).min - _sp * _padR * 0.45).toFixed(3));
+      yAxes.at(0).max = Number((yAxes.at(0).max + _sp * _padR).toFixed(3));
+    }
+  }
   chart.setOption({
     axisPointer: { link: new Array({ xAxisIndex: "all" }) },
     grid: grids,
@@ -7967,18 +7988,12 @@ window.addEventListener("load", () => {
         const futLabels = generateFutureCategoryLabels(lastLbl, extra, granVal);
         const extData = x0.data.concat(futLabels);
 
-        const newYSliderId = "zoomY_slider_" + (currentExpandMode || "AUTO"); const dzPatch = Array.isArray(opt.dataZoom) ? opt.dataZoom.map(d => (d && ((d.id && d.id.startsWith("zoomY_slider")) || d.yAxisIndex === 0 && d.type === "slider")) ? { id: newYSliderId, type: "slider", orient: "vertical", yAxisIndex: 0, top: 42, height: Math.max(260, (document.getElementById("chart-container")?.clientHeight || 520) - 92), right: 4, width: 36, borderColor: "#64748B", fillerColor: "rgba(56,189,248,0.22)", handleSize: 22, minSpan: 12, backgroundColor: "rgba(148,163,184,0.08)", borderColor: "rgba(100,116,139,0.55)", fillerColor: "rgba(56,189,248,0.18)", handleSize: "100%", handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 }, brushSelect: false, showDetail: false, ...(window.__CH_GET_INIT_Y_ZOOM(globalData?.bougies)) } : (d && d.id === "zoomY_inside" ? window.__CH_GET_INIT_Y_ZOOM(globalData?.bougies) : d)) : undefined;
-
-        const _optA = chart.getOption() || opt;
-        const _xCnt = Array.isArray(_optA.xAxis) ? _optA.xAxis.length : 1;
-        const xAxisAllPatch = Array.from({ length: _xCnt }, () => ({ data: extData, max: extData.length - 1 }));
         chart.setOption({
           xAxis: xAxisAllPatch,
-          yAxis: yPatch,
-          ...(dzPatch ? { dataZoom: dzPatch } : {})
+          yAxis: yPatch
         });
       } else {
-        const newYSliderId2 = "zoomY_slider_" + (currentExpandMode || "AUTO"); const dzYReset = Array.isArray(opt.dataZoom) ? opt.dataZoom.map(d => (d && ((d.id && d.id.startsWith("zoomY_slider")) || d.yAxisIndex === 0 && d.type === "slider")) ? { id: newYSliderId2, type: "slider", orient: "vertical", yAxisIndex: 0, top: 42, height: Math.max(260, (document.getElementById("chart-container")?.clientHeight || 520) - 92), right: 4, width: 36, borderColor: "#64748B", fillerColor: "rgba(56,189,248,0.22)", handleSize: 22, minSpan: 12, backgroundColor: "rgba(148,163,184,0.08)", borderColor: "rgba(100,116,139,0.55)", fillerColor: "rgba(56,189,248,0.18)", handleSize: "100%", handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 }, brushSelect: false, showDetail: false, ...(window.__CH_GET_INIT_Y_ZOOM(globalData?.bougies)) } : (d && d.id === "zoomY_inside" ? window.__CH_GET_INIT_Y_ZOOM(globalData?.bougies) : d)) : undefined; chart.setOption({ yAxis: yPatch, ...(dzYReset ? { dataZoom: dzYReset } : {}) });
+        chart.setOption({ yAxis: yPatch });
       }
 
       if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique(); if(typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); if(typeof window.CH_TECH_RENDER === "function") { window.CH_TECH_RENDER(); if(typeof xAxisAllPatch !== "undefined") chart.setOption({ xAxis: xAxisAllPatch }); }
