@@ -1820,7 +1820,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v01.12-0216</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v01.12-0223</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -5620,8 +5620,8 @@ window.__chInjecterIndicateurs = function() {
 
   const _expMode = document.getElementById("selExpandAxes")?.value || "AUTO";
   const _hCur = document.getElementById("selHorizon")?.value || "";
-  if(_hCur === "MULTI" && _expMode !== "AUTO" && Array.isArray(xAxes) && xAxes.length > 0 && Array.isArray(xAxes.at(0).data) && xAxes.at(0).data.length > 0){
-    const _baseX = xAxes.at(0).data.slice();
+  const _baseX = (typeof globalData !== "undefined" && globalData && Array.isArray(globalData.bougies) && globalData.bougies.length > 0) ? globalData.bougies.map(b => b.label || b.date_fr || "") : (chart.getOption()?.xAxis?.at(0)?.data || []);
+  if(_hCur === "MULTI" && _expMode !== "AUTO" && Array.isArray(xAxes) && xAxes.length > 0 && Array.isArray(_baseX) && _baseX.length > 0){
     let _extra = Math.max(4, Math.round(_baseX.length * 0.25));
     if(_expMode === "FUTUR50") _extra = Math.max(8, Math.round(_baseX.length * 0.50));
     else if(_expMode === "MOIS3") _extra = 65;
