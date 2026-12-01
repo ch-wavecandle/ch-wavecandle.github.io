@@ -1820,7 +1820,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v01.12-0300</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v01.12-0302</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -2298,7 +2298,7 @@ function construireElementsDessin() {
                    : (diffPrix >= 0 ? (clair ? '#047857' : '#00FF66') : (clair ? '#B91C1C' : '#FF3B3B'));
 
     if (d.type === 'SUPPORT' || d.type === 'RESISTANCE') {
-      const rect = (gridRect || chart.getModel().getComponent('grid', 0).coordinateSystem.getRect());
+      const rect = ((typeof gridRect !== 'undefined' && gridRect) ? gridRect : chart.getModel().getComponent('grid', 0).coordinateSystem.getRect());
       elems.push({
         id: 'usr_draw_' + idx, type: 'group', clipPath: clipBox, silent: true, z: 110,
         children: [
@@ -2378,7 +2378,7 @@ function construireElementsDessin() {
         { type: 'line', shape: { x1, y1, x2, y2: y2Plot }, style: { stroke: colLigne, lineWidth: estSelectionne ? 3.2 : 2.2, lineDash: estMesure ? Array.of(4, 3) : Array.of() } }
       ];
       if (!estMesure && d.demiDroite && dist >= 4) {
-        const gRect = (gridRect || chart.getModel().getComponent('grid', 0).coordinateSystem.getRect());
+        const gRect = ((typeof gridRect !== 'undefined' && gridRect) ? gridRect : chart.getModel().getComponent('grid', 0).coordinateSystem.getRect());
         const maxProj = Math.max(gRect.width, gRect.height) * 2;
         children.push({
           type: 'line',
@@ -2484,7 +2484,7 @@ function dessinerMarqueursMoisAxe() {
   const bougies = globalData.bougies;
   const opt = chart.getOption();
   if (!opt || !opt.xAxis || !opt.xAxis.length) return;
-  const rect = (gridRect || chart.getModel().getComponent('grid', 0).coordinateSystem.getRect());
+  const rect = ((typeof gridRect !== 'undefined' && gridRect) ? gridRect : chart.getModel().getComponent('grid', 0).coordinateSystem.getRect());
   const axeY = rect.y + rect.height;
   const xMinGrid = rect.x, xMaxGrid = rect.x + rect.width;
   const elements = [], moisDejaPlaces = new Set();
