@@ -1820,7 +1820,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v01.12-0320</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v01.12-0325</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -2256,6 +2256,9 @@ function construireElementsDessin() {
 
   tous.forEach((d, idx) => {
     if (!d) return;
+    const gIdx = Number.isInteger(d.gridIdx) ? d.gridIdx : 0;
+    const _gCompD = chart.getModel().getComponent('grid', gIdx) || chart.getModel().getComponent('grid', 0);
+    const gRectD = (_gCompD && _gCompD.coordinateSystem) ? _gCompD.coordinateSystem.getRect() : null;
     const estSelectionne = estMainLibre && (idx === selectedDrawIdx || (dessinEnCours && idx === tous.length - 1));
 
     if (d.type === 'CRAYON_LIBRE' && Array.isArray(d.points) && d.points.length > 1) {
@@ -2279,7 +2282,7 @@ function construireElementsDessin() {
           chC.push({ type: 'circle', shape: { cx: pDeb.at(0), cy: pDeb.at(1), r: 6 }, style: { fill: '#FFFFFF', stroke: colC, lineWidth: 2.2 } });
           chC.push({ type: 'circle', shape: { cx: pFin.at(0), cy: pFin.at(1), r: 6 }, style: { fill: '#FFFFFF', stroke: colC, lineWidth: 2.2 } });
         }
-        if (gridRect && ((y1 < gridRect.y && y2 < gridRect.y) || (y1 > gridRect.y + gridRect.height && y2 > gridRect.y + gridRect.height))) return; elems.push({ id: 'usr_draw_' + idx, type: 'group', clipPath: gridRect ? { type: 'rect', shape: { x: gridRect.x, y: gridRect.y, width: gridRect.width, height: gridRect.height } } : undefined, silent: true, z: 112, children: chC });
+        elems.push({ id: 'usr_draw_' + idx, type: 'group', clipPath: gRectD ? { type: 'rect', shape: { x: gRectD.x, y: gRectD.y, width: gRectD.width, height: gRectD.height } } : undefined, silent: true, z: 112, children: chC });
       }
       return;
     }
@@ -2316,7 +2319,7 @@ function construireElementsDessin() {
         chR.push({ type: 'circle', shape: { cx: x1, cy: y1, r: 6 }, style: { fill: '#FFFFFF', stroke: '#00E5FF', lineWidth: 2.2 } });
         chR.push({ type: 'circle', shape: { cx: x2, cy: y2, r: 6 }, style: { fill: '#FFFFFF', stroke: '#00E5FF', lineWidth: 2.2 } });
       }
-      if (gridRect && ((y1 < gridRect.y && y2 < gridRect.y) || (y1 > gridRect.y + gridRect.height && y2 > gridRect.y + gridRect.height))) return; elems.push({ id: 'usr_draw_' + idx, type: 'group', clipPath: gridRect ? { type: 'rect', shape: { x: gridRect.x, y: gridRect.y, width: gridRect.width, height: gridRect.height } } : undefined, silent: true, z: 105, children: chR });
+      if (gRectD && ((y1 < gRectD.y && y2 < gRectD.y) || (y1 > gRectD.y + gRectD.height && y2 > gRectD.y + gRectD.height))) return; elems.push({ id: 'usr_draw_' + idx, type: 'group', clipPath: gRectD ? { type: 'rect', shape: { x: gRectD.x, y: gRectD.y, width: gRectD.width, height: gRectD.height } } : undefined, silent: true, z: 105, children: chR });
     }
     else if (d.type === 'COURBE_LIBRE') {
       const dist = Math.hypot(x2 - x1, y2 - y1);
@@ -2355,7 +2358,7 @@ function construireElementsDessin() {
         chB.push({ type: 'circle', shape: { cx: cpx2, cy: cpy2, r: 5.5 }, style: { fill: '#FB923C', stroke: colLigne, lineWidth: 2 } });
         chB.push({ type: 'circle', shape: { cx: x2, cy: y2, r: 6 }, style: { fill: '#FFFFFF', stroke: colLigne, lineWidth: 2.2 } });
       }
-      if (gridRect && ((y1 < gridRect.y && y2 < gridRect.y) || (y1 > gridRect.y + gridRect.height && y2 > gridRect.y + gridRect.height))) return; elems.push({ id: 'usr_draw_' + idx, type: 'group', clipPath: gridRect ? { type: 'rect', shape: { x: gridRect.x, y: gridRect.y, width: gridRect.width, height: gridRect.height } } : undefined, silent: true, z: 112, children: chB });
+      if (gRectD && ((y1 < gRectD.y && y2 < gRectD.y) || (y1 > gRectD.y + gRectD.height && y2 > gRectD.y + gRectD.height))) return; elems.push({ id: 'usr_draw_' + idx, type: 'group', clipPath: gRectD ? { type: 'rect', shape: { x: gRectD.x, y: gRectD.y, width: gRectD.width, height: gRectD.height } } : undefined, silent: true, z: 112, children: chB });
     } else {
       const estMesure = (d.type === 'MESURE' || d.type === 'MESURE_TEMPS');
       const estMesureTemps = (d.type === 'MESURE_TEMPS');
@@ -2419,7 +2422,7 @@ function construireElementsDessin() {
           textVerticalAlign: 'middle'
         }
       });
-      if (gridRect && ((y1 < gridRect.y && y2 < gridRect.y) || (y1 > gridRect.y + gridRect.height && y2 > gridRect.y + gridRect.height))) return; elems.push({ id: 'usr_draw_' + idx, type: 'group', clipPath: gridRect ? { type: 'rect', shape: { x: gridRect.x, y: gridRect.y, width: gridRect.width, height: gridRect.height } } : undefined, silent: true, z: 110, children: children });
+      if (gRectD && ((y1 < gRectD.y && y2 < gRectD.y) || (y1 > gRectD.y + gRectD.height && y2 > gRectD.y + gRectD.height))) return; elems.push({ id: 'usr_draw_' + idx, type: 'group', clipPath: gRectD ? { type: 'rect', shape: { x: gRectD.x, y: gRectD.y, width: gRectD.width, height: gRectD.height } } : undefined, silent: true, z: 110, children: children });
     }
   });
   return elems;
