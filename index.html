@@ -1820,7 +1820,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v01.12-0059</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v01.12-0104</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -2953,8 +2953,9 @@ function dessinerGraphique(data) { if(document.getElementById("selHorizon")?.val
     const maxVolVague = Math.max(...vagues.map(v => v.cumul), 1);
     seriePrincipale = [{
       type: 'custom', clip: true,
-      renderItem: function (params, api) { if(params && params.coordSys){ const _pxX = api.coord([api.value(0), 0]); if(Array.isArray(_pxX) && (_pxX[0] < params.coordSys.x - 40 || _pxX[0] > params.coordSys.x + params.coordSys.width + 40)) return null; } 
-        if (params.dataIndex === 0) dernierXFinRendu = -9999;
+      renderItem: function (params, api) { if (params.dataIndex === 0) dernierXFinRendu = -9999;
+        const _vChk = vagues[params.dataIndex];
+        if(params && params.coordSys && _vChk){ const _px0 = api.coord([secDepuisHeure(_vChk.heure_deb), 0])[0], _px1 = api.coord([secDepuisHeure(_vChk.heure_fin), 0])[0]; if(_px1 < params.coordSys.x - 40 || _px0 > params.coordSys.x + params.coordSys.width + 40) return null; }
         const v = vagues[params.dataIndex];
         const ptDeb = api.coord([secDepuisHeure(v.heure_deb), v.prix_deb]);
         const ptFin = api.coord([secDepuisHeure(v.heure_fin), v.prix_fin]);
@@ -3008,8 +3009,9 @@ function dessinerGraphique(data) { if(document.getElementById("selHorizon")?.val
 
     seriePrincipale = [{
       type: 'custom', clip: true,
-      renderItem: function (params, api) { if(params && params.coordSys){ const _pxX = api.coord([api.value(0), 0]); if(Array.isArray(_pxX) && (_pxX[0] < params.coordSys.x - 40 || _pxX[0] > params.coordSys.x + params.coordSys.width + 40)) return null; } 
-        if (params.dataIndex === 0) dernierXFinRendu = -9999;
+      renderItem: function (params, api) { if (params.dataIndex === 0) dernierXFinRendu = -9999;
+        const _vChk = vagues[params.dataIndex];
+        if(params && params.coordSys && _vChk){ const _px0 = api.coord([secDepuisHeure(_vChk.heure_deb), 0])[0], _px1 = api.coord([secDepuisHeure(_vChk.heure_fin), 0])[0]; if(_px1 < params.coordSys.x - 40 || _px0 > params.coordSys.x + params.coordSys.width + 40) return null; }
         const v = vagues[params.dataIndex];
         const ptDeb = api.coord([secDepuisHeure(v.heure_deb), v.prix_deb]), ptFin = api.coord([secDepuisHeure(v.heure_fin), v.prix_fin]);
         let xDeb = ptDeb[0];
@@ -14487,6 +14489,10 @@ window.addEventListener("load", () => {
         if(m) return m.at(1).length === 5 ? (m.at(1) + ":00") : m.at(1);
       }
       const num = Number(v);
+      if(!isNaN(num) && num >= 0 && num <= 86400){
+        const sec = Math.round(num);
+        return String(Math.floor(sec / 3600)).padStart(2, "0") + ":" + String(Math.floor((sec % 3600) / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
+      }
       if(!isNaN(num) && num > 1000000000){
         const d = new Date(num);
         return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + ":" + String(d.getSeconds()).padStart(2, "0");
