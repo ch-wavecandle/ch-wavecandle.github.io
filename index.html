@@ -3097,7 +3097,7 @@ function dessinerGraphique(data) { if(document.getElementById("selHorizon")?.val
       { id: 'zoomX_slider', type: 'slider', show: true, xAxisIndex: 0, height: 12, bottom: 6, borderColor: '#333', fillerColor: 'rgba(0,229,255,0.15)', start: zoomXStart, end: zoomXEnd },
       Object.assign({ id: 'zoomY_slider', type: 'slider', show: true, orient: 'vertical', yAxisIndex: 0, top: 42, height: Math.max(260, (document.getElementById('chart-container')?.clientHeight || 520) - 92), right: 4, width: 36, borderColor: '#64748B', fillerColor: 'rgba(56,189,248,0.22)', handleSize: 22, minSpan: 12, backgroundColor: "rgba(148,163,184,0.08)", borderColor: "rgba(100,116,139,0.55)", fillerColor: "rgba(56,189,248,0.18)", handleSize: "100%", handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 }, brushSelect: false, showDetail: false }, window.__CH_GET_INIT_Y_ZOOM(typeof bougies !== 'undefined' ? bougies : null))
     ],
-    xAxis: { type: 'value', min: 32400, max: 54000, splitNumber: 8, minInterval: 60, axisLine: { lineStyle: { color: '#333' } }, splitLine: { show: true, lineStyle: { color: '#1E1E1E' } }, axisLabel: { show: true, margin: 8, color: '#999', hideOverlap: true, formatter: val => { const h = heureDepuisSec(Math.round(val)); return h.endsWith(':00') ? h.slice(0,5) : h; } } },
+    xAxis: { type: 'value', min: 32400, max: 54000, splitNumber: 8, minInterval: 60, axisLine: { lineStyle: { color: '#333' } }, splitLine: { lineStyle: { color: '#1E1E1E' } }, axisLabel: { show: true, margin: 8, color: '#999', formatter: val => heureDepuisSec(val).slice(0,5) } },
     yAxis: { type: 'value', position: 'right', min: +(prixMin - margeY * 0.3).toFixed(2), max: +(prixMax + margeY).toFixed(2), axisLine: { lineStyle: { color: '#333' } }, splitLine: { lineStyle: { color: '#1E1E1E' } }, axisLabel: { color: '#999', formatter: val => val.toFixed(2) } },
     series: seriePrincipale.concat([creerSerieCamembertUnique(s, pieAutoV.pos)])
   }, true);
@@ -3671,30 +3671,19 @@ zr.on('mouseup', () => {
   rafraichirDessinsGraphique();
 });
 
+window.__CH_PANNING_GRAPH = false;
+window.addEventListener('mousedown', (e) => {
+  if (e.button !== 0) return;
+  const dom = (typeof chart !== 'undefined' && chart && chart.getDom) ? chart.getDom() : null;
+  if (dom && dom.contains(e.target) && !estEditionOuSelectionDessin()) window.__CH_PANNING_GRAPH = true;
+}, true);
+window.addEventListener('mouseup', () => { window.__CH_PANNING_GRAPH = false; }, true);
+
 function estEditionOuSelectionDessin() {
+  if (window.__CH_PANNING_GRAPH) return false;
   return !!window.__CH_UI_WIDGET_ACTIVE || (typeof outilActif === 'function' && outilActif() !== 'AUCUN') || (typeof selectedDrawIdx !== 'undefined' && selectedDrawIdx !== -1) || (typeof dragTarget !== 'undefined' && dragTarget !== null);
 }
 function syncDrawZoomLock() {
-  if (typeof chart === 'undefined' || !chart || typeof chart.getOption !== 'function') return;
-  const actif = estEditionOuSelectionDessin();
-  const estDessin = (typeof outilActif === 'function' && outilActif() !== 'AUCUN');
-  try {
-    const opt = chart.getOption();
-    const dz = Array.isArray(opt && opt.dataZoom) ? opt.dataZoom : [];
-    const zx = dz.find(d => d && d.id === 'zoomX_inside');
-    const zy = dz.find(d => d && d.id === 'zoomY_inside');
-    chart.getZr().setCursorStyle(estDessin ? 'crosshair' : (actif ? 'move' : 'grab'));
-    if ((zx && (!!zx.disabled || !!zx.moveOnMouseMove !== !actif)) || (zy && (!!zy.disabled || !!zy.moveOnMouseMove !== !actif))) {
-      chart.setOption({
-        dataZoom: [
-          { id: 'zoomX_inside', disabled: false, moveOnMouseMove: !actif },
-          { id: 'zoomY_inside', disabled: false, moveOnMouseMove: !actif }
-        ]
-      });
-    }
-  } catch(_) {}
-}
-function _unusedSyncTail() {
   if (typeof chart === 'undefined' || !chart || typeof chart.getOption !== 'function') return;
   const actif = estEditionOuSelectionDessin();
   try {
@@ -3715,15 +3704,7 @@ function _unusedSyncTail() {
 }
 document.getElementById('selOutilDessin').onchange = e => {
   const actif = e.target.value !== 'AUCUN';
-  chart.getZr().setCursorStyle(actif ? 'crosshair' : 'grab');
-  try {
-    chart.setOption({
-      dataZoom: [
-        { id: 'zoomX_inside', disabled: actif, moveOnMouseMove: !actif },
-        { id: 'zoomY_inside', disabled: actif, moveOnMouseMove: !actif }
-      ]
-    });
-  } catch(_) {}
+  chart.getZr().setCursorStyle(actif ? 'crosshair' : 'default');
   syncDrawZoomLock();
 };
 setInterval(syncDrawZoomLock, 250);
@@ -4087,6 +4068,7 @@ async function demarrageAutomatiqueHttp() {
 initialiserTheme();
 demarrageAutomatiqueHttp();
 
+</script>
 </script>
 <div id="modalSuperDiag" class="modal-overlay" style="z-index:99999;">
   <div class="modal-box" style="max-width:760px; width:92%; text-align:left; border:1px solid #FF5252;">
@@ -5737,23 +5719,6 @@ document.addEventListener("change", (e) => {
   if (b) b.textContent = tot + (tot > 1 ? " actifs" : " actif");
   if (hint) hint.textContent = subs > 0 ? (subs + " sous-graphique(s) empilé(s) en bas") : "Superpositions uniquement sur le prix";
 });
-(function(){
-  if (typeof window.CH_TECH_RENDER === "function" && !window.CH_TECH_RENDER.__chSyncDrawAfterGrid) {
-    const _origTechRender = window.CH_TECH_RENDER;
-    const _wrappedTechRender = function() {
-      const res = _origTechRender.apply(this, arguments);
-      if (typeof window.rafraichirDessinsGraphique === "function") {
-        requestAnimationFrame(() => {
-          try { window.rafraichirDessinsGraphique(); } catch(_) {}
-          setTimeout(() => { try { window.rafraichirDessinsGraphique(); } catch(_) {} }, 40);
-        });
-      }
-      return res;
-    };
-    _wrappedTechRender.__chSyncDrawAfterGrid = true;
-    window.CH_TECH_RENDER = _wrappedTechRender;
-  }
-})();
 </script>
 <!-- CH_TECH_RENDER_END -->
 <!-- CH_TECH_UI_START -->
@@ -7600,15 +7565,9 @@ window.addEventListener("load", () => {
       const out = document.getElementById("selOutilDessin")?.value || "AUCUN";
       if(out !== "AUCUN" && out !== "free_hand_nav"){ hideEditBar(); return; }
       const hitHandle = (typeof window.hitTestDrawing === "function") ? window.hitTestDrawing(params.offsetX, params.offsetY, 18) : null;
-      if(hitHandle && hitHandle.pointKey !== "body" && hitHandle.pointKey !== "all"){
-        selDrawIdx = hitHandle.idx;
-        draggingDraw = false;
-        return;
-      }
+      if(hitHandle && hitHandle.pointKey !== "body" && hitHandle.pointKey !== "all"){ selDrawIdx = hitHandle.idx; draggingDraw = false; return; }
       const hit = findHitNative(params.offsetX, params.offsetY);
-      if(hit >= 0){
-        selDrawIdx = hit;
-        draggingDraw = true;
+      if(hit >= 0){ selDrawIdx = hit; draggingDraw = true;
         didDragMove = false;
         const c = chart.convertFromPixel((typeof coordFinder !== 'undefined' ? coordFinder : { xAxisIndex: (typeof gIdx !== 'undefined' ? gIdx : 0), yAxisIndex: (typeof gIdx !== 'undefined' ? gIdx : 0) }), [params.offsetX, params.offsetY]);
         dragLastData = Array.isArray(c) ? [c.at(0), c.at(1)] : null;
@@ -7637,15 +7596,10 @@ window.addEventListener("load", () => {
         const tag = d.type === "RESISTANCE" ? "Résistance" : "Support";
         document.getElementById("chEditTraceLbl").textContent = tag + " : " + curY.toFixed(2) + " TND";
       } else if(dragLastData){
-        const curX = Number(c.at(0));
-        const dx = curX - Number(dragLastData.at(0));
-        const dy = curY - Number(dragLastData.at(1));
-        d.x1 = Number(d.x1) + dx; d.x2 = Number(d.x2) + dx;
-        d.y1 = Number(d.y1) + dy; d.y2 = Number(d.y2) + dy;
-        if(typeof d.cx === "number") d.cx = Number(d.cx) + dx;
-        if(typeof d.cy === "number") d.cy = Number(d.cy) + dy;
-        if(typeof d.cx2 === "number") d.cx2 = Number(d.cx2) + dx;
-        if(typeof d.cy2 === "number") d.cy2 = Number(d.cy2) + dy;
+        const curX = Number(c.at(0)), dx = curX - Number(dragLastData.at(0)), dy = curY - Number(dragLastData.at(1));
+        d.x1 = Number(d.x1) + dx; d.x2 = Number(d.x2) + dx; d.y1 = Number(d.y1) + dy; d.y2 = Number(d.y2) + dy;
+        if(typeof d.cx === "number") d.cx = Number(d.cx) + dx; if(typeof d.cy === "number") d.cy = Number(d.cy) + dy;
+        if(typeof d.cx2 === "number") d.cx2 = Number(d.cx2) + dx; if(typeof d.cy2 === "number") d.cy2 = Number(d.cy2) + dy;
         dragLastData = [curX, curY];
       }
       redrawNative();
@@ -8297,11 +8251,9 @@ window.addEventListener("load", () => {
 
       const p1 = convDataToPixGrid((typeof d !== 'undefined' && d && Number.isInteger(d.gridIdx) ? d.gridIdx : 0), d.x1, d.y1);
     const p2 = convDataToPixGrid((typeof d !== 'undefined' && d && Number.isInteger(d.gridIdx) ? d.gridIdx : 0), d.x2, d.y2);
-      const radEnd = Math.min(hitRadius, 18);
-      const radBody = Math.min(hitRadius, 9);
+      const radEnd = Math.min(hitRadius, 18), radBody = Math.min(hitRadius, 9);
       if(Array.isArray(p1) && Math.hypot(mx - p1.at(0), my - p1.at(1)) <= radEnd) return { idx: i, pointKey: "p1" };
       if(Array.isArray(p2) && Math.hypot(mx - p2.at(0), my - p2.at(1)) <= radEnd) return { idx: i, pointKey: "p2" };
-
       if(Array.isArray(p1) && Array.isArray(p2)){
         if(distToSegment(mx, my, p1.at(0), p1.at(1), p2.at(0), p2.at(1)) <= radBody) return { idx: i, pointKey: "body" };
         if(d.type === "COURBE_LIBRE" && d.cx !== undefined && d.cy !== undefined){
@@ -8312,8 +8264,6 @@ window.addEventListener("load", () => {
     }
     return null;
   }
-
-  window.hitTestDrawing = hitTestDrawing;
 
   function bindHandleDragging(){
     if(typeof chart === "undefined" || !chart || !chart.getZr) return;
@@ -8370,7 +8320,7 @@ window.addEventListener("load", () => {
 
       const d = dessinsUtilisateur.at(dragTarget.idx);
       if(!d){ dragTarget = null; return; }
-      const gIdxD = Number.isInteger(d.gridIdx) ? d.gridIdx : 0; const pt = chart.convertFromPixel({ xAxisIndex: gIdxD, yAxisIndex: gIdxD }, [mx, my]);
+      const pt = chart.convertFromPixel((typeof coordFinder !== 'undefined' ? coordFinder : { xAxisIndex: (typeof gIdx !== 'undefined' ? gIdx : 0), yAxisIndex: (typeof gIdx !== 'undefined' ? gIdx : 0) }), [mx, my]);
       if(!Array.isArray(pt) || isNaN(pt.at(0)) || isNaN(pt.at(1))) return;
 
       if(dragTarget.pointKey === "p1"){ d.x1 = pt.at(0); d.y1 = pt.at(1); }
@@ -8396,18 +8346,9 @@ window.addEventListener("load", () => {
       if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique(); if((document.getElementById("selExpandAxes")?.value || "AUTO") === "AUTO" && typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); if(typeof window.CH_TECH_RENDER === "function") window.CH_TECH_RENDER(); if((document.getElementById("selExpandAxes")?.value || "AUTO") !== "AUTO" && typeof xAxisAllPatch !== "undefined" && xAxisAllPatch && Array.isArray(xAxisAllPatch.at(0)?.data)) { const _maxIdx = xAxisAllPatch.at(0).data.length - 1; chart.setOption({ xAxis: xAxisAllPatch, dataZoom: [{ id: "zoomX_inside", startValue: 0, endValue: _maxIdx }, { id: "zoomX_slider", startValue: 0, endValue: _maxIdx }] }); }
     });
 
-    zr.on("globalout", () => {
-      if(!dragTarget && selectedDrawIdx !== -1){
-        selectedDrawIdx = -1;
-        if(typeof syncDrawZoomLock === "function") syncDrawZoomLock();
-        if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique();
-      }
-    });
-
     zr.on("mouseup", () => {
       if(dragTarget){
         dragTarget = null;
-        if(typeof syncDrawZoomLock === "function") syncDrawZoomLock();
         if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique(); if((document.getElementById("selExpandAxes")?.value || "AUTO") === "AUTO" && typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); if(typeof window.CH_TECH_RENDER === "function") window.CH_TECH_RENDER(); if((document.getElementById("selExpandAxes")?.value || "AUTO") !== "AUTO" && typeof xAxisAllPatch !== "undefined" && xAxisAllPatch && Array.isArray(xAxisAllPatch.at(0)?.data)) { const _maxIdx = xAxisAllPatch.at(0).data.length - 1; chart.setOption({ xAxis: xAxisAllPatch, dataZoom: [{ id: "zoomX_inside", startValue: 0, endValue: _maxIdx }, { id: "zoomX_slider", startValue: 0, endValue: _maxIdx }] }); }
       }
     });
@@ -10923,7 +10864,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
   hookContinuousZoom();
   setInterval(hookContinuousZoom, 600);
 })();
-</script>
+</script></script></script></script>
 <script id="ch-live-closed-guard">
 (function(){
   function getBvmtSessionSchedule(tnDate){
@@ -11042,7 +10983,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
   window.addEventListener("load", () => setTimeout(checkLiveGuard, 150));
   setInterval(checkLiveGuard, 2000);
 })();
-</script>
+</script></script>
 
 <script id="ch-sync-pie-and-exact-time">
 (function(){
@@ -13273,14 +13214,6 @@ window.addEventListener("load", () => {
         btn.dataset.chApplyResetBound = "1";
         btn.addEventListener("click", () => {
           window.__CH_RESET_ALL_ZOOMS();
-          setTimeout(() => {
-            window.__CH_RESET_ALL_ZOOMS();
-            if (typeof window.rafraichirDessinsGraphique === "function") window.rafraichirDessinsGraphique();
-          }, 60);
-          setTimeout(() => {
-            window.__CH_RESET_ALL_ZOOMS();
-            if (typeof window.rafraichirDessinsGraphique === "function") window.rafraichirDessinsGraphique();
-          }, 180);
         }, { capture: true });
       }
     });
@@ -14625,21 +14558,17 @@ window.addEventListener("load", () => {
     if(!sub || sub.isDisposed()){ sub = echarts.init(canvasDiv, null, { renderer: "canvas" }); stObj.setSubChart(sub); }
     else if(stObj.lastDiam !== baseDiam) { stObj.lastDiam = baseDiam; sub.resize({ width: baseDiam, height: baseDiam }); }
 
+    const parts = (typeof genererDataCamembert === "function") ? genererDataCamembert(st) : [];
     const innerFs = Math.max(8.5, Math.round(10.5 * wScale));
-    const pieSig = [st.qte_ach||0, st.qte_ven||0, st.qte_neu||0, st.cmp_ach||0, st.cmp_ven||0, st.nb_ticks||0, baseDiam, innerFs, isClair?1:0].join("|");
-    if(stObj.lastPieSig !== pieSig){
-      stObj.lastPieSig = pieSig;
-      const parts = (typeof genererDataCamembert === "function") ? genererDataCamembert(st) : [];
-      sub.setOption({
-        animation: false, backgroundColor: "transparent",
-        series: [{
-          type: "pie", radius: ["0%", "96%"], center: ["50%", "50%"], silent: true,
-          label: { show: true, position: "inside", fontWeight: "bold", fontFamily: "Consolas", fontSize: innerFs,
-            formatter: p => (!p || p.value == null) ? "" : `${Number(p.value).toLocaleString("fr-FR")}${p.data && p.data.cmp > 0 ? "\nCMP:" + Number(p.data.cmp).toFixed(2) : ""}${p.data && p.data.ticks > 0 ? "\n" + Number(p.data.ticks).toLocaleString("fr-FR") + " ticks" : ""}` },
-          labelLine: { show: false }, data: parts
-        }]
-      }, true);
-    }
+    sub.setOption({
+      animation: false, backgroundColor: "transparent",
+      series: [{
+        type: "pie", radius: ["0%", "96%"], center: ["50%", "50%"], silent: true,
+        label: { show: true, position: "inside", fontWeight: "bold", fontFamily: "Consolas", fontSize: innerFs,
+          formatter: p => (!p || p.value == null) ? "" : `${Number(p.value).toLocaleString("fr-FR")}${p.data && p.data.cmp > 0 ? "\nCMP:" + Number(p.data.cmp).toFixed(2) : ""}${p.data && p.data.ticks > 0 ? "\n" + Number(p.data.ticks).toLocaleString("fr-FR") + " ticks" : ""}` },
+        labelLine: { show: false }, data: parts
+      }]
+    }, true);
 
     if(window.__CH_PIE_MANUAL_XY && (selPos === "MANUEL" || selPos === "AUTO")){
       box.style.left = Math.max(4, Math.min(hw - box.offsetWidth - 4, window.__CH_PIE_MANUAL_XY.left)) + "px";
@@ -14648,20 +14577,13 @@ window.addEventListener("load", () => {
       const gEl = document.getElementById("ch-cockpit-gauge");
       const hEl = document.getElementById("ch-hud-tools");
       const bw = box.offsetWidth || (baseDiam + 28);
-      if(!window.__CH_PIE_AUTO_INIT_XY && gEl && hEl && gEl.offsetWidth > 0 && hEl.offsetLeft > (gEl.offsetLeft + gEl.offsetWidth)){
-        const gap = Math.max(14, hEl.offsetLeft - (gEl.offsetLeft + gEl.offsetWidth));
-        const symLeft = Math.round(gEl.offsetLeft - gap - bw);
-        if(symLeft >= Math.round(hw * 0.16)){
-          window.__CH_PIE_AUTO_INIT_XY = { left: symLeft, top: 8 };
-        }
-      }
-      if(window.__CH_PIE_AUTO_INIT_XY){
-        box.style.left = Math.max(4, Math.min(hw - bw - 4, window.__CH_PIE_AUTO_INIT_XY.left)) + "px";
-        box.style.top = Math.max(4, Math.min(hh - box.offsetHeight - 4, window.__CH_PIE_AUTO_INIT_XY.top)) + "px";
+      if(gEl && hEl && gEl.offsetWidth > 0 && hEl.offsetLeft > gEl.offsetLeft){
+        const gap = Math.max(12, hEl.offsetLeft - (gEl.offsetLeft + gEl.offsetWidth));
+        box.style.left = Math.max(12, Math.round(gEl.offsetLeft - gap - bw)) + "px";
       } else {
-        box.style.left = Math.round(hw * 0.225) + "px";
-        box.style.top = "8px";
+        box.style.left = Math.round(hw * 0.245) + "px";
       }
+      box.style.top = "8px";
     } else {
       const posArr = (Array.isArray(window.__CH_LAST_PIE_POS) && window.__CH_LAST_PIE_POS.length >= 2) ? window.__CH_LAST_PIE_POS : new Array("20%", "28%");
       const cx = (parseFloat(posArr.at(0)) / 100) * hw;
@@ -14672,7 +14594,7 @@ window.addEventListener("load", () => {
     }
   }
   window.__CH_RENDER_PIE_WIDGET = renderUnifiedPieWidget;
-  setInterval(renderUnifiedPieWidget, 800);
+  setInterval(renderUnifiedPieWidget, 200);
 })();
 </script>
 <script id="ch-pie-kpi-yscale-patch">
@@ -15022,7 +14944,7 @@ body.theme-clair .ch-dial-val-sub { color: #0f172a; text-shadow: none; }
 
   function syncCockpitGauge(){
     if(window.__CH_SCRUB_STATE && window.__CH_SCRUB_STATE.visible && window.__CH_SCRUB_STATE.scrubbing) return;
-mountCockpitGauge();
+    mountCockpitGauge();
     const dTxt = document.getElementById("kDernier")?.textContent || "0.00 TND";
     const qTxt = document.getElementById("kQteDerniere")?.textContent || "0";
     const mTxt = document.getElementById("kMntDerniere")?.textContent || "0.00 TND";
@@ -15106,278 +15028,97 @@ mountCockpitGauge();
   }, true);
 })();
 </script>
-<script id="ch-widget-exclusive-hand-lock">
-(function(){
-  const WIDGET_SEL = "#ch-cockpit-gauge, #ch-scrubber-gauge, #ch-time-scrubber-handle, #ch-zoom-telemetry-hud-box, #ch-hud-tools, #ch-pie-widget-box, #ch-active-indicators-legend";
-  let widgetDragging = false;
-
-  function setWidgetActive(active){
-    const next = !!active;
-    if(window.__CH_UI_WIDGET_ACTIVE !== next){
-      window.__CH_UI_WIDGET_ACTIVE = next;
-      if(next && typeof selectedDrawIdx !== "undefined" && selectedDrawIdx !== -1){
-        selectedDrawIdx = -1;
-        if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique();
-      }
-      if(typeof syncDrawZoomLock === "function") syncDrawZoomLock();
-    }
-  }
-
-  document.addEventListener("pointermove", (e) => {
-    if(widgetDragging){ setWidgetActive(true); return; }
-    const overW = e.target && e.target.closest ? e.target.closest(WIDGET_SEL) : null;
-    setWidgetActive(!!overW);
-  }, true);
-
-  document.addEventListener("pointerdown", (e) => {
-    const overW = e.target && e.target.closest ? e.target.closest(WIDGET_SEL) : null;
-    if(overW){
-      widgetDragging = true;
-      setWidgetActive(true);
-    }
-  }, true);
-
-  const stopWidgetDrag = (e) => {
-    if(widgetDragging){
-      widgetDragging = false;
-      const overW = e && e.target && e.target.closest ? e.target.closest(WIDGET_SEL) : null;
-      setWidgetActive(!!overW);
-    }
-  };
-  window.addEventListener("pointerup", stopWidgetDrag, true);
-  window.addEventListener("pointercancel", stopWidgetDrag, true);
-})();
-</script>
-<script id="ch-pan-release-and-draw-sync">
-(function(){
-  let _syncHooked = false;
-  function bindPanReleaseAndDrawSync(){
-    if(_syncHooked) return;
-    if(typeof chart === "undefined" || !chart || typeof chart.on !== "function") return;
-    _syncHooked = true;
-
-    // 1. Synchroniser les dessins en temps reel pendant tout deplacement/zoom du graphique
-    chart.on("dataZoom", () => {
-      if(typeof window.rafraichirDessinsGraphique === "function"){
-        window.rafraichirDessinsGraphique();
-      }
-    });
-
-    // 2. Eviter que ECharts reste bloque en mode "clic appuye" apres relachement de la souris
-    const forceReleasePanState = () => {
-      try {
-        const zr = chart.getZr && chart.getZr();
-        if(zr && zr.handler){
-          if(typeof zr.handler._up === "function") zr.handler._up({ which: 1, button: 0, buttons: 0 });
-        }
-      } catch(_) {}
-    };
-
-    window.addEventListener("mouseup", () => {
-      setTimeout(forceReleasePanState, 0);
-    }, true);
-
-    window.addEventListener("mousemove", (e) => {
-      // Si aucun bouton de souris n'est enfonce (e.buttons === 0), forcer le relachement de tout drag residuel
-      if(e.buttons === 0){
-        if(typeof window.dragTarget !== "undefined" && window.dragTarget) window.dragTarget = null;
-        forceReleasePanState();
-      }
-    }, true);
-  }
-
-  bindPanReleaseAndDrawSync();
-  setInterval(bindPanReleaseAndDrawSync, 600);
-})();
-</script>
-<script id="ch-unified-roam-and-draw-lock">
-(function(){
-  let _roamBound = false;
-  let _rafSyncPending = false;
-
-  let _isInternalDrawSync = false;
-  function scheduleDrawSync(){
-    if(_rafSyncPending || _isInternalDrawSync) return;
-    _rafSyncPending = true;
-    requestAnimationFrame(() => {
-      _rafSyncPending = false;
-      if(typeof window.rafraichirDessinsGraphique === "function"){
-        _isInternalDrawSync = true;
-        try { window.rafraichirDessinsGraphique(); } catch(_) {}
-        setTimeout(() => { _isInternalDrawSync = false; }, 16);
-      }
-    });
-  }
-
-  function initUnifiedRoamLock(){
-    if(_roamBound) return;
-    if(typeof chart === "undefined" || !chart || typeof chart.getZr !== "function") return;
-    const dom = chart.getDom && chart.getDom();
-    if(!dom) return;
-    _roamBound = true;
-
-    // 1. Synchronisation garantie a chaque rendu du graphique (zero decalage entre bougies et dessins)
-    chart.on("dataZoom", scheduleDrawSync);
-    chart.on("rendered", scheduleDrawSync);
-
-    // 2. Bloquer uniquement le demarrage du pan ECharts (mousedown/pointerdown) si on est sur un dessin ou un widget,
-    // tout en laissant TOUJOURS passer mouseup/pointerup pour qu'ECharts ne reste jamais bloque en clic appuye !
-    const blockEchartsPanStart = (e) => {
-      if(e.button !== undefined && e.button !== 0) return;
-      const onWidget = e.target && e.target.closest && e.target.closest("#ch-cockpit-gauge, #ch-scrubber-gauge, #ch-time-scrubber-handle, #ch-zoom-telemetry-hud-box, #ch-hud-tools, #ch-pie-widget-box, #ch-active-indicators-legend");
-      const isDrawTool = (typeof outilActif === "function" && outilActif() !== "AUCUN");
-      const onDraw = (typeof selectedDrawIdx !== "undefined" && selectedDrawIdx !== -1);
-      if(onWidget || isDrawTool || onDraw){
-        // Empecher ECharts de demarrer un roam/pan sur le fond, sans bloquer nos propres handlers zr
-        window.__CH_BLOCKING_ECHARTS_PAN = true;
-      } else {
-        window.__CH_BLOCKING_ECHARTS_PAN = false;
-      }
-    };
-    dom.addEventListener("mousedown", blockEchartsPanStart, true);
-    dom.addEventListener("pointerdown", blockEchartsPanStart, true);
-
-    // Intercepter le roamController interne d'ECharts s'il tente de bouger alors que __CH_BLOCKING_ECHARTS_PAN est actif
-    const zr = chart.getZr();
-    if(zr && zr.handler && zr.handler.proxy && !zr.handler.proxy.__chPanGuard){
-      zr.handler.proxy.__chPanGuard = true;
-      const origDispatch = zr.handler.dispatch.bind(zr.handler);
-      zr.handler.dispatch = function(eventName, eventArgs){
-        if(eventName === "mouseup" || eventName === "pointerup" || eventName === "globalout"){
-          window.__CH_BLOCKING_ECHARTS_PAN = false;
-        }
-        return origDispatch(eventName, eventArgs);
-      };
-    }
-
-    // Forcer l'arret de tout roam ECharts des que le bouton souris est relache n'importe ou
-    window.addEventListener("mouseup", () => {
-      window.__CH_BLOCKING_ECHARTS_PAN = false;
-      try {
-        const opt = chart.getOption();
-        if(opt && Array.isArray(opt.dataZoom)){
-          chart.setOption({ dataZoom: [{ id: 'zoomX_inside', disabled: false }, { id: 'zoomY_inside', disabled: false }] });
-        }
-      } catch(_) {}
-    }, true);
-  }
-
-  initUnifiedRoamLock();
-  setInterval(initUnifiedRoamLock, 500);
-})();
-</script>
 <style id="ch-time-scrubber-css">
 #ch-time-scrubber-line { position:absolute; top:24px; width:1.5px; background:linear-gradient(180deg,rgba(250,204,21,0.95),rgba(56,189,248,0.9)); box-shadow:0 0 8px rgba(250,204,21,0.65); pointer-events:none; z-index:44; display:none; }
 #ch-time-scrubber-handle { position:absolute; transform:translateX(-50%); height:20px; padding:0 8px; border-radius:999px; background:linear-gradient(180deg,#facc15,#d97706); color:#090d16; border:1.5px solid #fef08a; box-shadow:0 3px 12px rgba(0,0,0,0.8),0 0 10px rgba(250,204,21,0.55); font-family:Consolas,monospace; font-size:10px; font-weight:900; display:none; align-items:center; justify-content:center; gap:3px; cursor:ew-resize; user-select:none; touch-action:none; z-index:48; white-space:nowrap; }
 #ch-time-scrubber-handle:hover, #ch-time-scrubber-handle.dragging { background:linear-gradient(180deg,#fef08a,#f59e0b); box-shadow:0 0 16px rgba(250,204,21,0.95); }
-#ch-scrubber-gauge { position:absolute; top:66px; left:34%; z-index:46; display:none; align-items:center; gap:9px; padding:6px 13px; border-radius:999px; background:linear-gradient(180deg,rgba(24,22,12,0.95),rgba(10,12,20,0.98)); border:1.5px solid rgba(250,204,21,0.78); box-shadow:0 8px 26px rgba(0,0,0,0.85),0 0 16px rgba(250,204,21,0.22); backdrop-filter:blur(10px); cursor:grab; user-select:none; font-family:Consolas,'Segoe UI',monospace; }
-#ch-scrubber-gauge:active { cursor:grabbing; }
-body.theme-clair #ch-scrubber-gauge { background:radial-gradient(circle at 50% 25%,rgba(255,251,235,0.97),rgba(254,243,199,0.96)); border-color:rgba(217,119,6,0.65); box-shadow:0 6px 18px rgba(15,23,42,0.16); }
 </style>
-<script id="ch-time-scrubber-script">
+<script id="ch-time-scrubber-ui">
 (function(){
-  window.__CH_SCRUB_STATE = { dataX: null, scrubbing: false, visible: false, touched: false };
-  window.__CH_GET_GRID0_RECT = function(){
-    if(typeof chart === "undefined" || !chart || !chart.getModel) return null;
-    try { const g = chart.getModel().getComponent("grid", 0); return g && g.coordinateSystem ? g.coordinateSystem.getRect() : null; } catch(_){ return null; }
-  };
-  window.__CH_GET_BOT_AXIS_Y = function(){
-    if(typeof chart === "undefined" || !chart || !chart.getModel) return null;
-    try {
-      const m = chart.getModel(); let mb = 0;
-      for(let i = 0; i < 8; i++){ const g = m.getComponent("grid", i); if(g && g.coordinateSystem){ const r = g.coordinateSystem.getRect(); if(r && (r.y + r.height) > mb) mb = r.y + r.height; } }
-      return mb > 0 ? mb : null;
-    } catch(_){ return null; }
-  };
+  if(window.__CH_SCRUB_UI_INIT) return;
+  window.__CH_SCRUB_UI_INIT = true;
+  window.__CH_SCRUB_STATE = { dataX: null, scrubbing: false, visible: false };
 
-  window.__CH_MOUNT_SCRUBBER = function(){
-    const host = document.getElementById("chart-container");
-    if(!host || typeof chart === "undefined" || !chart) return;
+  const W_SEL = "#ch-cockpit-gauge, #ch-time-scrubber-handle, #ch-zoom-telemetry-hud-box, #ch-hud-tools, #ch-pie-widget-box, #ch-active-indicators-legend";
+  let wDrag = false;
+  document.addEventListener("pointermove", e => { if(!wDrag) window.__CH_UI_WIDGET_ACTIVE = !!(e.target && e.target.closest && e.target.closest(W_SEL)); }, true);
+  document.addEventListener("pointerdown", e => { if(e.target && e.target.closest && e.target.closest(W_SEL)){ wDrag = true; window.__CH_UI_WIDGET_ACTIVE = true; } }, true);
+  const endW = e => { if(wDrag){ wDrag = false; window.__CH_UI_WIDGET_ACTIVE = !!(e && e.target && e.target.closest && e.target.closest(W_SEL)); } };
+  window.addEventListener("pointerup", endW, true); window.addEventListener("pointercancel", endW, true);
+
+  window.__CH_GET_G0_RECT = () => { try { const g = chart.getModel().getComponent("grid", 0); return g && g.coordinateSystem ? g.coordinateSystem.getRect() : null; } catch(_){ return null; } };
+  window.__CH_GET_BOT_Y = () => { try { const m = chart.getModel(); let mb = 0; for(let i = 0; i < 8; i++){ const g = m.getComponent("grid", i); if(g && g.coordinateSystem){ const r = g.coordinateSystem.getRect(); if(r && (r.y + r.height) > mb) mb = r.y + r.height; } } return mb > 0 ? mb : null; } catch(_){ return null; } };
+
+  let toolsSymDone = false;
+  window.__CH_MOUNT_SCRUB_UI = function(){
+    const host = document.getElementById("chart-container"), cg = document.getElementById("ch-cockpit-gauge");
+    if(!host || !cg || typeof chart === "undefined" || !chart) return;
     if(getComputedStyle(host).position === "static") host.style.position = "relative";
     const st = window.__CH_SCRUB_STATE;
+
+    const tools = document.getElementById("ch-hud-tools"), pie = document.getElementById("ch-pie-widget-box");
+    if(!toolsSymDone && tools && tools.offsetWidth > 0 && cg.offsetWidth > 0){
+      const rG = cg.getBoundingClientRect(), rH = host.getBoundingClientRect();
+      const rP = (pie && pie.offsetWidth > 0) ? pie.getBoundingClientRect() : null;
+      if(!rP || rP.width > 0){
+        toolsSymDone = true;
+        const gapL = (rP && rG.left > rP.right) ? Math.max(16, rG.left - rP.right) : 34;
+        const tLeft = Math.max(rG.right - rH.left + 12, Math.min(host.clientWidth - tools.offsetWidth - 52, Math.round((rG.right - rH.left) + gapL)));
+        tools.style.right = "auto"; tools.style.left = tLeft + "px"; tools.style.top = "8px";
+      }
+    }
 
     let line = document.getElementById("ch-time-scrubber-line");
     if(!line){ line = document.createElement("div"); line.id = "ch-time-scrubber-line"; host.appendChild(line); }
 
     let handle = document.getElementById("ch-time-scrubber-handle");
     if(!handle){
-      handle = document.createElement("div");
-      handle.id = "ch-time-scrubber-handle";
-      handle.title = "Baladeur Temps : Attraper et glisser sur l'axe X";
+      handle = document.createElement("div"); handle.id = "ch-time-scrubber-handle";
       handle.innerHTML = "<span>\u25C4</span><span id='chScrubHandleLbl'>\u23F1</span><span>\u25BA</span>";
       host.appendChild(handle);
-
-      const moveScrub = (cx) => {
-        const hr = host.getBoundingClientRect(), rect = window.__CH_GET_GRID0_RECT();
-        if(!rect) return;
+      const moveS = cx => {
+        const hr = host.getBoundingClientRect(), rect = window.__CH_GET_G0_RECT(); if(!rect) return;
         const px = Math.max(rect.x, Math.min(rect.x + rect.width, cx - hr.left));
         const conv = chart.convertFromPixel({ xAxisIndex: 0, yAxisIndex: 0 }, [px, rect.y + rect.height / 2]);
-        if(Array.isArray(conv) && !isNaN(conv[0])){ st.dataX = conv[0]; if(typeof window.__CH_SYNC_TIME_SCRUBBER === "function") window.__CH_SYNC_TIME_SCRUBBER(); }
+        if(Array.isArray(conv) && !isNaN(conv[0])){ st.dataX = conv[0]; if(typeof window.__CH_TICK_SCRUB === "function") window.__CH_TICK_SCRUB(); }
       };
-      handle.addEventListener("pointerdown", e => {
-        if(e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
-        e.preventDefault(); e.stopImmediatePropagation();
-        st.scrubbing = true; st.touched = true; handle.classList.add("dragging"); window.__CH_UI_WIDGET_ACTIVE = true;
-        if(typeof syncDrawZoomLock === "function") syncDrawZoomLock();
-        try { handle.setPointerCapture(e.pointerId); } catch(_){}
-        moveScrub(e.clientX);
-      }, true);
-      handle.addEventListener("pointermove", e => { if(!st.scrubbing) return; e.preventDefault(); e.stopImmediatePropagation(); moveScrub(e.clientX); }, true);
-      const endS = e => { if(!st.scrubbing) return; st.scrubbing = false; st.touched = false; handle.classList.remove("dragging"); if(typeof window.__CH_SYNC_TIME_SCRUBBER === "function") window.__CH_SYNC_TIME_SCRUBBER(); if(typeof syncCockpitGauge === "function") syncCockpitGauge(); window.__CH_UI_WIDGET_ACTIVE = false; if(typeof syncDrawZoomLock === "function") syncDrawZoomLock(); try { handle.releasePointerCapture(e.pointerId); } catch(_){} };
+      handle.addEventListener("pointerdown", e => { if(e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return; e.preventDefault(); e.stopImmediatePropagation(); st.scrubbing = true; handle.classList.add("dragging"); try { handle.setPointerCapture(e.pointerId); } catch(_){} moveS(e.clientX); }, true);
+      handle.addEventListener("pointermove", e => { if(!st.scrubbing) return; e.preventDefault(); e.stopImmediatePropagation(); moveS(e.clientX); }, true);
+      const endS = e => { if(!st.scrubbing) return; st.scrubbing = false; handle.classList.remove("dragging"); try { handle.releasePointerCapture(e.pointerId); } catch(_){} if(typeof window.__CH_RESTORE_GAUGE === "function") window.__CH_RESTORE_GAUGE(); if(typeof syncCockpitGauge === "function") syncCockpitGauge(); };
       handle.addEventListener("pointerup", endS, true); handle.addEventListener("pointercancel", endS, true);
     }
 
-    let g2 = document.getElementById("ch-scrubber-gauge");
-    if(!g2){
-      g2 = document.createElement("div"); g2.id = "ch-scrubber-gauge";
-      g2.innerHTML = `<div class="ch-dial-side"><span class="ch-dial-lbl" id="sgLeftLbl">VOL / DELTA</span><span class="ch-dial-val-sub" id="sgLeftVal">0</span><span id="sgLeftSub" style="font-size:9px;font-weight:800;"></span><div class="ch-dial-arc" style="background:linear-gradient(90deg,#10b981,#ef4444);"></div></div><div class="ch-dial-center" style="border-color:#facc15;"><span class="ch-dial-lbl" id="sgCenterLbl" style="color:#fde047;">\u23F1 POSITION</span><span class="ch-dial-val-main" id="sgCenterVal" style="color:#facc15;font-size:16px;">--:--</span><span id="sgCenterSub" style="font-size:9.5px;font-weight:700;color:#cbd5e1;">--</span><div class="ch-dial-arc" style="background:linear-gradient(90deg,#facc15,#38bdf8);"></div></div><div class="ch-dial-side"><span class="ch-dial-lbl" id="sgRightLbl">OHLC / MNT</span><span class="ch-dial-val-sub" id="sgRightVal" style="color:#38bdf8;font-size:11px;">--</span><span id="sgRightSub" style="font-size:9px;font-weight:700;color:#fbbf24;">--</span><div class="ch-dial-arc" style="background:linear-gradient(90deg,#38bdf8,#f59e0b);"></div></div>`;
-      host.appendChild(g2);
-      try { const sp2 = JSON.parse(localStorage.getItem("ch_scrubber_gauge_pos_v1") || "null"); if(sp2 && typeof sp2.left === "number"){ g2.style.left = Math.max(4, Math.min(host.clientWidth - 320, sp2.left)) + "px"; g2.style.top = Math.max(4, Math.min(host.clientHeight - 60, sp2.top)) + "px"; } } catch(_){}
-      let dg2 = false, sx2 = 0, sy2 = 0, ol2 = 0, ot2 = 0;
-      g2.addEventListener("pointerdown", e => { if(e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return; e.preventDefault(); e.stopImmediatePropagation(); dg2 = true; const r = g2.getBoundingClientRect(), hr = host.getBoundingClientRect(); ol2 = r.left - hr.left; ot2 = r.top - hr.top; sx2 = e.clientX; sy2 = e.clientY; try { g2.setPointerCapture(e.pointerId); } catch(_){} }, true);
-      g2.addEventListener("pointermove", e => { if(!dg2) return; e.preventDefault(); e.stopImmediatePropagation(); g2.style.left = Math.max(4, Math.min(host.clientWidth - g2.offsetWidth - 4, ol2 + (e.clientX - sx2))) + "px"; g2.style.top = Math.max(4, Math.min(host.clientHeight - g2.offsetHeight - 4, ot2 + (e.clientY - sy2))) + "px"; }, true);
-      const endDg = e => { if(!dg2) return; dg2 = false; try { g2.releasePointerCapture(e.pointerId); } catch(_){} try { localStorage.setItem("ch_scrubber_gauge_pos_v1", JSON.stringify({ left: parseFloat(g2.style.left), top: parseFloat(g2.style.top) })); } catch(_){} };
-      g2.addEventListener("pointerup", endDg, true); g2.addEventListener("pointercancel", endDg, true);
+    let btn = document.getElementById("chBottomScrubAltBtn");
+    if(!btn){
+      btn = document.createElement("button"); btn.id = "chBottomScrubAltBtn"; btn.type = "button";
+      btn.style.cssText = "position:fixed;z-index:2147483647;padding:3px 13px;border-radius:999px;font-family:Consolas,monospace;font-size:10.5px;font-weight:800;cursor:pointer;border:1.5px solid #64748b;background:rgba(15,23,42,0.96);color:#94a3b8;box-shadow:0 4px 12px rgba(0,0,0,0.85);white-space:nowrap;pointer-events:auto;";
+      btn.onpointerdown = e => e.stopPropagation(); btn.onmousedown = e => e.stopPropagation();
+      btn.onclick = e => {
+        e.stopPropagation(); st.visible = !st.visible; st.scrubbing = false;
+        if(st.visible){ const r = window.__CH_GET_G0_RECT(); if(r){ const c = chart.convertFromPixel({ xAxisIndex: 0, yAxisIndex: 0 }, [r.x + r.width * 0.5, r.y + r.height * 0.5]); if(Array.isArray(c) && !isNaN(c[0])) st.dataX = c[0]; } }
+        else { if(typeof window.__CH_RESTORE_GAUGE === "function") window.__CH_RESTORE_GAUGE(); if(typeof syncCockpitGauge === "function") syncCockpitGauge(); }
+        if(typeof window.__CH_TICK_SCRUB === "function") window.__CH_TICK_SCRUB();
+      };
+      document.body.appendChild(btn);
     }
-
-    const hud = document.getElementById("ch-hud-tools");
-    if(hud && !document.getElementById("btnToggleTimeScrubber")){
-      const b = document.createElement("button"); b.id = "btnToggleTimeScrubber"; b.type = "button"; b.textContent = "\u23F1 Baladeur";
-      b.style.cssText = "border:1px solid #facc15;color:#facc15;background:rgba(250,204,21,0.12);font-weight:700;";
-      b.onclick = ev => { ev.stopPropagation(); st.visible = !st.visible; b.style.opacity = st.visible ? "1" : "0.5"; if(typeof window.__CH_SYNC_TIME_SCRUBBER === "function") window.__CH_SYNC_TIME_SCRUBBER(); };
-      hud.appendChild(b);
-    }
+    const rG = cg.getBoundingClientRect();
+    if(rG.width > 0 && rG.height > 0){ btn.style.setProperty("display", "inline-block", "important"); btn.style.left = Math.round(rG.left + rG.width / 2) + "px"; btn.style.transform = "translateX(-50%)"; btn.style.top = Math.round(rG.bottom + 5) + "px"; }
+    btn.textContent = st.visible ? "\u23F1 Baladeur : ON" : "\u23F1 Baladeur : OFF";
+    btn.style.borderColor = st.visible ? "#facc15" : "#64748b"; btn.style.color = st.visible ? "#facc15" : "#94a3b8"; btn.style.background = st.visible ? "rgba(30,27,12,0.98)" : "rgba(15,23,42,0.96)";
   };
 })();
 </script>
-
-
-<script id="ch-time-scrubber-final-unified">
+<script id="ch-time-scrubber-sync">
 (function(){
-  if(window.__CH_SCRUB_FINAL_INSTALLED) return;
-  window.__CH_SCRUB_FINAL_INSTALLED = true;
-  window.__CH_SCRUB_STATE = { dataX: null, scrubbing: false, visible: false, touched: false };
-
-  window.__CH_RESTORE_MAIN_GAUGE = function(){
+  window.__CH_RESTORE_GAUGE = function(){
     const dial = document.getElementById("cgCenterDial"), box = document.getElementById("ch-cockpit-gauge");
-    if(dial){ dial.style.borderColor = ""; dial.style.boxShadow = ""; }
-    if(box) box.style.borderColor = "";
-    const l1 = document.querySelector("#ch-cockpit-gauge .ch-dial-side:first-child .ch-dial-lbl");
-    const l2 = document.querySelector("#cgCenterDial .ch-dial-lbl");
-    const l3 = document.querySelector("#ch-cockpit-gauge .ch-dial-side:last-child .ch-dial-lbl");
-    const elM = document.getElementById("cgMnt");
-    if(l1) l1.textContent = "QTÉ DERN. OP.";
-    if(l2){ l2.textContent = "DERNIER COURS"; l2.style.color = ""; }
-    if(l3) l3.textContent = "MONTANT OP.";
-    if(elM) elM.style.fontSize = "";
+    if(dial){ dial.style.borderColor = ""; dial.style.boxShadow = ""; } if(box) box.style.borderColor = "";
+    const l1 = document.querySelector("#ch-cockpit-gauge .ch-dial-side:first-child .ch-dial-lbl"), l2 = document.querySelector("#cgCenterDial .ch-dial-lbl"), l3 = document.querySelector("#ch-cockpit-gauge .ch-dial-side:last-child .ch-dial-lbl"), elM = document.getElementById("cgMnt");
+    if(l1) l1.textContent = "QT\u00C9 DERN. OP."; if(l2){ l2.textContent = "DERNIER COURS"; l2.style.color = ""; } if(l3) l3.textContent = "MONTANT OP."; if(elM) elM.style.fontSize = "";
   };
 
-  window.__CH_ENSURE_BOTTOM_SCRUB_BTN = function(){};
-
-  window.__CH_APPLY_MAIN_GAUGE = function(lLbl, lVal, lSub, lCol, cLbl, cVal, cCol, rLbl, rVal, rCol, rSmall){
-    const l1 = document.querySelector("#ch-cockpit-gauge .ch-dial-side:first-child .ch-dial-lbl");
-    const l2 = document.querySelector("#cgCenterDial .ch-dial-lbl");
-    const l3 = document.querySelector("#ch-cockpit-gauge .ch-dial-side:last-child .ch-dial-lbl");
+  function applyGauge(lLbl, lVal, lSub, lCol, cLbl, cVal, cCol, rLbl, rVal, rCol, rSmall){
+    const l1 = document.querySelector("#ch-cockpit-gauge .ch-dial-side:first-child .ch-dial-lbl"), l2 = document.querySelector("#cgCenterDial .ch-dial-lbl"), l3 = document.querySelector("#ch-cockpit-gauge .ch-dial-side:last-child .ch-dial-lbl");
     const elQ = document.getElementById("cgQte"), elTag = document.getElementById("cgQteTag"), elP = document.getElementById("cgPrix"), elM = document.getElementById("cgMnt");
     const dial = document.getElementById("cgCenterDial"), box = document.getElementById("ch-cockpit-gauge");
     if(box) box.style.borderColor = "rgba(250, 204, 21, 0.88)";
@@ -15385,25 +15126,16 @@ body.theme-clair #ch-scrubber-gauge { background:radial-gradient(circle at 50% 2
     if(l1) l1.textContent = lLbl; if(elQ){ elQ.textContent = lVal; elQ.style.color = "#f8fafc"; } if(elTag){ elTag.textContent = lSub; elTag.style.color = lCol; }
     if(l2){ l2.textContent = cLbl; l2.style.color = "#fde047"; } if(elP){ elP.textContent = cVal; elP.style.color = cCol; }
     if(l3) l3.textContent = rLbl; if(elM){ elM.textContent = rVal; elM.style.color = rCol; elM.style.fontSize = rSmall ? "11px" : ""; }
-  };
-})();
-</script>
-<script id="ch-time-scrubber-sync-logic">
-(function(){
-  function renderScrubberUnified(){
-    if(typeof window.__CH_MOUNT_SCRUBBER === "function") window.__CH_MOUNT_SCRUBBER();
-    ["chCockpitScrubSwitch", "btnToggleTimeScrubber"].forEach(id => { const el = document.getElementById(id); if(el) el.remove(); });
-    const g2 = document.getElementById("ch-scrubber-gauge"); if(g2) g2.style.display = "none";
-    // bouton gere uniquement par updateLayout()
+  }
 
+  window.__CH_TICK_SCRUB = function(){
+    if(typeof window.__CH_MOUNT_SCRUB_UI === "function") window.__CH_MOUNT_SCRUB_UI();
     const line = document.getElementById("ch-time-scrubber-line"), handle = document.getElementById("ch-time-scrubber-handle");
     const st = window.__CH_SCRUB_STATE, gd = (typeof globalData !== "undefined" && globalData) ? globalData : window.globalData;
     if(!line || !handle || !st || typeof chart === "undefined" || !chart || !gd || !st.visible){
-      if(line) line.style.display = "none"; if(handle) handle.style.display = "none";
-      if(typeof window.__CH_RESTORE_MAIN_GAUGE === "function") window.__CH_RESTORE_MAIN_GAUGE();
-      return;
+      if(line) line.style.display = "none"; if(handle) handle.style.display = "none"; return;
     }
-    const rect = window.__CH_GET_GRID0_RECT && window.__CH_GET_GRID0_RECT(), botY = window.__CH_GET_BOT_AXIS_Y && window.__CH_GET_BOT_AXIS_Y();
+    const rect = window.__CH_GET_G0_RECT(), botY = window.__CH_GET_BOT_Y();
     if(!rect || !botY) return;
 
     const h = document.getElementById("selHorizon")?.value || "", m = document.getElementById("selModeRendu")?.value || "";
@@ -15420,15 +15152,12 @@ body.theme-clair #ch-scrubber-gauge { background:radial-gradient(circle at 50% 2
       line.style.left = Math.round(xPx) + "px"; line.style.top = Math.round(rect.y) + "px"; line.style.height = Math.max(20, Math.round(botY - rect.y)) + "px";
       handle.style.left = Math.round(xPx) + "px"; handle.style.top = Math.round(botY + 2) + "px";
       const hLbl = document.getElementById("chScrubHandleLbl"); if(hLbl) hLbl.textContent = "\u23F1 " + String(b.label || b.date_full || ("#" + (idx + 1))).slice(0, 11);
-      if(!st.scrubbing){ if(typeof window.__CH_RESTORE_MAIN_GAUGE === "function") window.__CH_RESTORE_MAIN_GAUGE(); return; }
+      if(!st.scrubbing) return;
 
-      const vol = Number(b.vol_tot || b.volume || 0), dlt = Number((b.qte_ach || 0) - (b.qte_ven || 0));
-      const cl = Number(b.close ?? 0), op = Number(b.open ?? cl), hi = Number(b.high ?? cl), lo = Number(b.low ?? cl);
-      const pct = op > 0 ? (((cl - op) / op) * 100) : 0;
-      window.__CH_APPLY_MAIN_GAUGE("VOL / DELTA", vol.toLocaleString("fr-FR"), (dlt >= 0 ? "+" : "") + dlt.toLocaleString("fr-FR"), dlt >= 0 ? "#4ade80" : "#f87171", "\u23F1 " + String(b.date_full || b.label || "BOUGIE").toUpperCase(), cl.toFixed(2) + " TND", pct >= 0 ? "#4ade80" : "#f87171", "O / H / L", `O:${op.toFixed(2)} H:${hi.toFixed(2)} L:${lo.toFixed(2)}`, "#38bdf8", true);
+      const vol = Number(b.vol_tot || b.volume || 0), dlt = Number((b.qte_ach || 0) - (b.qte_ven || 0)), cl = Number(b.close ?? 0), op = Number(b.open ?? cl), hi = Number(b.high ?? cl), lo = Number(b.low ?? cl), pct = op > 0 ? (((cl - op) / op) * 100) : 0;
+      applyGauge("VOL / DELTA", vol.toLocaleString("fr-FR"), (dlt >= 0 ? "+" : "") + dlt.toLocaleString("fr-FR"), dlt >= 0 ? "#4ade80" : "#f87171", "\u23F1 " + String(b.date_full || b.label || "BOUGIE").toUpperCase(), cl.toFixed(2) + " TND", pct >= 0 ? "#4ade80" : "#f87171", "O / H / L", `O:${op.toFixed(2)} H:${hi.toFixed(2)} L:${lo.toFixed(2)}`, "#38bdf8", true);
     } else if(Array.isArray(gd.vagues) && gd.vagues.length > 0){
-      const fS = (typeof secDepuisHeure === "function") ? secDepuisHeure(gd.vagues[0].heure_deb) : 32400;
-      const lS = (typeof secDepuisHeure === "function") ? secDepuisHeure(gd.vagues[gd.vagues.length - 1].heure_fin) : 54000;
+      const fS = (typeof secDepuisHeure === "function") ? secDepuisHeure(gd.vagues[0].heure_deb) : 32400, lS = (typeof secDepuisHeure === "function") ? secDepuisHeure(gd.vagues[gd.vagues.length - 1].heure_fin) : 54000;
       if(st.dataX === null || isNaN(st.dataX) || st.dataX < 30000 || st.dataX > 60000) st.dataX = Math.round((fS + lS) / 2);
       const sec = Math.max(32400, Math.min(54000, Math.round(st.dataX)));
       const pxArr = chart.convertToPixel({ xAxisIndex: 0, yAxisIndex: 0 }, [sec, gd.stats?.dernier || 0]);
@@ -15437,107 +15166,18 @@ body.theme-clair #ch-scrubber-gauge { background:radial-gradient(circle at 50% 2
       line.style.display = inB ? "block" : "none"; handle.style.display = inB ? "inline-flex" : "none";
       line.style.left = Math.round(xPx) + "px"; line.style.top = Math.round(rect.y) + "px"; line.style.height = Math.max(20, Math.round(botY - rect.y)) + "px";
       handle.style.left = Math.round(xPx) + "px"; handle.style.top = Math.round(botY + 2) + "px";
-      const hTxt = (typeof heureDepuisSec === "function") ? heureDepuisSec(sec) : String(sec);
-      const hLbl = document.getElementById("chScrubHandleLbl"); if(hLbl) hLbl.textContent = "\u23F1 " + hTxt;
-      if(!st.scrubbing){ if(typeof window.__CH_RESTORE_MAIN_GAUGE === "function") window.__CH_RESTORE_MAIN_GAUGE(); return; }
+      const hTxt = (typeof heureDepuisSec === "function") ? heureDepuisSec(sec) : String(sec), hLbl = document.getElementById("chScrubHandleLbl"); if(hLbl) hLbl.textContent = "\u23F1 " + hTxt;
+      if(!st.scrubbing) return;
 
       let mv = gd.vagues[0], mt = null;
-      for(let i = 0; i < gd.vagues.length; i++){
-        const v = gd.vagues[i], sD = secDepuisHeure(v.heure_deb), sF = secDepuisHeure(v.heure_fin);
-        if(sec >= sD) mv = v;
-        if(sec >= sD && sec <= sF && Array.isArray(v.ticks)){
-          for(let k = 0; k < v.ticks.length; k++){ const tk = v.ticks[k]; if(secDepuisHeure(tk.heure || tk.h || v.heure_deb) <= sec) mt = tk; }
-          break;
-        }
-      }
+      for(let i = 0; i < gd.vagues.length; i++){ const v = gd.vagues[i], sD = secDepuisHeure(v.heure_deb), sF = secDepuisHeure(v.heure_fin); if(sec >= sD) mv = v; if(sec >= sD && sec <= sF && Array.isArray(v.ticks)){ for(let k = 0; k < v.ticks.length; k++){ const tk = v.ticks[k]; if(secDepuisHeure(tk.heure || tk.h || v.heure_deb) <= sec) mt = tk; } break; } }
       const cours = Number(mt ? (mt.prix ?? mt.cours ?? mv.prix_fin) : mv.prix_fin), qte = Number(mt ? (mt.qte ?? mt.volume ?? mv.cumul) : mv.cumul), mnt = Number(mt ? (mt.montant ?? (cours * qte)) : mv.montant);
       const sens = String((mt && mt.sens) || mv.sens || "NEUTRE").toUpperCase(), sCol = sens === "ACHAT" ? "#4ade80" : (sens === "VENTE" ? "#f87171" : "#facc15");
-      window.__CH_APPLY_MAIN_GAUGE("QTÉ BALADEUR", qte.toLocaleString("fr-FR"), sens, sCol, "\u23F1 HEURE : " + hTxt, cours.toFixed(2) + " TND", sCol, "MONTANT OP.", mnt.toFixed(2) + " TND", "#fbbf24", false);
+      applyGauge("QT\u00C9 BALADEUR", qte.toLocaleString("fr-FR"), sens, sCol, "\u23F1 HEURE : " + hTxt, cours.toFixed(2) + " TND", sCol, "MONTANT OP.", mnt.toFixed(2) + " TND", "#fbbf24", false);
     }
-  }
-  window.__CH_SYNC_TIME_SCRUBBER = renderScrubberUnified;
-  setInterval(renderScrubberUnified, 80);
-  window.addEventListener("resize", () => setTimeout(renderScrubberUnified, 60));
-})();
-</script>
-
-
-<script id="ch-hud-and-scrub-btn-clean">
-(function(){
-  if(window.__CH_HUD_SCRUB_CLEAN_INIT) return;
-  window.__CH_HUD_SCRUB_CLEAN_INIT = true;
-
-  let toolsCenteredOnce = false;
-
-  function updateLayout(){
-    const cg = document.getElementById("ch-cockpit-gauge");
-    const host = document.getElementById("chart-container");
-    const tools = document.getElementById("ch-hud-tools");
-    const pie = document.getElementById("ch-pie-widget-box");
-    if(!cg || !host) return;
-
-    const rG = cg.getBoundingClientRect();
-    const rH = host.getBoundingClientRect();
-    if(rG.width <= 0 || rH.width <= 0) return;
-
-    // 1. Symetrie exacte de la boite a outils au demarrage (tant que l'utilisateur ne l'a pas deplacee manuellement)
-    if(tools && !tools.dataset.chSymBound){
-      tools.dataset.chSymBound = "1";
-      tools.addEventListener("pointerdown", () => { window.__CH_TOOLS_USER_MOVED = true; }, true);
-    }
-    if(!window.__CH_TOOLS_USER_MOVED && tools && tools.offsetWidth > 0){
-      const rP = (pie && pie.offsetWidth > 0) ? pie.getBoundingClientRect() : null;
-      const gapLeft = (rP && rG.left > rP.right) ? Math.max(16, rG.left - rP.right) : 34;
-      const targetLeft = (rG.right - rH.left) + gapLeft;
-      const maxRight = host.clientWidth - tools.offsetWidth - 52;
-      tools.style.right = "auto";
-      tools.style.left = Math.max(rG.right - rH.left + 12, Math.min(maxRight, Math.round(targetLeft))) + "px";
-      tools.style.top = "8px";
-    }
-
-    // 2. Bouton unique place juste en bas du compteur principal
-        let btn = document.getElementById("chBottomScrubAltBtn");
-    if(!btn){
-      btn = document.createElement("button");
-      btn.id = "chBottomScrubAltBtn";
-      btn.type = "button";
-      btn.title = "Activer / Désactiver le Baladeur Temps";
-      btn.style.cssText = "position:fixed;z-index:2147483647;padding:3px 13px;border-radius:999px;font-family:Consolas,monospace;font-size:10.5px;font-weight:800;cursor:pointer;border:1.5px solid #64748b;background:rgba(15,23,42,0.96);color:#94a3b8;box-shadow:0 4px 12px rgba(0,0,0,0.85);white-space:nowrap;pointer-events:auto;display:inline-block !important;";
-      btn.onpointerdown = e => e.stopPropagation();
-      btn.onmousedown = e => e.stopPropagation();
-      btn.onclick = e => {
-        e.stopPropagation();
-        if(!window.__CH_SCRUB_STATE) window.__CH_SCRUB_STATE = { dataX: null, scrubbing: false, visible: false, touched: false };
-        const st = window.__CH_SCRUB_STATE;
-        st.visible = !st.visible;
-        st.touched = false;
-        if(st.visible){
-          const rect = window.__CH_GET_GRID0_RECT && window.__CH_GET_GRID0_RECT();
-          if(rect && typeof chart !== "undefined" && chart){
-            const conv = chart.convertFromPixel({ xAxisIndex: 0, yAxisIndex: 0 }, [rect.x + rect.width * 0.5, rect.y + rect.height * 0.5]);
-            if(Array.isArray(conv) && !isNaN(conv[0])) st.dataX = conv[0];
-          }
-        }
-        if(typeof window.__CH_SYNC_TIME_SCRUBBER === "function") window.__CH_SYNC_TIME_SCRUBBER();
-        if(!st.visible && typeof syncCockpitGauge === "function") syncCockpitGauge();
-        updateLayout();
-      };
-      document.body.appendChild(btn);
-    }
-    btn.style.setProperty("display", "inline-block", "important");
-    btn.style.left = Math.round(rG.left + rG.width / 2) + "px";
-    btn.style.transform = "translateX(-50%)";
-    btn.style.top = Math.round(rG.bottom + 5) + "px";
-
-    const st = window.__CH_SCRUB_STATE || { visible: false };
-    btn.textContent = st.visible ? "\u23F1 Baladeur : ON" : "\u23F1 Baladeur : OFF";
-    btn.style.borderColor = st.visible ? "#facc15" : "#64748b";
-    btn.style.color = st.visible ? "#facc15" : "#94a3b8";
-    btn.style.background = st.visible ? "rgba(30,27,12,0.98)" : "rgba(15,23,42,0.96)";
-  }
-
-  setInterval(updateLayout, 150);
-  window.addEventListener("resize", updateLayout);
+  };
+  setInterval(window.__CH_TICK_SCRUB, 150);
+  window.addEventListener("resize", () => { if(typeof window.__CH_MOUNT_SCRUB_UI === "function") window.__CH_MOUNT_SCRUB_UI(); });
 })();
 </script>
 </body>
