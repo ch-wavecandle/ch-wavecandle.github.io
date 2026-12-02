@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <script id="ch-bvmt-bridge-throttle">
 (function(){
@@ -1604,7 +1604,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
 
   window.fetch = async function(input, init) {
     const url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
-    if (url.includes('/bvmt_api/index') || url.includes('/bvmt_api/files/') || url.includes('/api/index') || url.includes('/api/files/')) {
+    const isLocalWin = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost'); if (!isLocalWin && (url.includes('/bvmt_api/index') || url.includes('/bvmt_api/files/') || url.includes('/api/index') || url.includes('/api/files/'))) {
       const tk = sessionStorage.getItem("ch_bvmt_auth_token") || localStorage.getItem("ch_bvmt_auth_token") || "";
       if (!tk) {
         tracerDiag('AUTH_MISSING', 'Jeton de session absent pour ' + url);
@@ -3213,7 +3213,7 @@ async function chargerDonnees(dateIso = "", ticker = "", strict = false) {
     parsed = parserLignesCsv(txt);
     if (parsed && parsed.ops && parsed.ops.length > 0) sChoisie._parsedCache = parsed;
   }
-  const data = construireObjetSeance(sChoisie, parsed.ops, parsed.tickers, ticker);
+  if (document.getElementById("chkAutoDernier")?.checked && parsed.ops.length > 0) { const opR = trouverDerniereOpChrono(parsed.ops); if (opR && opR.ticker) ticker = opR.ticker.trim(); } const data = construireObjetSeance(sChoisie, parsed.ops, parsed.tickers, ticker);
   globalData = data;
   const selT = document.getElementById('selTicker');
   if (selT.options.length === 0 && data.tickers) data.tickers.forEach(t => selT.add(new Option(t, t)));
@@ -3311,32 +3311,32 @@ async function rafraichirFluxLive(forcer = false) {
   if (!dirHandleLive && !timerSimulLive && window.location.protocol.startsWith('http')) {
     dirHandleLive = {
       values: async function* () {
-        const rL = await fetch('/bvmt_api/index', { cache: 'no-store' });
+        const rL = await fetch('/bvmt_api/index?live=1&t=' + Date.now(), { cache: 'no-store' });
         const dL = await rL.json();
         window.__srvUrlVerifiee = dL.url || '';
         if (dL.audit && window.__logDiag && !window.__auditLogged) { window.__auditLogged = true; window.__logDiag('AUDIT_CSV', 'Auto-réparation au démarrage : ' + dL.audit); }
         if (dL.err && window.__logDiag && window.__lastSrvErr !== dL.err) { window.__lastSrvErr = dL.err; window.__logDiag('SRV_ERR', dL.err); }
         for (const it of (dL.live || [])) {
-          yield { kind: 'file', name: it.Name, getFile: async () => ({ name: it.Name, size: it.Length, lastModified: it.Mtime, text: async () => (await fetch('/bvmt_api/files/bourse_historique_reel/' + encodeURIComponent(String(it.Name).replace(/^temp_/, '')) + '?t=' + Date.now())).text() }) };
+          yield { kind: 'file', name: it.Name, getFile: async () => ({ name: it.Name, size: it.Length, lastModified: it.Mtime, text: async () => (await fetch('/bvmt_api/files/Cache_Live/' + encodeURIComponent(String(it.Name)) + '?t=' + Date.now())).text() }) };
         }
       },
-      getFileHandle: async (nom) => ({ getFile: async () => ({ name: nom, text: async () => (await fetch('/bvmt_api/files/bourse_historique_reel/' + encodeURIComponent(String(nom).replace(/^temp_/, '')) + '?t=' + Date.now())).text() }) })
+      getFileHandle: async (nom) => ({ getFile: async () => ({ name: nom, text: async () => (await fetch('/bvmt_api/files/Cache_Live/' + encodeURIComponent(String(nom)) + '?t=' + Date.now())).text() }) })
     };
   }
   if (!dirHandleLive && !timerSimulLive) { const st = document.getElementById('statusText'); if (st) { st.style.color = '#00E5FF'; st.innerText = 'MODE LIVE : Cliquez sur [Dossier Live] pour lire votre flux temps réel ou choisissez une date puis cliquez sur [Replay Séance].'; } return; }
   if (!dirHandleLive && !timerSimulLive && window.location.protocol.startsWith('http')) {
     dirHandleLive = {
       values: async function* () {
-        const rL = await fetch('/bvmt_api/index', { cache: 'no-store' });
+        const rL = await fetch('/bvmt_api/index?live=1&t=' + Date.now(), { cache: 'no-store' });
         const dL = await rL.json();
         window.__srvUrlVerifiee = dL.url || '';
         if (dL.audit && window.__logDiag && !window.__auditLogged) { window.__auditLogged = true; window.__logDiag('AUDIT_CSV', 'Auto-réparation au démarrage : ' + dL.audit); }
         if (dL.err && window.__logDiag && window.__lastSrvErr !== dL.err) { window.__lastSrvErr = dL.err; window.__logDiag('SRV_ERR', dL.err); }
         for (const it of (dL.live || [])) {
-          yield { kind: 'file', name: it.Name, getFile: async () => ({ name: it.Name, size: it.Length, lastModified: it.Mtime, text: async () => (await fetch('/bvmt_api/files/bourse_historique_reel/' + encodeURIComponent(String(it.Name).replace(/^temp_/, '')) + '?t=' + Date.now())).text() }) };
+          yield { kind: 'file', name: it.Name, getFile: async () => ({ name: it.Name, size: it.Length, lastModified: it.Mtime, text: async () => (await fetch('/bvmt_api/files/Cache_Live/' + encodeURIComponent(String(it.Name)) + '?t=' + Date.now())).text() }) };
         }
       },
-      getFileHandle: async (nom) => ({ getFile: async () => ({ name: nom, text: async () => (await fetch('/bvmt_api/files/bourse_historique_reel/' + encodeURIComponent(String(nom).replace(/^temp_/, '')) + '?t=' + Date.now())).text() }) })
+      getFileHandle: async (nom) => ({ getFile: async () => ({ name: nom, text: async () => (await fetch('/bvmt_api/files/Cache_Live/' + encodeURIComponent(String(nom)) + '?t=' + Date.now())).text() }) })
     };
   }
   if (!dirHandleLive && !timerSimulLive) { const st = document.getElementById('statusText'); if (st) { st.style.color = '#00E5FF'; st.innerText = 'MODE LIVE : Cliquez sur [Dossier Live] pour lire votre flux temps réel ou choisissez une date puis cliquez sur [Replay Séance].'; } return; }
@@ -3354,7 +3354,7 @@ async function rafraichirFluxLive(forcer = false) {
         if (!dernierFichier || f.lastModified > dernierFichier.lastModified) dernierFichier = f;
       }
     }
-    if (!dernierFichier) return;
+    if (!dernierFichier && typeof seancesLocales !== "undefined" && seancesLocales.length > 0 && seancesLocales[0].handle) { dernierFichier = await seancesLocales[0].handle.getFile(); } if (!dernierFichier) return;
 
     let heureMarcheDs = "";
     try {
@@ -3387,7 +3387,7 @@ async function rafraichirFluxLive(forcer = false) {
     const rawLiveCsv = await dernierFichier.text(); if (document.getElementById("selHorizon")?.value !== "LIVE") return; const parsed = parserLignesCsv(rawLiveCsv);
     let ticker = document.getElementById('selTicker').value || "";
     if (document.getElementById('chkAutoDernier').checked && parsed.ops.length > 0) {
-      const opRec = parsed.ops[parsed.ops.length - 1] || trouverDerniereOpChrono(parsed.ops);
+      const opRec = trouverDerniereOpChrono(parsed.ops);
       if (opRec && opRec.ticker) {
         ticker = opRec.ticker.trim();
         const selT0 = document.getElementById('selTicker');
@@ -3570,7 +3570,33 @@ document.getElementById('selHorizon').onchange = e => {
 document.getElementById('selCadenceLive').onchange = () => { if (document.getElementById('selHorizon').value === 'LIVE') demarrerModeLive(); };
 document.getElementById('selSourceLive').onchange = () => { dernierTailleLive = ''; if (document.getElementById('selHorizon').value === 'LIVE') rafraichirFluxLive(true); };
 document.getElementById('btnPauseLive').onclick = e => { liveEnPause = !liveEnPause; e.target.innerText = liveEnPause ? "Reprendre" : "Pause"; if (!liveEnPause) rafraichirFluxLive(false); };
-document.getElementById('chkAutoDernier').onchange = () => { if (document.getElementById('selHorizon').value === 'LIVE') rafraichirFluxLive(true); };
+document.getElementById('chkAutoDernier').onchange = async () => {
+  const chk = document.getElementById('chkAutoDernier');
+  if (!chk || !chk.checked) return;
+  const hz = document.getElementById('selHorizon')?.value || 'UNIQUE';
+  if (hz === 'LIVE') {
+    dernierTailleLive = '';
+    requeteLiveEnCours = false;
+    await rafraichirFluxLive(true);
+    return;
+  }
+  if (typeof globalData !== 'undefined' && globalData && globalData.derniere_op_globale && globalData.derniere_op_globale.ticker) {
+    const tkDern = globalData.derniere_op_globale.ticker.trim();
+    const selT = document.getElementById('selTicker');
+    if (selT) {
+      const opt = Array.from(selT.options).find(o => o.value.trim().toUpperCase() === tkDern.toUpperCase());
+      if (opt && selT.value !== opt.value) {
+        selT.value = opt.value;
+        if (hz === 'UNIQUE' && typeof chargerDonnees === 'function') {
+          const dIso = (document.getElementById('txtDateSeance')?.value || '').split('/').reverse().join('-');
+          await chargerDonnees(dIso, opt.value, false);
+        } else {
+          selT.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+    }
+  }
+};
 document.getElementById('selGranularite').onchange = () => {
   window.__CH_SAVED_PERIOD_ZOOM = null;
   if (typeof chart !== 'undefined' && chart) {
@@ -3949,7 +3975,8 @@ async function demarrageAutomatiqueHttp() {
       getFile: async () => {
         const eng = window.__CH_DISK_ENGINE;
         if (eng && typeof eng.lire === 'function' && !cheminRel.includes('temp_')) {
-          const cachedTxt = await eng.lire(cheminRel);
+          const isLiveTmp = cheminRel.includes('Cache_Live/') || cheminRel.includes('temp_');
+          const cachedTxt = isLiveTmp ? null : await eng.lire(cheminRel);
           if (cachedTxt && cachedTxt.length > 10) {
             setTimeout(async () => {
               try {
@@ -3966,9 +3993,9 @@ async function demarrageAutomatiqueHttp() {
             return { name: nom, lastModified: mtime, size: cachedTxt.length, text: async () => cachedTxt };
           }
         }
-        const resp = await fetch('/bvmt_api/files/' + cheminRel);
+        const resp = await fetch('/bvmt_api/files/' + cheminRel + (cheminRel.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
         const txt = resp.ok ? await resp.text() : '';
-        if (txt && txt.length > 10 && eng && typeof eng.sauver === 'function') {
+        if (!cheminRel.includes('Cache_Live/') && !cheminRel.includes('temp_') && txt && txt.length > 10 && eng && typeof eng.sauver === 'function') {
           await eng.sauver(cheminRel, txt);
         }
         return { name: nom, lastModified: mtime, size: txt.length, text: async () => txt };
