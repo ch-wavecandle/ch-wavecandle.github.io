@@ -26,7 +26,436 @@
 })();
 </script>
 <head>
-<style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }</style>
+  <meta name="ch-version" content="v02.12-1900" data-prev-version="v02.12-1900" />
+<style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
+/* HARMONISATION PROPORTIONNELLE CADRANS RADAR / BALADEUR (v02.12-1900) */
+#ch-radar-cockpit-box .rc-dials-row {
+  align-items: stretch !important;
+  padding-bottom: 10px !important;
+}
+#ch-radar-cockpit-box .rc-dials-row .ch-dial-side {
+  min-height: 74px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+}
+#ch-radar-cockpit-box.ch-scrubbing-radar #cgEmbeddedScrubRadar {
+  display: none !important;
+}
+
+
+/* POSITION BOUTON BALADEUR A CHEVAL SUR LA BORDURE INFERIEURE (v02.12-1900) */
+#ch-cockpit-gauge {
+  padding-bottom: 14px !important;
+  overflow: visible !important;
+}
+#cgEmbeddedScrubNorm {
+  position: absolute !important;
+  bottom: -12px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 49 !important;
+  margin: 0 !important;
+}
+
+
+/* RENDU COCKPIT ULTRA-REALISTE (VERRE BOMBE, LUNETTE BISEAUTEE, GRADUATIONS & JAUGES LED) - v02.12-1900 */
+#ch-cockpit-gauge, #ch-radar-cockpit-box .rc-dials-row {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 48%, transparent 72%),
+    linear-gradient(180deg, #162238 0%, #090e1a 55%, #050811 100%) !important;
+  border: 1.5px solid rgba(96, 165, 250, 0.55) !important;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.92),
+    0 0 22px rgba(56, 189, 248, 0.18),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.28),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 2px rgba(15, 23, 42, 0.9) !important;
+}
+
+#ch-cockpit-gauge .ch-dial-side, #ch-radar-cockpit-box .ch-dial-side {
+  position: relative !important;
+  background:
+    radial-gradient(circle at 50% 15%, rgba(255, 255, 255, 0.06) 0%, transparent 65%),
+    linear-gradient(180deg, #0c1322 0%, #060a13 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.28) !important;
+  box-shadow:
+    inset 0 3px 8px rgba(0, 0, 0, 0.9),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  overflow: hidden !important;
+}
+
+#cgCenterDial, #rcCenterDial {
+  position: relative !important;
+  background:
+    radial-gradient(circle at 50% 12%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.02) 45%, transparent 68%),
+    repeating-conic-gradient(from -90deg, rgba(148, 163, 184, 0.14) 0deg 1.5deg, transparent 1.5deg 15deg),
+    radial-gradient(circle at 50% 50%, #0d1628 52%, #050912 100%) !important;
+  box-shadow:
+    inset 0 4px 12px rgba(0, 0, 0, 0.95),
+    inset 0 0 14px rgba(16, 185, 129, 0.18),
+    0 0 14px rgba(0, 0, 0, 0.75) !important;
+  overflow: hidden !important;
+}
+
+/* Reflet vitre subtil sur les cadrans */
+#cgCenterDial::after, #rcCenterDial::after {
+  content: "" !important;
+  position: absolute !important;
+  top: -18% !important;
+  left: 8% !important;
+  width: 84% !important;
+  height: 52% !important;
+  border-radius: 50% !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0) 100%) !important;
+  pointer-events: none !important;
+}
+
+/* Barres LED segmentées réalistes */
+#ch-cockpit-gauge .ch-dial-arc, #ch-radar-cockpit-box .ch-dial-arc {
+  height: 4.5px !important;
+  border-radius: 3px !important;
+  mask-image: repeating-linear-gradient(90deg, #000 0px, #000 5px, transparent 5px, transparent 7px) !important;
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0px, #000 5px, transparent 5px, transparent 7px) !important;
+  filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.55)) !important;
+}
+
+/* Chiffres numériques alignés avec léger éclat LED */
+#cgPrix, #rcPrix, #cgQte, #rcQte, #cgMnt, #rcMnt {
+  font-variant-numeric: tabular-nums !important;
+  text-shadow: 0 0 10px currentColor !important;
+}
+
+/* Bouton Baladeur façon interrupteur cockpit métallique */
+#cgEmbeddedScrubNorm, #cgEmbeddedScrubRadar {
+  background: linear-gradient(180deg, #1e293b 0%, #090d16 100%) !important;
+  border: 1.5px solid rgba(148, 163, 184, 0.65) !important;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+}
+#cgEmbeddedScrubNorm.active, #cgEmbeddedScrubRadar.active {
+  background: linear-gradient(180deg, #422006 0%, #1c1004 100%) !important;
+  border-color: #facc15 !important;
+  box-shadow:
+    0 0 14px rgba(250, 204, 21, 0.55),
+    inset 0 1px 0 rgba(254, 240, 138, 0.4) !important;
+}
+
+
+/* BERCEAU INFERIEUR ALIGNE AU PIXEL PRES SANS REMONTÉE DE TRAIT (v02.12-1900) */
+#ch-cockpit-gauge::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 100% !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 150px !important;
+  height: 13px !important;
+  background: linear-gradient(180deg, #060a13 0%, #050811 100%) !important;
+  border: 1.5px solid rgba(96, 165, 250, 0.55) !important;
+  border-top: none !important;
+  border-radius: 0 0 16px 16px !important;
+  box-shadow: 0 8px 14px rgba(0, 0, 0, 0.88) !important;
+  z-index: 47 !important;
+  pointer-events: none !important;
+}
+#ch-cockpit-gauge::after {
+  content: "" !important;
+  position: absolute !important;
+  bottom: -1.5px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 147px !important;
+  height: 2px !important;
+  background: #060a13 !important;
+  z-index: 48 !important;
+  pointer-events: none !important;
+}
+#cgEmbeddedScrubNorm {
+  bottom: -10px !important;
+  z-index: 50 !important;
+}
+
+
+
+/* CONCEPTION COCKPIT BOISE VERNI & CADRANS IVOIRE EN MODE CLAIR (v02.12-1900) */
+body.theme-clair #ch-cockpit-gauge,
+body.theme-clair #ch-radar-cockpit-box .rc-dials-row {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(92, 58, 24, 0.16) 100%),
+    repeating-linear-gradient(
+      3deg,
+      rgba(120, 72, 28, 0.06) 0px,
+      rgba(120, 72, 28, 0.06) 2px,
+      rgba(255, 248, 235, 0.08) 2px,
+      rgba(255, 248, 235, 0.08) 6px,
+      rgba(92, 53, 18, 0.08) 6px,
+      rgba(92, 53, 18, 0.08) 9px
+    ),
+    linear-gradient(180deg, #eedcc3 0%, #dfc29b 52%, #cda778 100%) !important;
+  border: 1.5px solid #8c5a2b !important;
+  box-shadow:
+    0 10px 24px rgba(68, 40, 14, 0.24),
+    inset 0 1.5px 1px rgba(255, 252, 245, 0.85),
+    inset 0 -2px 6px rgba(92, 53, 18, 0.35) !important;
+}
+
+/* Dôme supérieur du radar / baladeur assorti en bois verni */
+body.theme-clair .rc-top-strip {
+  background:
+    repeating-linear-gradient(
+      3deg,
+      rgba(120, 72, 28, 0.06) 0px,
+      rgba(120, 72, 28, 0.06) 2px,
+      rgba(255, 248, 235, 0.08) 2px,
+      rgba(255, 248, 235, 0.08) 6px
+    ),
+    linear-gradient(180deg, #f5e7d3 0%, #e4c9a4 100%) !important;
+  border-color: #8c5a2b !important;
+  box-shadow: 0 -4px 12px rgba(68, 40, 14, 0.15) !important;
+}
+body.theme-clair #rcTicker { color: #3b210b !important; }
+body.theme-clair #rcTime { color: #5c3716 !important; }
+
+/* Berceau moulé inférieur assorti au bois verni */
+body.theme-clair #ch-cockpit-gauge::before {
+  background:
+    repeating-linear-gradient(
+      3deg,
+      rgba(120, 72, 28, 0.06) 0px,
+      rgba(120, 72, 28, 0.06) 2px,
+      rgba(255, 248, 235, 0.06) 2px,
+      rgba(255, 248, 235, 0.06) 6px
+    ),
+    linear-gradient(180deg, #d5b286 0%, #c69f6f 100%) !important;
+  border: 1.5px solid #8c5a2b !important;
+  border-top: none !important;
+  box-shadow: 0 6px 12px rgba(68, 40, 14, 0.22) !important;
+}
+body.theme-clair #ch-cockpit-gauge::after {
+  background: #cfa97a !important;
+}
+
+/* Bouton Baladeur façon touche ivoire & laiton */
+body.theme-clair #cgEmbeddedScrubNorm,
+body.theme-clair #cgEmbeddedScrubRadar {
+  background: linear-gradient(180deg, #fffdf9 0%, #ead8be 100%) !important;
+  border: 1.5px solid #8c5a2b !important;
+  color: #3b210b !important;
+  box-shadow: 0 3px 8px rgba(68, 40, 14, 0.25), inset 0 1px 0 #ffffff !important;
+}
+body.theme-clair #cgEmbeddedScrubNorm.active,
+body.theme-clair #cgEmbeddedScrubRadar.active {
+  background: linear-gradient(180deg, #fef3c7 0%, #fcd34d 100%) !important;
+  border-color: #b45309 !important;
+  color: #78350f !important;
+  box-shadow: 0 0 12px rgba(217, 119, 6, 0.4), inset 0 1px 0 #ffffff !important;
+}
+
+/* Cadrans intérieurs ivoire / crème encastrés dans le bois */
+body.theme-clair #ch-cockpit-gauge .ch-dial-side,
+body.theme-clair #ch-radar-cockpit-box .ch-dial-side {
+  background:
+    radial-gradient(circle at 50% 10%, #ffffff 0%, #fcf8f0 58%, #f2e8d7 100%) !important;
+  border: 1.5px solid #b08354 !important;
+  box-shadow:
+    inset 0 2px 6px rgba(68, 40, 14, 0.16),
+    inset 0 -1px 0 #ffffff,
+    0 1px 2px rgba(255, 250, 240, 0.85) !important;
+}
+
+body.theme-clair #cgCenterDial,
+body.theme-clair #rcCenterDial {
+  background:
+    radial-gradient(circle at 50% 10%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.25) 48%, transparent 70%),
+    repeating-conic-gradient(from -90deg, rgba(92, 53, 18, 0.08) 0deg 1.5deg, transparent 1.5deg 15deg),
+    radial-gradient(circle at 50% 50%, #fffdf9 45%, #efe3ce 100%) !important;
+  box-shadow:
+    inset 0 3px 8px rgba(68, 40, 14, 0.18),
+    0 2px 6px rgba(68, 40, 14, 0.12) !important;
+}
+
+body.theme-clair #cgCenterDial::after,
+body.theme-clair #rcCenterDial::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0) 100%) !important;
+}
+
+/* Typographie contrastée sur cadrans ivoire */
+body.theme-clair #ch-cockpit-gauge .ch-dial-lbl,
+body.theme-clair #ch-radar-cockpit-box .ch-dial-lbl {
+  color: #5c3d22 !important;
+  font-weight: 800 !important;
+}
+body.theme-clair #cgPrix, body.theme-clair #rcPrix,
+body.theme-clair #cgQte, body.theme-clair #rcQte,
+body.theme-clair #cgMnt, body.theme-clair #rcMnt {
+  text-shadow: none !important;
+}
+
+body.theme-clair #rcQte span[style*="#f8fafc"],
+body.theme-clair #cgQte span[style*="#f8fafc"],
+body.theme-clair #rcMnt div[style*="#f8fafc"],
+body.theme-clair #cgMnt div[style*="#f8fafc"] {
+  color: #291708 !important;
+}
+body.theme-clair #rcMnt div[style*="#94a3b8"],
+body.theme-clair #cgMnt div[style*="#94a3b8"] {
+  color: #6b4a2b !important;
+}
+body.theme-clair #rcMnt div[style*="#86efac"],
+body.theme-clair #cgMnt div[style*="#86efac"],
+body.theme-clair #rcMnt div[style*="#4ade80"],
+body.theme-clair #cgMnt div[style*="#4ade80"] {
+  color: #047857 !important;
+}
+body.theme-clair #rcMnt div[style*="#fca5a5"],
+body.theme-clair #cgMnt div[style*="#fca5a5"],
+body.theme-clair #rcMnt div[style*="#f87171"],
+body.theme-clair #cgMnt div[style*="#f87171"] {
+  color: #b91c1c !important;
+}
+
+body.theme-clair #rcQte span[style*="QTA"],
+body.theme-clair #cgQte span[style*="QTA"],
+body.theme-clair #rcQte span[style*="#4ade80"] {
+  background: #dcfce7 !important;
+  color: #15803d !important;
+  border-color: #16a34a !important;
+}
+body.theme-clair #rcQte span[style*="#f87171"] {
+  background: #fee2e2 !important;
+  color: #b91c1c !important;
+  border-color: #dc2626 !important;
+}
+
+body.theme-clair #ch-radar-cockpit-box.ch-scrubbing-radar .rc-live-pill {
+  background: #fef3c7 !important;
+  border-color: #b45309 !important;
+  color: #78350f !important;
+}
+
+body.theme-clair #ch-cockpit-gauge .ch-dial-arc,
+body.theme-clair #ch-radar-cockpit-box .ch-dial-arc {
+  filter: none !important;
+  opacity: 0.92 !important;
+}
+
+
+/* FORCE TEXTURE BOISEE SUR LE COMPTEUR AU REPOS EN MODE CLAIR (v02.12-1900) */
+html body.theme-clair #ch-cockpit-gauge {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(92, 58, 24, 0.16) 100%),
+    repeating-linear-gradient(
+      3deg,
+      rgba(120, 72, 28, 0.06) 0px,
+      rgba(120, 72, 28, 0.06) 2px,
+      rgba(255, 248, 235, 0.08) 2px,
+      rgba(255, 248, 235, 0.08) 6px,
+      rgba(92, 53, 18, 0.08) 6px,
+      rgba(92, 53, 18, 0.08) 9px
+    ),
+    linear-gradient(180deg, #eedcc3 0%, #dfc29b 52%, #cda778 100%) !important;
+  border: 1.5px solid #8c5a2b !important;
+  box-shadow:
+    0 10px 24px rgba(68, 40, 14, 0.24),
+    inset 0 1.5px 1px rgba(255, 252, 245, 0.85),
+    inset 0 -2px 6px rgba(92, 53, 18, 0.35) !important;
+}
+html body.theme-clair #ch-cockpit-gauge::after {
+  background: #cfa97a !important;
+  height: 3px !important;
+  bottom: -1.5px !important;
+}
+
+
+/* CONCEPTION COCKPIT BOIS FONCE PRECIEUX (NOYER FUME / ACAJOU VERNI) EN MODE SOMBRE (v02.12-1900) */
+html body:not(.theme-clair) #ch-cockpit-gauge,
+html body:not(.theme-clair) #ch-radar-cockpit-box .rc-dials-row {
+  background:
+    linear-gradient(180deg, rgba(255, 224, 185, 0.14) 0%, rgba(255, 210, 160, 0.02) 45%, rgba(10, 5, 2, 0.45) 100%),
+    repeating-linear-gradient(
+      3deg,
+      rgba(20, 10, 4, 0.28) 0px,
+      rgba(20, 10, 4, 0.28) 2px,
+      rgba(145, 92, 46, 0.12) 2px,
+      rgba(145, 92, 46, 0.12) 6px,
+      rgba(35, 18, 7, 0.26) 6px,
+      rgba(35, 18, 7, 0.26) 10px
+    ),
+    linear-gradient(180deg, #4b2e19 0%, #351f10 52%, #221208 100%) !important;
+  border: 1.5px solid #a16a38 !important;
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.92),
+    0 0 18px rgba(161, 106, 56, 0.22),
+    inset 0 1.5px 1px rgba(245, 208, 169, 0.28),
+    inset 0 -3px 8px rgba(10, 5, 2, 0.85) !important;
+}
+
+/* Dôme supérieur du radar / baladeur en bois foncé verni */
+html body:not(.theme-clair) .rc-top-strip {
+  background:
+    repeating-linear-gradient(
+      3deg,
+      rgba(20, 10, 4, 0.28) 0px,
+      rgba(20, 10, 4, 0.28) 2px,
+      rgba(145, 92, 46, 0.12) 2px,
+      rgba(145, 92, 46, 0.12) 6px
+    ),
+    linear-gradient(180deg, #54341d 0%, #382111 100%) !important;
+  border-color: #a16a38 !important;
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.75) !important;
+}
+html body:not(.theme-clair) #rcTicker { color: #fef3c7 !important; }
+html body:not(.theme-clair) #rcTime { color: #e7d3b8 !important; }
+
+/* Berceau moulé inférieur assorti au bois foncé verni */
+html body:not(.theme-clair) #ch-cockpit-gauge::before {
+  background:
+    repeating-linear-gradient(
+      3deg,
+      rgba(20, 10, 4, 0.28) 0px,
+      rgba(20, 10, 4, 0.28) 2px,
+      rgba(145, 92, 46, 0.12) 2px,
+      rgba(145, 92, 46, 0.12) 6px
+    ),
+    linear-gradient(180deg, #271509 0%, #1c0e05 100%) !important;
+  border: 1.5px solid #a16a38 !important;
+  border-top: none !important;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.9) !important;
+}
+html body:not(.theme-clair) #ch-cockpit-gauge::after {
+  background: #251409 !important;
+  height: 3px !important;
+  bottom: -1.5px !important;
+}
+
+/* Cadrans intérieurs encastrés avec cerclage bronze chaud */
+html body:not(.theme-clair) #ch-cockpit-gauge .ch-dial-side,
+html body:not(.theme-clair) #ch-radar-cockpit-box .ch-dial-side {
+  border: 1px solid rgba(194, 138, 84, 0.42) !important;
+}
+
+/* Bouton Baladeur façon touche ébène & laiton en mode sombre */
+html body:not(.theme-clair) #cgEmbeddedScrubNorm,
+html body:not(.theme-clair) #cgEmbeddedScrubRadar {
+  background: linear-gradient(180deg, #3a2313 0%, #1a0e06 100%) !important;
+  border: 1.5px solid #a16a38 !important;
+  color: #f5deb3 !important;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(245, 208, 169, 0.25) !important;
+}
+html body:not(.theme-clair) #cgEmbeddedScrubNorm.active,
+html body:not(.theme-clair) #cgEmbeddedScrubRadar.active {
+  background: linear-gradient(180deg, #78350f 0%, #451a03 100%) !important;
+  border-color: #fbbf24 !important;
+  color: #fef3c7 !important;
+  box-shadow: 0 0 14px rgba(251, 191, 36, 0.5), inset 0 1px 0 rgba(254, 240, 138, 0.35) !important;
+}
+
+</style>
 <script id="ch-decoupled-backend-bridge">
 (function(){
   const HF_BACKEND = "https://hafdev-ch-wavecandle.hf.space";
@@ -1849,7 +2278,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v01.12-0325</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v02.12-1900</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -2332,7 +2761,7 @@ function construireElementsDessin() {
     if (d.type === 'SUPPORT' || d.type === 'RESISTANCE') {
       const rect = ((typeof gridRect !== 'undefined' && gridRect) ? gridRect : chart.getModel().getComponent('grid', 0).coordinateSystem.getRect());
       elems.push({
-        id: 'usr_draw_' + idx, type: 'group', clipPath: (typeof clipBox !== 'undefined' ? clipBox : undefined), silent: true, z: 110,
+        id: 'usr_draw_' + idx, type: 'group', clipPath: (typeof clipBox !== 'undefined' ? clipBox : undefined), silent: false, zlevel: 0, z: 10000,
         children: [
           { type: 'line', shape: { x1: rect.x, y1: y1, x2: rect.x + rect.width, y2: y1 }, style: { stroke: colLigne, lineWidth: 1.6, lineDash: Array.of(6, 4) } },
           { type: 'text', style: { text: (d.type === "RESISTANCE" ? "Résistance" : "Support") + " : " + Number(d.y1).toFixed(2) + " TND", x: rect.x + 8, y: y1 - 6, fill: colLigne, font: 'bold 11px Consolas', textAlign: 'left', textVerticalAlign: 'bottom' } }
@@ -2423,10 +2852,13 @@ function construireElementsDessin() {
         children.push({ type: 'line', shape: { x1: x2, y1: y2Plot - 8, x2: x2, y2: y2Plot + 8 }, style: { stroke: colLigne, lineWidth: 2 } });
       }
       if (estSelectionne) {
-        children.push({ type: 'circle', shape: { cx: x1, cy: y1, r: 6 }, style: { fill: '#FFFFFF', stroke: colLigne, lineWidth: 2.2 } });
-        children.push({ type: 'circle', shape: { cx: x2, cy: y2Plot, r: 6 }, style: { fill: '#FFFFFF', stroke: colLigne, lineWidth: 2.2 } });
+        const actH = window.__CH_ACTIVE_HANDLE;
+        const p1Act = actH && actH.idx === idx && actH.pointKey === 'p1';
+        const p2Act = actH && actH.idx === idx && actH.pointKey === 'p2';
+        children.push({ type: 'circle', shape: { cx: x1, cy: y1, r: p1Act ? 8 : 6 }, style: { fill: p1Act ? '#FACC15' : '#FFFFFF', stroke: p1Act ? '#0F172A' : colLigne, lineWidth: p1Act ? 2.6 : 2.2 } });
+        children.push({ type: 'circle', shape: { cx: x2, cy: y2Plot, r: p2Act ? 8 : 6 }, style: { fill: p2Act ? '#FACC15' : '#FFFFFF', stroke: p2Act ? '#0F172A' : colLigne, lineWidth: p2Act ? 2.6 : 2.2 } });
       } else {
-        children.push({ type: 'circle', shape: { cx: x1, cy: y1, r: 3.5 }, style: { fill: colLigne } });
+        children.push({ type: 'circle', shape: { cx: x1, cy: y1, r: 3 }, style: { fill: colLigne } });
       }
       if (!estMesure && dist >= 8) {
         children.push({
@@ -2452,6 +2884,14 @@ function construireElementsDessin() {
         }
       });
       if (gRectD && ((y1 < gRectD.y && y2 < gRectD.y) || (y1 > gRectD.y + gRectD.height && y2 > gRectD.y + gRectD.height))) return; elems.push({ id: 'usr_draw_' + idx, type: 'group', clipPath: gRectD ? { type: 'rect', shape: { x: gRectD.x, y: gRectD.y, width: gRectD.width, height: gRectD.height } } : undefined, silent: true, z: 110, children: children });
+    }
+  });
+  elems.forEach(g => {
+    if(!g) return;
+    g.zlevel = 0;
+    g.z = 10000;
+    if(Array.isArray(g.children)){
+      g.children.forEach(ch => { if(ch){ ch.zlevel = 0; ch.z = 10000; ch.z2 = 10000; } });
     }
   });
   return elems;
@@ -3724,13 +4164,27 @@ window.__CH_PANNING_GRAPH = false;
 window.addEventListener('mousedown', (e) => {
   if (e.button !== 0) return;
   const dom = (typeof chart !== 'undefined' && chart && chart.getDom) ? chart.getDom() : null;
-  if (dom && dom.contains(e.target) && !estEditionOuSelectionDessin()) window.__CH_PANNING_GRAPH = true;
+  if (dom && dom.contains(e.target)) {
+    const rDom = dom.getBoundingClientRect();
+    const hitPre = (typeof hitTestDrawing === "function" && typeof outilActif === "function" && outilActif() === "AUCUN")
+      ? hitTestDrawing(e.clientX - rDom.left, e.clientY - rDom.top, 26)
+      : null;
+    if (hitPre) {
+      window.__CH_HOVER_DRAWING = true;
+      window.__CH_PANNING_GRAPH = false;
+      if (typeof syncDrawZoomLock === "function") syncDrawZoomLock();
+    } else if (!estEditionOuSelectionDessin()) {
+      window.__CH_PANNING_GRAPH = true;
+    }
+  }
 }, true);
 window.addEventListener('mouseup', () => { window.__CH_PANNING_GRAPH = false; }, true);
 
 function estEditionOuSelectionDessin() {
+  if (typeof dragTarget !== 'undefined' && dragTarget !== null) return true;
+  if (window.__CH_HOVER_DRAWING) return true;
   if (window.__CH_PANNING_GRAPH) return false;
-  return !!window.__CH_UI_WIDGET_ACTIVE || (typeof outilActif === 'function' && outilActif() !== 'AUCUN') || (typeof selectedDrawIdx !== 'undefined' && selectedDrawIdx !== -1) || (typeof dragTarget !== 'undefined' && dragTarget !== null);
+  return !!window.__CH_UI_WIDGET_ACTIVE || (typeof outilActif === 'function' && outilActif() !== 'AUCUN') || (typeof selectedDrawIdx !== 'undefined' && selectedDrawIdx !== -1);
 }
 function syncDrawZoomLock() {
   if (typeof chart === 'undefined' || !chart || typeof chart.getOption !== 'function') return;
@@ -7614,9 +8068,21 @@ window.addEventListener("load", () => {
     zr.on("mousedown", function(params){
       const out = document.getElementById("selOutilDessin")?.value || "AUCUN";
       if(out !== "AUCUN" && out !== "free_hand_nav"){ hideEditBar(); return; }
-      const hitHandle = (typeof window.hitTestDrawing === "function") ? window.hitTestDrawing(params.offsetX, params.offsetY, 18) : null;
-      if(hitHandle && hitHandle.pointKey !== "body" && hitHandle.pointKey !== "all"){ selDrawIdx = hitHandle.idx; draggingDraw = false; return; }
-      const hit = findHitNative(params.offsetX, params.offsetY);
+      const hitHandle = (typeof window.hitTestDrawing === "function") ? window.hitTestDrawing(params.offsetX, params.offsetY, 26) : null;
+      if(hitHandle && hitHandle.pointKey !== "body" && hitHandle.pointKey !== "all"){
+        selDrawIdx = hitHandle.idx;
+        selectedDrawIdx = hitHandle.idx;
+        draggingDraw = false;
+        window.__CH_ACTIVE_HANDLE = { idx: hitHandle.idx, pointKey: hitHandle.pointKey };
+        window.__CH_HOVER_DRAWING = true;
+        window.__CH_PANNING_GRAPH = false;
+        if(typeof syncDrawZoomLock === "function") syncDrawZoomLock();
+        if(params.event && typeof params.event.stop === "function") params.event.stop();
+        if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique();
+        return;
+      }
+      let hit = findHitNative(params.offsetX, params.offsetY);
+      if(hit < 0 && hitHandle && typeof hitHandle.idx === "number") hit = hitHandle.idx;
       if(hit >= 0){ selDrawIdx = hit; draggingDraw = true;
         didDragMove = false;
         const c = chart.convertFromPixel((typeof coordFinder !== 'undefined' ? coordFinder : { xAxisIndex: (typeof gIdx !== 'undefined' ? gIdx : 0), yAxisIndex: (typeof gIdx !== 'undefined' ? gIdx : 0) }), [params.offsetX, params.offsetY]);
@@ -8262,9 +8728,29 @@ window.addEventListener("load", () => {
     return Math.hypot(px - (x1 + t*(x2 - x1)), py - (y1 + t*(y2 - y1)));
   }
 
+  function getDrawEndPixels(d, which){
+    const gIdx = (d && Number.isInteger(d.gridIdx)) ? d.gridIdx : 0;
+    const vx = which === 1 ? d.x1 : d.x2;
+    const vy = which === 1 ? (d.type === 'MESURE_TEMPS' ? d.y1 : d.y1) : (d.type === 'MESURE_TEMPS' ? d.y1 : d.y2);
+    let p = (typeof convDataToPixGrid === "function") ? convDataToPixGrid(gIdx, vx, vy) : null;
+    if(!Array.isArray(p) || isNaN(p[0]) || isNaN(p[1])){
+      try { p = chart.convertToPixel({ xAxisIndex: gIdx, yAxisIndex: gIdx }, [vx, vy]); } catch(_){}
+    }
+    return p;
+  }
+
   function hitTestDrawing(mx, my, hitRadius){
     if(!Array.isArray(dessinsUtilisateur)) return null;
-    for(let i = dessinsUtilisateur.length - 1; i >= 0; i--){
+    const prioIdx = (typeof selectedDrawIdx === "number" && selectedDrawIdx >= 0)
+      ? selectedDrawIdx
+      : ((typeof selDrawIdx === "number" && selDrawIdx >= 0) ? selDrawIdx : -1);
+    const order = [];
+    if(prioIdx >= 0 && prioIdx < dessinsUtilisateur.length) order.push(prioIdx);
+    for(let k = dessinsUtilisateur.length - 1; k >= 0; k--){
+      if(k !== prioIdx) order.push(k);
+    }
+    for(let oi = 0; oi < order.length; oi++){
+      const i = order[oi];
       const d = dessinsUtilisateur.at(i);
       if(!d || d.type === "SUPPORT" || d.type === "RESISTANCE") continue;
 
@@ -8299,21 +8785,39 @@ window.addEventListener("load", () => {
         }
       }
 
-      const p1 = convDataToPixGrid((typeof d !== 'undefined' && d && Number.isInteger(d.gridIdx) ? d.gridIdx : 0), d.x1, d.y1);
-    const p2 = convDataToPixGrid((typeof d !== 'undefined' && d && Number.isInteger(d.gridIdx) ? d.gridIdx : 0), d.x2, d.y2);
-      const radEnd = Math.min(hitRadius, 18), radBody = Math.min(hitRadius, 9);
+      const p1 = getDrawEndPixels(d, 1);
+      const p2 = getDrawEndPixels(d, 2);
+      const radEnd = Math.max(28, hitRadius), radBody = Math.max(16, Math.min(hitRadius, 18));
       if(Array.isArray(p1) && Math.hypot(mx - p1.at(0), my - p1.at(1)) <= radEnd) return { idx: i, pointKey: "p1" };
       if(Array.isArray(p2) && Math.hypot(mx - p2.at(0), my - p2.at(1)) <= radEnd) return { idx: i, pointKey: "p2" };
       if(Array.isArray(p1) && Array.isArray(p2)){
         if(distToSegment(mx, my, p1.at(0), p1.at(1), p2.at(0), p2.at(1)) <= radBody) return { idx: i, pointKey: "body" };
-        if(d.type === "COURBE_LIBRE" && d.cx !== undefined && d.cy !== undefined){
-          const pc1 = chart.convertToPixel((typeof coordFinder !== 'undefined' ? coordFinder : { xAxisIndex: 0, yAxisIndex: 0 }), [d.cx, d.cy]);
-          if(Array.isArray(pc1) && distToSegment(mx, my, p1.at(0), p1.at(1), pc1.at(0), pc1.at(1)) <= hitRadius) return { idx: i, pointKey: "body" };
+        if(d.demiDroite){
+          const ang = Math.atan2(p2.at(1) - p1.at(1), p2.at(0) - p1.at(0));
+          const extX = p2.at(0) + Math.cos(ang) * 2000;
+          const extY = p2.at(1) + Math.sin(ang) * 2000;
+          if(distToSegment(mx, my, p2.at(0), p2.at(1), extX, extY) <= radBody) return { idx: i, pointKey: "body" };
+        }
+        if(d.type === "COURBE_LIBRE"){
+          const gId = Number.isInteger(d.gridIdx) ? d.gridIdx : 0;
+          const pc1 = (typeof convDataToPixGrid === "function") ? convDataToPixGrid(gId, d.cx, d.cy) : null;
+          const pc2 = (typeof convDataToPixGrid === "function") ? convDataToPixGrid(gId, d.cx2 !== undefined ? d.cx2 : d.cx, d.cy2 !== undefined ? d.cy2 : d.cy) : null;
+          if(Array.isArray(pc1) && Array.isArray(pc2)){
+            let prevBx = p1.at(0), prevBy = p1.at(1);
+            for(let step = 1; step <= 24; step++){
+              const t = step / 24, mt = 1 - t;
+              const bx = mt*mt*mt*p1.at(0) + 3*mt*mt*t*pc1.at(0) + 3*mt*t*t*pc2.at(0) + t*t*t*p2.at(0);
+              const by = mt*mt*mt*p1.at(1) + 3*mt*mt*t*pc1.at(1) + 3*mt*t*t*pc2.at(1) + t*t*t*p2.at(1);
+              if(distToSegment(mx, my, prevBx, prevBy, bx, by) <= radBody) return { idx: i, pointKey: "body" };
+              prevBx = bx; prevBy = by;
+            }
+          }
         }
       }
     }
     return null;
   }
+  window.hitTestDrawing = hitTestDrawing;
 
   function bindHandleDragging(){
     if(typeof chart === "undefined" || !chart || !chart.getZr) return;
@@ -8333,13 +8837,15 @@ window.addEventListener("load", () => {
 
     zr.on("mousedown", (params) => {
       if(typeof outilActif !== "function") return;
-      if(outilActif() !== "AUCUN"){ selectedDrawIdx = -1; return; }
+      if(outilActif() !== "AUCUN"){ selectedDrawIdx = -1; window.__CH_HOVER_DRAWING = false; return; }
 
       const mx = params.offsetX, my = params.offsetY;
-      const hit = hitTestDrawing(mx, my, 22);
+      const hit = hitTestDrawing(mx, my, 24);
       if(!hit){
-        if(selectedDrawIdx !== -1){
+        if(selectedDrawIdx !== -1 || window.__CH_ACTIVE_HANDLE){
           selectedDrawIdx = -1;
+          window.__CH_ACTIVE_HANDLE = null;
+          window.__CH_HOVER_DRAWING = false;
           if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique(); if((document.getElementById("selExpandAxes")?.value || "AUTO") === "AUTO" && typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); if(typeof window.CH_TECH_RENDER === "function") window.CH_TECH_RENDER(); if((document.getElementById("selExpandAxes")?.value || "AUTO") !== "AUTO" && typeof xAxisAllPatch !== "undefined" && xAxisAllPatch && Array.isArray(xAxisAllPatch.at(0)?.data)) { const _maxIdx = xAxisAllPatch.at(0).data.length - 1; chart.setOption({ xAxis: xAxisAllPatch, dataZoom: [{ id: "zoomX_inside", startValue: 0, endValue: _maxIdx }, { id: "zoomX_slider", startValue: 0, endValue: _maxIdx }] }); }
         }
         return;
@@ -8347,13 +8853,20 @@ window.addEventListener("load", () => {
 
       selectedDrawIdx = hit.idx;
       const d = dessinsUtilisateur.at(hit.idx);
-      const pt0 = chart.convertFromPixel((typeof coordFinder !== 'undefined' ? coordFinder : { xAxisIndex: (typeof gIdx !== 'undefined' ? gIdx : 0), yAxisIndex: (typeof gIdx !== 'undefined' ? gIdx : 0) }), [mx, my]);
+      const dGrid0 = (d && Number.isInteger(d.gridIdx)) ? d.gridIdx : 0;
+      const pt0 = chart.convertFromPixel({ xAxisIndex: dGrid0, yAxisIndex: dGrid0 }, [mx, my]);
 
       if(hit.pointKey === "all" && d && Array.isArray(d.points)){
+        window.__CH_ACTIVE_HANDLE = null;
         dragTarget = { idx: hit.idx, pointKey: "all", startDataX: pt0.at(0), startDataY: pt0.at(1), origPoints: d.points.map(p => [p.at(0), p.at(1)]) };
       } else if(hit.pointKey !== "body"){
         if(hit.pointKey === "ctrl1" || hit.pointKey === "ctrl2") d.ctrlEdited = true;
+        window.__CH_ACTIVE_HANDLE = { idx: hit.idx, pointKey: hit.pointKey };
         dragTarget = { idx: hit.idx, pointKey: hit.pointKey };
+        window.__CH_PANNING_GRAPH = false;
+        if(params.event && typeof params.event.stop === "function") params.event.stop();
+      } else {
+        window.__CH_ACTIVE_HANDLE = null;
       }
       if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique(); if((document.getElementById("selExpandAxes")?.value || "AUTO") === "AUTO" && typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); if(typeof window.CH_TECH_RENDER === "function") window.CH_TECH_RENDER(); if((document.getElementById("selExpandAxes")?.value || "AUTO") !== "AUTO" && typeof xAxisAllPatch !== "undefined" && xAxisAllPatch && Array.isArray(xAxisAllPatch.at(0)?.data)) { const _maxIdx = xAxisAllPatch.at(0).data.length - 1; chart.setOption({ xAxis: xAxisAllPatch, dataZoom: [{ id: "zoomX_inside", startValue: 0, endValue: _maxIdx }, { id: "zoomX_slider", startValue: 0, endValue: _maxIdx }] }); }
     });
@@ -8362,15 +8875,22 @@ window.addEventListener("load", () => {
       const mx = params.offsetX, my = params.offsetY;
       if(!dragTarget){
         if(typeof outilActif === "function" && outilActif() === "AUCUN"){
-          const over = hitTestDrawing(mx, my, 20);
-          zr.setCursorStyle(over ? "pointer" : "default");
+          const over = hitTestDrawing(mx, my, 24);
+          const wasHover = !!window.__CH_HOVER_DRAWING;
+          window.__CH_HOVER_DRAWING = !!over;
+          if(wasHover !== !!over && typeof syncDrawZoomLock === "function") syncDrawZoomLock();
+          zr.setCursorStyle(over ? (over.pointKey === "p1" || over.pointKey === "p2" ? "grab" : "pointer") : "default");
+        } else {
+          window.__CH_HOVER_DRAWING = false;
         }
         return;
       }
+      zr.setCursorStyle("grabbing");
 
       const d = dessinsUtilisateur.at(dragTarget.idx);
       if(!d){ dragTarget = null; return; }
-      const pt = chart.convertFromPixel((typeof coordFinder !== 'undefined' ? coordFinder : { xAxisIndex: (typeof gIdx !== 'undefined' ? gIdx : 0), yAxisIndex: (typeof gIdx !== 'undefined' ? gIdx : 0) }), [mx, my]);
+      const dGrid = Number.isInteger(d.gridIdx) ? d.gridIdx : 0;
+      const pt = chart.convertFromPixel({ xAxisIndex: dGrid, yAxisIndex: dGrid }, [mx, my]);
       if(!Array.isArray(pt) || isNaN(pt.at(0)) || isNaN(pt.at(1))) return;
 
       if(dragTarget.pointKey === "p1"){ d.x1 = pt.at(0); d.y1 = pt.at(1); }
@@ -8402,6 +8922,21 @@ window.addEventListener("load", () => {
         if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique(); if((document.getElementById("selExpandAxes")?.value || "AUTO") === "AUTO" && typeof window.__CH_RESTORE_EXACT_X_TIME === "function") window.__CH_RESTORE_EXACT_X_TIME(); if(typeof window.__CH_RESTORE_Y_PX_SCALE === "function") window.__CH_RESTORE_Y_PX_SCALE(); if(typeof window.CH_TECH_RENDER === "function") window.CH_TECH_RENDER(); if((document.getElementById("selExpandAxes")?.value || "AUTO") !== "AUTO" && typeof xAxisAllPatch !== "undefined" && xAxisAllPatch && Array.isArray(xAxisAllPatch.at(0)?.data)) { const _maxIdx = xAxisAllPatch.at(0).data.length - 1; chart.setOption({ xAxis: xAxisAllPatch, dataZoom: [{ id: "zoomX_inside", startValue: 0, endValue: _maxIdx }, { id: "zoomX_slider", startValue: 0, endValue: _maxIdx }] }); }
       }
     });
+
+    const hostDom = document.getElementById("chart-container");
+    if(hostDom && !hostDom.__chCapHandleBound){
+      hostDom.__chCapHandleBound = true;
+      hostDom.addEventListener("pointerdown", (ev) => {
+        if(typeof outilActif === "function" && outilActif() === "AUCUN"){
+          const r = hostDom.getBoundingClientRect();
+          const hTest = hitTestDrawing(ev.clientX - r.left, ev.clientY - r.top, 26);
+          if(hTest){
+            window.__CH_HOVER_DRAWING = true;
+            if(typeof syncDrawZoomLock === "function") syncDrawZoomLock();
+          }
+        }
+      }, true);
+    }
   }
 
 window.addEventListener("load", () => {
@@ -10671,8 +11206,11 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
         if(isY && d.id){ const ya = opt && Array.isArray(opt.yAxis) ? opt.yAxis.at(0) : null; const minB = (ya && typeof ya.min === "number") ? ya.min : 0.01; const maxB = (ya && typeof ya.max === "number") ? ya.max : 100; const safeS = (maxB > minB && minB < 0.01) ? Math.max(s, ((0.01 - minB) / (maxB - minB)) * 100) : s; chart.dispatchAction({ type: "dataZoom", dataZoomId: d.id, start: safeS, end: Math.max(safeS + 2, e) }); }
       });
     }
+    const isProtectedUiTarget = (t) => !!(t && t.closest && t.closest("#ch-time-scrubber-handle, #ch-cockpit-gauge, #ch-radar-cockpit-box, #ch-hud-tools, #ch-pie-widget-box, #ch-anomaly-hud, #ch-anomaly-pill"));
+    const stopYDrag = () => { if(yDragActive){ yDragActive = false; box.style.cursor = ""; } };
     box.addEventListener("mousemove", (e) => {
       if(yDragActive){
+        if(e.buttons === 0 || (window.__CH_SCRUB_STATE && window.__CH_SCRUB_STATE.scrubbing)){ stopYDrag(); return; }
         const r = box.getBoundingClientRect(), dy = e.clientY - yDragStartY;
         const deltaPct = (dy / Math.max(120, r.height)) * 80;
         const center = (yDragStartRange.at(0) + yDragStartRange.at(1)) / 2;
@@ -10680,17 +11218,21 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
         applyYZoom(center - halfSpan, center + halfSpan);
         return;
       }
-      if(isOverYAxis(e.clientX)) box.style.cursor = "ns-resize";
+      if(!isProtectedUiTarget(e.target) && !(window.__CH_SCRUB_STATE && window.__CH_SCRUB_STATE.scrubbing) && isOverYAxis(e.clientX)) box.style.cursor = "ns-resize";
       else if(box.style.cursor === "ns-resize") box.style.cursor = "";
     }, true);
     const startYAxisDrag = (e) => {
+      if(isProtectedUiTarget(e.target) || (window.__CH_SCRUB_STATE && window.__CH_SCRUB_STATE.scrubbing)) return;
       if((e.button !== undefined && e.button !== 0) || !isOverYAxis(e.clientX) || isOverYSliderHandle(e.clientX)) return;
       yDragActive = true; yDragStartY = e.clientY; yDragStartRange = getYZoomRange();
       e.stopImmediatePropagation(); e.stopPropagation(); e.preventDefault();
     };
     box.addEventListener("pointerdown", startYAxisDrag, true);
     box.addEventListener("mousedown", startYAxisDrag, true);
-    window.addEventListener("mouseup", () => { if(yDragActive){ yDragActive = false; box.style.cursor = ""; } }, true);
+    window.addEventListener("mouseup", stopYDrag, true);
+    window.addEventListener("pointerup", stopYDrag, true);
+    window.addEventListener("pointercancel", stopYDrag, true);
+    window.addEventListener("blur", stopYDrag, true);
     box.addEventListener("wheel", (e) => {
       if(!isOverYAxis(e.clientX)) return;
       e.preventDefault(); e.stopPropagation();
@@ -14978,9 +15520,9 @@ body.theme-clair .ch-dial-val-sub { color: #0f172a; text-shadow: none; }
   font-weight: 900;
   color: #ffffff;
   letter-spacing: 0.4px;
-  max-width: 142px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  max-width: none;
+  overflow: visible;
+  flex-shrink: 0;
   white-space: nowrap;
 }
 .rc-live-pill {
@@ -15059,16 +15601,29 @@ body.theme-clair .rc-live-pill {
 }
 #ch-radar-cockpit-box.ch-radar-active {
   display: flex !important;
+  transform: translateZ(0) !important;
+  will-change: transform !important;
+  isolation: isolate !important;
 }
 #ch-radar-cockpit-box:active { cursor: grabbing; }
 .rc-top-strip {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 276px;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  width: auto !important;
+  min-width: 240px !important;
+  max-width: none !important;
+  visibility: visible !important;
+  opacity: 1 !important;
   min-width: 276px;
   max-width: 276px;
+  height: 30px !important;
+  min-height: 30px !important;
+  transform: translateZ(0) !important;
+  backface-visibility: hidden !important;
   height: 33px;
   box-sizing: border-box;
   overflow: hidden;
@@ -15253,6 +15808,7 @@ body.theme-clair .ch-embedded-scrub-btn.active {
   function syncCockpitGauge(){
     if(window.__CH_SCRUB_STATE && window.__CH_SCRUB_STATE.visible && window.__CH_SCRUB_STATE.scrubbing) return;
     mountCockpitGauge();
+    if(window.__CH_SCRUB_STATE && window.__CH_SCRUB_STATE.scrubbing) return;
     const hzCurG = document.getElementById("selHorizon")?.value || "";
     const radCurG = !!document.getElementById("chkAutoDernier")?.checked;
     const isRepG = (typeof timerSimulLive !== "undefined" && !!timerSimulLive) || (document.getElementById("badgeLive")?.dataset?.showReplay === "1");
@@ -15325,9 +15881,21 @@ body.theme-clair .ch-embedded-scrub-btn.active {
   setInterval(syncCockpitGauge, 250);
 
   let _lastVisorKey = "";
+  function syncRadarBoxAnchor(){
+    const host = document.getElementById("chart-container");
+    const rBox = document.getElementById("ch-radar-cockpit-box");
+    if(!host || !rBox || rBox.dataset.userDragged === "1") return;
+    const hr = host.getBoundingClientRect();
+    if(hr.width > 0 && hr.height > 0){
+      rBox.style.position = "fixed";
+      rBox.style.top = Math.round(hr.top + 6) + "px";
+      rBox.style.left = Math.round(hr.left + hr.width * 0.345) + "px";
+    }
+  }
   function mountDedicatedRadarCockpit(){
     const host = document.getElementById("chart-container");
-    if(!host || document.getElementById("ch-radar-cockpit-box")) return;
+    if(!host) return;
+    if(document.getElementById("ch-radar-cockpit-box")){ syncRadarBoxAnchor(); return; }
     const rBox = document.createElement("div");
     rBox.id = "ch-radar-cockpit-box";
     rBox.title = "Radar Live en direct (Glisser pour déplacer)";
@@ -15357,21 +15925,22 @@ body.theme-clair .ch-embedded-scrub-btn.active {
         </div>
       </div>
       <button type="button" class="ch-embedded-scrub-btn" id="cgEmbeddedScrubRadar">⏱ Baladeur : OFF</button>
-      </div>
     `;
-    host.appendChild(rBox);
+    document.body.appendChild(rBox);
+    syncRadarBoxAnchor();
     let dragR = false, sx = 0, sy = 0, ol = 0, ot = 0;
     rBox.addEventListener("mousedown", e => {
       if(e.target && e.target.closest && e.target.closest("button")) return;
       e.preventDefault(); dragR = true;
-      const r = rBox.getBoundingClientRect(), hr = host.getBoundingClientRect();
-      ol = r.left - hr.left; ot = r.top - hr.top; sx = e.clientX; sy = e.clientY;
+      const r = rBox.getBoundingClientRect();
+      ol = r.left; ot = r.top; sx = e.clientX; sy = e.clientY;
+      rBox.dataset.userDragged = "1";
       rBox.style.left = ol + "px"; rBox.style.top = ot + "px";
     });
     window.addEventListener("mousemove", e => {
       if(!dragR) return;
-      rBox.style.left = Math.max(4, Math.min(host.clientWidth - rBox.offsetWidth - 4, ol + (e.clientX - sx))) + "px";
-      rBox.style.top = Math.max(4, Math.min(host.clientHeight - rBox.offsetHeight - 4, ot + (e.clientY - sy))) + "px";
+      rBox.style.left = Math.max(4, Math.min(window.innerWidth - rBox.offsetWidth - 4, ol + (e.clientX - sx))) + "px";
+      rBox.style.top = Math.max(4, Math.min(window.innerHeight - rBox.offsetHeight - 4, ot + (e.clientY - sy))) + "px";
     });
     window.addEventListener("mouseup", () => { dragR = false; });
   }
@@ -15382,6 +15951,7 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     const normBox = document.getElementById("ch-cockpit-gauge");
     const radBox = document.getElementById("ch-radar-cockpit-box");
     if(!normBox || !radBox) return;
+    if(window.__CH_SCRUB_STATE && window.__CH_SCRUB_STATE.scrubbing) return;
 
     const hz = document.getElementById("selHorizon")?.value || "";
     const radOn = !!document.getElementById("chkAutoDernier")?.checked;
@@ -15402,12 +15972,12 @@ body.theme-clair .ch-embedded-scrub-btn.active {
       }
     });
     if(!useDedicated){
-      radBox.classList.remove("ch-radar-active");
-      normBox.classList.remove("ch-hidden-by-radar");
+      if(radBox.classList.contains("ch-radar-active")) radBox.classList.remove("ch-radar-active");
+      if(normBox.classList.contains("ch-hidden-by-radar")) normBox.classList.remove("ch-hidden-by-radar");
       return;
     }
-    normBox.classList.add("ch-hidden-by-radar");
-    radBox.classList.add("ch-radar-active");
+    if(!normBox.classList.contains("ch-hidden-by-radar")) normBox.classList.add("ch-hidden-by-radar");
+    if(!radBox.classList.contains("ch-radar-active")) radBox.classList.add("ch-radar-active");
 
     const gd = (typeof globalData !== "undefined" && globalData) ? globalData : window.globalData;
     const candOp = window.__CH_LIVE_DERNIERE_OP || (gd && gd.derniere_op_globale ? gd.derniere_op_globale : null);
@@ -15436,14 +16006,18 @@ body.theme-clair .ch-embedded-scrub-btn.active {
       elTm.dataset.lockedHr = hr;
       elTm.textContent = hr;
     }
-    if(elIm && tk && (elIm.dataset.tk !== tk || !elIm.getAttribute("src"))){
+    if(elIm && tk && elIm.dataset.tk !== tk){
       elIm.dataset.tk = tk;
+      elIm.onerror = () => { elIm.style.display = "none"; };
+      elIm.onload = () => { elIm.style.display = "inline-block"; };
       if(typeof window.getBvmtLogoUrls === "function"){
         const u = window.getBvmtLogoUrls(tk);
         elIm.src = u.fallback;
         const p = new Image();
-        p.onload = () => { if(p.naturalWidth > 16) elIm.src = u.primary; };
+        p.onload = () => { if(p.naturalWidth > 16){ elIm.src = u.primary; elIm.style.display = "inline-block"; } };
         p.src = u.primary;
+      } else {
+        elIm.style.display = "none";
       }
     }
     const elP = document.getElementById("rcPrix"), elQ = document.getElementById("rcQte"), elM = document.getElementById("rcMnt"), elTag = document.getElementById("rcQteTag"), dial = document.getElementById("rcCenterDial");
@@ -15561,17 +16135,18 @@ body.theme-clair .ch-embedded-scrub-btn.active {
       btn.onclick = e => {
         e.stopPropagation(); st.visible = !st.visible; st.scrubbing = false;
         if(st.visible){
-          const hzNow = document.getElementById("selHorizon")?.value || "";
           const gdNow = (typeof globalData !== "undefined" && globalData) ? globalData : window.globalData;
-          if(hzNow === "LIVE" && gdNow){
-            if(Array.isArray(gdNow.vagues) && gdNow.vagues.length > 0 && typeof secDepuisHeure === "function"){
-              st.dataX = secDepuisHeure(gdNow.vagues[gdNow.vagues.length - 1].heure_fin);
-            } else if(Array.isArray(gdNow.bougies) && gdNow.bougies.length > 0){
+          const mNow = document.getElementById("selModeRendu")?.value || "";
+          const hzNow = document.getElementById("selHorizon")?.value || "";
+          const isCdl = (hzNow === "MULTI") || (mNow === "CHANDELIERS") || (mNow === "JAPON") || (gdNow && (gdNow.granularite === "INTRA" || gdNow.granularite === "MOIS" || gdNow.granularite === "SEMAINE"));
+          if(gdNow){
+            if(isCdl && Array.isArray(gdNow.bougies) && gdNow.bougies.length > 0){
               st.dataX = gdNow.bougies.length - 1;
+            } else if(Array.isArray(gdNow.vagues) && gdNow.vagues.length > 0 && typeof secDepuisHeure === "function"){
+              const lastV = gdNow.vagues[gdNow.vagues.length - 1];
+              const lastTk = (Array.isArray(lastV.ticks) && lastV.ticks.length > 0) ? lastV.ticks[lastV.ticks.length - 1] : null;
+              st.dataX = secDepuisHeure((lastTk && (lastTk.heure || lastTk.h)) || lastV.heure_fin);
             }
-          } else {
-            const r = window.__CH_GET_G0_RECT();
-            if(r){ const c = chart.convertFromPixel({ xAxisIndex: 0, yAxisIndex: 0 }, [r.x + r.width * 0.5, r.y + r.height * 0.5]); if(Array.isArray(c) && !isNaN(c[0])) st.dataX = c[0]; }
           }
         }
         else { if(typeof window.__CH_RESTORE_GAUGE === "function") window.__CH_RESTORE_GAUGE(); if(typeof syncCockpitGauge === "function") syncCockpitGauge(); }
@@ -15581,7 +16156,8 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     }
     const radAct = document.getElementById("ch-radar-cockpit-box"); const activeGauge = (radAct && radAct.style.display === "flex") ? radAct : cg; const rG = activeGauge.getBoundingClientRect();
     if(rG.width > 0 && rG.height > 0){ btn.style.setProperty("display", "none", "important"); btn.style.left = Math.round(rG.left + rG.width / 2) + "px"; btn.style.transform = "translateX(-50%)"; btn.style.top = Math.round(rG.bottom - 11) + "px"; }
-    btn.textContent = st.visible ? "\u23F1 Baladeur : ON" : "\u23F1 Baladeur : OFF";
+    const nextBtnTxt = st.visible ? "\u23F1 Baladeur : ON" : "\u23F1 Baladeur : OFF";
+    if(btn.textContent !== nextBtnTxt) btn.textContent = nextBtnTxt;
     btn.style.borderColor = st.visible ? "#facc15" : "#64748b"; btn.style.color = st.visible ? "#facc15" : "#94a3b8"; btn.style.background = st.visible ? "rgba(30,27,12,0.98)" : "rgba(15,23,42,0.96)";
   };
 })();
@@ -15589,21 +16165,102 @@ body.theme-clair .ch-embedded-scrub-btn.active {
 <script id="ch-time-scrubber-sync">
 (function(){
   window.__CH_RESTORE_GAUGE = function(){
+    window.__CH_LAST_SCRUB_RENDER_KEY = "";
+    const normBox = document.getElementById("ch-cockpit-gauge");
+    const radBox = document.getElementById("ch-radar-cockpit-box");
+    if(normBox) normBox.style.removeProperty("display");
+    if(radBox){
+      radBox.classList.remove("ch-scrubbing-radar");
+      radBox.style.removeProperty("display");
+      radBox.style.borderColor = "";
+    }
+    const rDial = document.getElementById("rcCenterDial");
+    if(rDial){ rDial.style.borderColor = ""; rDial.style.boxShadow = ""; }
+    const rL1 = document.querySelector("#ch-radar-cockpit-box .ch-dial-side:first-child .ch-dial-lbl");
+    const rL2 = document.querySelector("#rcCenterDial .ch-dial-lbl");
+    const rL3 = document.querySelector("#ch-radar-cockpit-box .ch-dial-side:last-child .ch-dial-lbl");
+    const rQ = document.getElementById("rcQte"), rM = document.getElementById("rcMnt");
+    const rPill = document.querySelector("#ch-radar-cockpit-box .rc-live-pill");
+    const rTm = document.getElementById("rcTime");
+    if(rL1) rL1.textContent = "QT\u00C9 DERN. OP.";
+    if(rL2){ rL2.textContent = "DERNIER COURS"; rL2.style.color = ""; }
+    if(rL3) rL3.textContent = "MONTANT OP.";
+    if(rQ) rQ.style.fontSize = "";
+    if(rM) rM.style.fontSize = "";
+    if(rPill){ rPill.textContent = "LIVE"; rPill.style.background = ""; rPill.style.borderColor = ""; rPill.style.color = ""; }
+    if(rTm) delete rTm.dataset.lockedHr;
+
     const dial = document.getElementById("cgCenterDial"), box = document.getElementById("ch-cockpit-gauge");
     if(dial){ dial.style.borderColor = ""; dial.style.boxShadow = ""; } if(box) box.style.borderColor = "";
-    const l1 = document.querySelector("#ch-cockpit-gauge .ch-dial-side:first-child .ch-dial-lbl"), l2 = document.querySelector("#cgCenterDial .ch-dial-lbl"), l3 = document.querySelector("#ch-cockpit-gauge .ch-dial-side:last-child .ch-dial-lbl"), elM = document.getElementById("cgMnt");
-    if(l1) l1.textContent = "QT\u00C9 DERN. OP."; if(l2){ l2.textContent = "DERNIER COURS"; l2.style.color = ""; } if(l3) l3.textContent = "MONTANT OP."; if(elM) elM.style.fontSize = "";
+    const l1 = document.querySelector("#ch-cockpit-gauge .ch-dial-side:first-child .ch-dial-lbl"), l2 = document.querySelector("#cgCenterDial .ch-dial-lbl"), l3 = document.querySelector("#ch-cockpit-gauge .ch-dial-side:last-child .ch-dial-lbl"), elM = document.getElementById("cgMnt"), elQ = document.getElementById("cgQte");
+    if(l1) l1.textContent = "QT\u00C9 DERN. OP."; if(l2){ l2.textContent = "DERNIER COURS"; l2.style.color = ""; } if(l3) l3.textContent = "MONTANT OP."; if(elM) elM.style.fontSize = ""; if(elQ) elQ.style.fontSize = "";
+    if(typeof updateRadarVisorStable === "function") updateRadarVisorStable();
+    if(typeof syncCockpitGauge === "function") syncCockpitGauge();
   };
 
-  function applyGauge(lLbl, lVal, lSub, lCol, cLbl, cVal, cCol, rLbl, rVal, rCol, rSmall){
-    const l1 = document.querySelector("#ch-cockpit-gauge .ch-dial-side:first-child .ch-dial-lbl"), l2 = document.querySelector("#cgCenterDial .ch-dial-lbl"), l3 = document.querySelector("#ch-cockpit-gauge .ch-dial-side:last-child .ch-dial-lbl");
-    const elQ = document.getElementById("cgQte"), elTag = document.getElementById("cgQteTag"), elP = document.getElementById("cgPrix"), elM = document.getElementById("cgMnt");
-    const dial = document.getElementById("cgCenterDial"), box = document.getElementById("ch-cockpit-gauge");
-    if(box) box.style.borderColor = "rgba(250, 204, 21, 0.88)";
+  function applyGauge(lLbl, lVal, lSub, lCol, cLbl, cVal, cCol, rLbl, rVal, rCol, rSmall, lHtml, rHtml){
+    const renderKey = [lLbl, lVal, lSub, cLbl, cVal, rLbl, rVal, lHtml || "", rHtml || ""].join("|");
+    if(window.__CH_LAST_SCRUB_RENDER_KEY === renderKey) return;
+    window.__CH_LAST_SCRUB_RENDER_KEY = renderKey;
+    const normBox = document.getElementById("ch-cockpit-gauge");
+    const radBox = document.getElementById("ch-radar-cockpit-box");
+    const useBig = !!radBox;
+    if(useBig){
+      if(normBox) normBox.style.setProperty("display", "none", "important");
+      radBox.classList.add("ch-scrubbing-radar");
+      radBox.style.setProperty("display", "flex", "important");
+      const tkSel = (document.getElementById("selTicker")?.value || "").trim().toUpperCase();
+      const elTk = document.getElementById("rcTicker");
+      const elIm = document.getElementById("rcLogo");
+      if(elTk && tkSel){ elTk.textContent = tkSel; elTk.dataset.lockedTk = tkSel; }
+      if(elIm && tkSel && elIm.dataset.tk !== tkSel){
+        elIm.dataset.tk = tkSel;
+        elIm.onerror = () => { elIm.style.display = "none"; };
+        elIm.onload = () => { elIm.style.display = "inline-block"; };
+        if(typeof window.getBvmtLogoUrls === "function"){
+          const u = window.getBvmtLogoUrls(tkSel);
+          elIm.src = u.fallback;
+          const p = new Image();
+          p.onload = () => { if(p.naturalWidth > 16){ elIm.src = u.primary; elIm.style.display = "inline-block"; } };
+          p.src = u.primary;
+        } else { elIm.style.display = "none"; }
+      }
+      const rPill = radBox.querySelector(".rc-live-pill");
+      if(rPill){
+        rPill.textContent = "BALADEUR";
+        rPill.style.background = "rgba(250,204,21,0.22)";
+        rPill.style.borderColor = "#facc15";
+        rPill.style.color = "#fde047";
+      }
+      const rTm = document.getElementById("rcTime");
+      const timeMatch = String(cLbl || "").split("•")[1];
+      if(rTm && timeMatch) rTm.textContent = timeMatch.trim();
+    }
+
+    const scope = useBig ? radBox : normBox;
+    const l1 = scope.querySelector(".ch-dial-side:first-child .ch-dial-lbl");
+    const l2 = document.getElementById(useBig ? "rcCenterDial" : "cgCenterDial")?.querySelector(".ch-dial-lbl");
+    const l3 = scope.querySelector(".ch-dial-side:last-child .ch-dial-lbl");
+    const elQ = document.getElementById(useBig ? "rcQte" : "cgQte");
+    const elTag = document.getElementById(useBig ? "rcQteTag" : "cgQteTag");
+    const elP = document.getElementById(useBig ? "rcPrix" : "cgPrix");
+    const elM = document.getElementById(useBig ? "rcMnt" : "cgMnt");
+    const dial = document.getElementById(useBig ? "rcCenterDial" : "cgCenterDial");
+
     if(dial){ dial.style.borderColor = "#facc15"; dial.style.boxShadow = "0 0 18px rgba(250,204,21,0.45), inset 0 0 12px rgba(250,204,21,0.2)"; }
-    if(l1) l1.textContent = lLbl; if(elQ){ elQ.textContent = lVal; elQ.style.color = "#f8fafc"; } if(elTag){ elTag.textContent = lSub; elTag.style.color = lCol; }
-    if(l2){ l2.textContent = cLbl; l2.style.color = "#fde047"; } if(elP){ elP.textContent = cVal; elP.style.color = cCol; }
-    if(l3) l3.textContent = rLbl; if(elM){ elM.textContent = rVal; elM.style.color = rCol; elM.style.fontSize = rSmall ? "11px" : ""; }
+    if(l1) l1.textContent = lLbl;
+    if(elQ){
+      if(lHtml){ elQ.innerHTML = lHtml; elQ.style.fontSize = ""; }
+      else { elQ.textContent = lVal; elQ.style.color = "#f8fafc"; elQ.style.fontSize = rSmall ? "12px" : ""; }
+    }
+    if(elTag){ elTag.textContent = lSub; elTag.style.color = lCol; elTag.style.fontWeight = "800"; }
+    if(l2) l2.textContent = cLbl;
+    if(elP){ elP.textContent = cVal; elP.style.color = cCol; }
+    if(l3) l3.textContent = rLbl;
+    if(elM){
+      if(rHtml){ elM.innerHTML = rHtml; elM.style.fontSize = ""; }
+      else { elM.textContent = rVal; elM.style.color = rCol; elM.style.fontSize = rSmall ? "12px" : ""; }
+    }
   }
 
   window.__CH_TICK_SCRUB = function(){
@@ -15621,7 +16278,7 @@ body.theme-clair .ch-embedded-scrub-btn.active {
 
     if(isCandle && Array.isArray(gd.bougies) && gd.bougies.length > 0){
       const bArr = gd.bougies;
-      if(h === "LIVE" && !st.scrubbing) st.dataX = bArr.length - 1;
+      if(!st.scrubbing && h !== "MULTI") st.dataX = bArr.length - 1;
       if(st.dataX === null || isNaN(st.dataX) || st.dataX < 0 || st.dataX >= bArr.length) st.dataX = (h === "LIVE") ? (bArr.length - 1) : Math.floor(bArr.length * 0.5);
       const idx = Math.max(0, Math.min(bArr.length - 1, Math.round(st.dataX))), b = bArr[idx];
       const pxArr = chart.convertToPixel({ xAxisIndex: 0, yAxisIndex: 0 }, [idx, b && b.close != null ? b.close : 0]);
@@ -15633,11 +16290,46 @@ body.theme-clair .ch-embedded-scrub-btn.active {
       const hLbl = document.getElementById("chScrubHandleLbl"); if(hLbl) hLbl.textContent = "\u23F1 " + String(b.label || b.date_full || ("#" + (idx + 1))).slice(0, 11);
       if(!st.scrubbing) return;
 
-      const vol = Number(b.vol_tot || b.volume || 0), dlt = Number((b.qte_ach || 0) - (b.qte_ven || 0)), cl = Number(b.close ?? 0), op = Number(b.open ?? cl), hi = Number(b.high ?? cl), lo = Number(b.low ?? cl), pct = op > 0 ? (((cl - op) / op) * 100) : 0;
-      applyGauge("VOL / DELTA", vol.toLocaleString("fr-FR"), (dlt >= 0 ? "+" : "") + dlt.toLocaleString("fr-FR"), dlt >= 0 ? "#4ade80" : "#f87171", "\u23F1 " + String(b.date_full || b.label || "BOUGIE").toUpperCase(), cl.toFixed(2) + " TND", pct >= 0 ? "#4ade80" : "#f87171", "O / H / L", `O:${op.toFixed(2)} H:${hi.toFixed(2)} L:${lo.toFixed(2)}`, "#38bdf8", true);
+      const qtA = Number(b.qte_ach || 0), qtV = Number(b.qte_ven || 0);
+      const qt = Number(b.vol_tot || b.volume || (qtA + qtV));
+      const cl = Number(b.close ?? 0), ouv = Number(b.open ?? cl), ph = Number(b.high ?? cl), pb = Number(b.low ?? cl);
+      const totAV = qtA + qtV;
+      const domAch = qtA >= qtV;
+      const pctAgr = totAV > 0 ? Math.round(((domAch ? qtA : qtV) / totAV) * 100) : 0;
+      const agrTxt = totAV > 0 ? (`Agressivité ${domAch ? "Achat" : "Vente"} : ${pctAgr}%`) : "Agressivité : 0%";
+      const agrCol = totAV === 0 ? "#facc15" : (domAch ? "#4ade80" : "#f87171");
+      const clCol = cl > ouv ? "#4ade80" : (cl < ouv ? "#f87171" : "#facc15");
+      const leftHtml = `<div style="display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.1;margin:1px 0;">`
+        + `<span style="font-size:12.5px;font-weight:900;color:#f8fafc;letter-spacing:0.3px;">${qt.toLocaleString("fr-FR")}</span>`
+        + `<span style="font-size:9px;font-weight:900;display:inline-flex;align-items:center;gap:4px;">`
+        + `<span style="color:#4ade80;background:rgba(16,185,129,0.18);border:1px solid rgba(74,222,128,0.45);border-radius:4px;padding:0px 4px;">QTA ${qtA.toLocaleString("fr-FR")}</span>`
+        + `<span style="color:#f87171;background:rgba(239,68,68,0.18);border:1px solid rgba(248,113,113,0.45);border-radius:4px;padding:0px 4px;">QTV ${qtV.toLocaleString("fr-FR")}</span>`
+        + `</span></div>`;
+      const rightHtml = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:center;text-align:center;line-height:1.15;padding-top:1px;">`
+        + `<div><div style="font-size:8px;color:#94a3b8;font-weight:800;letter-spacing:0.4px;">OUV</div><div style="font-size:11.5px;font-weight:900;color:#f8fafc;">${ouv.toFixed(2)}</div></div>`
+        + `<div style="border-left:1px solid rgba(148,163,184,0.25);border-right:1px solid rgba(148,163,184,0.25);padding:0 6px;"><div style="font-size:8px;color:#86efac;font-weight:800;letter-spacing:0.4px;">PH</div><div style="font-size:11.5px;font-weight:900;color:#4ade80;">${ph.toFixed(2)}</div></div>`
+        + `<div><div style="font-size:8px;color:#fca5a5;font-weight:800;letter-spacing:0.4px;">PB</div><div style="font-size:11.5px;font-weight:900;color:#f87171;">${pb.toFixed(2)}</div></div>`
+        + `</div>`;
+      applyGauge(
+        "VOLUME • QTA / QTV",
+        "",
+        agrTxt,
+        agrCol,
+        "\u23F1 CLÔTURE • " + String(b.date_full || b.label || "BOUGIE").toUpperCase(),
+        cl.toFixed(2) + " TND",
+        clCol,
+        "COTATIONS BOUGIE",
+        "",
+        "#38bdf8",
+        true,
+        leftHtml,
+        rightHtml
+      );
     } else if(Array.isArray(gd.vagues) && gd.vagues.length > 0){
-      const fS = (typeof secDepuisHeure === "function") ? secDepuisHeure(gd.vagues[0].heure_deb) : 32400, lS = (typeof secDepuisHeure === "function") ? secDepuisHeure(gd.vagues[gd.vagues.length - 1].heure_fin) : 54000;
-      if(h === "LIVE" && !st.scrubbing) st.dataX = lS;
+      const lastV = gd.vagues[gd.vagues.length - 1];
+      const lastTk = (Array.isArray(lastV.ticks) && lastV.ticks.length > 0) ? lastV.ticks[lastV.ticks.length - 1] : null;
+      const fS = (typeof secDepuisHeure === "function") ? secDepuisHeure(gd.vagues[0].heure_deb) : 32400, lS = (typeof secDepuisHeure === "function") ? secDepuisHeure((lastTk && (lastTk.heure || lastTk.h)) || lastV.heure_fin) : 54000;
+      if(!st.scrubbing && h !== "MULTI") st.dataX = lS;
       if(st.dataX === null || isNaN(st.dataX) || st.dataX < 30000 || st.dataX > 60000) st.dataX = (h === "LIVE") ? lS : Math.round((fS + lS) / 2);
       const sec = Math.max(32400, Math.min(54000, Math.round(st.dataX)));
       const pxArr = chart.convertToPixel({ xAxisIndex: 0, yAxisIndex: 0 }, [sec, gd.stats?.dernier || 0]);
@@ -15660,5 +16352,94 @@ body.theme-clair .ch-embedded-scrub-btn.active {
   window.addEventListener("resize", () => { if(typeof window.__CH_MOUNT_SCRUB_UI === "function") window.__CH_MOUNT_SCRUB_UI(); });
 })();
 </script>
+<script src="ch-anomaly-detector.js"></script>
+
+<script id="ch-strict-mouse-down-pan-guard-v02_12_1900">
+(function(){
+  if(window.__CH_SAFE_PAN_ONLY_V6) return;
+  window.__CH_SAFE_PAN_ONLY_V6 = true;
+  let btnDown = false;
+
+  function isAnyDrawActive(){
+    try {
+      if(typeof dessinEnCours !== "undefined" && dessinEnCours) return true;
+      if(typeof draggingDraw !== "undefined" && draggingDraw) return true;
+      if(typeof dragTarget !== "undefined" && dragTarget) return true;
+      if(window.__CH_ACTIVE_HANDLE) return true;
+      if(typeof outilActif === "function" && outilActif() !== "AUCUN") return true;
+      const sel = document.getElementById("selOutilDessin");
+      if(sel && sel.value && sel.value !== "AUCUN") return true;
+    } catch(_){}
+    return false;
+  }
+
+  function toggleChartMove(canMove){
+    if(isAnyDrawActive()) return;
+    if(typeof chart === "undefined" || !chart || typeof chart.setOption !== "function") return;
+    try {
+      chart.setOption({
+        dataZoom: [
+          { id: "zoomX_inside", moveOnMouseMove: !!canMove },
+          { id: "zoomY_inside", moveOnMouseMove: !!canMove }
+        ]
+      });
+    } catch(_){}
+  }
+
+  window.addEventListener("mousedown", (e) => {
+    if(e.button !== 0) return;
+    const host = document.getElementById("chart-container");
+    if(!host || !host.contains(e.target)) return;
+    if(isAnyDrawActive()) return;
+    btnDown = true;
+    toggleChartMove(true);
+  }, true);
+
+  const releasePan = () => {
+    if(!btnDown) return;
+    btnDown = false;
+    window.__CH_PANNING_GRAPH = false;
+    toggleChartMove(false);
+  };
+
+  window.addEventListener("mouseup", releasePan, true);
+  window.addEventListener("blur", releasePan, true);
+})();
+</script>
+
+
+<script id="ch-active-handle-keyboard-nudge-v02_12_1828">
+(function(){
+  if(window.__CH_HANDLE_KBD_INIT) return;
+  window.__CH_HANDLE_KBD_INIT = true;
+  window.addEventListener("keydown", (e) => {
+    const h = window.__CH_ACTIVE_HANDLE;
+    if(!h || typeof dessinsUtilisateur === "undefined") return;
+    if(["INPUT", "SELECT", "TEXTAREA"].includes((e.target && e.target.tagName) || "")) return;
+    if(e.key === "Escape" || e.key === "Enter"){
+      window.__CH_ACTIVE_HANDLE = null;
+      if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique();
+      return;
+    }
+    if(!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+    const d = dessinsUtilisateur.at(h.idx);
+    if(!d) return;
+    e.preventDefault();
+    const hVal = document.getElementById("selHorizon")?.value || "";
+    const mVal = document.getElementById("selModeRendu")?.value || "";
+    const isCat = (hVal === "MULTI") || (mVal === "CHANDELIERS") || (mVal === "JAPON");
+    const stepX = isCat ? 1 : 60;
+    const stepY = e.shiftKey ? 0.05 : 0.01;
+    const dx = e.key === "ArrowLeft" ? -stepX : (e.key === "ArrowRight" ? stepX : 0);
+    const dy = e.key === "ArrowUp" ? stepY : (e.key === "ArrowDown" ? -stepY : 0);
+    if(h.pointKey === "p1"){ d.x1 = Number(d.x1 || 0) + dx; d.y1 = Number((Number(d.y1 || 0) + dy).toFixed(3)); }
+    else if(h.pointKey === "p2"){ d.x2 = Number(d.x2 || 0) + dx; d.y2 = Number((Number(d.y2 || 0) + dy).toFixed(3)); }
+    else if(h.pointKey === "ctrl1"){ d.cx = Number(d.cx || 0) + dx; d.cy = Number((Number(d.cy || 0) + dy).toFixed(3)); }
+    else if(h.pointKey === "ctrl2"){ d.cx2 = Number(d.cx2 || 0) + dx; d.cy2 = Number((Number(d.cy2 || 0) + dy).toFixed(3)); }
+    if(typeof rafraichirDessinsGraphique === "function") rafraichirDessinsGraphique();
+  }, true);
+})();
+</script>
+
 </body>
 </html>
