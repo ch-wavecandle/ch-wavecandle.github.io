@@ -1623,7 +1623,10 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
           }
         }
 
-        const payload = isIdx ? { token: tk, cmd: 'index' } : { token: tk, cmd: 'file', path: relPath };
+        window.__CH_LIVE_DELTA_CACHE = window.__CH_LIVE_DELTA_CACHE || {};
+        const isLiveDelta = !isIdx && (relPath.includes('Cache_Live/') || relPath.includes('temp_'));
+        const prevCache = isLiveDelta ? window.__CH_LIVE_DELTA_CACHE[relPath] : null;
+        const payload = isIdx ? { token: tk, cmd: 'index' } : (prevCache ? { token: tk, cmd: 'file', path: relPath, offset: prevCache.bytes } : { token: tk, cmd: 'file', path: relPath });
         const res = await appelerGradioApi('bvmt_data', payload);
 
         if (isIdx && res.status === 200 && res.data && window.CH_DisqueLocal) {
@@ -1646,7 +1649,16 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
         if (isIdx) {
           return new Response(JSON.stringify(res.data || {}), { status: res.status || 200, headers: { 'Content-Type': 'application/json' } });
         }
-        return new Response(res.text || '', { status: res.status || 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+        let finalTxt = res.text || '';
+        if (isLiveDelta && res.status === 200) {
+          if (res.delta && prevCache) {
+            finalTxt = prevCache.text + finalTxt;
+            window.__CH_LIVE_DELTA_CACHE[relPath] = { bytes: res.total_bytes || (prevCache.bytes + (res.text || '').length), text: finalTxt };
+          } else {
+            window.__CH_LIVE_DELTA_CACHE[relPath] = { bytes: res.total_bytes || new TextEncoder().encode(finalTxt).length, text: finalTxt };
+          }
+        }
+        return new Response(finalTxt, { status: res.status || 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
       } catch (e) {
         if (!window.location.hostname.endsWith('.hf.space')) {
           try {
