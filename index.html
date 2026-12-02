@@ -14834,8 +14834,8 @@ window.addEventListener("load", () => {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 7px 14px;
-  border-radius: 999px;
+  padding: 7px 14px 16px 14px;
+  border-radius: 36px;
   background: linear-gradient(180deg, rgba(18, 28, 46, 0.96) 0%, rgba(7, 11, 20, 0.98) 100%);
   border: 1.5px solid rgba(56, 189, 248, 0.72);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.85), 0 0 18px rgba(56, 189, 248, 0.24), inset 0 1px 0 rgba(148, 163, 184, 0.22);
@@ -14921,6 +14921,230 @@ body.theme-clair .ch-dial-val-sub { color: #0f172a; text-shadow: none; }
   background: linear-gradient(90deg, #10b981 0%, #38bdf8 50%, #f59e0b 100%);
   box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
 }
+
+/* COMPTEUR DEDIE SEANCE UNIQUE + RADAR (SILHOUETTE DOME UNIFIEE) */
+#ch-radar-cockpit-box {
+  position: absolute;
+  top: 6px;
+  left: 34.5%;
+  z-index: 47;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  cursor: grab;
+  user-select: none;
+  font-family: Consolas, 'Segoe UI', monospace;
+}
+#ch-radar-cockpit-box:active { cursor: grabbing; }
+.rc-top-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 5px 22px 6px 14px;
+  margin-bottom: -2px;
+  border-radius: 24px 24px 0 0;
+  background: linear-gradient(180deg, #24344f 0%, #162236 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.65);
+  border-bottom: none;
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  z-index: 2;
+}
+.rc-dials-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px 16px 14px;
+  border-radius: 36px;
+  background: linear-gradient(180deg, #162236 0%, #070b14 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.72);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.88), 0 0 18px rgba(56, 189, 248, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  z-index: 1;
+}
+#rcLogo {
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  min-height: 22px;
+  border-radius: 6px;
+  background: #ffffff;
+  object-fit: contain;
+  padding: 1.5px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  flex-shrink: 0;
+}
+#rcTicker {
+  font-size: 11px;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 0.4px;
+  max-width: 142px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rc-live-pill {
+  font-size: 8.5px;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(16, 185, 129, 0.22);
+  border: 1px solid rgba(52, 211, 153, 0.75);
+  color: #6ee7b7;
+  letter-spacing: 0.7px;
+}
+#rcTime {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #cbd5e1;
+  letter-spacing: 0.6px;
+}
+body.theme-clair .rc-top-strip {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  border-color: #0284c7;
+  box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.12);
+}
+body.theme-clair .rc-dials-row {
+  background: linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 100%);
+  border-color: #0284c7;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+}
+body.theme-clair #rcTicker { color: #0f172a; }
+body.theme-clair #rcTime { color: #334155; }
+body.theme-clair .rc-live-pill {
+  background: rgba(5, 150, 105, 0.16);
+  border-color: #059669;
+  color: #047857;
+}
+/* HARMONISATION DES DEUX COMPTEURS : BALADEUR INTEGRE A L'INTERIEUR POUR TOUS LES MODES */
+#ch-cockpit-gauge {
+  position: absolute;
+  top: 8px;
+  left: 36.5%;
+  z-index: 46;
+  display: inline-flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 7px 14px 6px 14px !important;
+  border-radius: 32px !important;
+  background: linear-gradient(180deg, rgba(18, 28, 46, 0.96) 0%, rgba(7, 11, 20, 0.98) 100%) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.72) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.85), 0 0 18px rgba(56, 189, 248, 0.24), inset 0 1px 0 rgba(148, 163, 184, 0.22) !important;
+  backdrop-filter: blur(10px);
+  cursor: grab;
+  user-select: none;
+  font-family: Consolas, 'Segoe UI', monospace;
+}
+#ch-cockpit-gauge.ch-hidden-by-radar {
+  display: none !important;
+}
+.cg-norm-row {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+#ch-radar-cockpit-box {
+  position: absolute;
+  top: 6px;
+  left: 34.5%;
+  z-index: 48;
+  display: none !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  cursor: grab;
+  user-select: none;
+  font-family: Consolas, 'Segoe UI', monospace;
+}
+#ch-radar-cockpit-box.ch-radar-active {
+  display: flex !important;
+}
+#ch-radar-cockpit-box:active { cursor: grabbing; }
+.rc-top-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 276px;
+  min-width: 276px;
+  max-width: 276px;
+  height: 33px;
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 5px 14px 6px 14px;
+  margin-bottom: -2px;
+  border-radius: 24px 24px 0 0;
+  background: linear-gradient(180deg, #24344f 0%, #162236 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.65);
+  border-bottom: none;
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  z-index: 2;
+}
+.rc-body-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px 6px 14px;
+  border-radius: 32px;
+  background: linear-gradient(180deg, #162236 0%, #070b14 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.72);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.88), 0 0 18px rgba(56, 189, 248, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  z-index: 1;
+}
+.rc-dials-row {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+.ch-embedded-scrub-btn {
+  padding: 2px 16px;
+  border-radius: 999px;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  border: 1px solid rgba(148, 163, 184, 0.42);
+  background: linear-gradient(180deg, #11192c 0%, #060a14 100%);
+  color: #94a3b8;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.9), 0 1px 0 rgba(255,255,255,0.12);
+  white-space: nowrap;
+  line-height: 1.25;
+}
+.ch-embedded-scrub-btn.active {
+  border-color: #facc15;
+  color: #facc15;
+  background: rgba(30, 27, 12, 0.98);
+}
+#chBottomScrubAltBtn {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+body.theme-clair #ch-cockpit-gauge {
+  background: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.96), rgba(241, 245, 249, 0.98)) !important;
+  border-color: rgba(14, 116, 144, 0.50) !important;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16), inset 0 0 10px rgba(14, 116, 144, 0.08) !important;
+}
+body.theme-clair .rc-body-shell {
+  background: linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 100%);
+  border-color: #0284c7;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+}
+body.theme-clair .ch-embedded-scrub-btn {
+  background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+  color: #1e293b;
+  border-color: rgba(71, 85, 105, 0.45);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.14);
+}
+body.theme-clair .ch-embedded-scrub-btn.active {
+  border-color: #d97706;
+  color: #92400e;
+  background: #fef3c7;
+}
 </style>
 <script id="ch-cockpit-gauge-script">
 (function(){
@@ -14933,6 +15157,7 @@ body.theme-clair .ch-dial-val-sub { color: #0f172a; text-shadow: none; }
     box.id = "ch-cockpit-gauge";
     box.title = "Compteur Dernière Opération : Dernier Cours, Quantité & Montant (Glisser pour déplacer)";
     box.innerHTML = `
+      <div class="cg-norm-row">
       <div class="ch-dial-side">
         <span class="ch-dial-lbl">QTÉ DERN. OP.</span>
         <span class="ch-dial-val-sub" id="cgQte">0</span><span id="cgQteTag" style="font-size:9px;font-weight:800;line-height:1.1;margin-top:1px;letter-spacing:0.3px;"></span>
@@ -14948,6 +15173,8 @@ body.theme-clair .ch-dial-val-sub { color: #0f172a; text-shadow: none; }
         <span class="ch-dial-val-sub" id="cgMnt" style="color:#fbbf24;">0.00 TND</span>
         <div class="ch-dial-arc" style="background:linear-gradient(90deg,#f59e0b,#ef4444);"></div>
       </div>
+      </div>
+      <button type="button" class="ch-embedded-scrub-btn" id="cgEmbeddedScrubNorm">⏱ Baladeur : OFF</button>
     `;
     host.appendChild(box);
 
@@ -14984,7 +15211,7 @@ body.theme-clair .ch-dial-val-sub { color: #0f172a; text-shadow: none; }
       dragging = false;
       try { localStorage.setItem("ch_cockpit_pos_v1", JSON.stringify({ left: parseFloat(box.style.left), top: parseFloat(box.style.top) })); } catch(_){}
     };
-    box.addEventListener("mousedown", e => { e.preventDefault(); onDown(e.clientX, e.clientY); });
+    box.addEventListener("mousedown", e => { if(e.target && e.target.closest && e.target.closest("button")) return; e.preventDefault(); onDown(e.clientX, e.clientY); });
     window.addEventListener("mousemove", e => onMove(e.clientX, e.clientY));
     window.addEventListener("mouseup", onUp);
     box.addEventListener("touchstart", e => { if(e.touches.length === 1) onDown(e.touches.at(0).clientX, e.touches.at(0).clientY); }, { passive: true });
@@ -14992,9 +15219,64 @@ body.theme-clair .ch-dial-val-sub { color: #0f172a; text-shadow: none; }
     window.addEventListener("touchend", onUp);
   }
 
+  async function pollLiveOpPourUnique(){
+    const hz = document.getElementById("selHorizon")?.value || "";
+    const radOn = !!document.getElementById("chkAutoDernier")?.checked;
+    const isReplay = (typeof timerSimulLive !== "undefined" && !!timerSimulLive) || (document.getElementById("badgeLive")?.dataset?.showReplay === "1");
+    if(hz !== "UNIQUE" || !radOn || isReplay) return;
+    if(window.__CH_POLL_UNIQ_BUSY) return;
+    window.__CH_POLL_UNIQ_BUSY = true;
+    try {
+      const rIdx = await fetch('/bvmt_api/index?live=1&t=' + Date.now(), { cache: 'no-store' });
+      if(!rIdx.ok) return;
+      const dIdx = await rIdx.json();
+      const liveArr = Array.isArray(dIdx.live) ? dIdx.live : [];
+      const csvIt = liveArr.find(x => x && String(x.Name || "").endsWith(".csv"));
+      if(!csvIt) return;
+      const sig = `${csvIt.Name}_${csvIt.Length}_${csvIt.Mtime}`;
+      if(sig === window.__CH_POLL_UNIQ_SIG && window.__CH_LIVE_DERNIERE_OP) return;
+      window.__CH_POLL_UNIQ_SIG = sig;
+      const rCsv = await fetch('/bvmt_api/files/Cache_Live/' + encodeURIComponent(String(csvIt.Name)) + '?t=' + Date.now(), { cache: 'no-store' });
+      if(!rCsv.ok) return;
+      const raw = await rCsv.text();
+      if(typeof parserLignesCsv === "function" && typeof trouverDerniereOpChrono === "function"){
+        const parsed = parserLignesCsv(raw);
+        if(parsed && Array.isArray(parsed.ops) && parsed.ops.length > 0){
+          window.__CH_LIVE_DERNIERE_OP = trouverDerniereOpChrono(parsed.ops);
+        }
+      }
+    } catch(_){}
+    finally { window.__CH_POLL_UNIQ_BUSY = false; }
+  }
+  setInterval(pollLiveOpPourUnique, 2500);
+
   function syncCockpitGauge(){
     if(window.__CH_SCRUB_STATE && window.__CH_SCRUB_STATE.visible && window.__CH_SCRUB_STATE.scrubbing) return;
     mountCockpitGauge();
+    const hzCurG = document.getElementById("selHorizon")?.value || "";
+    const radCurG = !!document.getElementById("chkAutoDernier")?.checked;
+    const isRepG = (typeof timerSimulLive !== "undefined" && !!timerSimulLive) || (document.getElementById("badgeLive")?.dataset?.showReplay === "1");
+    if(hzCurG === "UNIQUE" && radCurG && !isRepG){
+      pollLiveOpPourUnique();
+      const liveOp = window.__CH_LIVE_DERNIERE_OP;
+      if(liveOp){
+        const elP = document.getElementById("cgPrix"), elQ = document.getElementById("cgQte"), elM = document.getElementById("cgMnt"), elTag = document.getElementById("cgQteTag"), dial = document.getElementById("cgCenterDial");
+        const cLbl = document.querySelector("#cgCenterDial .ch-dial-lbl");
+        const px = Number(liveOp.prix || 0), qt = Number(liveOp.qte || 0), mnt = px * qt;
+        const sens = String(liveOp.sens || "NEUTRE").toUpperCase();
+        const colHex = sens.includes("ACHAT") ? "#10b981" : (sens.includes("VENTE") ? "#ef4444" : "#f59e0b");
+        if(cLbl) cLbl.textContent = "DERNIER COURS";
+        if(elP){ elP.textContent = px.toFixed(2) + " TND"; elP.style.color = colHex; }
+        if(elQ){ elQ.textContent = qt.toLocaleString("fr-FR"); elQ.style.color = colHex; }
+        if(elM){ elM.textContent = mnt.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TND"; elM.style.color = colHex; }
+        if(elTag){ elTag.textContent = sens; elTag.style.color = colHex; }
+        if(dial) dial.style.borderColor = colHex;
+        return;
+      }
+    } else {
+      const cLbl = document.querySelector("#cgCenterDial .ch-dial-lbl");
+      if(cLbl && cLbl.textContent.startsWith("LIVE • ")) cLbl.textContent = "DERNIER COURS";
+    }
     const dTxt = document.getElementById("kDernier")?.textContent || "0.00 TND";
     const qTxt = document.getElementById("kQteDerniere")?.textContent || "0";
     const mTxt = document.getElementById("kMntDerniere")?.textContent || "0.00 TND";
@@ -15041,6 +15323,139 @@ body.theme-clair .ch-dial-val-sub { color: #0f172a; text-shadow: none; }
 
   window.addEventListener("DOMContentLoaded", mountCockpitGauge);
   setInterval(syncCockpitGauge, 250);
+
+  let _lastVisorKey = "";
+  function mountDedicatedRadarCockpit(){
+    const host = document.getElementById("chart-container");
+    if(!host || document.getElementById("ch-radar-cockpit-box")) return;
+    const rBox = document.createElement("div");
+    rBox.id = "ch-radar-cockpit-box";
+    rBox.title = "Radar Live en direct (Glisser pour déplacer)";
+    rBox.innerHTML = `
+      <div class="rc-top-strip">
+        <img id="rcLogo" alt="" />
+        <span id="rcTicker">---</span>
+        <span class="rc-live-pill">LIVE</span>
+        <span id="rcTime">--:--:--</span>
+      </div>
+      <div class="rc-dials-row">
+        <div class="ch-dial-side">
+          <span class="ch-dial-lbl">QTÉ DERN. OP.</span>
+          <span class="ch-dial-val-sub" id="rcQte">0</span>
+          <span id="rcQteTag" style="font-size:9px;font-weight:800;line-height:1.1;margin-top:1px;letter-spacing:0.3px;"></span>
+          <div class="ch-dial-arc" style="background:linear-gradient(90deg,#38bdf8,#818cf8);"></div>
+        </div>
+        <div class="ch-dial-center" id="rcCenterDial">
+          <span class="ch-dial-lbl">DERNIER COURS</span>
+          <span class="ch-dial-val-main" id="rcPrix">0.00 TND</span>
+          <div class="ch-dial-arc"></div>
+        </div>
+        <div class="ch-dial-side">
+          <span class="ch-dial-lbl">MONTANT OP.</span>
+          <span class="ch-dial-val-sub" id="rcMnt" style="color:#fbbf24;">0.00 TND</span>
+          <div class="ch-dial-arc" style="background:linear-gradient(90deg,#f59e0b,#ef4444);"></div>
+        </div>
+      </div>
+      <button type="button" class="ch-embedded-scrub-btn" id="cgEmbeddedScrubRadar">⏱ Baladeur : OFF</button>
+      </div>
+    `;
+    host.appendChild(rBox);
+    let dragR = false, sx = 0, sy = 0, ol = 0, ot = 0;
+    rBox.addEventListener("mousedown", e => {
+      if(e.target && e.target.closest && e.target.closest("button")) return;
+      e.preventDefault(); dragR = true;
+      const r = rBox.getBoundingClientRect(), hr = host.getBoundingClientRect();
+      ol = r.left - hr.left; ot = r.top - hr.top; sx = e.clientX; sy = e.clientY;
+      rBox.style.left = ol + "px"; rBox.style.top = ot + "px";
+    });
+    window.addEventListener("mousemove", e => {
+      if(!dragR) return;
+      rBox.style.left = Math.max(4, Math.min(host.clientWidth - rBox.offsetWidth - 4, ol + (e.clientX - sx))) + "px";
+      rBox.style.top = Math.max(4, Math.min(host.clientHeight - rBox.offsetHeight - 4, ot + (e.clientY - sy))) + "px";
+    });
+    window.addEventListener("mouseup", () => { dragR = false; });
+  }
+
+  function updateRadarVisorStable(){
+    mountCockpitGauge();
+    mountDedicatedRadarCockpit();
+    const normBox = document.getElementById("ch-cockpit-gauge");
+    const radBox = document.getElementById("ch-radar-cockpit-box");
+    if(!normBox || !radBox) return;
+
+    const hz = document.getElementById("selHorizon")?.value || "";
+    const radOn = !!document.getElementById("chkAutoDernier")?.checked;
+    const isRep = (typeof timerSimulLive !== "undefined" && !!timerSimulLive) || (document.getElementById("badgeLive")?.dataset?.showReplay === "1");
+    const useDedicated = (hz === "UNIQUE" && radOn && !isRep);
+
+    const bNorm = document.getElementById("cgEmbeddedScrubNorm");
+    const bRad = document.getElementById("cgEmbeddedScrubRadar");
+    const altBtn = document.getElementById("chBottomScrubAltBtn");
+    const isScrubOn = !!(window.__CH_SCRUB_STATE && window.__CH_SCRUB_STATE.visible);
+    [bNorm, bRad].forEach(b => {
+      if(!b) return;
+      b.textContent = isScrubOn ? "⏱ Baladeur : ON" : "⏱ Baladeur : OFF";
+      b.classList.toggle("active", isScrubOn);
+      if(!b.dataset.hooked){
+        b.dataset.hooked = "1";
+        b.onclick = ev => { ev.stopPropagation(); if(altBtn) altBtn.click(); };
+      }
+    });
+    if(!useDedicated){
+      radBox.classList.remove("ch-radar-active");
+      normBox.classList.remove("ch-hidden-by-radar");
+      return;
+    }
+    normBox.classList.add("ch-hidden-by-radar");
+    radBox.classList.add("ch-radar-active");
+
+    const gd = (typeof globalData !== "undefined" && globalData) ? globalData : window.globalData;
+    const candOp = window.__CH_LIVE_DERNIERE_OP || (gd && gd.derniere_op_globale ? gd.derniere_op_globale : null);
+    if(candOp && String(candOp.ticker || "").trim()){
+      window.__CH_LOCKED_RADAR_OP = candOp;
+    }
+    const liveOp = window.__CH_LOCKED_RADAR_OP;
+    if(!liveOp) return;
+
+    const rawTk = String(liveOp.ticker || "").trim().toUpperCase();
+    const selOpt = Array.from(document.getElementById("selTicker")?.options || []).find(o => o.value.trim().toUpperCase() === rawTk || o.textContent.trim().toUpperCase().includes(rawTk));
+    const tk = selOpt ? selOpt.value.trim().toUpperCase() : rawTk;
+    const hr = String(liveOp.heure || "").trim();
+    const px = Number(liveOp.prix || 0), qt = Number(liveOp.qte || 0), mnt = px * qt;
+    const sens = String(liveOp.sens || "NEUTRE").toUpperCase();
+    const colHex = sens.includes("ACHAT") ? "#10b981" : (sens.includes("VENTE") ? "#ef4444" : "#f59e0b");
+
+    const elTk = document.getElementById("rcTicker");
+    const elTm = document.getElementById("rcTime");
+    const elIm = document.getElementById("rcLogo");
+    if(elTk && tk && elTk.dataset.lockedTk !== tk){
+      elTk.dataset.lockedTk = tk;
+      elTk.textContent = tk;
+    }
+    if(elTm && hr && elTm.dataset.lockedHr !== hr){
+      elTm.dataset.lockedHr = hr;
+      elTm.textContent = hr;
+    }
+    if(elIm && tk && (elIm.dataset.tk !== tk || !elIm.getAttribute("src"))){
+      elIm.dataset.tk = tk;
+      if(typeof window.getBvmtLogoUrls === "function"){
+        const u = window.getBvmtLogoUrls(tk);
+        elIm.src = u.fallback;
+        const p = new Image();
+        p.onload = () => { if(p.naturalWidth > 16) elIm.src = u.primary; };
+        p.src = u.primary;
+      }
+    }
+    const elP = document.getElementById("rcPrix"), elQ = document.getElementById("rcQte"), elM = document.getElementById("rcMnt"), elTag = document.getElementById("rcQteTag"), dial = document.getElementById("rcCenterDial");
+    if(elP){ elP.textContent = px.toFixed(2) + " TND"; elP.style.color = colHex; }
+    if(elQ){ elQ.textContent = qt.toLocaleString("fr-FR"); elQ.style.color = colHex; }
+    if(elM){ elM.textContent = mnt.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TND"; elM.style.color = colHex; }
+    if(elTag){ elTag.textContent = sens; elTag.style.color = colHex; }
+    if(dial) dial.style.borderColor = colHex;
+  }
+  setInterval(updateRadarVisorStable, 250);
+  document.addEventListener("change", e => { if(e && e.target && e.target.id === "chkAutoDernier") updateRadarVisorStable(); }, true);
+
 })();
 </script>
 <script id="ch-replay-speed-and-hud-pos">
@@ -15145,14 +15560,27 @@ body.theme-clair .ch-dial-val-sub { color: #0f172a; text-shadow: none; }
       btn.onpointerdown = e => e.stopPropagation(); btn.onmousedown = e => e.stopPropagation();
       btn.onclick = e => {
         e.stopPropagation(); st.visible = !st.visible; st.scrubbing = false;
-        if(st.visible){ const r = window.__CH_GET_G0_RECT(); if(r){ const c = chart.convertFromPixel({ xAxisIndex: 0, yAxisIndex: 0 }, [r.x + r.width * 0.5, r.y + r.height * 0.5]); if(Array.isArray(c) && !isNaN(c[0])) st.dataX = c[0]; } }
+        if(st.visible){
+          const hzNow = document.getElementById("selHorizon")?.value || "";
+          const gdNow = (typeof globalData !== "undefined" && globalData) ? globalData : window.globalData;
+          if(hzNow === "LIVE" && gdNow){
+            if(Array.isArray(gdNow.vagues) && gdNow.vagues.length > 0 && typeof secDepuisHeure === "function"){
+              st.dataX = secDepuisHeure(gdNow.vagues[gdNow.vagues.length - 1].heure_fin);
+            } else if(Array.isArray(gdNow.bougies) && gdNow.bougies.length > 0){
+              st.dataX = gdNow.bougies.length - 1;
+            }
+          } else {
+            const r = window.__CH_GET_G0_RECT();
+            if(r){ const c = chart.convertFromPixel({ xAxisIndex: 0, yAxisIndex: 0 }, [r.x + r.width * 0.5, r.y + r.height * 0.5]); if(Array.isArray(c) && !isNaN(c[0])) st.dataX = c[0]; }
+          }
+        }
         else { if(typeof window.__CH_RESTORE_GAUGE === "function") window.__CH_RESTORE_GAUGE(); if(typeof syncCockpitGauge === "function") syncCockpitGauge(); }
         if(typeof window.__CH_TICK_SCRUB === "function") window.__CH_TICK_SCRUB();
       };
       document.body.appendChild(btn);
     }
-    const rG = cg.getBoundingClientRect();
-    if(rG.width > 0 && rG.height > 0){ btn.style.setProperty("display", "inline-block", "important"); btn.style.left = Math.round(rG.left + rG.width / 2) + "px"; btn.style.transform = "translateX(-50%)"; btn.style.top = Math.round(rG.bottom + 5) + "px"; }
+    const radAct = document.getElementById("ch-radar-cockpit-box"); const activeGauge = (radAct && radAct.style.display === "flex") ? radAct : cg; const rG = activeGauge.getBoundingClientRect();
+    if(rG.width > 0 && rG.height > 0){ btn.style.setProperty("display", "none", "important"); btn.style.left = Math.round(rG.left + rG.width / 2) + "px"; btn.style.transform = "translateX(-50%)"; btn.style.top = Math.round(rG.bottom - 11) + "px"; }
     btn.textContent = st.visible ? "\u23F1 Baladeur : ON" : "\u23F1 Baladeur : OFF";
     btn.style.borderColor = st.visible ? "#facc15" : "#64748b"; btn.style.color = st.visible ? "#facc15" : "#94a3b8"; btn.style.background = st.visible ? "rgba(30,27,12,0.98)" : "rgba(15,23,42,0.96)";
   };
@@ -15193,7 +15621,8 @@ body.theme-clair .ch-dial-val-sub { color: #0f172a; text-shadow: none; }
 
     if(isCandle && Array.isArray(gd.bougies) && gd.bougies.length > 0){
       const bArr = gd.bougies;
-      if(st.dataX === null || isNaN(st.dataX) || st.dataX < 0 || st.dataX >= bArr.length) st.dataX = Math.floor(bArr.length * 0.5);
+      if(h === "LIVE" && !st.scrubbing) st.dataX = bArr.length - 1;
+      if(st.dataX === null || isNaN(st.dataX) || st.dataX < 0 || st.dataX >= bArr.length) st.dataX = (h === "LIVE") ? (bArr.length - 1) : Math.floor(bArr.length * 0.5);
       const idx = Math.max(0, Math.min(bArr.length - 1, Math.round(st.dataX))), b = bArr[idx];
       const pxArr = chart.convertToPixel({ xAxisIndex: 0, yAxisIndex: 0 }, [idx, b && b.close != null ? b.close : 0]);
       if(!Array.isArray(pxArr) || isNaN(pxArr[0])) return;
@@ -15208,7 +15637,8 @@ body.theme-clair .ch-dial-val-sub { color: #0f172a; text-shadow: none; }
       applyGauge("VOL / DELTA", vol.toLocaleString("fr-FR"), (dlt >= 0 ? "+" : "") + dlt.toLocaleString("fr-FR"), dlt >= 0 ? "#4ade80" : "#f87171", "\u23F1 " + String(b.date_full || b.label || "BOUGIE").toUpperCase(), cl.toFixed(2) + " TND", pct >= 0 ? "#4ade80" : "#f87171", "O / H / L", `O:${op.toFixed(2)} H:${hi.toFixed(2)} L:${lo.toFixed(2)}`, "#38bdf8", true);
     } else if(Array.isArray(gd.vagues) && gd.vagues.length > 0){
       const fS = (typeof secDepuisHeure === "function") ? secDepuisHeure(gd.vagues[0].heure_deb) : 32400, lS = (typeof secDepuisHeure === "function") ? secDepuisHeure(gd.vagues[gd.vagues.length - 1].heure_fin) : 54000;
-      if(st.dataX === null || isNaN(st.dataX) || st.dataX < 30000 || st.dataX > 60000) st.dataX = Math.round((fS + lS) / 2);
+      if(h === "LIVE" && !st.scrubbing) st.dataX = lS;
+      if(st.dataX === null || isNaN(st.dataX) || st.dataX < 30000 || st.dataX > 60000) st.dataX = (h === "LIVE") ? lS : Math.round((fS + lS) / 2);
       const sec = Math.max(32400, Math.min(54000, Math.round(st.dataX)));
       const pxArr = chart.convertToPixel({ xAxisIndex: 0, yAxisIndex: 0 }, [sec, gd.stats?.dernier || 0]);
       if(!Array.isArray(pxArr) || isNaN(pxArr[0])) return;
