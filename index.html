@@ -3437,7 +3437,7 @@ function demarrerModeLive() {
     if (valAct && seancesLocales.some(s => s.date_iso === valAct)) selRep.value = valAct;
   }
   rafraichirFluxLive(true);
-  timerLive = setInterval(() => rafraichirFluxLive(false), parseInt(document.getElementById('selCadenceLive').value || "1000", 10));
+  const _isLoc = (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost"); const _cadRaw = parseInt(document.getElementById('selCadenceLive').value || "1000", 10); timerLive = setInterval(() => rafraichirFluxLive(false), _isLoc ? _cadRaw : Math.max(1500, _cadRaw));
 }
 
 document.getElementById('btnDossierRacine').onclick = async () => {
