@@ -3358,7 +3358,7 @@ async function rafraichirFluxLive(forcer = false) {
 
     let heureMarcheDs = "";
     try {
-      const dsF = await (await dirHandleLive.getFileHandle('DonneesSource.txt')).getFile();
+      if (!window.location.hostname.endsWith('.hf.space') && window.location.hostname !== '127.0.0.1' && window.location.hostname !== 'localhost') throw new Error('skip_ds_hf'); const dsF = await (await dirHandleLive.getFileHandle('DonneesSource.txt')).getFile();
       const lignesDs = (await dsF.text()).split(/\r?\n/).filter(l => l.trim().length > 0);
       if (lignesDs.length >= 2) {
         const ent = lignesDs[0].split(';').map(h => h.trim().replace(/"/g, '').toLowerCase());
