@@ -1636,11 +1636,22 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
           await window.CH_DisqueLocal.sauver(relPath, res.text);
         }
 
+        if (res.status === 200) {
+          window.__CH_401_STREAK = 0;
+        }
         if (res.status === 401 && sessionStorage.getItem(CLE_TK) !== 'gh_pages_admin') {
-          tracerDiag('AUTH_401', 'Session expirée ou refusée par le serveur (' + (res.err || '') + ')');
-          sessionStorage.removeItem(CLE_TK);
-          const ov = document.getElementById('portailAccueilOverlay');
-          if (ov) ov.style.display = 'flex';
+          window.__CH_401_STREAK = (window.__CH_401_STREAK || 0) + 1;
+          const tkBackup = localStorage.getItem(CLE_TK);
+          if (tkBackup && sessionStorage.getItem(CLE_TK) !== tkBackup) {
+            sessionStorage.setItem(CLE_TK, tkBackup);
+          }
+          if (window.__CH_401_STREAK >= 5) {
+            tracerDiag('AUTH_401', 'Session expirée après 5 échecs (' + (res.err || '') + ')');
+            sessionStorage.removeItem(CLE_TK);
+            localStorage.removeItem(CLE_TK);
+            const ov = document.getElementById('portailAccueilOverlay');
+            if (ov) ov.style.display = 'flex';
+          }
           return new Response(JSON.stringify(res), { status: 401 });
         }
         if (res.status !== 200) {
