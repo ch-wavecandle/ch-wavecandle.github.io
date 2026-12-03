@@ -16492,114 +16492,121 @@ body.theme-clair .ch-embedded-scrub-btn.active {
 </script>
 
 
+
 <script id="ch-mobile-screenshot-uploader">
 (function(){
   if (window.__chMobCapInit) return;
   window.__chMobCapInit = true;
   const isMobileDevice = () => (window.innerWidth <= 768) || (navigator.maxTouchPoints > 0 && window.innerWidth <= 1024);
 
-  function initMobCaptureBtn() {
-    if (!isMobileDevice()) return;
-    if (document.getElementById("chMobCapBtn")) return;
+  function collecterGeometrieEcran() {
+    const sels = [
+      ["Topbar", ".topbar, #topbar, header"],
+      ["CockpitBois", "#ch-radar-cockpit-box"],
+      ["TimeframeBar", "#timeframeBar, .timeframe-bar, [id*='timeframe']"],
+      ["ToolsPopover", "#chMobileToolsPopover, .ch-tools-popover, [id*='MobileTools']"],
+      ["BadgeLive", "#badgeLive, [id*='badgeLive']"],
+      ["ChartContainer", "#chart-container, [_echarts_instance_]"]
+    ];
+    const lignes = [];
+    for (const [nom, sel] of sels) {
+      const el = document.querySelector(sel);
+      if (!el) { lignes.push(`${nom}: ABSENT`); continue; }
+      const r = el.getBoundingClientRect();
+      const st = getComputedStyle(el);
+      lignes.push(`${nom}: x=${Math.round(r.left)}, y=${Math.round(r.top)}, w=${Math.round(r.width)}, h=${Math.round(r.height)}, disp=${st.display}, z=${st.zIndex}`);
+    }
+    return lignes.join("\n");
+  }
+
+  function capturerVisuelAuto() {
+    try {
+      const cv = document.createElement("canvas");
+      cv.width = Math.min(window.innerWidth, 900);
+      cv.height = Math.min(window.innerHeight, 900);
+      const ctx = cv.getContext("2d");
+      ctx.fillStyle = document.body.classList.contains("theme-clair") ? "#f8fafc" : "#0f172a";
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      document.querySelectorAll("canvas").forEach(c => {
+        try {
+          const r = c.getBoundingClientRect();
+          if (r.width > 10 && r.height > 10) ctx.drawImage(c, r.left, r.top, r.width, r.height);
+        } catch (_) {}
+      });
+      const boxes = [
+        ["#0284C7", "TOPBAR", ".topbar, #topbar, header"],
+        ["#F59E0B", "COCKPIT", "#ch-radar-cockpit-box"],
+        ["#10B981", "PERIODES", "#timeframeBar, .timeframe-bar, [id*='timeframe']"],
+        ["#EC4899", "OUTILS", "#chMobileToolsPopover, .ch-tools-popover, [id*='MobileTools']"]
+      ];
+      ctx.font = "bold 11px sans-serif";
+      for (const [col, lbl, sel] of boxes) {
+        const el = document.querySelector(sel);
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0 && getComputedStyle(el).display !== "none") {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(r.left, r.top, r.width, r.height);
+          ctx.fillStyle = col;
+          ctx.fillText(`${lbl} (${Math.round(r.width)}x${Math.round(r.height)})`, Math.max(4, r.left + 4), Math.max(14, r.top + 13));
+        }
+      }
+      return cv.toDataURL("image/jpeg", 0.85);
+    } catch (e) { return ""; }
+  }
+    function initMobCaptureBtn() {
+    if (!isMobileDevice() || document.getElementById("chMobCapBtn")) return;
     const btn = document.createElement("button");
     btn.id = "chMobCapBtn";
     btn.type = "button";
     btn.textContent = "📸 Capture";
-    btn.style.cssText = "position:fixed;top:44px;right:8px;z-index:99998;background:linear-gradient(135deg,#0284C7,#2563EB);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:999px;padding:5px 11px;font-size:11px;font-weight:800;box-shadow:0 4px 14px rgba(2,132,199,0.45);cursor:pointer;";
+    btn.style.cssText = "position:fixed;bottom:54px;right:8px;z-index:99998;background:linear-gradient(135deg,#0284C7,#2563EB);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:999px;padding:5px 11px;font-size:11px;font-weight:800;box-shadow:0 4px 14px rgba(2,132,199,0.45);cursor:pointer;";
     document.body.appendChild(btn);
 
     btn.addEventListener("click", () => {
+      const autoImg = capturerVisuelAuto();
+      const autoGeom = collecterGeometrieEcran();
+      const metaInfo = `${window.innerWidth}x${window.innerHeight} (DPR:${window.devicePixelRatio||1}) | ${window.innerWidth > window.innerHeight ? "Paysage" : "Portrait"}`;
       let modal = document.getElementById("chMobCapModal");
       if (!modal) {
         modal = document.createElement("div");
         modal.id = "chMobCapModal";
-        modal.style.cssText = "position:fixed;inset:0;z-index:100001;background:rgba(2,6,23,0.85);display:flex;align-items:center;justify-content:center;padding:14px;";
+        modal.style.cssText = "position:fixed;inset:0;z-index:100001;background:rgba(2,6,23,0.88);display:flex;align-items:center;justify-content:center;padding:12px;";
         document.body.appendChild(modal);
       }
-      const metaInfo = `${window.innerWidth}x${window.innerHeight} (DPR:${window.devicePixelRatio||1}) | ${window.innerWidth > window.innerHeight ? "Paysage" : "Portrait"}`;
-      modal.innerHTML = `
-        <div style="background:#0F172A;border:1px solid #334155;border-radius:14px;width:100%;max-width:420px;padding:16px;color:#F8FAFC;font-family:Segoe UI,sans-serif;box-shadow:0 20px 40px rgba(0,0,0,0.7);">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <span style="font-weight:800;font-size:14px;">📸 Envoyer Capture Smartphone</span>
-            <button id="chMobCapClose" type="button" style="background:#334155;color:#fff;border:none;border-radius:6px;padding:4px 9px;font-weight:700;">✕</button>
-          </div>
-          <div style="font-size:11px;color:#94A3B8;margin-bottom:10px;">Écran détecté : <b>${metaInfo}</b></div>
-          <input id="chMobCapFile" type="file" accept="image/*" style="width:100%;margin-bottom:10px;background:#1E293B;color:#E2E8F0;padding:8px;border-radius:8px;border:1px solid #475569;box-sizing:border-box;" />
-          <textarea id="chMobCapNote" rows="2" placeholder="Note rapide (ex: bouton coupé en portrait)..." style="width:100%;margin-bottom:12px;background:#1E293B;color:#F8FAFC;padding:8px;border-radius:8px;border:1px solid #475569;box-sizing:border-box;font-size:12px;"></textarea>
-          <button id="chMobCapSend" type="button" style="width:100%;background:#10B981;color:#022C22;border:none;border-radius:8px;padding:10px;font-weight:800;font-size:13px;cursor:pointer;">🚀 Envoyer vers le Dépôt</button>
-          <div id="chMobCapStatus" style="margin-top:8px;font-size:12px;text-align:center;color:#38BDF8;"></div>
-        </div>`;
+      modal.innerHTML = `<div style="background:#0F172A;border:1px solid #334155;border-radius:14px;width:100%;max-width:420px;padding:14px;color:#F8FAFC;font-family:Segoe UI,sans-serif;box-shadow:0 20px 40px rgba(0,0,0,0.75);"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span style="font-weight:800;font-size:14px;">📸 Capture Auto Mobile</span><button id="chMobCapClose" type="button" style="background:#334155;color:#fff;border:none;border-radius:6px;padding:4px 9px;font-weight:700;">✕</button></div><div style="font-size:11px;color:#38BDF8;margin-bottom:8px;">✅ Prête (${metaInfo})</div><textarea id="chMobCapNote" rows="2" placeholder="Note facultative..." style="width:100%;margin-bottom:10px;background:#1E293B;color:#F8FAFC;padding:7px;border-radius:8px;border:1px solid #475569;box-sizing:border-box;font-size:12px;"></textarea><button id="chMobCapSend" type="button" style="width:100%;background:#10B981;color:#022C22;border:none;border-radius:8px;padding:10px;font-weight:800;font-size:13px;cursor:pointer;">🚀 Envoyer Capture Auto</button><div id="chMobCapStatus" style="margin-top:8px;font-size:12px;text-align:center;color:#38BDF8;"></div></div>`;
       modal.style.display = "flex";
       document.getElementById("chMobCapClose").onclick = () => { modal.style.display = "none"; };
       document.getElementById("chMobCapSend").onclick = async () => {
-        const fileIn = document.getElementById("chMobCapFile");
         const stDiv = document.getElementById("chMobCapStatus");
         const sendBtn = document.getElementById("chMobCapSend");
-        if (!fileIn.files || !fileIn.files[0]) {
-          stDiv.textContent = "⚠️ Sélectionnez d'abord une capture d'écran.";
-          return;
-        }
-        sendBtn.disabled = true;
-        stDiv.textContent = "⏳ Compression et envoi en cours...";
+        sendBtn.disabled = true; stDiv.textContent = "⏳ Envoi...";
         try {
-          const file = fileIn.files[0];
-          const dataUrl = await new Promise((res, rej) => {
-            const reader = new FileReader();
-            reader.onload = ev => {
-              const img = new Image();
-              img.onload = () => {
-                const maxW = 1280;
-                const scale = img.width > maxW ? (maxW / img.width) : 1;
-                const cv = document.createElement("canvas");
-                cv.width = Math.round(img.width * scale);
-                cv.height = Math.round(img.height * scale);
-                cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
-                res(cv.toDataURL("image/jpeg", 0.85));
-              };
-              img.onerror = rej;
-              img.src = ev.target.result;
-            };
-            reader.onerror = rej;
-            reader.readAsDataURL(file);
-          });
-          const payload = {
-            cmd: "mobile_capture",
-            image_b64: dataUrl,
-            note: document.getElementById("chMobCapNote").value || "",
-            meta: metaInfo
-          };
-          let ok = false, fname = "";
+          const payload = { cmd: "mobile_capture", image_b64: autoImg, note: document.getElementById("chMobCapNote").value || "", meta: metaInfo, layout: autoGeom };
+          let ok = false, msg = "";
           if (location.pathname.includes("CH-WaveCandle-local.html") || location.hostname === "127.0.0.1" || location.hostname === "localhost") {
             const r = await fetch("/bvmt_api/mobile_capture", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-            const j = await r.json();
-            ok = (j.status === 200); fname = j.fichier || "";
+            const j = await r.json(); ok = (j.status === 200); msg = j.fichier || j.err || "";
           } else {
-            const r1 = await fetch("/gradio_api/call/rpc_data", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: [JSON.stringify(payload)] }) });
-            const j1 = await r1.json();
-            if (j1 && j1.event_id) {
-              const r2 = await fetch("/gradio_api/call/rpc_data/" + j1.event_id);
-              const txt2 = await r2.text();
-              const mData = txt2.match(/data:\s*(\[.*\])/);
-              if (mData) {
-                const inner = JSON.parse(JSON.parse(mData[1])[0]);
-                ok = (inner.status === 200); fname = inner.fichier || "";
-              }
+            for (const ep of ["/gradio_api/call/rpc_data", "/call/rpc_data"]) {
+              try {
+                const r1 = await fetch(ep, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: [JSON.stringify(payload)] }) });
+                if (!r1.ok) continue;
+                const j1 = await r1.json();
+                if (j1 && j1.event_id) {
+                  const r2 = await fetch(ep + "/" + j1.event_id);
+                  const mData = (await r2.text()).match(/data:\s*(\[.*\])/);
+                  if (mData) { const inner = JSON.parse(JSON.parse(mData[1])[0]); ok = (inner.status === 200); msg = inner.fichier || inner.err || ""; break; }
+                }
+              } catch (_) {}
             }
           }
-          if (ok) {
-            stDiv.style.color = "#34D399";
-            stDiv.textContent = "✅ Envoyé : " + fname;
-            setTimeout(() => { modal.style.display = "none"; }, 1200);
-          } else {
-            stDiv.style.color = "#F87171";
-            stDiv.textContent = "❌ Échec de l'envoi.";
-          }
-        } catch (err) {
-          stDiv.style.color = "#F87171";
-          stDiv.textContent = "❌ Erreur : " + err.message;
-        } finally {
-          sendBtn.disabled = false;
-        }
+          stDiv.style.color = ok ? "#34D399" : "#F87171";
+          stDiv.textContent = ok ? ("✅ Envoyé : " + msg) : ("❌ Erreur : " + (msg || "échec"));
+          if (ok) setTimeout(() => { modal.style.display = "none"; }, 1100);
+        } catch (err) { stDiv.style.color = "#F87171"; stDiv.textContent = "❌ " + err.message; }
+        finally { sendBtn.disabled = false; }
       };
     });
   }
