@@ -16585,22 +16585,15 @@ body.theme-clair .ch-embedded-scrub-btn.active {
         try {
           const payload = { cmd: "mobile_capture", image_b64: autoImg, note: document.getElementById("chMobCapNote").value || "", meta: metaInfo, layout: autoGeom };
           let ok = false, msg = "";
-          if (location.pathname.includes("CH-WaveCandle-local.html") || location.hostname === "127.0.0.1" || location.hostname === "localhost") {
-            const r = await fetch("/bvmt_api/mobile_capture", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-            const j = await r.json(); ok = (j.status === 200); msg = j.fichier || j.err || "";
+          if (window.chCore && typeof window.chCore.rpc === "function") {
+            const j = await window.chCore.rpc(payload);
+            ok = !!(j && j.status === 200);
+            msg = (j && (j.fichier || j.err)) || "";
           } else {
-            for (const ep of ["/gradio_api/call/rpc_data", "/call/rpc_data"]) {
-              try {
-                const r1 = await fetch(ep, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: [JSON.stringify(payload)] }) });
-                if (!r1.ok) continue;
-                const j1 = await r1.json();
-                if (j1 && j1.event_id) {
-                  const r2 = await fetch(ep + "/" + j1.event_id);
-                  const mData = (await r2.text()).match(/data:\s*(\[.*\])/);
-                  if (mData) { const inner = JSON.parse(JSON.parse(mData[1])[0]); ok = (inner.status === 200); msg = inner.fichier || inner.err || ""; break; }
-                }
-              } catch (_) {}
-            }
+            const r = await fetch("/bvmt_api/mobile_capture", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+            const j = await r.json();
+            ok = (j.status === 200);
+            msg = j.fichier || j.err || "";
           }
           stDiv.style.color = ok ? "#34D399" : "#F87171";
           stDiv.textContent = ok ? ("✅ Envoyé : " + msg) : ("❌ Erreur : " + (msg || "échec"));
