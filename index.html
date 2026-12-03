@@ -16519,6 +16519,68 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     return lignes.join("\n");
   }
 
+  async function capturerVisuelFullDOM() {
+    try {
+      if (!window.html2canvas) {
+        await new Promise((res, rej) => {
+          const s = document.createElement("script");
+          s.src = "https://jsdelivr.net";
+          s.onload = res; s.onerror = rej;
+          document.head.appendChild(s);
+        });
+      }
+      const btnC = document.getElementById("chMobCapBtn");
+      if (btnC) btnC.style.visibility = "hidden";
+      const cv = await window.html2canvas(document.body, {
+        backgroundColor: document.body.classList.contains("theme-clair") ? "#f8fafc" : "#0f172a",
+        scale: Math.min(window.devicePixelRatio || 1, 1.5),
+        useCORS: true,
+        logging: false,
+        width: window.innerWidth,
+        height: window.innerHeight,
+        windowWidth: window.innerWidth,
+        windowHeight: window.innerHeight
+      });
+      if (btnC) btnC.style.visibility = "visible";
+      return cv.toDataURL("image/jpeg", 0.85);
+    } catch (e) {
+      const btnC = document.getElementById("chMobCapBtn");
+      if (btnC) btnC.style.visibility = "visible";
+      return capturerVisuelAuto();
+    }
+  }
+
+  async function capturerVisuelFullDOM() {
+    try {
+      if (!window.html2canvas) {
+        await new Promise((res, rej) => {
+          const s = document.createElement("script");
+          s.src = "https://jsdelivr.net";
+          s.onload = res; s.onerror = rej;
+          document.head.appendChild(s);
+        });
+      }
+      const btnC = document.getElementById("chMobCapBtn");
+      if (btnC) btnC.style.visibility = "hidden";
+      const cv = await window.html2canvas(document.body, {
+        backgroundColor: document.body.classList.contains("theme-clair") ? "#f8fafc" : "#0f172a",
+        scale: Math.min(window.devicePixelRatio || 1, 1.5),
+        useCORS: true,
+        logging: false,
+        width: window.innerWidth,
+        height: window.innerHeight,
+        windowWidth: window.innerWidth,
+        windowHeight: window.innerHeight
+      });
+      if (btnC) btnC.style.visibility = "visible";
+      return cv.toDataURL("image/jpeg", 0.85);
+    } catch (e) {
+      const btnC = document.getElementById("chMobCapBtn");
+      if (btnC) btnC.style.visibility = "visible";
+      return capturerVisuelAuto();
+    }
+  }
+
   function capturerVisuelAuto() {
     try {
       const cv = document.createElement("canvas");
@@ -16564,8 +16626,10 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     btn.style.cssText = "position:fixed;bottom:54px;right:8px;z-index:99998;background:linear-gradient(135deg,#0284C7,#2563EB);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:999px;padding:5px 11px;font-size:11px;font-weight:800;box-shadow:0 4px 14px rgba(2,132,199,0.45);cursor:pointer;";
     document.body.appendChild(btn);
 
-    btn.addEventListener("click", () => {
-      const autoImg = capturerVisuelAuto();
+    btn.addEventListener("click", async () => {
+      btn.textContent = "⏳...";
+      const autoImg = await capturerVisuelFullDOM();
+      btn.textContent = "📸 Capture";
       const autoGeom = collecterGeometrieEcran();
       const metaInfo = `${window.innerWidth}x${window.innerHeight} (DPR:${window.devicePixelRatio||1}) | ${window.innerWidth > window.innerHeight ? "Paysage" : "Portrait"}`;
       let modal = document.getElementById("chMobCapModal");
