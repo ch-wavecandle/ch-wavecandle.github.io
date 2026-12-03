@@ -16471,5 +16471,154 @@ body.theme-clair .ch-embedded-scrub-btn.active {
   setTimeout(initPcFullscreen, 700);
 })();
 </script>
+
+<script id="ch-mobile-drawer-and-fs-fix">
+(function(){
+  if (window.__chMobSyncV4) return;
+  window.__chMobSyncV4 = true;
+
+  function syncMobileDrawer() {
+    if (window.innerWidth > 768) return;
+    const tb = document.querySelector(".topbar");
+    const menuBtn = document.querySelector("#chMobControls button");
+    if (!tb || !menuBtn) return;
+
+    if (!menuBtn.dataset.chBound) {
+      menuBtn.dataset.chBound = "1";
+      menuBtn.addEventListener("click", () => {
+        setTimeout(() => {
+          const txt = (menuBtn.textContent || "").toLowerCase();
+          const isOpen = txt.includes("fermer") || txt.includes("✕") || txt.includes("×");
+          tb.setAttribute("data-open", isOpen ? "1" : "0");
+          tb.style.transform = isOpen ? "translateX(0px)" : "translateX(-110%)";
+        }, 20);
+      });
+    }
+  }
+
+  // Bouton Quitter Plein Ecran sur mobile quand document.fullscreenElement est actif
+  document.addEventListener("fullscreenchange", () => {
+    if (window.innerWidth > 768) return;
+    let exitBtn = document.getElementById("chMobExitFsBtn");
+    if (document.fullscreenElement) {
+      if (!exitBtn) {
+        exitBtn = document.createElement("button");
+        exitBtn.id = "chMobExitFsBtn";
+        exitBtn.type = "button";
+        exitBtn.textContent = "🗗 Quitter";
+        exitBtn.style.cssText = "position:fixed;top:6px;right:6px;z-index:100009;height:30px;padding:0 10px;border-radius:8px;border:1px solid #38BDF8;background:rgba(15,23,42,0.92);color:#38BDF8;font-size:11.5px;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,0.5);";
+        exitBtn.onclick = () => document.exitFullscreen?.().catch(()=>{});
+        document.body.appendChild(exitBtn);
+      }
+      exitBtn.style.display = "inline-flex";
+      exitBtn.style.alignItems = "center";
+    } else if (exitBtn) {
+      exitBtn.style.display = "none";
+    }
+  });
+
+  window.addEventListener("DOMContentLoaded", syncMobileDrawer);
+  setInterval(syncMobileDrawer, 1000);
+})();
+</script>
+
+<script id="ch-mobile-layout-auditor">
+(function(){
+  if (window.__chMobAuditorInit) return;
+  window.__chMobAuditorInit = true;
+
+  function analyserAffichageMobile(triggerLabel) {
+    if (window.innerWidth > 768) return null;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const ori = vw > vh ? "Paysage" : "Portrait";
+    const cibles = [
+      ["HeaderMobile", "#chMobControls"],
+      ["CockpitBois", "#ch-radar-cockpit-box"],
+      ["BoiteOutils", "#floatingToolsBox, .floating-tools-box, #toolsBox"],
+      ["BarrePeriodes", "#ch-period-bar, .period-bar"],
+      ["BadgeLive", "#badgeLive, [id*='badgeLive']"],
+      ["QuitterPleinEcran", "#chMobExitFsBtn"],
+      ["BoutonCapture", "#chMobCapBtn"]
+    ];
+
+    const visibles = [];
+    const lignes = [
+      `=== AUDIT AUTOMATIQUE AFFICHAGE SMARTPHONE ===`,
+      `Declencheur : ${triggerLabel}`,
+      `Viewport : ${vw}x${vh} (DPR:${window.devicePixelRatio || 1}) | Orientation : ${ori}`,
+      `PleinEcran : ${!!document.fullscreenElement ? "OUI" : "NON"}`,
+      ``
+    ];
+    const anomalies = [];
+
+    for (const [nom, sel] of cibles) {
+      const el = document.querySelector(sel);
+      if (!el) continue;
+      const st = getComputedStyle(el);
+      if (st.display === "none" || st.visibility === "hidden" || parseFloat(st.opacity || "1") === 0) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 1 || r.height <= 1) continue;
+      const box = { nom, left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) };
+      visibles.push(box);
+      lignes.push(`[VISIBLE] ${nom}: x=${box.left}..${box.right} (w=${box.w}), y=${box.top}..${box.bottom} (h=${box.h})`);
+      if (box.left < -2 || box.right > vw + 2) {
+        anomalies.push(`DEBORDEMENT HORIZONTAL: ${nom} (${box.left}..${box.right} vs 0..${vw})`);
+      }
+      if (box.top < -2 || box.bottom > vh + 2) {
+        anomalies.push(`DEBORDEMENT VERTICAL: ${nom} (${box.top}..${box.bottom} vs 0..${vh})`);
+      }
+    }
+
+    // Detection mathematique de chevauchement entre paires d'elements visibles
+    for (let i = 0; i < visibles.length; i++) {
+      for (let j = i + 1; j < visibles.length; j++) {
+        const a = visibles[i], b = visibles[j];
+        const interW = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const interH = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (interW > 4 && interH > 4) {
+          anomalies.push(`CHEVAUCHEMENT: ${a.nom} <-> ${b.nom} (zone ${interW}x${interH}px)`);
+        }
+      }
+    }
+
+    lignes.push(``);
+    lignes.push(`=== VERDICT GEOMETRIQUE : ${anomalies.length === 0 ? "0 ANOMALIE (100% PROPRE)" : anomalies.length + " ANOMALIE(S)"} ===`);
+    anomalies.forEach(a => lignes.push(`  [!] ${a}`));
+    return { rapport: lignes.join("\n"), anomalies, meta: `${vw}x${vh} | ${ori}` };
+  }
+
+  async function envoyerLogAuditAuto(triggerLabel) {
+    const res = analyserAffichageMobile(triggerLabel);
+    if (!res) return;
+    window.__CH_LAST_MOBILE_AUDIT = res.rapport;
+    // Eviter le spam : 1 envoi max par orientation/declencheur par session
+    const sig = `${triggerLabel}_${res.meta}_${res.anomalies.length}`;
+    if (window.__chSentAuditSigs && window.__chSentAuditSigs.has(sig)) return;
+    if (!window.__chSentAuditSigs) window.__chSentAuditSigs = new Set();
+    window.__chSentAuditSigs.add(sig);
+
+    try {
+      const tk = sessionStorage.getItem("ch_bvmt_auth_token") || localStorage.getItem("ch_bvmt_auth_token") || "";
+      const payload = {
+        cmd: "mobile_capture",
+        image_b64: "",
+        note: `LOG AUTO (${triggerLabel}) - ${res.anomalies.length} anomalie(s)`,
+        meta: res.meta,
+        layout: res.rapport,
+        token: tk
+      };
+      await fetch("/gradio_api/call/bvmt_data", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ data: [JSON.stringify(payload)] })
+      });
+    } catch (_) {}
+  }
+
+  window.addEventListener("load", () => setTimeout(() => envoyerLogAuditAuto("Ouverture_Page"), 1800));
+  window.addEventListener("orientationchange", () => setTimeout(() => envoyerLogAuditAuto("Rotation_Ecran"), 700));
+  document.addEventListener("fullscreenchange", () => setTimeout(() => envoyerLogAuditAuto("Bascule_PleinEcran"), 500));
+})();
+</script>
 </body>
 </html>
