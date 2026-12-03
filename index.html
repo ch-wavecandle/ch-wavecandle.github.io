@@ -16800,7 +16800,7 @@ URL: ${location.href}`,
     document.body.classList.toggle("ch-is-portrait", window.innerHeight >= window.innerWidth);
     setTimeout(() => {
       document.querySelectorAll("[_echarts_instance_]").forEach(el => {
-        try { if (window.echarts) { const inst = window.echarts.getInstanceByDom(el); if (inst) inst.resize(); } } catch(_) {}
+        try { if (window.echarts) { const inst = window.echarts.getInstanceByDom(el); const o = inst && inst.getOption ? inst.getOption() : null; if (o && o.series && o.series.length) inst.resize(); } } catch(_) {}
       });
       window.dispatchEvent(new Event("resize"));
     }, 120);
@@ -16866,10 +16866,9 @@ URL: ${location.href}`,
 
 <script id="ch-mobile-v10-screenshot-and-audit">
 (function(){
-  if (window.__chMobileV10Installed) return;
-  window.__chMobileV10Installed = true;
+  if (window.__chMobileV11Installed) return;
+  window.__chMobileV11Installed = true;
 
-  // 1. Chargeur lazy de html2canvas uniquement au clic sur Capture (0 impact au demarrage)
   function chargerHtml2Canvas() {
     if (window.html2canvas) return Promise.resolve(window.html2canvas);
     return new Promise((resolve) => {
@@ -16881,14 +16880,12 @@ URL: ${location.href}`,
     });
   }
 
-  // 2. Remplacer la capture par un VRAI screenshot complet (HTML + CSS + Graphiques ECharts)
   window.__chVraiScreenshotMobile = async function() {
     const w = window.innerWidth, h = window.innerHeight;
     const capBtn = document.getElementById("chMobCapBtn");
     const capModal = document.getElementById("chMobCapModal");
     if (capBtn) capBtn.style.visibility = "hidden";
     if (capModal) capModal.style.visibility = "hidden";
-
     try {
       const h2c = await chargerHtml2Canvas();
       if (h2c) {
@@ -16905,8 +16902,6 @@ URL: ${location.href}`,
       if (capBtn) capBtn.style.visibility = "visible";
       if (capModal) capModal.style.visibility = "visible";
     }
-
-    // Secours hors-ligne : fond reel + tous les canvas ECharts + barres UI
     const cv = document.createElement("canvas");
     cv.width = w; cv.height = h;
     const ctx = cv.getContext("2d");
@@ -16921,34 +16916,72 @@ URL: ${location.href}`,
     return cv.toDataURL("image/jpeg", 0.86);
   };
 
-  // 3. Intercepter le clic sur le bouton Capture pour injecter le vrai screenshot avant l'envoi
   document.addEventListener("click", async function(e) {
     const btn = e.target && e.target.closest("#chMobCapBtn");
-    if (!btn || btn.dataset.v10Busy === "1") return;
+    if (!btn) return;
+    if (btn.dataset.v11Bypass === "1") {
+      btn.dataset.v11Bypass = "0";
+      return;
+    }
     e.stopImmediatePropagation();
     e.preventDefault();
-    btn.dataset.v10Busy = "1";
     const oldTxt = btn.textContent;
     btn.textContent = "⏳ Capture...";
     try {
       const dataUrl = await window.__chVraiScreenshotMobile();
       window.__chLastFullScreenshot = dataUrl;
-      // Ouvrir ou mettre a jour la modale de capture avec le vrai screenshot
-      let modal = document.getElementById("chMobCapModal");
-      if (!modal) {
-        btn.dataset.v10Busy = "0";
-        btn.textContent = oldTxt;
-        btn.click();
-        return;
-      }
-      modal.style.display = "flex";
-      const prevImg = modal.querySelector("img");
-      if (prevImg && dataUrl) prevImg.src = dataUrl;
-    } finally {
       btn.textContent = oldTxt;
-      setTimeout(() => { btn.dataset.v10Busy = "0"; }, 400);
+      btn.dataset.v11Bypass = "1";
+      btn.click();
+      setTimeout(() => {
+        const modal = document.getElementById("chMobCapModal") || document.querySelector("[id*='CapModal'], [id*='capModal']");
+        if (modal) {
+          modal.style.display = "flex";
+          const img = modal.querySelector("img");
+          if (img && dataUrl) img.src = dataUrl;
+        }
+      }, 60);
+    } catch (_) {
+      btn.textContent = oldTxt;
+      btn.dataset.v11Bypass = "1";
+      btn.click();
     }
   }, true);
+})();
+</script>
+
+
+<style id="ch-mobile-v12-fullscreen-and-clean">
+@media screen and (max-width: 920px) {
+  #chMobControls,
+  :fullscreen #chMobControls,
+  :-webkit-full-screen #chMobControls {
+    position: fixed !important;
+    top: env(safe-area-inset-top, 0px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+  }
+}
+</style>
+<script id="ch-mobile-v12-guard">
+(function(){
+  if (window.__chMobileV12Installed) return;
+  window.__chMobileV12Installed = true;
+  window.addEventListener("orientationchange", () => {
+    setTimeout(() => {
+      document.querySelectorAll("[_echarts_instance_]").forEach(el => {
+        try {
+          if (window.echarts) {
+            const inst = window.echarts.getInstanceByDom(el);
+            const opt = inst && inst.getOption ? inst.getOption() : null;
+            if (opt && Array.isArray(opt.series) && opt.series.length > 0) inst.resize();
+          }
+        } catch(_) {}
+      });
+    }, 180);
+  });
 })();
 </script>
 
