@@ -16474,35 +16474,72 @@ body.theme-clair .ch-embedded-scrub-btn.active {
 
 <script id="ch-mobile-drawer-and-fs-fix">
 (function(){
-  if (window.__chMobSyncV6) return;
-  window.__chMobSyncV6 = true;
+  if (window.__chMobSyncV7) return;
+  window.__chMobSyncV7 = true;
 
-  function fermerMenuMobile() {
+  // 1. Transfert automatique des erreurs JS mobile vers le serveur (recuperable via Captures Mobile)
+  const _sentErrs = new Set();
+  async function rapporterErreurMobile(source, msg) {
+    if (window.innerWidth > 920 || !msg) return;
+    const key = String(msg).slice(0, 120);
+    if (_sentErrs.has(key)) return;
+    _sentErrs.add(key);
+    try {
+      const tk = sessionStorage.getItem("ch_bvmt_auth_token") || localStorage.getItem("ch_bvmt_auth_token") || "";
+      const payload = {
+        cmd: "mobile_capture",
+        image_b64: "",
+        note: `ERREUR MOBILE (${source})`,
+        meta: `${window.innerWidth}x${window.innerHeight} | ${window.innerWidth > window.innerHeight ? "Paysage" : "Portrait"}`,
+        layout: `=== RAPPORT ERREUR MOBILE AUTOMATIQUE ===
+Source: ${source}
+Message: ${msg}
+URL: ${location.href}`,
+        token: tk
+      };
+      await fetch("/gradio_api/call/bvmt_data", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ data: [JSON.stringify(payload)] })
+      });
+    } catch (_) {}
+  }
+  window.addEventListener("error", e => rapporterErreurMobile("window.onerror", `${e.message} (${e.filename}:${e.lineno})`));
+  window.addEventListener("unhandledrejection", e => rapporterErreurMobile("PromiseRejection", String(e.reason)));
+
+  // 2. Ouverture / Fermeture garantie du tiroir Menu mobile
+  function fermerMenuMobile(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
     const tb = document.querySelector(".topbar");
     const bd = document.getElementById("chMobDrawerBackdrop");
     if (tb) {
       tb.classList.remove("ch-mobile-drawer", "open", "show");
       tb.setAttribute("data-open", "0");
-      tb.style.transform = "translateX(-110%)";
+      tb.style.setProperty("transform", "translateX(-115%)", "important");
     }
     if (bd) bd.style.display = "none";
     const menuBtn = document.querySelector("#chMobControls button");
     if (menuBtn) menuBtn.textContent = "☰ Menu";
   }
 
-  function ouvrirMenuMobile() {
+  function ouvrirMenuMobile(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
     const tb = document.querySelector(".topbar");
     if (!tb) return;
     tb.setAttribute("data-open", "1");
-    tb.style.transform = "translateX(0px)";
+    tb.style.setProperty("z-index", "2147483647", "important");
+    tb.style.setProperty("pointer-events", "auto", "important");
+    tb.style.setProperty("transform", "translateX(0px)", "important");
 
-    if (!document.getElementById("chMobInsideCloseBtn")) {
-      const closeTop = document.createElement("button");
+    let closeTop = document.getElementById("chMobInsideCloseBtn");
+    if (!closeTop) {
+      closeTop = document.createElement("button");
       closeTop.id = "chMobInsideCloseBtn";
       closeTop.type = "button";
       closeTop.textContent = "✕ Fermer le menu";
-      closeTop.style.cssText = "width:100%;height:38px;background:#EF4444;color:#FFFFFF;border:none;border-radius:8px;font-weight:800;font-size:13px;margin-bottom:6px;cursor:pointer;flex-shrink:0;";
-      closeTop.onclick = fermerMenuMobile;
+      closeTop.style.cssText = "width:100%;height:40px;background:#EF4444;color:#FFFFFF;border:none;border-radius:8px;font-weight:800;font-size:14px;margin-bottom:8px;cursor:pointer;flex-shrink:0;touch-action:manipulation;";
+      closeTop.addEventListener("click", fermerMenuMobile, true);
+      closeTop.addEventListener("touchend", fermerMenuMobile, true);
       tb.insertBefore(closeTop, tb.firstChild);
     }
 
@@ -16510,17 +16547,42 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     if (!bd) {
       bd = document.createElement("div");
       bd.id = "chMobDrawerBackdrop";
-      bd.style.cssText = "position:fixed;inset:0;z-index:100004;background:rgba(2,6,23,0.55);";
-      bd.onclick = fermerMenuMobile;
+      bd.style.cssText = "position:fixed;inset:0;z-index:2147483640;background:rgba(2,6,23,0.6);touch-action:manipulation;";
+      bd.addEventListener("click", fermerMenuMobile, true);
+      bd.addEventListener("touchend", fermerMenuMobile, true);
       document.body.appendChild(bd);
     }
     bd.style.display = "block";
   }
 
+  // 3. Bascule Plein Ecran / Quitter garantie
+  function basculerPleinEcranMobile(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.body.classList.contains("ch-mob-pseudo-fs"));
+    if (!isFs) {
+      document.body.classList.add("ch-mob-pseudo-fs");
+      const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+      if (req) req.call(document.documentElement).catch(() => {});
+    } else {
+      document.body.classList.remove("ch-mob-pseudo-fs");
+      const ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if (ex && (document.fullscreenElement || document.webkitFullscreenElement)) {
+        ex.call(document).catch(() => {});
+      }
+    }
+    setTimeout(majTexteFsBtn, 120);
+  }
+
+  function majTexteFsBtn() {
+    const ctrls = document.querySelectorAll("#chMobControls button");
+    const fsBtn = ctrls[1];
+    if (!fsBtn) return;
+    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.body.classList.contains("ch-mob-pseudo-fs"));
+    fsBtn.textContent = isFs ? "🗗 Quitter" : "⛶ Plein écran";
+  }
+
   function syncMobileControls() {
     if (window.innerWidth > 920) return;
-
-    // Supprimer tout bouton noir Quitter en double
     const oldBlackExit = document.getElementById("chMobExitFsBtn");
     if (oldBlackExit) oldBlackExit.remove();
 
@@ -16528,43 +16590,38 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     const menuBtn = ctrls[0];
     const fsBtn = ctrls[1];
 
-    if (menuBtn && !menuBtn.dataset.chBoundV6) {
-      menuBtn.dataset.chBoundV6 = "1";
+    if (menuBtn && !menuBtn.dataset.chBoundV7) {
+      menuBtn.dataset.chBoundV7 = "1";
       menuBtn.addEventListener("click", (e) => {
-        e.stopImmediatePropagation();
         const tb = document.querySelector(".topbar");
         const isOpen = tb && tb.getAttribute("data-open") === "1";
-        if (isOpen) fermerMenuMobile(); else ouvrirMenuMobile();
+        if (isOpen) fermerMenuMobile(e); else ouvrirMenuMobile(e);
       }, true);
     }
 
-    if (fsBtn && !fsBtn.dataset.chFsBoundV6) {
-      fsBtn.dataset.chFsBoundV6 = "1";
-      fsBtn.addEventListener("click", (e) => {
-        e.stopImmediatePropagation();
-        if (!document.fullscreenElement) {
-          document.documentElement.requestFullscreen?.().catch(()=>{});
-        } else {
-          document.exitFullscreen?.().catch(()=>{});
+    if (fsBtn && !fsBtn.dataset.chFsBoundV7) {
+      fsBtn.dataset.chFsBoundV7 = "1";
+      fsBtn.addEventListener("click", basculerPleinEcranMobile, true);
+    }
+    majTexteFsBtn();
+
+    // Fermer automatiquement la fenetre blanche Outils (Main libre / Chandeliers 3D) au demarrage mobile
+    if (!window.__chMobToolsHiddenOnce) {
+      document.querySelectorAll("div, section").forEach(el => {
+        if (el.offsetWidth > 150 && el.offsetWidth < 360 && el.offsetHeight > 140 && el.offsetHeight < 420) {
+          const t = el.innerText || "";
+          if (t.includes("Main libre") && t.includes("Chandeliers 3D")) {
+            window.__chMobToolsHiddenOnce = true;
+            el.style.display = "none";
+          }
         }
-      }, true);
-    }
-    if (fsBtn) {
-      fsBtn.textContent = document.fullscreenElement ? "🗗 Quitter" : "⛶ Plein écran";
-    }
-
-    // Fermer la boite Outils par defaut au demarrage mobile pour degager le graphique
-    if (!window.__chMobToolsAutoClosed) {
-      const tBox = document.getElementById("floatingToolsBox") || document.querySelector(".floating-tools-box, #toolsBox");
-      if (tBox && getComputedStyle(tBox).display !== "none") {
-        window.__chMobToolsAutoClosed = true;
-        tBox.style.display = "none";
-      }
+      });
     }
   }
 
+  document.addEventListener("fullscreenchange", majTexteFsBtn);
   window.addEventListener("DOMContentLoaded", syncMobileControls);
-  setInterval(syncMobileControls, 700);
+  setInterval(syncMobileControls, 600);
 })();
 </script>
 
