@@ -14621,151 +14621,7 @@ window.addEventListener("load", () => {
 <head>
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }</style><meta charset="utf-8"><title>Guide GPU — ${appName}</title>
 </head><body style="margin:0;">${guideBodyHtml}
-<style id="ch-mobile-v9-fix">
-@media screen and (max-width: 920px) {
-  /* Supprimer definitivement le bouton bleu Outils duplique en bas a gauche */
-  #chMobToolsBtn, .ch-mob-tools-btn, #ch-mob-tools-fab, [id*="ToolsFab"], [class*="tools-fab"] {
-    display: none !important;
-  }
 
-  /* Cockpit Bois 3 colonnes net et compact */
-  #ch-radar-cockpit-box {
-    top: calc(39px + env(safe-area-inset-top, 0px)) !important;
-    left: 4px !important; right: 4px !important; width: calc(100vw - 8px) !important;
-    padding: 3px 5px !important; z-index: 99985 !important;
-  }
-  #ch-radar-cockpit-box * { font-size: clamp(9.5px, 2.7vw, 12px) !important; }
-
-  /* Baladeur cliquable au doigt */
-  #ch-radar-cockpit-box button, [id*="baladeur"], [class*="baladeur"] {
-    pointer-events: auto !important; touch-action: manipulation !important; cursor: pointer !important;
-  }
-
-  /* Compteur / Detecteur X/Y compact et deplacable */
-  #ch-axis-detector, [id*="detector"], [id*="detecteur"] {
-    max-width: 245px !important; width: auto !important;
-    font-size: 9.5px !important; line-height: 1.25 !important;
-    padding: 5px 7px !important; border-radius: 8px !important;
-    touch-action: none !important; z-index: 99992 !important;
-  }
-  #ch-axis-detector *, [id*="detector"] *, [id*="detecteur"] * {
-    font-size: 9.5px !important; line-height: 1.25 !important;
-  }
-
-  /* Graphique cale sous le Cockpit Bois pour garder le camembert et ses titres alignes */
-  #chart-container, [_echarts_instance_] {
-    top: calc(92px + env(safe-area-inset-top, 0px)) !important;
-    bottom: calc(54px + env(safe-area-inset-bottom, 0px)) !important;
-  }
-  @media screen and (orientation: landscape) and (max-height: 460px) {
-    #chart-container, [_echarts_instance_] {
-      top: 72px !important; bottom: 46px !important;
-    }
-  }
-}
-</style>
-<script id="ch-mobile-v9-logic">
-(function(){
-  if (window.__chMobileV9Installed) return;
-  window.__chMobileV9Installed = true;
-
-  function rafraichirLayoutRotation() {
-    const isMob = window.innerWidth <= 920;
-    document.body.classList.toggle("ch-is-mobile", isMob);
-    document.body.classList.toggle("ch-is-landscape", window.innerWidth > window.innerHeight);
-    document.body.classList.toggle("ch-is-portrait", window.innerHeight >= window.innerWidth);
-    setTimeout(() => {
-      document.querySelectorAll("[_echarts_instance_]").forEach(el => {
-        try {
-          if (window.echarts) {
-            const inst = window.echarts.getInstanceByDom(el);
-            if (inst) inst.resize();
-          }
-        } catch(_) {}
-      });
-      window.dispatchEvent(new Event("resize"));
-    }, 120);
-  }
-
-  window.addEventListener("orientationchange", rafraichirLayoutRotation);
-  if (screen && screen.orientation && screen.orientation.addEventListener) {
-    screen.orientation.addEventListener("change", rafraichirLayoutRotation);
-  }
-
-  function activerInteractionsV9() {
-    // 1. Fermer proprement la boite Outils quand on clique sur son bouton X
-    document.querySelectorAll("div, section").forEach(box => {
-      const txt = box.innerText || "";
-      if (box.offsetWidth > 140 && box.offsetWidth < 390 && txt.includes("Main libre") && txt.includes("Chandeliers 3D")) {
-        // Masquer la barre bleue dupliquee si elle existe juste au-dessus
-        if (box.previousElementSibling && (box.previousElementSibling.innerText || "").trim() === "Outils") {
-          box.previousElementSibling.style.display = "none";
-        }
-        box.querySelectorAll("button").forEach(btn => {
-          const bTxt = (btn.textContent || "").trim();
-          if (bTxt === "✕" || bTxt === "×" || bTxt.toLowerCase() === "x") {
-            btn.onclick = (e) => { e.stopPropagation(); box.style.display = "none"; };
-          }
-        });
-      }
-    });
-
-    // 2. Rendre le Compteur / Detecteur X/Y deplacable au doigt + boutons - et X actifs
-    document.querySelectorAll("div, section").forEach(det => {
-      const txt = det.innerText || "";
-      if (txt.includes("DÉTECTEUR & MESURE AXES") && !det.dataset.v9Drag) {
-        det.dataset.v9Drag = "1";
-        let startX = 0, startY = 0, origLeft = 0, origTop = 0;
-        det.addEventListener("touchstart", (e) => {
-          if (e.target.tagName === "BUTTON") return;
-          const t = e.touches[0];
-          const r = det.getBoundingClientRect();
-          startX = t.clientX; startY = t.clientY;
-          origLeft = r.left; origTop = r.top;
-          det.style.right = "auto"; det.style.bottom = "auto";
-          det.style.left = origLeft + "px"; det.style.top = origTop + "px";
-        }, { passive: true });
-        det.addEventListener("touchmove", (e) => {
-          if (e.target.tagName === "BUTTON") return;
-          const t = e.touches[0];
-          const nx = Math.max(4, Math.min(window.innerWidth - det.offsetWidth - 4, origLeft + (t.clientX - startX)));
-          const ny = Math.max(38, Math.min(window.innerHeight - det.offsetHeight - 30, origTop + (t.clientY - startY)));
-          det.style.left = nx + "px";
-          det.style.top = ny + "px";
-        }, { passive: true });
-
-        det.querySelectorAll("button").forEach(btn => {
-          const bt = (btn.textContent || "").trim();
-          if (bt === "✕" || bt === "×") {
-            btn.onclick = (e) => { e.stopPropagation(); det.style.display = "none"; };
-          } else if (bt === "−" || bt === "-") {
-            btn.onclick = (e) => {
-              e.stopPropagation();
-              const collapsed = det.dataset.collapsed === "1";
-              det.dataset.collapsed = collapsed ? "0" : "1";
-              Array.from(det.children).forEach((ch, idx) => {
-                if (idx > 0) ch.style.display = collapsed ? "" : "none";
-              });
-            };
-          }
-        });
-      }
-    });
-
-    // 3. Garantir le clic tactile sur le bouton Baladeur
-    document.querySelectorAll("button, div, span").forEach(el => {
-      const t = (el.textContent || "").trim();
-      if (t.startsWith("Baladeur :") || t.includes("Baladeur :")) {
-        el.style.pointerEvents = "auto";
-        el.style.cursor = "pointer";
-      }
-    });
-  }
-
-  setInterval(activerInteractionsV9, 800);
-  window.addEventListener("load", () => { rafraichirLayoutRotation(); activerInteractionsV9(); });
-})();
-</script>
 
 </body></html>`);
               pop.document.close();
@@ -16898,29 +16754,25 @@ URL: ${location.href}`,
 })();
 </script>
 
+
+
+
 <style id="ch-mobile-v9-fix">
 @media screen and (max-width: 920px) {
-  /* Supprimer definitivement le bouton bleu Outils duplique en bas a gauche */
   #chMobToolsBtn, .ch-mob-tools-btn, #ch-mob-tools-fab, [id*="ToolsFab"], [class*="tools-fab"] {
     display: none !important;
   }
-
-  /* Cockpit Bois 3 colonnes net et compact */
   #ch-radar-cockpit-box {
     top: calc(39px + env(safe-area-inset-top, 0px)) !important;
     left: 4px !important; right: 4px !important; width: calc(100vw - 8px) !important;
     padding: 3px 5px !important; z-index: 99985 !important;
   }
   #ch-radar-cockpit-box * { font-size: clamp(9.5px, 2.7vw, 12px) !important; }
-
-  /* Baladeur cliquable au doigt */
   #ch-radar-cockpit-box button, [id*="baladeur"], [class*="baladeur"] {
     pointer-events: auto !important; touch-action: manipulation !important; cursor: pointer !important;
   }
-
-  /* Compteur / Detecteur X/Y compact et deplacable */
   #ch-axis-detector, [id*="detector"], [id*="detecteur"] {
-    max-width: 245px !important; width: auto !important;
+    max-width: 240px !important; width: auto !important;
     font-size: 9.5px !important; line-height: 1.25 !important;
     padding: 5px 7px !important; border-radius: 8px !important;
     touch-action: none !important; z-index: 99992 !important;
@@ -16928,16 +16780,12 @@ URL: ${location.href}`,
   #ch-axis-detector *, [id*="detector"] *, [id*="detecteur"] * {
     font-size: 9.5px !important; line-height: 1.25 !important;
   }
-
-  /* Graphique cale sous le Cockpit Bois pour garder le camembert et ses titres alignes */
   #chart-container, [_echarts_instance_] {
     top: calc(92px + env(safe-area-inset-top, 0px)) !important;
     bottom: calc(54px + env(safe-area-inset-bottom, 0px)) !important;
   }
   @media screen and (orientation: landscape) and (max-height: 460px) {
-    #chart-container, [_echarts_instance_] {
-      top: 72px !important; bottom: 46px !important;
-    }
+    #chart-container, [_echarts_instance_] { top: 72px !important; bottom: 46px !important; }
   }
 }
 </style>
@@ -16947,18 +16795,12 @@ URL: ${location.href}`,
   window.__chMobileV9Installed = true;
 
   function rafraichirLayoutRotation() {
-    const isMob = window.innerWidth <= 920;
-    document.body.classList.toggle("ch-is-mobile", isMob);
+    document.body.classList.toggle("ch-is-mobile", window.innerWidth <= 920);
     document.body.classList.toggle("ch-is-landscape", window.innerWidth > window.innerHeight);
     document.body.classList.toggle("ch-is-portrait", window.innerHeight >= window.innerWidth);
     setTimeout(() => {
       document.querySelectorAll("[_echarts_instance_]").forEach(el => {
-        try {
-          if (window.echarts) {
-            const inst = window.echarts.getInstanceByDom(el);
-            if (inst) inst.resize();
-          }
-        } catch(_) {}
+        try { if (window.echarts) { const inst = window.echarts.getInstanceByDom(el); if (inst) inst.resize(); } } catch(_) {}
       });
       window.dispatchEvent(new Event("resize"));
     }, 120);
@@ -16970,11 +16812,9 @@ URL: ${location.href}`,
   }
 
   function activerInteractionsV9() {
-    // 1. Fermer proprement la boite Outils quand on clique sur son bouton X
     document.querySelectorAll("div, section").forEach(box => {
       const txt = box.innerText || "";
       if (box.offsetWidth > 140 && box.offsetWidth < 390 && txt.includes("Main libre") && txt.includes("Chandeliers 3D")) {
-        // Masquer la barre bleue dupliquee si elle existe juste au-dessus
         if (box.previousElementSibling && (box.previousElementSibling.innerText || "").trim() === "Outils") {
           box.previousElementSibling.style.display = "none";
         }
@@ -16985,57 +16825,36 @@ URL: ${location.href}`,
           }
         });
       }
-    });
-
-    // 2. Rendre le Compteur / Detecteur X/Y deplacable au doigt + boutons - et X actifs
-    document.querySelectorAll("div, section").forEach(det => {
-      const txt = det.innerText || "";
-      if (txt.includes("DÉTECTEUR & MESURE AXES") && !det.dataset.v9Drag) {
-        det.dataset.v9Drag = "1";
-        let startX = 0, startY = 0, origLeft = 0, origTop = 0;
-        det.addEventListener("touchstart", (e) => {
+      if (txt.includes("DÉTECTEUR & MESURE AXES") && !box.dataset.v9Drag) {
+        box.dataset.v9Drag = "1";
+        let sx = 0, sy = 0, ol = 0, ot = 0;
+        box.addEventListener("touchstart", (e) => {
+          if (e.target.tagName === "BUTTON") return;
+          const t = e.touches[0], r = box.getBoundingClientRect();
+          sx = t.clientX; sy = t.clientY; ol = r.left; ot = r.top;
+          box.style.right = "auto"; box.style.bottom = "auto";
+          box.style.left = ol + "px"; box.style.top = ot + "px";
+        }, { passive: true });
+        box.addEventListener("touchmove", (e) => {
           if (e.target.tagName === "BUTTON") return;
           const t = e.touches[0];
-          const r = det.getBoundingClientRect();
-          startX = t.clientX; startY = t.clientY;
-          origLeft = r.left; origTop = r.top;
-          det.style.right = "auto"; det.style.bottom = "auto";
-          det.style.left = origLeft + "px"; det.style.top = origTop + "px";
+          box.style.left = Math.max(4, Math.min(window.innerWidth - box.offsetWidth - 4, ol + (t.clientX - sx))) + "px";
+          box.style.top = Math.max(38, Math.min(window.innerHeight - box.offsetHeight - 30, ot + (t.clientY - sy))) + "px";
         }, { passive: true });
-        det.addEventListener("touchmove", (e) => {
-          if (e.target.tagName === "BUTTON") return;
-          const t = e.touches[0];
-          const nx = Math.max(4, Math.min(window.innerWidth - det.offsetWidth - 4, origLeft + (t.clientX - startX)));
-          const ny = Math.max(38, Math.min(window.innerHeight - det.offsetHeight - 30, origTop + (t.clientY - startY)));
-          det.style.left = nx + "px";
-          det.style.top = ny + "px";
-        }, { passive: true });
-
-        det.querySelectorAll("button").forEach(btn => {
+        box.querySelectorAll("button").forEach(btn => {
           const bt = (btn.textContent || "").trim();
-          if (bt === "✕" || bt === "×") {
-            btn.onclick = (e) => { e.stopPropagation(); det.style.display = "none"; };
-          } else if (bt === "−" || bt === "-") {
-            btn.onclick = (e) => {
-              e.stopPropagation();
-              const collapsed = det.dataset.collapsed === "1";
-              det.dataset.collapsed = collapsed ? "0" : "1";
-              Array.from(det.children).forEach((ch, idx) => {
-                if (idx > 0) ch.style.display = collapsed ? "" : "none";
-              });
-            };
-          }
+          if (bt === "✕" || bt === "×") btn.onclick = (e) => { e.stopPropagation(); box.style.display = "none"; };
+          if (bt === "−" || bt === "-") btn.onclick = (e) => {
+            e.stopPropagation();
+            const c = box.dataset.collapsed === "1";
+            box.dataset.collapsed = c ? "0" : "1";
+            Array.from(box.children).forEach((ch, i) => { if (i > 0) ch.style.display = c ? "" : "none"; });
+          };
         });
       }
     });
-
-    // 3. Garantir le clic tactile sur le bouton Baladeur
     document.querySelectorAll("button, div, span").forEach(el => {
-      const t = (el.textContent || "").trim();
-      if (t.startsWith("Baladeur :") || t.includes("Baladeur :")) {
-        el.style.pointerEvents = "auto";
-        el.style.cursor = "pointer";
-      }
+      if ((el.textContent || "").includes("Baladeur :")) { el.style.pointerEvents = "auto"; el.style.cursor = "pointer"; }
     });
   }
 
