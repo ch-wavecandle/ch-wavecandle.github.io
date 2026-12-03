@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <script id="ch-bvmt-bridge-throttle">
 (function(){
@@ -26,6 +26,56 @@
 })();
 </script>
 <head>
+<script id="ch-eco-cpu-governor">
+(function(){
+  if (window.__chEcoCpuActive) return;
+  window.__chEcoCpuActive = true;
+  const origSetInterval = window.setInterval.bind(window);
+  const origRAF = window.requestAnimationFrame ? window.requestAnimationFrame.bind(window) : null;
+
+  function estHorsSeanceTunis() {
+    try {
+      const now = new Date();
+      const tnStr = now.toLocaleString("en-GB", { timeZone: "Africa/Tunis", hour12: false });
+      const parts = tnStr.split(", ");
+      const dParts = parts[0].split("/");
+      const dtTn = new Date(Number(dParts[2]), Number(dParts[1]) - 1, Number(dParts[0]));
+      const day = dtTn.getDay();
+      if (day === 0 || day === 6) return true;
+      const hms = (parts[1] || "00:00:00").replace(/:/g, "");
+      return (hms < "082500" || hms > "151000");
+    } catch (e) {
+      return false;
+    }
+  }
+
+  window.setInterval = function(fn, delay, ...args) {
+    const d = Number(delay) || 0;
+    if (typeof fn === "function" && d > 0 && d < 1000) {
+      let lastRun = 0;
+      const wrapped = function() {
+        const now = Date.now();
+        const minGap = document.hidden ? 2000 : (estHorsSeanceTunis() ? Math.max(d, 600) : d);
+        if (now - lastRun < minGap * 0.85) return;
+        lastRun = now;
+        return fn.apply(this, args);
+      };
+      return origSetInterval(wrapped, Math.max(d, 100));
+    }
+    return origSetInterval(fn, delay, ...args);
+  };
+
+  if (origRAF) {
+    window.requestAnimationFrame = function(cb) {
+      if (document.hidden) {
+        return setTimeout(() => cb(performance.now()), 500);
+      }
+      return origRAF(cb);
+    };
+  }
+})();
+</script>
+
   <meta name="ch-version" content="v02.12-1900" data-prev-version="v02.12-1900" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }</style>
 <style>
@@ -4573,7 +4623,6 @@ async function demarrageAutomatiqueHttp() {
 initialiserTheme();
 demarrageAutomatiqueHttp();
 
-</script>
 </script>
 <div id="modalSuperDiag" class="modal-overlay" style="z-index:99999;">
   <div class="modal-box" style="max-width:760px; width:92%; text-align:left; border:1px solid #FF5252;">
@@ -11457,7 +11506,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
   hookContinuousZoom();
   setInterval(hookContinuousZoom, 600);
 })();
-</script></script></script></script>
+</script>
 <script id="ch-live-closed-guard">
 (function(){
   function getBvmtSessionSchedule(tnDate){
@@ -11576,7 +11625,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
   window.addEventListener("load", () => setTimeout(checkLiveGuard, 150));
   setInterval(checkLiveGuard, 2000);
 })();
-</script></script>
+</script>
 
 <script id="ch-sync-pie-and-exact-time">
 (function(){
