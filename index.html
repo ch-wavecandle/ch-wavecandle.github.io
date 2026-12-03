@@ -16585,15 +16585,27 @@ body.theme-clair .ch-embedded-scrub-btn.active {
         try {
           const payload = { cmd: "mobile_capture", image_b64: autoImg, note: document.getElementById("chMobCapNote").value || "", meta: metaInfo, layout: autoGeom };
           let ok = false, msg = "";
-          if (window.chCore && typeof window.chCore.rpc === "function") {
-            const j = await window.chCore.rpc(payload);
-            ok = !!(j && j.status === 200);
-            msg = (j && (j.fichier || j.err)) || "";
-          } else {
-            const r = await fetch("/bvmt_api/mobile_capture", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-            const j = await r.json();
-            ok = (j.status === 200);
-            msg = j.fichier || j.err || "";
+          const tk = sessionStorage.getItem("ch_bvmt_auth_token") || localStorage.getItem("ch_bvmt_auth_token") || "";
+          const bodyObj = { ...payload, token: tk };
+          const r1 = await fetch("/gradio_api/call/bvmt_data", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ data: [JSON.stringify(bodyObj)] })
+          });
+          if (r1.ok) {
+            const j1 = await r1.json();
+            if (j1 && j1.event_id) {
+              const r2 = await fetch("/gradio_api/call/bvmt_data/" + j1.event_id);
+              const txt2 = await r2.text();
+              for (const ln of txt2.split("\n")) {
+                if (ln.trim().startsWith("data:")) {
+                  const arr = JSON.parse(ln.trim().slice(5).trim());
+                  const inner = typeof arr[0] === "string" ? JSON.parse(arr[0]) : arr[0];
+                  ok = !!(inner && inner.status === 200);
+                  msg = (inner && (inner.fichier || inner.err)) || "";
+                }
+              }
+            }
           }
           stDiv.style.color = ok ? "#34D399" : "#F87171";
           stDiv.textContent = ok ? ("✅ Envoyé : " + msg) : ("❌ Erreur : " + (msg || "échec"));
