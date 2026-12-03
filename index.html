@@ -1870,7 +1870,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     position: fixed !important; top: 0 !important; left: 0 !important; bottom: 0 !important;
     width: min(84vw, 320px) !important; max-width: 320px !important; height: 100dvh !important; max-height: 100dvh !important;
     overflow-y: auto !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch !important;
-    padding: calc(48px + env(safe-area-inset-top, 0px)) 12px 96px 12px !important; box-sizing: border-box !important;
+    padding: 12px 12px 130px 12px !important; box-sizing: border-box !important;
     display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 8px !important;
     z-index: 100005 !important; transform: translateX(-110%) !important; transition: transform 0.24s ease !important;
   }
@@ -16474,51 +16474,97 @@ body.theme-clair .ch-embedded-scrub-btn.active {
 
 <script id="ch-mobile-drawer-and-fs-fix">
 (function(){
-  if (window.__chMobSyncV4) return;
-  window.__chMobSyncV4 = true;
+  if (window.__chMobSyncV6) return;
+  window.__chMobSyncV6 = true;
 
-  function syncMobileDrawer() {
-    if (window.innerWidth > 920) return;
+  function fermerMenuMobile() {
     const tb = document.querySelector(".topbar");
+    const bd = document.getElementById("chMobDrawerBackdrop");
+    if (tb) {
+      tb.classList.remove("ch-mobile-drawer", "open", "show");
+      tb.setAttribute("data-open", "0");
+      tb.style.transform = "translateX(-110%)";
+    }
+    if (bd) bd.style.display = "none";
     const menuBtn = document.querySelector("#chMobControls button");
-    if (!tb || !menuBtn) return;
+    if (menuBtn) menuBtn.textContent = "☰ Menu";
+  }
 
-    if (!menuBtn.dataset.chBound) {
-      menuBtn.dataset.chBound = "1";
-      menuBtn.addEventListener("click", () => {
-        setTimeout(() => {
-          const txt = (menuBtn.textContent || "").toLowerCase();
-          const isOpen = txt.includes("fermer") || txt.includes("✕") || txt.includes("×");
-          tb.setAttribute("data-open", isOpen ? "1" : "0");
-          tb.style.transform = isOpen ? "translateX(0px)" : "translateX(-110%)";
-        }, 20);
-      });
+  function ouvrirMenuMobile() {
+    const tb = document.querySelector(".topbar");
+    if (!tb) return;
+    tb.setAttribute("data-open", "1");
+    tb.style.transform = "translateX(0px)";
+
+    if (!document.getElementById("chMobInsideCloseBtn")) {
+      const closeTop = document.createElement("button");
+      closeTop.id = "chMobInsideCloseBtn";
+      closeTop.type = "button";
+      closeTop.textContent = "✕ Fermer le menu";
+      closeTop.style.cssText = "width:100%;height:38px;background:#EF4444;color:#FFFFFF;border:none;border-radius:8px;font-weight:800;font-size:13px;margin-bottom:6px;cursor:pointer;flex-shrink:0;";
+      closeTop.onclick = fermerMenuMobile;
+      tb.insertBefore(closeTop, tb.firstChild);
+    }
+
+    let bd = document.getElementById("chMobDrawerBackdrop");
+    if (!bd) {
+      bd = document.createElement("div");
+      bd.id = "chMobDrawerBackdrop";
+      bd.style.cssText = "position:fixed;inset:0;z-index:100004;background:rgba(2,6,23,0.55);";
+      bd.onclick = fermerMenuMobile;
+      document.body.appendChild(bd);
+    }
+    bd.style.display = "block";
+  }
+
+  function syncMobileControls() {
+    if (window.innerWidth > 920) return;
+
+    // Supprimer tout bouton noir Quitter en double
+    const oldBlackExit = document.getElementById("chMobExitFsBtn");
+    if (oldBlackExit) oldBlackExit.remove();
+
+    const ctrls = document.querySelectorAll("#chMobControls button");
+    const menuBtn = ctrls[0];
+    const fsBtn = ctrls[1];
+
+    if (menuBtn && !menuBtn.dataset.chBoundV6) {
+      menuBtn.dataset.chBoundV6 = "1";
+      menuBtn.addEventListener("click", (e) => {
+        e.stopImmediatePropagation();
+        const tb = document.querySelector(".topbar");
+        const isOpen = tb && tb.getAttribute("data-open") === "1";
+        if (isOpen) fermerMenuMobile(); else ouvrirMenuMobile();
+      }, true);
+    }
+
+    if (fsBtn && !fsBtn.dataset.chFsBoundV6) {
+      fsBtn.dataset.chFsBoundV6 = "1";
+      fsBtn.addEventListener("click", (e) => {
+        e.stopImmediatePropagation();
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(()=>{});
+        } else {
+          document.exitFullscreen?.().catch(()=>{});
+        }
+      }, true);
+    }
+    if (fsBtn) {
+      fsBtn.textContent = document.fullscreenElement ? "🗗 Quitter" : "⛶ Plein écran";
+    }
+
+    // Fermer la boite Outils par defaut au demarrage mobile pour degager le graphique
+    if (!window.__chMobToolsAutoClosed) {
+      const tBox = document.getElementById("floatingToolsBox") || document.querySelector(".floating-tools-box, #toolsBox");
+      if (tBox && getComputedStyle(tBox).display !== "none") {
+        window.__chMobToolsAutoClosed = true;
+        tBox.style.display = "none";
+      }
     }
   }
 
-  // Bouton Quitter Plein Ecran sur mobile quand document.fullscreenElement est actif
-  document.addEventListener("fullscreenchange", () => {
-    if (window.innerWidth > 920) return;
-    let exitBtn = document.getElementById("chMobExitFsBtn");
-    if (document.fullscreenElement) {
-      if (!exitBtn) {
-        exitBtn = document.createElement("button");
-        exitBtn.id = "chMobExitFsBtn";
-        exitBtn.type = "button";
-        exitBtn.textContent = "🗗 Quitter";
-        exitBtn.style.cssText = "position:fixed;top:6px;right:6px;z-index:100009;height:30px;padding:0 10px;border-radius:8px;border:1px solid #38BDF8;background:rgba(15,23,42,0.92);color:#38BDF8;font-size:11.5px;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,0.5);";
-        exitBtn.onclick = () => document.exitFullscreen?.().catch(()=>{});
-        document.body.appendChild(exitBtn);
-      }
-      exitBtn.style.display = "inline-flex";
-      exitBtn.style.alignItems = "center";
-    } else if (exitBtn) {
-      exitBtn.style.display = "none";
-    }
-  });
-
-  window.addEventListener("DOMContentLoaded", syncMobileDrawer);
-  setInterval(syncMobileDrawer, 1000);
+  window.addEventListener("DOMContentLoaded", syncMobileControls);
+  setInterval(syncMobileControls, 700);
 })();
 </script>
 
