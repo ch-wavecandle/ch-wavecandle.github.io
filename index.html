@@ -26,41 +26,7 @@
 })();
 </script>
 <head>
-<script id="ch-mobile-v14-head-guard">
-(function(){
-  if (window.__chV14HeadInstalled) return;
-  window.__chV14HeadInstalled = true;
-  function isFalsePositiveLog(body) {
-    if (typeof body !== "string") return false;
-    if (!body.includes("VERDICT GEOMETRIQUE") || !body.includes("LOG AUTO")) return false;
-    if (body.includes("0 ANOMALIE")) return true;
-    if (body.includes("1 ANOMALIE(S)") && body.includes("DEBORDEMENT HORIZONTAL: BadgeLive")) return true;
-    return false;
-  }
-  const origFetch = window.fetch;
-  if (origFetch) {
-    window.fetch = function(url, opts) {
-      try {
-        if (opts && isFalsePositiveLog(opts.body)) {
-          return Promise.resolve(new Response('{"status":200,"skipped":true}', { status: 200 }));
-        }
-      } catch(_) {}
-      return origFetch.apply(this, arguments);
-    };
-  }
-  const origSend = XMLHttpRequest.prototype.send;
-  XMLHttpRequest.prototype.send = function(body) {
-    try { if (isFalsePositiveLog(body)) return; } catch(_) {}
-    return origSend.apply(this, arguments);
-  };
-  window.addEventListener("error", function(ev) {
-    if (ev && ev.message && ev.message.includes("reading 'coordinateSystem'")) {
-      ev.preventDefault();
-      return true;
-    }
-  }, true);
-})();
-</script>
+
 <script id="ch-eco-cpu-governor">
 (function(){
   if (window.__chEcoCpuActive) return;
@@ -131,7 +97,6 @@
   display: none !important;
 }
 
-
 /* POSITION BOUTON BALADEUR A CHEVAL SUR LA BORDURE INFERIEURE (v02.12-1900) */
 #ch-cockpit-gauge {
   padding-bottom: 14px !important;
@@ -145,7 +110,6 @@
   z-index: 49 !important;
   margin: 0 !important;
 }
-
 
 /* RENDU COCKPIT ULTRA-REALISTE (VERRE BOMBE, LUNETTE BISEAUTEE, GRADUATIONS & JAUGES LED) - v02.12-1900 */
 #ch-cockpit-gauge, #ch-radar-cockpit-box .rc-dials-row {
@@ -231,7 +195,6 @@
     inset 0 1px 0 rgba(254, 240, 138, 0.4) !important;
 }
 
-
 /* BERCEAU INFERIEUR ALIGNE AU PIXEL PRES SANS REMONTÉE DE TRAIT (v02.12-1900) */
 #ch-cockpit-gauge::before {
   content: "" !important;
@@ -265,8 +228,6 @@
   bottom: -10px !important;
   z-index: 50 !important;
 }
-
-
 
 /* CONCEPTION COCKPIT BOISE VERNI & CADRANS IVOIRE EN MODE CLAIR (v02.12-1900) */
 body.theme-clair #ch-cockpit-gauge,
@@ -430,7 +391,6 @@ body.theme-clair #ch-radar-cockpit-box .ch-dial-arc {
   opacity: 0.92 !important;
 }
 
-
 /* FORCE TEXTURE BOISEE SUR LE COMPTEUR AU REPOS EN MODE CLAIR (v02.12-1900) */
 html body.theme-clair #ch-cockpit-gauge {
   background:
@@ -456,7 +416,6 @@ html body.theme-clair #ch-cockpit-gauge::after {
   height: 3px !important;
   bottom: -1.5px !important;
 }
-
 
 /* CONCEPTION COCKPIT BOIS FONCE PRECIEUX (NOYER FUME / ACAJOU VERNI) EN MODE SOMBRE (v02.12-1900) */
 html body:not(.theme-clair) #ch-cockpit-gauge,
@@ -579,7 +538,6 @@ html body:not(.theme-clair) #cgEmbeddedScrubRadar.active {
   }
 })();
 </script>
-
 
 <script id="ch-anti-crash-live">
 (function(){
@@ -1181,8 +1139,6 @@ body.theme-clair .statusbar {
 })();
 </script>
 <!-- CH_WEB_LIVE_FIX_END -->
-<!-- CH_MOBILE_MODE_START -->
-<!-- CH_MOBILE_MODE_END -->
 <!-- CH_LIGHT_THEME_PRO_START -->
 <style id="ch-light-theme-pro">
   /* Typographie financière nette et chiffres tabulaires alignés */
@@ -1299,26 +1255,7 @@ body.theme-clair .statusbar {
     color: #334155 !important;
   }
 
-  /* Contrôles flottants mobile et tiroir en mode clair */
-  body.theme-clair #chMobControls button, body.light-mode #chMobControls button,
-  body.theme-clair #chMobZoomPad button, body.light-mode #chMobZoomPad button {
-    background: rgba(255, 255, 255, 0.92) !important;
-    color: #0369A1 !important;
-    border-color: #93C5FD !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12) !important;
-  }
-
-  body.theme-clair #chMobControls select, body.light-mode #chMobControls select {
-    background: rgba(255, 255, 255, 0.94) !important;
-    color: #B45309 !important;
-    border-color: #F59E0B !important;
-  }
-
-  body.theme-clair .topbar.ch-mobile-drawer, body.light-mode .topbar.ch-mobile-drawer {
-    background: #F8FAFC !important;
-    border-right: 1px solid #CBD5E1 !important;
-  }
-</style>
+  </style>
 <!-- CH_LIGHT_THEME_PRO_END -->
 <!-- CH_LOGO_HEAD_START -->
 <link id="chFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='13' fill='%230A0A0A' stroke='%23FFD700' stroke-width='2.5'/%3E%3Cpolygon points='8,53 18,39 28,45 40,25 55,14 55,53' fill='%23059669' fill-opacity='0.35'/%3E%3Cpolyline points='8,53 18,39 28,45 40,25 55,14' fill='none' stroke='%2310B981' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpolyline points='47,13 56,13 55,22' fill='none' stroke='%2338BDF8' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='21' y1='15' x2='21' y2='44' stroke='%23FFD700' stroke-width='2'/%3E%3Crect x='17' y='21' width='8' height='15' rx='1.5' fill='%23FFD700'/%3E%3Cline x1='42' y1='10' x2='42' y2='36' stroke='%23FFD700' stroke-width='2'/%3E%3Crect x='38' y='15' width='8' height='13' rx='1.5' fill='%230A0A0A' stroke='%23FFD700' stroke-width='2'/%3E%3C/svg%3E">
@@ -1372,79 +1309,10 @@ body.theme-clair .statusbar {
 </style>
 <!-- CH_LOGO_HEAD_END -->
 <!-- CH_ZBAR_FS_CSS_START -->
-<style id="ch-zbar-fullscreen-only">
-  #chMobZoomPad {
-    display: none !important;
-  }
-  :fullscreen #chMobZoomPad,
-  :-webkit-full-screen #chMobZoomPad,
-  body.ch-is-fullscreen #chMobZoomPad {
-    display: flex !important;
-    position: fixed !important;
-    top: calc(4px + env(safe-area-inset-top)) !important;
-    bottom: auto !important;
-    right: calc(115px + env(safe-area-inset-right)) !important;
-    left: auto !important;
-    z-index: 100008 !important;
-    gap: 4px !important;
-  }
-</style>
+
 <!-- CH_ZBAR_FS_CSS_END -->
 <!-- CH_UNIVERSAL_FS_CSS_START -->
-<style id="ch-universal-fullscreen-css">
-  /* Plein écran hybride universel (Android, iPhone Safari, Chrome, Samsung Internet) */
-  html.ch-fs-lock, body.ch-is-fullscreen {
-    position: fixed !important;
-    inset: 0 !important;
-    width: 100vw !important;
-    height: 100dvh !important;
-    max-height: 100dvh !important;
-    margin: 0 !important;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) !important;
-    overflow: hidden !important;
-    overscroll-behavior: none !important;
-    z-index: 99990 !important;
-  }
 
-  body.ch-is-fullscreen #chart,
-  body.ch-is-fullscreen #mainChart {
-    position: fixed !important;
-    top: calc(34px + env(safe-area-inset-top)) !important;
-    left: env(safe-area-inset-left) !important;
-    right: env(safe-area-inset-right) !important;
-    bottom: env(safe-area-inset-bottom) !important;
-    width: calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)) !important;
-    height: calc(100dvh - 34px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
-  }
-
-  /* Barre supérieure compacte sur 1 seule ligne en plein écran mobile */
-  body.ch-is-fullscreen #chMobControls {
-    top: calc(3px + env(safe-area-inset-top)) !important;
-    left: calc(6px + env(safe-area-inset-left)) !important;
-    max-width: calc(100vw - 185px - env(safe-area-inset-left) - env(safe-area-inset-right)) !important;
-    flex-wrap: nowrap !important;
-    overflow-x: auto !important;
-    scrollbar-width: none !important;
-  }
-  body.ch-is-fullscreen #chMobControls::-webkit-scrollbar { display: none !important; }
-
-  body.ch-is-fullscreen #chMobZoomPad {
-    display: flex !important;
-    top: calc(3px + env(safe-area-inset-top)) !important;
-    right: calc(82px + env(safe-area-inset-right)) !important;
-    gap: 3px !important;
-  }
-
-  @media screen and (max-width: 640px) {
-    body.ch-is-fullscreen #chMobControls button,
-    body.ch-is-fullscreen #chMobControls select,
-    body.ch-is-fullscreen #chMobZoomPad button {
-      padding: 2px 6px !important;
-      font-size: 11px !important;
-      min-height: 25px !important;
-    }
-  }
-</style>
 <!-- CH_UNIVERSAL_FS_CSS_END -->
 <style id="ch-pdf-scroll-fix-css">
   .ch-doc-thumb-card img, .ch-doc-thumb-card canvas {
@@ -1467,9 +1335,6 @@ body.theme-clair .statusbar {
 </style>
 <style id="ch-opt-img-size">.ch-msg-img, .ch-doc-thumb-card img, .ch-doc-thumb-card canvas { width: auto !important; max-width: min(100%, 420px) !important; height: auto !important; max-height: 240px !important; object-fit: contain !important; border-radius: 6px !important; cursor: zoom-in !important; display: block !important; }
 </style>
-
-
-
 
 <style id="ch-tuto-css">
 #chTutoOverlay{display:none;position:fixed;inset:0;z-index:100200;pointer-events:auto;font-family:"Segoe UI",system-ui,sans-serif;}#chTutoOverlay.open{display:block;}#chTutoSpot{position:fixed;border:2px solid #38BDF8;border-radius:8px;box-shadow:0 0 0 9999px rgba(2,6,23,0.68),0 0 18px rgba(56,189,248,0.65);transition:all .25s ease;pointer-events:none;z-index:100201;}#chTutoCard{position:fixed;z-index:100202;width:min(350px,90vw);background:#0F172A;color:#F8FAFC;border:1px solid #38BDF8;border-radius:12px;padding:12px 14px;box-shadow:0 14px 38px rgba(0,0,0,0.8);font-size:12px;line-height:1.45;}#chTutoCard h4{margin:0 0 6px;font-size:13.5px;color:#38BDF8;display:flex;align-items:center;justify-content:space-between;}#chTutoCard p{margin:0 0 10px;color:#CBD5E1;font-size:11.5px;}.ch-tuto-actions{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;}.ch-tuto-btn{border:none;border-radius:6px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;height:auto!important;min-height:26px!important;}.ch-tuto-btn-pri{background:#0284C7;color:#FFF;}.ch-tuto-btn-sec{background:#1E293B;color:#CBD5E1;border:1px solid #334155;}.ch-tuto-btn-lex{background:rgba(245,158,11,0.18);color:#FBBF24;border:1px solid rgba(245,158,11,0.5);}#chLexModal{display:none;position:fixed;inset:0;z-index:100210;background:rgba(2,6,23,0.88);align-items:center;justify-content:center;padding:14px;font-family:"Segoe UI",system-ui,sans-serif;}#chLexModal.open{display:flex;}.ch-lex-box{width:min(760px,96vw);max-height:88vh;background:#0F172A;color:#F8FAFC;border:1px solid #334155;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,0.85);}.ch-lex-hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#1E293B;border-bottom:1px solid #334155;}.ch-lex-tabs{display:flex;gap:6px;padding:8px 12px;background:#0B1120;border-bottom:1px solid #1E293B;overflow-x:auto;}.ch-lex-tab{background:#1E293B;color:#94A3B8;border:1px solid #334155;border-radius:6px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;height:auto!important;}.ch-lex-tab.active{background:#0284C7;color:#FFF;border-color:#38BDF8;}.ch-lex-body{padding:12px 14px;overflow-y:auto;font-size:12px;line-height:1.5;color:#CBD5E1;display:grid;gap:10px;}.ch-lex-item{background:#1E293B;border:1px solid #334155;border-radius:8px;padding:10px 12px;}.ch-lex-item strong{color:#38BDF8;display:block;margin-bottom:4px;font-size:12.5px;}.ch-lex-badge{display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;margin-right:6px;}
@@ -1720,46 +1585,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
   color: #0f172a !important;
 }
 </style>
-<style id="ch-topbar-zero-jump-css">
-  /* Maintenir strictement la barre superieure sur 1 seule ligne fixe des la milliseconde 0 */
-  @media (min-width: 761px) {
-    .topbar {
-      flex-wrap: nowrap !important;
-      min-height: 44px;
-      max-height: 44px;
-      overflow: visible !important;
-    }
-  }
-  @media (max-width: 760px) {
-    .topbar {
-      max-height: none !important;
-      height: 100dvh !important;
-    }
-  }
-  /* Masquer dans .topbar tout bouton/select/bloc destine a la boite Outils ou au menu Autres s'il tente de s'y inserer transitoirement */
-  .topbar > #selExpandAxes,
-  .topbar > #boxHorlogeMarche,
-  .topbar > #boxLblDeb,
-  .topbar > #boxLblFin,
-  .topbar > #selModeRendu,
-  .topbar > #selOutilDessin,
-  .topbar > #selPosCamembert,
-  .topbar > #btnToggleTheme,
-  .topbar > div > #selOutilDessin,
-  .topbar > div > #btnToggleTheme,
-  .topbar > div > #boxHorlogeMarche,
-  .topbar > div > #boxLblDeb,
-  .topbar > div > #boxLblFin {
-    display: none !important;
-  }
-  .ch-pop-panel select,
-  .ch-pop-panel button,
-  .ch-pop-panel label {
-    display: inline-flex !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-  }
-</style>
+
 <script id="ch-topbar-zero-jump">
 (function(){
   // Cacher instantanement tout element transitoire (Indicateurs, Mes Analyses, Etiquettes, Aide & Lexique, Axes) s'il est cree dans .topbar avant son montage dans Outils/Autres
@@ -1817,126 +1643,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
   }, 300);
 })();
 </script>
-<style id="ch-mobile-master-css">
-@media screen and (min-width: 761px) {
-  #chMobControls, #chMobCapBtn, #chMobileToolsPopover { display: none !important; }
-  #chMobileBottomDock, .ch-mob-bottom-dock {
-    display: inline-flex !important; align-items: center !important; gap: 6px !important;
-    height: 22px !important; padding: 0 6px !important; border-radius: 6px !important; font-size: 11px !important;
-  }
-  #chMobileBottomDock button, .ch-mob-bottom-dock button {
-    height: 20px !important; padding: 0 8px !important; font-size: 11px !important;
-    font-weight: 700 !important; border-radius: 5px !important; cursor: pointer !important;
-  }
-}
 
-@media screen and (max-width: 760px) {
-  html, body {
-    margin: 0 !important; padding: 0 !important;
-    width: 100vw !important; height: 100dvh !important; overflow: hidden !important;
-    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif !important;
-    -webkit-text-size-adjust: 100% !important; touch-action: manipulation !important;
-  }
-  #ch-mobile-fab-dock, .ch-mob-fab, #chMobFabBtn, [id*="MobileFab"] { display: none !important; }
-
-  #chMobControls {
-    position: fixed !important; top: env(safe-area-inset-top, 0px) !important;
-    left: 0 !important; right: 0 !important; width: 100vw !important; height: 38px !important;
-    padding: 3px 6px !important; box-sizing: border-box !important;
-    display: flex !important; align-items: center !important; justify-content: space-between !important;
-    gap: 5px !important; z-index: 100008 !important;
-    background: rgba(15, 23, 42, 0.97) !important; border-bottom: 1px solid rgba(148, 163, 184, 0.22) !important;
-  }
-  body.theme-clair #chMobControls {
-    background: rgba(248, 250, 252, 0.98) !important; border-bottom: 1px solid rgba(15, 23, 42, 0.14) !important;
-  }
-  #chMobControls button {
-    height: 30px !important; min-width: 32px !important; padding: 0 8px !important;
-    font-size: 12px !important; font-weight: 700 !important; border-radius: 7px !important;
-    display: inline-flex !important; align-items: center !important; justify-content: center !important;
-    white-space: nowrap !important; flex-shrink: 0 !important;
-  }
-  #chMobControls select {
-    height: 30px !important; font-size: 12.5px !important; font-weight: 800 !important;
-    border-radius: 7px !important; padding: 0 6px !important;
-    flex: 1 1 auto !important; min-width: 95px !important; max-width: 55vw !important;
-  }
-
-  #ch-radar-cockpit-box {
-    position: fixed !important; top: calc(40px + env(safe-area-inset-top, 0px)) !important;
-    left: 6px !important; right: 6px !important;
-    width: calc(100vw - 12px) !important; max-width: calc(100vw - 12px) !important;
-    transform: none !important; margin: 0 !important; padding: 4px 6px !important;
-    box-sizing: border-box !important; border-radius: 9px !important; z-index: 99985 !important;
-  }
-  #ch-radar-cockpit-box * {
-    max-width: 100% !important; box-sizing: border-box !important;
-    font-size: clamp(10px, 2.9vw, 13px) !important;
-  }
-
-  #chart-container, [_echarts_instance_] {
-    position: fixed !important;
-    top: calc(96px + env(safe-area-inset-top, 0px)) !important;
-    bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
-    left: 0 !important; right: 0 !important;
-    width: 100vw !important; max-width: 100vw !important; height: auto !important;
-  }
-
-  #ch-period-bar, .period-bar {
-    position: fixed !important; left: 4px !important; right: 4px !important; top: auto !important;
-    bottom: calc(26px + env(safe-area-inset-bottom, 0px)) !important;
-    width: calc(100vw - 8px) !important; height: 28px !important; min-height: 28px !important; max-height: 28px !important;
-    transform: none !important; display: flex !important; flex-direction: row !important;
-    flex-wrap: nowrap !important; align-items: center !important; justify-content: flex-start !important;
-    overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: none !important;
-    gap: 3px !important; padding: 2px 4px !important; box-sizing: border-box !important;
-    border-radius: 7px !important; z-index: 99988 !important;
-  }
-  #ch-period-bar::-webkit-scrollbar, .period-bar::-webkit-scrollbar { display: none !important; }
-  #ch-period-bar button, .period-bar button {
-    flex: 0 0 auto !important; width: auto !important; min-width: 30px !important;
-    height: 22px !important; min-height: 22px !important; padding: 0 6px !important;
-    font-size: 10.5px !important; font-weight: 700 !important; border-radius: 5px !important;
-  }
-
-  #chMobCapBtn {
-    top: auto !important; bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
-    right: 6px !important; height: 26px !important; padding: 0 9px !important;
-    font-size: 10.5px !important; z-index: 99995 !important;
-  }
-
-  .topbar {
-    position: fixed !important; top: 0 !important; left: 0 !important; bottom: 0 !important;
-    width: min(78vw, 290px) !important; max-width: 290px !important;
-    height: 100dvh !important; max-height: 100dvh !important;
-    overflow-y: auto !important; overflow-x: hidden !important;
-    padding: 8px 10px 90px 10px !important; box-sizing: border-box !important;
-    display: flex !important; flex-direction: column !important;
-    align-items: stretch !important; justify-content: flex-start !important; gap: 5px !important;
-    z-index: 2147483647 !important;
-    transform: translateX(-115%) !important; transition: transform 0.22s ease !important;
-  }
-  .topbar.ch-mobile-drawer, .topbar.open, .topbar.show, .topbar.ch-drawer-open, .topbar[data-open="1"] {
-    transform: translateX(0) !important;
-  }
-  .topbar > * {
-    flex: 0 0 auto !important; width: 100% !important;
-    min-height: 32px !important; max-height: 36px !important;
-    margin: 0 !important; padding: 4px 8px !important;
-    font-size: 12px !important; box-sizing: border-box !important;
-  }
-
-  @media screen and (orientation: landscape) and (max-height: 460px) {
-    #chMobControls { height: 34px !important; padding: 2px 6px !important; }
-    #chMobControls button, #chMobControls select { height: 26px !important; font-size: 11.5px !important; }
-    #ch-radar-cockpit-box { top: 35px !important; padding: 2px 6px !important; }
-    #chart-container, [_echarts_instance_] { top: 76px !important; bottom: 48px !important; }
-    #ch-period-bar, .period-bar { bottom: 22px !important; height: 24px !important; min-height: 24px !important; max-height: 24px !important; }
-    #ch-period-bar button, .period-bar button { height: 19px !important; min-height: 19px !important; font-size: 10px !important; }
-    #chMobCapBtn { bottom: 48px !important; height: 23px !important; font-size: 10px !important; }
-  }
-}
-</style>
 </head>
 <body>
 <style>
@@ -2736,7 +2443,6 @@ function creerSerieCamembertUnique(st, centerPos) { if(Array.isArray(centerPos)&
 }
 window.creerSerieCamembertUnique = creerSerieCamembertUnique;
 
-
 let dessinsUtilisateur = []; try { Object.defineProperty(window, 'dessinsUtilisateur', { get: () => dessinsUtilisateur, set: v => { dessinsUtilisateur = Array.isArray(v) ? v : []; }, configurable: true }); } catch(e){}
 let dessinEnCours = null;
 
@@ -3313,7 +3019,6 @@ function dessinerChandeliersMulti(data) { if (document.getElementById('selHorizo
   appliquerThemeGraphique();
   dessinerMarqueursMoisAxe(); placerLabelAgressivite(pieAuto.pos, s);
 }
-
 
 function dessinerChandeliersIntraday(data, pasMinutes) { const rp = String(pasMinutes||"15").trim().toUpperCase(); pasMinutes = (rp==="5M"||rp==="5")?5:(rp==="10M"||rp==="10")?10:(rp==="15M"||rp==="15")?15:(rp==="30M"||rp==="30")?30:(rp==="1H"||rp==="60")?60:15;
   const rawPas = String(pasMinutes || "15").trim().toUpperCase();
@@ -4283,7 +3988,6 @@ document.getElementById('btnClearDessin').onclick = () => {
   rafraichirDessinsGraphique();
 };
 
-
 let timerSimulLive = null, opsSimul = [], idxSimul = 0, tickersSimul = [], dateSimul = { date_iso: '', date_fr: '' };
 
 window.arreterSimulationLive = function arreterSimulationLive() {
@@ -4386,8 +4090,6 @@ document.getElementById('btnSimulerLive').onclick = async () => {
   window.__jouerTickReplay = jouerTick; const cadence = parseInt(document.getElementById('selVitesseReplay')?.value || '1000', 10);
   timerSimulLive = setInterval(jouerTick, cadence);
 };
-
-
 
 function encoderPsBase64(scriptText) {
   const bytes = new Uint8Array(scriptText.length * 2);
@@ -4694,374 +4396,13 @@ window.addEventListener('load', () => {
   [100, 400, 1000].forEach(ms => setTimeout(() => { if (typeof chart !== 'undefined' && chart) chart.resize(); }, ms));
 });
 </script>
-<!-- CH_MOBILE_JS_START -->
-<script>
-(function() {
-  function estEcranMobile() {
-    return window.innerWidth <= 760 && (window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 760);
-  }
 
-  // Repérer et marquer le conteneur parent des cartes KPI pour le masquer en paysage
-  function marquerBandeKpi() { if (window.innerWidth <= 760) return;
-    const kpiEl = document.getElementById("kDernier") || document.getElementById("kCmp") || document.getElementById("kVolume");
-    if (kpiEl) {
-      let p = kpiEl.parentElement;
-      while (p && p !== document.body) {
-        if (p.children.length >= 4) {
-          p.classList.add("ch-kpi-strip");
-          break;
-        }
-        p = p.parentElement;
-      }
-    }
-  }
-
-  // Adaptation proportionnelle des polices sur le canvas (paysage & portrait sans débordement)
-  const protoCtx = CanvasRenderingContext2D && CanvasRenderingContext2D.prototype;
-  if (protoCtx) {
-    const descFont = Object.getOwnPropertyDescriptor(protoCtx, "font");
-    if (descFont && descFont.set) {
-      Object.defineProperty(protoCtx, "font", {
-        get: descFont.get,
-        set: function(val) {
-          if (estEcranMobile() && typeof val === "string") {
-            const isPortrait = window.innerHeight > window.innerWidth;
-            const ratio = isPortrait
-              ? Math.max(0.52, Math.min(0.68, window.innerWidth / 580))
-              : Math.max(0.60, Math.min(0.76, window.innerHeight / 540));
-            val = val.replace(/(\d+(?:\.\d+)?)px/g, (_, px) => Math.max(8, Math.round(parseFloat(px) * ratio)) + "px");
-          }
-          return descFont.set.call(this, val);
-        }
-      });
-    }
-  }
-
-  function synchroniserCanvas() {
-    marquerBandeKpi();
-    document.querySelectorAll("canvas").forEach(cv => {
-      const rect = cv.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const targetW = Math.round(rect.width * dpr);
-        const targetH = Math.round(rect.height * dpr);
-        if (Math.abs(cv.width - targetW) > 2 || Math.abs(cv.height - targetH) > 2) {
-          cv.width = targetW;
-          cv.height = targetH;
-        }
-      }
-    });
-    window.dispatchEvent(new Event("resize"));
-    if (typeof window.dessiner === "function") {
-      try { window.dessiner(); } catch (_) {}
-    }
-  }
-
-  function initMobileV3() {
-    marquerBandeKpi();
-    if (document.getElementById("chMobControls")) return;
-
-    const backdrop = document.createElement("div");
-    backdrop.id = "chMobBackdrop";
-
-    const bar = document.createElement("div");
-    bar.id = "chMobControls";
-
-    const btnMenu = document.createElement("button");
-    btnMenu.id = "chMobFabBtn";
-    btnMenu.type = "button";
-    btnMenu.textContent = "☰ Menu";
-
-    const btnFull = document.createElement("button");
-    btnFull.id = "chMobFullBtn";
-    btnFull.type = "button";
-    btnFull.textContent = "⛶ Plein écran";
-
-    function toggleDrawer(force) {
-      const open = (typeof force === "boolean") ? force : !document.body.classList.contains("ch-drawer-open");
-      document.body.classList.toggle("ch-drawer-open", open);
-      btnMenu.textContent = open ? "✕ Fermer" : "☰ Menu";
-      setTimeout(synchroniserCanvas, 240);
-    }
-
-    btnMenu.onclick = () => toggleDrawer();
-    backdrop.onclick = () => toggleDrawer(false);
-
-    btnFull.onclick = async () => {
-      try {
-        const el = document.documentElement;
-        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-          if (el.requestFullscreen) await el.requestFullscreen();
-          else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
-          if (screen.orientation && screen.orientation.lock) {
-            try { await screen.orientation.lock("landscape"); } catch (_) {}
-          }
-          btnFull.textContent = "🗗 Quitter";
-        } else {
-          if (document.exitFullscreen) await document.exitFullscreen();
-          else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
-          btnFull.textContent = "⛶ Plein écran";
-        }
-      } catch (errFs) {
-        // Si bloqué par iframe HF, ouvrir directement l'URL directe de l'application en plein écran
-        if (window.self !== window.top) {
-          window.open(window.location.href, "_blank");
-        }
-      }
-      setTimeout(synchroniserCanvas, 300);
-    };
-
-    document.addEventListener("fullscreenchange", () => {
-      const isFsNow = !!(document.fullscreenElement || document.webkitFullscreenElement); document.body.classList.toggle("ch-is-fullscreen", isFsNow); btnFull.textContent = isFsNow ? "🗗 Quitter" : "⛶ Plein écran";
-      setTimeout(synchroniserCanvas, 250);
-    });
-
-    const selMobTicker = document.createElement("select");
-    selMobTicker.id = "chMobTickerSel";
-    selMobTicker.title = "Choix de valeur à afficher";
-
-    const origTicker = document.getElementById("selTicker");
-    if (origTicker) {
-      const syncOptions = () => {
-        selMobTicker.innerHTML = origTicker.innerHTML;
-        selMobTicker.value = origTicker.value;
-      };
-      syncOptions();
-
-      // Observer tout chargement/mise à jour de la liste des valeurs
-      new MutationObserver(syncOptions).observe(origTicker, { childList: true, subtree: true });
-
-      // Synchronisation bidirectionnelle lors d'un changement de valeur
-      selMobTicker.onchange = () => {
-        origTicker.value = selMobTicker.value;
-        origTicker.dispatchEvent(new Event("change", { bubbles: true }));
-      };
-      origTicker.addEventListener("change", () => {
-        if (selMobTicker.value !== origTicker.value) selMobTicker.value = origTicker.value;
-      });
-    }
-
-    bar.appendChild(btnMenu);
-    bar.appendChild(btnFull);
-    bar.appendChild(selMobTicker);
-    document.body.appendChild(backdrop);
-    const stFoot = document.getElementById("statusText")?.parentElement; if (stFoot && stFoot.lastElementChild) { stFoot.insertBefore(bar, stFoot.lastElementChild); } else { document.body.appendChild(bar); }
-
-    const tickerEl = document.getElementById("selTicker");
-    if (tickerEl && tickerEl.parentElement) {
-      tickerEl.parentElement.addEventListener("change", (e) => {
-        if (estEcranMobile() && e.target.tagName === "SELECT") setTimeout(() => toggleDrawer(false), 160);
-      });
-      tickerEl.parentElement.addEventListener("click", (e) => {
-        if (estEcranMobile() && e.target.tagName === "BUTTON") setTimeout(() => toggleDrawer(false), 160);
-      });
-    }
-
-    window.addEventListener("orientationchange", () => {
-      toggleDrawer(false);
-      setTimeout(synchroniserCanvas, 250);
-      setTimeout(synchroniserCanvas, 600);
-    });
-    if (estEcranMobile()) setTimeout(synchroniserCanvas, 350);
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initMobileV3);
-  } else {
-    initMobileV3();
-  }
-})();
-</script>
-<!-- CH_MOBILE_JS_END -->
-<!-- CH_MOBILE_ZOOM_START -->
-<script>
-(function() {
-  document.addEventListener("contextmenu", function(e) {
-    if (e.target instanceof Element && (e.target.tagName === "CANVAS" || e.target.closest("#chart, #mainChart"))) {
-      e.preventDefault();
-    }
-  }, { passive: false });
-
-  document.addEventListener("selectstart", function(e) {
-    if (e.target instanceof Element && (e.target.tagName === "CANVAS" || e.target.closest("#chart, #mainChart"))) {
-      e.preventDefault();
-    }
-  }, { passive: false });
-
-  function initZoomMobilePro() {
-    if (typeof chart === "undefined" || !chart) {
-      setTimeout(initZoomMobilePro, 300);
-      return;
-    }
-    const domChart = chart.getDom();
-    if (!domChart || domChart.dataset.mobZoomReady) return;
-    domChart.dataset.mobZoomReady = "1";
-
-    let pinchStartDist = 0;
-    let pinchStartSpan = new Array(0, 100);
-    let rangeSelectMode = false;
-    let rangeStartPct = null;
-
-    const selBox = document.createElement("div");
-    selBox.style.cssText = "display:none;position:fixed;top:0;bottom:0;background:rgba(56,189,248,0.22);border-left:2px solid #38bdf8;border-right:2px solid #38bdf8;pointer-events:none;z-index:99998;";
-    document.body.appendChild(selBox);
-
-    function getZoomRange() {
-      const opt = chart.getOption();
-      if (opt && opt.dataZoom && opt.dataZoom.length > 0) {
-        const dz0 = opt.dataZoom.at(0);
-        return new Array(dz0.start ?? 0, dz0.end ?? 100);
-      }
-      return new Array(0, 100);
-    }
-
-    function applyZoomX(s, e) {
-      const ns = Math.max(0, Math.min(98, s));
-      const ne = Math.max(ns + 2, Math.min(100, e));
-      chart.dispatchAction({ type: "dataZoom", dataZoomId: "zoomX_inside", start: ns, end: ne });
-    }
-
-    domChart.addEventListener("touchstart", function(e) {
-      if (e.touches.length === 2) {
-        if (e.cancelable) e.preventDefault();
-        e.stopPropagation();
-        const t0 = e.touches.item(0), t1 = e.touches.item(1);
-        pinchStartDist = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
-        pinchStartSpan = getZoomRange();
-      } else if (rangeSelectMode && e.touches.length === 1) {
-        const t0 = e.touches.item(0);
-        const rect = domChart.getBoundingClientRect();
-        rangeStartPct = Math.max(0, Math.min(100, ((t0.clientX - rect.left) / rect.width) * 100));
-        selBox.style.left = t0.clientX + "px";
-        selBox.style.width = "2px";
-        selBox.style.display = "block";
-      }
-    }, { passive: false, capture: true });
-
-    domChart.addEventListener("touchmove", function(e) {
-      if (e.touches.length === 2 && pinchStartDist > 10) {
-        if (e.cancelable) e.preventDefault();
-        e.stopPropagation();
-        const t0 = e.touches.item(0), t1 = e.touches.item(1);
-        const curDist = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
-        const scale = pinchStartDist / Math.max(curDist, 10);
-        const curWidth = pinchStartSpan.at(1) - pinchStartSpan.at(0);
-        const newWidth = Math.max(3, Math.min(100, curWidth * scale));
-        const center = (pinchStartSpan.at(0) + pinchStartSpan.at(1)) / 2;
-        applyZoomX(center - newWidth / 2, center + newWidth / 2);
-      } else if (rangeSelectMode && rangeStartPct !== null && e.touches.length === 1) {
-        const t0 = e.touches.item(0);
-        const rect = domChart.getBoundingClientRect();
-        const x1 = rect.left + (rangeStartPct / 100) * rect.width;
-        const x2 = Math.max(rect.left, Math.min(rect.right, t0.clientX));
-        selBox.style.left = Math.min(x1, x2) + "px";
-        selBox.style.width = Math.abs(x2 - x1) + "px";
-      }
-    }, { passive: false, capture: true });
-
-    domChart.addEventListener("touchend", function(e) {
-      if (e.touches.length < 2) pinchStartDist = 0;
-      if (rangeSelectMode && rangeStartPct !== null && e.changedTouches && e.changedTouches.length === 1) {
-        const t0 = e.changedTouches.item(0);
-        const rect = domChart.getBoundingClientRect();
-        const endPct = Math.max(0, Math.min(100, ((t0.clientX - rect.left) / rect.width) * 100));
-        selBox.style.display = "none";
-        const spanArr = getZoomRange();
-        const curS = spanArr.at(0), curE = spanArr.at(1);
-        const pMin = Math.min(rangeStartPct, endPct) / 100;
-        const pMax = Math.max(rangeStartPct, endPct) / 100;
-        rangeStartPct = null;
-        if (Math.abs(pMax - pMin) > 0.03) {
-          const span = curE - curS;
-          applyZoomX(curS + pMin * span, curS + pMax * span);
-        }
-        rangeSelectMode = false;
-        const btnPlage = document.getElementById("chMobRangeBtn");
-        if (btnPlage) {
-          btnPlage.style.background = "rgba(15, 23, 42, 0.78)";
-          btnPlage.style.color = "#38bdf8";
-        }
-      }
-    }, { passive: false, capture: true });
-
-    if (window.innerWidth <= 760 && (window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 760)) {
-      try {
-        chart.setOption({
-          dataZoom: new Array(
-            { id: "zoomX_inside", disabled: (typeof estEditionOuSelectionDessin === "function" && estEditionOuSelectionDessin()) },
-            { id: "zoomY_inside", disabled: true }
-          )
-        });
-      } catch (_) {}
-      const zBar = document.createElement("div");
-      zBar.id = "chMobZoomPad";
-      zBar.style.cssText = "position:fixed;top:calc(4px + env(safe-area-inset-top));right:calc(98px + env(safe-area-inset-right));z-index:100002;display:none;gap:4px;";
-
-      const mkBtn = (txt, title, fn) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.textContent = txt;
-        b.title = title;
-        b.style.cssText = "background:rgba(15,23,42,0.82);backdrop-filter:blur(4px);color:#38bdf8;border:1px solid rgba(56,189,248,0.5);border-radius:6px;padding:4px 9px;font-size:12px;font-weight:700;min-height:28px;cursor:pointer;-webkit-user-select:none;user-select:none;";
-        b.onclick = fn;
-        return b;
-      };
-
-      const btnRange = mkBtn("↔ Plage", "Sélectionner un intervalle de temps au doigt", () => {
-        rangeSelectMode = !rangeSelectMode;
-        btnRange.style.background = rangeSelectMode ? "#0284c7" : "rgba(15,23,42,0.82)";
-        btnRange.style.color = rangeSelectMode ? "#ffffff" : "#38bdf8";
-      });
-      btnRange.id = "chMobRangeBtn";
-
-      const btnIn = mkBtn("➕", "Zoomer", () => {
-        const sp = getZoomRange();
-        const mid = (sp.at(0) + sp.at(1)) / 2, half = (sp.at(1) - sp.at(0)) * 0.32;
-        applyZoomX(mid - half, mid + half);
-      });
-
-      const btnOut = mkBtn("➖", "Dézoomer", () => {
-        const sp = getZoomRange();
-        const mid = (sp.at(0) + sp.at(1)) / 2, half = Math.min(50, (sp.at(1) - sp.at(0)) * 0.75);
-        applyZoomX(mid - half, mid + half);
-      });
-
-      const btnReset = mkBtn("↺", "Réinitialiser le zoom", () => {
-        chart.dispatchAction({ type: "dataZoom", dataZoomIndex: 0, start: 0, end: 100 });
-        chart.dispatchAction({ type: "dataZoom", dataZoomIndex: 1, start: 0, end: 100 });
-        if (typeof restaurerStatsGlobales === "function") restaurerStatsGlobales();
-      });
-
-      zBar.appendChild(btnRange);
-      zBar.appendChild(btnIn);
-      zBar.appendChild(btnOut);
-      zBar.appendChild(btnReset);
-      document.body.appendChild(zBar);
-      const majVisibiliteZBar = () => {
-        const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
-        zBar.style.display = isFs ? "flex" : "none";
-      };
-      majVisibiliteZBar();
-      document.addEventListener("fullscreenchange", majVisibiliteZBar);
-      document.addEventListener("webkitfullscreenchange", majVisibiliteZBar);
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initZoomMobilePro);
-  } else {
-    initZoomMobilePro();
-  }
-})();
-</script>
-<!-- CH_MOBILE_ZOOM_END -->
 <!-- CH_INSTANT_BOOT_START -->
 <script>
 (function() {
   function reinitialiserControlesInitiaux() {
     // Remettre chaque menu déroulant sur son option par défaut (selected par défaut HTML ou index 0)
     document.querySelectorAll("select").forEach(sel => {
-      if (sel.id === "selTicker" || sel.id === "chMobTickerSel") return;
       const optDef = Array.from(sel.options).find(o => o.defaultSelected);
       if (optDef) sel.value = optDef.value;
       else if (sel.options.length > 0) sel.selectedIndex = 0;
@@ -5078,7 +4419,6 @@ window.addEventListener('load', () => {
       const hasDelice = Array.from(selTk.options).some(o => o.value === "DELICE HOLDING");
       selTk.value = hasDelice ? "DELICE HOLDING" : selTk.options.item(0).value;
     }
-    const selMobTk = document.getElementById("chMobTickerSel");
     if (selMobTk && selTk) selMobTk.value = selTk.value;
   }
 
@@ -5214,64 +4554,6 @@ window.addEventListener('load', () => {
 <!-- CH_MOB_RADAR_SYNC_START -->
 <script>
 (function() {
-  function synchroniserValeurMobile(nomValeur) {
-    const selMob = document.getElementById("chMobTickerSel");
-    const selOrig = document.getElementById("selTicker");
-    if (!selMob) return;
-
-    // Si le sélecteur principal a de nouvelles options, les recopier
-    if (selOrig && selMob.options.length !== selOrig.options.length) {
-      selMob.innerHTML = selOrig.innerHTML;
-    }
-
-    const cible = (nomValeur || (selOrig ? selOrig.value : "") || "").trim().toUpperCase();
-    if (!cible) return;
-
-    // Si la valeur du Radar n'est pas encore dans les options, l'ajouter temporairement
-    let existe = Array.from(selMob.options).some(o => o.value.toUpperCase() === cible);
-    if (!existe) {
-      const opt = document.createElement("option");
-      opt.value = cible;
-      opt.textContent = cible;
-      selMob.appendChild(opt);
-    }
-    if (selMob.value.toUpperCase() !== cible) {
-      selMob.value = cible;
-    }
-  }
-
-  function hookRadarSyncMobile() {
-    if (typeof window.dessinerGraphique !== "function" || typeof window.dessinerChandeliersMulti !== "function") {
-      setTimeout(hookRadarSyncMobile, 150);
-      return;
-    }
-
-    const origDraw1 = window.dessinerGraphique;
-    window.dessinerGraphique = function(data) {
-      const r = origDraw1.apply(this, arguments);
-      if (data && data.ticker) synchroniserValeurMobile(data.ticker);
-      return r;
-    };
-
-    const origDraw2 = window.dessinerChandeliersMulti;
-    window.dessinerChandeliersMulti = function(data) {
-      const r = origDraw2.apply(this, arguments);
-      if (data && data.ticker) synchroniserValeurMobile(data.ticker);
-      return r;
-    };
-
-    // Vérification continue légère (toutes les 400 ms) au cas où le mode Radar modifie #selTicker par code
-    window.addEventListener("keydown", e => { if(e.altKey && e.key.toLowerCase() === "p"){ e.preventDefault(); window.togglePerfProfiler(); } }); setInterval(() => {
-      const selOrig = document.getElementById("selTicker");
-      const tkData = (typeof globalData !== "undefined" && globalData && globalData.ticker) ? globalData.ticker : "";
-      synchroniserValeurMobile(tkData || (selOrig ? selOrig.value : ""));
-    }, 400);
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", hookRadarSyncMobile);
-  } else {
-    hookRadarSyncMobile();
   }
 })();
 </script>
@@ -6461,10 +5743,8 @@ document.addEventListener("change", (e) => {
     document.documentElement.classList.toggle("ch-fs-lock", actif);
     document.body.classList.toggle("ch-is-fullscreen", actif);
 
-    const btnFull = Array.from(document.querySelectorAll("#chMobControls button")).find(b => b.textContent.includes("Plein") || b.textContent.includes("Quitter"));
     if (btnFull) btnFull.textContent = actif ? "🗗 Quitter" : "⛶ Plein écran";
 
-    const zPad = document.getElementById("chMobZoomPad");
     if (zPad) zPad.style.display = actif ? "flex" : "none";
 
     // Masquer les éléments parasites éventuels (Google Translate / barres Gradio)
@@ -6512,7 +5792,6 @@ document.addEventListener("change", (e) => {
   };
 
   function brancherPleinEcranUniversel() {
-    const btns = Array.from(document.querySelectorAll("#chMobControls button"));
     const btnFull = btns.find(b => b.textContent.includes("Plein") || b.textContent.includes("Quitter"));
     if (btnFull && !btnFull.dataset.univFsBound) {
       btnFull.dataset.univFsBound = "1";
@@ -7129,24 +6408,7 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
 
 <script id="ch-img-lightbox-fix">(function(){document.addEventListener("click",function(e){const img=e.target&&e.target.closest&&e.target.closest(".ch-msg-img, [id*=chat i] img:not(.ch-emoji), [class*=chat i] img:not(.ch-emoji)");if(!img||!img.src||img.closest(".ch-doc-thumb-card"))return;e.preventDefault();e.stopImmediatePropagation();let lb=document.getElementById("chCustomImgModal"),lbImg=document.getElementById("chCustomImgModalImg");if(!lb){lb=document.createElement("div");lb.id="chCustomImgModal";lb.style.cssText="display:none;position:fixed;inset:0;width:100vw;height:100vh;background:rgba(2,6,23,0.92);z-index:100095;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;cursor:zoom-out;";lbImg=document.createElement("img");lbImg.id="chCustomImgModalImg";lbImg.style.cssText="max-width:92vw;max-height:88vh;width:auto;height:auto;object-fit:contain;border-radius:8px;box-shadow:0 12px 45px rgba(0,0,0,0.8);background:#0B1120;cursor:default;";const btn=document.createElement("button");btn.textContent="✕ Fermer";btn.style.cssText="position:fixed;top:18px;right:24px;background:#EF4444;color:#fff;border:none;border-radius:6px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;z-index:100096;box-shadow:0 4px 12px rgba(0,0,0,0.4);";btn.onclick=()=>lb.style.display="none";lb.onclick=(ev)=>{if(ev.target===lb)lb.style.display="none";};document.addEventListener("keydown",(ev)=>{if(ev.key==="Escape")lb.style.display="none";});lb.appendChild(lbImg);lb.appendChild(btn);document.body.appendChild(lb);}lbImg.src=img.src;lb.style.display="flex";},true);})();</script>
 
-
-
-
-
-
-
-
 <script id="ch-slim-datazoom">(function(){const isMob=()=>window.innerWidth <= 760&&(window.innerHeight<=560||window.innerWidth<=768);const fitAll=()=>{if(!isMob())return;const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;let barH=18;document.querySelectorAll("div,footer,section").forEach(el=>{const t=(el.innerText||"").trim();if(t.includes("Diagnostic")&&t.includes("CH-WAVECANDLE")&&el.offsetHeight>12&&el.offsetHeight<90){el.style.cssText+=";position:fixed!important;left:0!important;right:0!important;bottom:0!important;height:18px!important;min-height:18px!important;max-height:18px!important;padding:0 8px!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;overflow:hidden!important;z-index:50!important;";el.querySelectorAll("div,span").forEach(c=>{c.style.whiteSpace="nowrap";c.style.fontSize="8.8px";c.style.lineHeight="17px";});barH=18;}});document.querySelectorAll("[_echarts_instance_]:not(#ch-pie-w-canvas)").forEach(el=>{el.style.setProperty("position","fixed","important");el.style.setProperty("top","0","important");el.style.setProperty("left","0","important");el.style.setProperty("width","100vw","important");el.style.setProperty("height",(vh-barH)+"px","important");el.style.setProperty("max-height",(vh-barH)+"px","important");el.style.setProperty("margin","0","important");el.style.setProperty("padding","0","important");});};const smartLayout=function(opt){if(!opt||typeof opt!=="object")return;const mob=isMob();const dzW=mob?6:13,dzH=mob?6:13;if(opt.dataZoom){const list=Array.isArray(opt.dataZoom)?opt.dataZoom:[opt.dataZoom];list.forEach(dz=>{if(!dz||typeof dz!=="object"||dz.type==="inside")return;const isVert=dz.orient==="vertical"||(dz.yAxisIndex!==undefined&&dz.xAxisIndex===undefined);if(isVert){const hasSub=Array.isArray(opt.grid)&&opt.grid.filter(x=>x&&x.show!==false).length>1;dz.width=mob?18:36;dz.right=8;dz.top=32;dz.height=hasSub?"40%":Math.max(260,(document.getElementById('chart-container')?.clientHeight||520)-92);delete dz.bottom;dz.handleSize=mob?16:22;}else{dz.height=12;dz.bottom=6;dz.showDetail=false;dz.handleSize=mob?"65%":"90%";}});}if(opt.grid){const grids=Array.isArray(opt.grid)?opt.grid:[opt.grid];const first=grids[0];if(first&&typeof first==="object"){first.top=mob?24:24;first.left=mob?16:48;}const last=grids[grids.length-1];if(last&&typeof last==="object"){last.bottom=mob?(dzH+34):62;last.right=grids.length>1?100:(mob?(dzW+36):50);}}if(opt.xAxis){(Array.isArray(opt.xAxis)?opt.xAxis:[opt.xAxis]).forEach(x=>{if(x&&x.axisLabel){x.axisLabel.fontSize=mob?8.5:11;x.axisLabel.margin=mob?2:6;}});}if(opt.yAxis){(Array.isArray(opt.yAxis)?opt.yAxis:[opt.yAxis]).forEach(y=>{if(y&&y.axisLabel){y.axisLabel.fontSize=mob?8.5:11;y.axisLabel.margin=mob?2:6;}});}};const patchInst=function(inst){if(!inst||inst.__chSlimDZ||typeof inst.setOption!=="function")return inst;inst.__chSlimDZ=true;const orig=inst.setOption.bind(inst);inst.setOption=function(opt,notMerge,lazyUpdate){try{const hValLive=document.getElementById("selHorizon")?.value||"";if(hValLive==="LIVE"&&opt&&typeof opt==="object"){opt.animation=false;opt.animationDurationUpdate=0;}smartLayout(opt);if(opt&&Array.isArray(opt.series)){opt.series.forEach(s=>{if(s&&typeof s==="object"){s.large=false;s.progressive=0;s.progressiveThreshold=100000;if((s.id==="pieCamembert"||s.type==="pie")&&inst.getDom&&inst.getDom()?.id==="chart-container"){s.radius=new Array(0,0);s.label={show:false};s.data=new Array();}}});}}catch(e){}return orig(opt,notMerge,lazyUpdate);};try{fitAll();inst.resize({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))});}catch(e){}return inst;};const hook=function(){if(!window.echarts||window.echarts.__chHooked)return;window.echarts.__chHooked=true;const origInit=window.echarts.init.bind(window.echarts);window.echarts.init=function(dom,theme,opts){fitAll();const o=Object.assign({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))},opts||{});return patchInst(origInit(dom,theme,o));};document.querySelectorAll("[_echarts_instance_]:not(#ch-pie-w-canvas)").forEach(el=>{try{patchInst(window.echarts.getInstanceByDom(el));}catch(e){}});};const onResize=()=>{fitAll();document.querySelectorAll("[_echarts_instance_]:not(#ch-pie-w-canvas)").forEach(el=>{try{const ins=window.echarts.getInstanceByDom(el);if(ins)ins.resize({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))});}catch(e){}});};hook();window.addEventListener("load",()=>{fitAll();hook();onResize();});window.addEventListener("resize",onResize);if(window.visualViewport)window.visualViewport.addEventListener("resize",onResize);setTimeout(onResize,400);})();</script>
-
-
-
-
-
-<script id="ch-mobile-pdf-viewer">(function(){const wrapPdfModal=()=>{const orig=window.__chOuvrirDocumentForum;if(typeof orig!=="function"||orig.__chMobPdf)return;const wrapped=function(dUrl,fname,rows,pages){orig.apply(this,arguments);const isPdf=(dUrl&&dUrl.startsWith("data:application/pdf"))||(fname&&fname.toLowerCase().endsWith(".pdf"));const isTouch=(window.matchMedia&&window.matchMedia("(pointer: coarse)").matches)||window.innerWidth <= 760;if(!isPdf||!isTouch)return;const modal=document.getElementById("chDocModal");if(!modal)return;Array.from(modal.children).forEach((ch,idx)=>{if(idx>0&&ch.id!=="chMobPdfPages")ch.style.setProperty("display","none","important");});modal.querySelectorAll("button").forEach(b=>{b.style.setProperty("height","auto","important");b.style.setProperty("min-height","28px","important");b.style.setProperty("padding","5px 10px","important");b.style.setProperty("line-height","1.2","important");});let box=document.getElementById("chMobPdfPages");if(!box){box=document.createElement("div");box.id="chMobPdfPages";box.style.cssText="flex:1;width:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#0F172A;padding:10px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:12px;border:1px solid #334155;border-top:none;border-radius:0 0 8px 8px;";modal.appendChild(box);}box.style.setProperty("display","flex","important");if(Array.isArray(pages)&&pages.length>0){box.innerHTML="";pages.forEach((src,i)=>{const wrap=document.createElement("div");wrap.style.cssText="width:100%;max-width:720px;text-align:center;";const im=document.createElement("img");im.src=src;im.alt="Page "+(i+1);im.style.cssText="width:100%;height:auto;background:#FFFFFF;border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,0.45);display:block;";const lbl=document.createElement("div");lbl.textContent="Page "+(i+1)+" / "+pages.length;lbl.style.cssText="color:#94A3B8;font-size:10px;margin-top:4px;";wrap.appendChild(im);wrap.appendChild(lbl);box.appendChild(wrap);});}else{box.innerHTML="<div style='color:#F87171;padding:20px;text-align:center;'>Aperçu multi-pages indisponible. Utilisez le bouton <b>Télécharger</b> en haut.</div>";}};wrapped.__chMobPdf=true;window.__chOuvrirDocumentForum=wrapped;};wrapPdfModal();window.addEventListener("load",wrapPdfModal);setTimeout(wrapPdfModal,500);})();</script>
-
-
-
-
 
 <script id="ch-mob-toolbar-js">
 (function(){
@@ -7159,7 +6421,6 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
       curBtn = Array.from(themeBtn.parentElement.querySelectorAll("button")).find(b => b !== themeBtn);
     }
     if(curBtn){
-      curBtn.id = "chMobCurBtnFix";
       curBtn.style.setProperty("overflow", "visible", "important");
       curBtn.style.setProperty("width", "auto", "important");
       curBtn.style.setProperty("min-width", "110px", "important");
@@ -7167,21 +6428,14 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
       if(rawTxt.length <= 4){
         curBtn.textContent = (curBtn.textContent || "").includes("Zoom") ? "🖱️ Zoom" : "🖱️ Curseur";
       }
-      if(curBtn.parentElement) curBtn.parentElement.id = "chMobCurRowFix";
     }
-    if(themeBtn) themeBtn.id = "chMobThemeBtnFix";
     const resetBtn = allBtns.find(b => (b.textContent || "").trim() === "↺" || /reset|réinitialiser/i.test(b.title || ""));
-    if(resetBtn && resetBtn.parentElement) resetBtn.parentElement.id = "chMobZoomBoxFix";
   }
   window.addEventListener("load", ()=>{ fixMobTools(); setTimeout(fixMobTools, 600); });
   window.addEventListener("resize", fixMobTools);
   new MutationObserver(fixMobTools).observe(document.body, {childList:true, subtree:true});
 })();
 </script>
-
-
-
-
 
 <script id="ch-step1-ind">
 (function(){
@@ -7725,7 +6979,6 @@ window.addEventListener("load", () => {
 
 </script>
 
-
 <script id="ch-cursor-horizon-fix">
 (function(){
   const PENCIL_CURSOR = "url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3czLm9yZyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiPjxwYXRoIGZpbGw9IiNGQkJGMjQiIHN0cm9rZT0iIzBGMTcyQSIgc3Ryb2tlLXdpZHRoPSIxLjYiIGQ9Ik0zIDE3LjI1VjIxaDMuNzVMMTcuODEgOS45NGwtMy43NS0zLjc1TDMgMTcuMjV6TTIwLjcxIDcuMDRhMSAxIDAgMCAwIDAtMS40MmwtMi4zNC0yLjM0YTEgMSAwIDAgMC0xLjQyIDBsLTEuODMgMS44MyAzLjc1IDMuNzUgMS44NC0xLjgyeiIvPjwvc3ZnPg==') 2 22, auto";
@@ -7874,9 +7127,6 @@ window.addEventListener("load", () => {
   new MutationObserver(boot).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
 })();
 </script>
-
-
-
 
 <script id="ch-date-lock-fix">
 (function(){
@@ -8028,8 +7278,6 @@ window.addEventListener("load", () => {
   }).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
-
-
 
 <script id="ch-native-draw-manager">
 (function(){
@@ -8463,7 +7711,6 @@ window.addEventListener("load", () => {
 })();
 </script>
 
-
 <script id="ch-force-fresh-charger">
 (function(){
   async function fetchFreshCsvViaRpc(relPath){
@@ -8542,10 +7789,6 @@ window.addEventListener("load", () => {
   new MutationObserver(hookBtnChargerDate).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
-
-
-
-
 
 <script id="ch-axis-expand-future">
 (function(){
@@ -8762,18 +8005,6 @@ window.addEventListener("load", () => {
   }).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
-
-
-
-
-
-
-
-
-
-
-
-
 
 <script id="ch-adjust-handles-interact">
 (function(){
@@ -11969,426 +11200,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
   setInterval(updateSmartTickerWatermark, 400);
 })();
 </script>
-<script id="ch-mobile-pro-touch-engine">
-(function(){
-  function isMobileViewport(){
-    return window.innerWidth <= 760;
-  }
 
-  window.__CH_IS_ACTUAL_DRAW = function(sel){
-    if(!sel) return false;
-    const v = String(sel.value || "").trim().toUpperCase();
-    const lbl = (sel.options && sel.selectedIndex >= 0) ? String(sel.options.item(sel.selectedIndex)?.text || "").toUpperCase() : "";
-    if(!v || v === "NONE" || v === "CURSEUR" || v === "CURSOR" || v === "MAIN" || v === "MAIN_LIBRE" || v === "PAN" || v === "SELECT" || v === "DEFAULT") return false;
-    if(lbl.includes("MAIN LIBRE") || lbl.includes("CURSEUR")) return false;
-    return true;
-  };
-
-  function openMobileActionSheetForSelect(sel){
-    if(!sel || !sel.options || sel.options.length === 0) return;
-    let sheetOverlay = document.getElementById("ch-mob-select-sheet-overlay");
-    if(sheetOverlay) sheetOverlay.remove();
-
-    sheetOverlay = document.createElement("div");
-    sheetOverlay.id = "ch-mob-select-sheet-overlay";
-    sheetOverlay.style.cssText = "position:fixed;inset:0;z-index:200000;background:rgba(2,6,23,0.72);display:flex;align-items:flex-end;justify-content:center;padding:10px;backdrop-filter:blur(4px);";
-
-    const card = document.createElement("div");
-    card.style.cssText = "width:100%;max-width:440px;max-height:72dvh;background:#0f172a;color:#f8fafc;border:1px solid rgba(56,189,248,0.4);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,0.55);font-family:Inter,system-ui,sans-serif;";
-
-    const header = document.createElement("div");
-    header.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid rgba(148,163,184,0.2);font-size:13.5px;font-weight:800;color:#38bdf8;";
-    const titleSpan = document.createElement("span");
-    titleSpan.textContent = sel.title || sel.getAttribute("aria-label") || "Sélectionner une option";
-    const closeBtn = document.createElement("button");
-    closeBtn.type = "button";
-    closeBtn.textContent = "✕";
-    closeBtn.style.cssText = "background:#ef4444;color:#fff;border:none;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;";
-    closeBtn.onclick = () => sheetOverlay.remove();
-    header.appendChild(titleSpan);
-    header.appendChild(closeBtn);
-    card.appendChild(header);
-
-    const list = document.createElement("div");
-    list.style.cssText = "overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px;display:flex;flex-direction:column;gap:6px;";
-
-    for(let i = 0; i < sel.options.length; i++){
-      const opt = sel.options.item(i);
-      if(!opt) continue;
-      const isSelected = (sel.selectedIndex === i);
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.style.cssText = `width:100%;text-align:left;padding:11px 14px;border-radius:10px;border:1px solid ${isSelected ? "#38bdf8" : "rgba(148,163,184,0.2)"};background:${isSelected ? "rgba(56,189,248,0.2)" : "#1e293b"};color:${isSelected ? "#38bdf8" : "#f1f5f9"};font-size:13.5px;font-weight:${isSelected ? "800" : "600"};display:flex;align-items:center;justify-content:space-between;cursor:pointer;`;
-      const lblSpan = document.createElement("span");
-      lblSpan.textContent = opt.text;
-      btn.appendChild(lblSpan);
-      if(isSelected){
-        const chkSpan = document.createElement("span");
-        chkSpan.textContent = "✓";
-        btn.appendChild(chkSpan);
-      }
-      btn.onclick = () => {
-        sel.selectedIndex = i;
-        sel.value = opt.value;
-        window.__CH_MOB_SHEET_SELECTING = true; sel.dispatchEvent(new Event("change", { bubbles: true })); setTimeout(() => { window.__CH_MOB_SHEET_SELECTING = false; }, 80);
-        sheetOverlay.remove();
-      };
-      list.appendChild(btn);
-    }
-
-    card.appendChild(list);
-    sheetOverlay.appendChild(card);
-    sheetOverlay.onclick = (e) => { if(e.target === sheetOverlay) sheetOverlay.remove(); };
-    const fsHost = document.fullscreenElement || document.body;
-    if(fsHost) fsHost.appendChild(sheetOverlay);
-  }
-
-  window.__CH_OPEN_MOB_SHEET = openMobileActionSheetForSelect;
-})();
-</script>
-<script id="ch-mobile-pro-fab-and-draw">
-(function(){
-  function isMobileViewport(){ return window.innerWidth <= 760; }
-
-  window.__CH_MOB_DRAW_BANNER = function(toolLabel){
-    let banner = document.getElementById("ch-mob-draw-banner");
-    if(!toolLabel){ if(banner) banner.style.display = "none"; return; }
-    const host = document.fullscreenElement || document.body;
-    if(!host) return;
-    if(!banner){
-      banner = document.createElement("div");
-      banner.id = "ch-mob-draw-banner";
-      banner.style.cssText = "position:fixed;bottom:calc(34px + env(safe-area-inset-bottom));right:10px;z-index:100006;background:rgba(15,23,42,0.92);color:#38bdf8;border:1px solid #38bdf8;border-radius:999px;padding:7px 12px;font-size:11.5px;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,0.35);";
-    }
-    if(banner.parentElement !== host) host.appendChild(banner);
-    banner.innerHTML = "";
-    const txtSpan = document.createElement("span");
-    txtSpan.textContent = "✏️ " + toolLabel + " : touchez & glissez";
-    const exitBtn = document.createElement("button");
-    exitBtn.type = "button";
-    exitBtn.textContent = "Fin";
-    exitBtn.style.cssText = "background:#ef4444;color:#fff;border:none;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer;";
-    exitBtn.onclick = () => {
-      const selOutil = document.getElementById("selOutilDessin");
-      if(selOutil){ selOutil.selectedIndex = 0; selOutil.dispatchEvent(new Event("change", { bubbles: true })); }
-      banner.style.display = "none";
-    };
-    banner.appendChild(txtSpan);
-    banner.appendChild(exitBtn);
-    banner.style.display = "flex";
-  };
-
-  window.__CH_SET_MOB_TOOLS = function(open){
-    const hud = document.getElementById("ch-hud-tools");
-    const fab = document.getElementById("ch-mob-tools-fab");
-    if(!hud || !fab) return;
-    if(open){
-      hud.classList.remove("ch-mob-tools-closed");
-      hud.style.display = "flex";
-      hud.style.flexDirection = "column";
-      if(!hud.dataset.userMoved){
-        hud.style.top = "46px";
-        hud.style.bottom = "calc(34px + env(safe-area-inset-bottom))";
-        hud.style.left = "48px";
-      }
-      fab.textContent = "✕ Fermer Outils (Glisser)";
-      fab.style.background = "linear-gradient(135deg,#dc2626,#b91c1c)";
-      fab.style.marginBottom = "8px";
-    } else {
-      hud.classList.add("ch-mob-tools-closed");
-      if(!hud.dataset.userMoved){
-        hud.style.top = "auto";
-        hud.style.bottom = "calc(34px + env(safe-area-inset-bottom))";
-        hud.style.left = "48px";
-      }
-      fab.textContent = "✥ 🛠 Outils";
-      fab.style.background = "linear-gradient(135deg,#0284c7,#0369a1)";
-      fab.style.marginBottom = "0";
-    }
-  };
-
-  window.__CH_IS_MOB_VIEW = isMobileViewport;
-})();
-</script>
-<script id="ch-mobile-pro-drag-and-bridge">
-(function(){
-  function setupMobileToolsFabAndDrag(){
-    const hud = document.getElementById("ch-hud-tools");
-    if(!hud) return;
-    const isMob = (typeof window.__CH_IS_MOB_VIEW === "function") ? window.__CH_IS_MOB_VIEW() : (window.innerWidth <= 760);
-
-    if(!hud.dataset.controlsUnlocked){
-      hud.dataset.controlsUnlocked = "1";
-      hud.addEventListener("touchstart", function(e){
-        const t = e.target;
-        const sel = t && (t.tagName === "SELECT" ? t : t.closest("select"));
-        if(sel && isMob && typeof window.__CH_OPEN_MOB_SHEET === "function"){
-          e.preventDefault(); e.stopPropagation(); window.__CH_OPEN_MOB_SHEET(sel); return;
-        }
-        if(t && (t.tagName === "BUTTON" || t.tagName === "INPUT" || t.closest("button"))) e.stopPropagation();
-      }, { capture: true, passive: false });
-
-      hud.addEventListener("click", function(e){
-        const t = e.target;
-        const sel = t && (t.tagName === "SELECT" ? t : t.closest("select"));
-        if(sel && isMob && typeof window.__CH_OPEN_MOB_SHEET === "function"){
-          e.preventDefault(); e.stopPropagation(); window.__CH_OPEN_MOB_SHEET(sel);
-        }
-      }, { capture: true });
-
-      const selOutil = document.getElementById("selOutilDessin");
-      if(selOutil && !selOutil.dataset.mobAutoCollapse){
-        selOutil.dataset.mobAutoCollapse = "1";
-        selOutil.addEventListener("change", function(){
-          if(window.innerWidth > 760) return;
-          if(typeof window.__CH_IS_ACTUAL_DRAW === "function" && window.__CH_IS_ACTUAL_DRAW(selOutil)){
-            if(typeof window.__CH_SET_MOB_TOOLS === "function") window.__CH_SET_MOB_TOOLS(false);
-            const lbl = selOutil.options.item(selOutil.selectedIndex)?.text || selOutil.value;
-            if(typeof window.__CH_MOB_DRAW_BANNER === "function") window.__CH_MOB_DRAW_BANNER(lbl);
-          } else {
-            if(typeof window.__CH_MOB_DRAW_BANNER === "function") window.__CH_MOB_DRAW_BANNER("");
-          }
-        });
-      }
-    }
-
-    if(!isMob){
-      hud.classList.remove("ch-mob-tools-closed");
-      const fabOld = document.getElementById("ch-mob-tools-fab");
-      if(fabOld) fabOld.style.display = "none";
-      return;
-    }
-
-    if(!hud.dataset.mobFabInit){
-      hud.dataset.mobFabInit = "1";
-      hud.classList.add("ch-mob-tools-closed");
-      hud.style.top = "auto";
-      hud.style.bottom = "calc(34px + env(safe-area-inset-bottom))";
-      hud.style.left = "48px";
-    }
-
-    let fab = document.getElementById("ch-mob-tools-fab");
-    if(!fab){
-      fab = document.createElement("button");
-      fab.id = "ch-mob-tools-fab";
-      fab.type = "button";
-      fab.style.cssText = "display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 13px;border-radius:999px;background:linear-gradient(135deg,#0284c7,#0369a1);color:#ffffff;border:1px solid rgba(255,255,255,0.3);font-family:Inter,system-ui,sans-serif;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(2,132,199,0.45);cursor:grab;pointer-events:auto;touch-action:none;";
-      fab.textContent = "✥ 🛠 Outils";
-
-      let dragging = false, moved = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
-      fab.addEventListener("touchstart", function(e){
-        if(e.touches.length !== 1) return;
-        const t = e.touches.item(0);
-        const r = hud.getBoundingClientRect();
-        dragging = true; moved = false; startX = t.clientX; startY = t.clientY; origLeft = r.left; origTop = r.top;
-      }, { passive: true });
-
-      fab.addEventListener("touchmove", function(e){
-        if(!dragging || e.touches.length !== 1) return;
-        const t = e.touches.item(0);
-        const dx = t.clientX - startX, dy = t.clientY - startY;
-        if(Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
-        if(moved){
-          e.preventDefault();
-          hud.dataset.userMoved = "1";
-          hud.style.left = Math.max(44, Math.min(window.innerWidth - 110, origLeft + dx)) + "px";
-          hud.style.top = Math.max(44, Math.min(window.innerHeight - 68, origTop + dy)) + "px";
-          hud.style.bottom = "auto"; hud.style.right = "auto";
-        }
-      }, { passive: false });
-
-      fab.addEventListener("touchend", function(e){
-        if(!dragging) return;
-        dragging = false;
-        if(!moved){
-          e.stopPropagation();
-          if(typeof window.__CH_SET_MOB_TOOLS === "function") window.__CH_SET_MOB_TOOLS(hud.classList.contains("ch-mob-tools-closed"));
-        }
-      }, { passive: false });
-
-      hud.insertBefore(fab, hud.firstChild);
-    }
-    fab.style.display = "inline-flex";
-  }
-
-  function installTouchDrawingBridge(){
-    const container = document.getElementById("chart-container");
-    if(!container || container.dataset.touchBridgeInstalled) return;
-    container.dataset.touchBridgeInstalled = "1";
-
-    function simMouse(type, touch, target){
-      if(!touch || !target) return;
-      target.dispatchEvent(new MouseEvent(type, {
-        bubbles: true, cancelable: true, view: window,
-        clientX: touch.clientX, clientY: touch.clientY, screenX: touch.screenX, screenY: touch.screenY,
-        button: 0, buttons: type === "mouseup" ? 0 : 1
-      }));
-    }
-
-    let activeDraw = false;
-    container.addEventListener("touchstart", function(e){
-      if(e.touches.length !== 1) return;
-      const selTool = document.getElementById("selOutilDessin");
-      if(typeof window.__CH_IS_ACTUAL_DRAW === "function" && window.__CH_IS_ACTUAL_DRAW(selTool)){
-        activeDraw = true; e.preventDefault();
-        const t = e.touches.item(0);
-        const target = document.elementFromPoint(t.clientX, t.clientY) || container;
-        simMouse("mousemove", t, target); simMouse("mousedown", t, target);
-      }
-    }, { passive: false });
-
-    container.addEventListener("touchmove", function(e){
-      if(!activeDraw || e.touches.length !== 1) return;
-      e.preventDefault();
-      const t = e.touches.item(0);
-      const target = document.elementFromPoint(t.clientX, t.clientY) || container;
-      simMouse("mousemove", t, target);
-    }, { passive: false });
-
-    container.addEventListener("touchend", function(e){
-      if(!activeDraw) return;
-      activeDraw = false;
-      const t = e.changedTouches ? e.changedTouches.item(0) : null;
-      const target = (t && document.elementFromPoint(t.clientX, t.clientY)) || container;
-      simMouse("mouseup", t, target); simMouse("click", t, target);
-    }, { passive: false });
-  }
-
-window.addEventListener("load", () => { setupMobileToolsFabAndDrag(); installTouchDrawingBridge(); });
-  window.addEventListener("resize", setupMobileToolsFabAndDrag);
-  window.addEventListener("keydown", e => { if(e.altKey && e.key.toLowerCase() === "p"){ e.preventDefault(); window.togglePerfProfiler(); } }); setInterval(() => { setupMobileToolsFabAndDrag(); installTouchDrawingBridge(); }, 600);
-})();
-</script>
-<script id="ch-mobile-autonomous-pill">
-(function(){
-  function isMobScreen(){ return window.innerWidth <= 760; }
-
-  // 1. Afficher le logo officiel de la valeur directement dans la barre superieure #chMobControls
-  function syncTopMobileTickerLogo(){
-    const bar = document.getElementById("chMobControls");
-    const selTk = document.getElementById("selTicker");
-    if(!bar || !selTk || !isMobScreen()) return;
-    let badge = document.getElementById("ch-mob-top-logo");
-    if(!badge){
-      badge = document.createElement("div");
-      badge.id = "ch-mob-top-logo";
-      badge.style.cssText = "width:28px;height:28px;border-radius:7px;background:#ffffff;border:1px solid rgba(148,163,184,0.45);display:flex;align-items:center;justify-content:center;padding:2px;flex-shrink:0;overflow:hidden;";
-      const mobSel = bar.querySelector("select");
-      if(mobSel) bar.insertBefore(badge, mobSel);
-      else bar.appendChild(badge);
-    }
-    const prev = selTk.previousElementSibling || (selTk.parentElement && selTk.parentElement.querySelector("[id*='logo'], [class*='logo']"));
-    const imgEl = prev ? (prev.tagName === "IMG" ? prev : prev.querySelector("img")) : null;
-    if(imgEl && imgEl.src){
-      if(badge.dataset.src !== imgEl.src){
-        badge.dataset.src = imgEl.src;
-        badge.innerHTML = "";
-        const im = document.createElement("img");
-        im.src = imgEl.src;
-        im.style.cssText = "width:24px;height:24px;object-fit:contain;display:block;";
-        badge.appendChild(im);
-      }
-    }
-  }
-
-  // 2. Pilule flottante autonome librement deplacable au doigt sur tout l'ecran
-  function ensureAutonomousMobileToolsPill(){
-    const host = document.fullscreenElement || document.body;
-    if(!host) return;
-    let pill = document.getElementById("ch-mob-tools-pill");
-
-    if(!isMobScreen()){
-      if(pill) pill.style.display = "none";
-      const hud = document.getElementById("ch-hud-tools");
-      if(hud) hud.classList.remove("ch-mob-modal-open");
-      return;
-    }
-
-    if(!pill){
-      pill = document.createElement("button");
-      pill.id = "ch-mob-tools-pill";
-      pill.type = "button";
-      pill.textContent = "✥ 🛠 Outils";
-      pill.style.cssText = "position:fixed;left:48px;bottom:34px;z-index:165000;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:999px;background:linear-gradient(135deg,#0284c7,#0369a1);color:#ffffff;border:1px solid rgba(255,255,255,0.35);font-family:Inter,system-ui,sans-serif;font-size:12.5px;font-weight:800;box-shadow:0 6px 20px rgba(2,132,199,0.5);cursor:grab;touch-action:none;user-select:none;";
-
-      let dragging = false, moved = false, sx = 0, sy = 0, ol = 0, ot = 0;
-      pill.addEventListener("touchstart", function(e){
-        if(e.touches.length !== 1) return;
-        const t = e.touches.item(0);
-        const r = pill.getBoundingClientRect();
-        dragging = true; moved = false; sx = t.clientX; sy = t.clientY; ol = r.left; ot = r.top;
-      }, { passive: true });
-
-      pill.addEventListener("touchmove", function(e){
-        if(!dragging || e.touches.length !== 1) return;
-        const t = e.touches.item(0);
-        const dx = t.clientX - sx, dy = t.clientY - sy;
-        if(Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
-        if(moved){
-          e.preventDefault();
-          pill.style.left = Math.max(8, Math.min(window.innerWidth - 115, ol + dx)) + "px";
-          pill.style.top = Math.max(44, Math.min(window.innerHeight - 66, ot + dy)) + "px";
-          pill.style.bottom = "auto";
-          pill.style.right = "auto";
-        }
-      }, { passive: false });
-
-      pill.addEventListener("touchend", function(e){
-        if(!dragging) return;
-        dragging = false;
-        if(!moved){
-          e.preventDefault();
-          e.stopPropagation();
-          const hud = document.getElementById("ch-hud-tools");
-          if(hud){
-            const open = hud.classList.toggle("ch-mob-modal-open");
-            if(open){
-              pill.textContent = "✕ Fermer Outils";
-              pill.style.background = "linear-gradient(135deg,#dc2626,#b91c1c)";
-              if(typeof window.__CH_UNLOCK_HUD_CONTROLS === "function") window.__CH_UNLOCK_HUD_CONTROLS();
-            } else {
-              pill.textContent = "✥ 🛠 Outils";
-              pill.style.background = "linear-gradient(135deg,#0284c7,#0369a1)";
-            }
-          }
-        }
-      }, { passive: false });
-    }
-
-    if(pill.parentElement !== host) host.appendChild(pill);
-    pill.style.display = "inline-flex";
-  }
-
-  // Refermer automatiquement la modale Outils des qu'un outil de dessin est selectionne
-  document.addEventListener("change", function(e){
-    if(e.target && e.target.id === "selOutilDessin" && isMobScreen()){
-      const hud = document.getElementById("ch-hud-tools");
-      const pill = document.getElementById("ch-mob-tools-pill");
-      if(hud && hud.classList.contains("ch-mob-modal-open")){
-        hud.classList.remove("ch-mob-modal-open");
-        if(pill){
-          pill.textContent = "✥ 🛠 Outils";
-          pill.style.background = "linear-gradient(135deg,#0284c7,#0369a1)";
-        }
-      }
-    }
-  });
-
-window.addEventListener("load", () => {
-    syncTopMobileTickerLogo();
-    ensureAutonomousMobileToolsPill();
-    if(typeof chart !== "undefined" && chart) setTimeout(() => chart.resize(), 150);
-  });
-  window.addEventListener("resize", () => {
-    ensureAutonomousMobileToolsPill();
-    if(typeof chart !== "undefined" && chart) setTimeout(() => chart.resize(), 100);
-  });
-  window.addEventListener("keydown", e => { if(e.altKey && e.key.toLowerCase() === "p"){ e.preventDefault(); window.togglePerfProfiler(); } }); setInterval(() => {
-    syncTopMobileTickerLogo();
-    ensureAutonomousMobileToolsPill();
-  }, 500);
-})();
-</script>
 <script id="ch-per-ticker-zoom-memory">
 (function(){
   window.__CH_ZOOM_BY_TICKER = window.__CH_ZOOM_BY_TICKER || {};
@@ -13650,7 +12462,6 @@ window.addEventListener("load", () => {
 })();
 </script>
 
-
 <script id="ch-bulk-history-downloader">
 (function(){
   let bulkRunning = false, bulkAbort = false;
@@ -13861,8 +12672,6 @@ window.addEventListener("load", () => {
   });
 })();
 </script>
-
-
 
 <script id="ch-performance-profiler-hud">
 (function(){
@@ -14159,9 +12968,6 @@ window.addEventListener("load", () => {
 })();
 </script>
 
-
-
-
 <script id="ch-pie-single-detect-lock">
 (function(){
   function bindPieLockTriggers(){
@@ -14300,7 +13106,6 @@ window.addEventListener("load", () => {
       }
       
 
-
       lastIdleSig = sig;
       lastSeriesRenderTime = now;
       return origSetOption(opt, notMerge, true);
@@ -14313,7 +13118,6 @@ window.addEventListener("load", () => {
   });
 })();
 </script>
-
 
 <script id="ch-mode-rendu-guard">
 (function(){
@@ -14401,7 +13205,6 @@ window.addEventListener("load", () => {
     const cores = navigator.hardwareConcurrency || 4; const ramGb = navigator.deviceMemory || 8; const isDedicated = !isMobile && (/nvidia|geforce|rtx|gtx|quadro|radeon rx|radeon pro|apple m[1-9]|intel\(r\) arc|arc a\d+/i.test(rLow) || cores >= 20);
     const isMobilePro = isMobile && /apple gpu|adreno \(tm\) [78]\d\d|adreno [78]\d\d|immortalis|mali-g7[12]\d|mali-g9\d/i.test(rLow);
     const isSoftware = /swiftshader|llvmpipe|software|microsoft basic/i.test(rLow);
-
 
     if(isDedicated){
       tier = "ULTRA-GPU";
@@ -14596,8 +13399,6 @@ window.addEventListener("load", () => {
       };
     }
 
-
-
     const closeToast = () => { if(toast && toast.parentNode) toast.remove(); };
     const dismissWithWhereToFindHint = (saveNever) => {
       if(saveNever) localStorage.setItem("ch_gpu_prompt_dismissed", "1");
@@ -14656,7 +13457,6 @@ window.addEventListener("load", () => {
 <head>
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }</style><meta charset="utf-8"><title>Guide GPU — ${appName}</title>
 </head><body style="margin:0;">${guideBodyHtml}
-
 
 </body></html>`);
               pop.document.close();
@@ -16245,7 +15045,6 @@ body.theme-clair .ch-embedded-scrub-btn.active {
 })();
 </script>
 
-
 <script id="ch-active-handle-keyboard-nudge-v02_12_1828">
 (function(){
   if(window.__CH_HANDLE_KBD_INIT) return;
@@ -16278,200 +15077,6 @@ body.theme-clair .ch-embedded-scrub-btn.active {
   }, true);
 })();
 </script>
-
-
-
-<script id="ch-mobile-screenshot-uploader">
-(function(){
-  if (window.__chMobCapInit) return;
-  window.__chMobCapInit = true;
-  const isMobileDevice = () => (window.innerWidth <= 760) || (navigator.maxTouchPoints > 0 && window.innerWidth <= 1024);
-
-  function collecterGeometrieEcran() {
-    const sels = [
-      ["Topbar", ".topbar, #topbar, header"],
-      ["CockpitBois", "#ch-radar-cockpit-box"],
-      ["TimeframeBar", "#timeframeBar, .timeframe-bar, [id*='timeframe']"],
-      ["ToolsPopover", "#chMobileToolsPopover, .ch-tools-popover, [id*='MobileTools']"],
-      ["BadgeLive", "#badgeLive, [id*='badgeLive']"],
-      ["ChartContainer", "#chart-container, [_echarts_instance_]"]
-    ];
-    const lignes = [];
-    for (const [nom, sel] of sels) {
-      const el = document.querySelector(sel);
-      if (!el) { lignes.push(`${nom}: ABSENT`); continue; }
-      const r = el.getBoundingClientRect();
-      const st = getComputedStyle(el);
-      lignes.push(`${nom}: x=${Math.round(r.left)}, y=${Math.round(r.top)}, w=${Math.round(r.width)}, h=${Math.round(r.height)}, disp=${st.display}, z=${st.zIndex}`);
-    }
-    return lignes.join("\n");
-  }
-
-  async function capturerVisuelFullDOM() {
-    try {
-      if (!window.html2canvas) {
-        await new Promise((res, rej) => {
-          const s = document.createElement("script");
-          s.src = "https://jsdelivr.net";
-          s.onload = res; s.onerror = rej;
-          document.head.appendChild(s);
-        });
-      }
-      const btnC = document.getElementById("chMobCapBtn");
-      if (btnC) btnC.style.visibility = "hidden";
-      const cv = await window.html2canvas(document.body, {
-        backgroundColor: document.body.classList.contains("theme-clair") ? "#f8fafc" : "#0f172a",
-        scale: Math.min(window.devicePixelRatio || 1, 1.5),
-        useCORS: true,
-        logging: false,
-        width: window.innerWidth,
-        height: window.innerHeight,
-        windowWidth: window.innerWidth,
-        windowHeight: window.innerHeight
-      });
-      if (btnC) btnC.style.visibility = "visible";
-      return cv.toDataURL("image/jpeg", 0.85);
-    } catch (e) {
-      const btnC = document.getElementById("chMobCapBtn");
-      if (btnC) btnC.style.visibility = "visible";
-      return capturerVisuelAuto();
-    }
-  }
-
-  async function capturerVisuelFullDOM() {
-    try {
-      if (!window.html2canvas) {
-        await new Promise((res, rej) => {
-          const s = document.createElement("script");
-          s.src = "https://jsdelivr.net";
-          s.onload = res; s.onerror = rej;
-          document.head.appendChild(s);
-        });
-      }
-      const btnC = document.getElementById("chMobCapBtn");
-      if (btnC) btnC.style.visibility = "hidden";
-      const cv = await window.html2canvas(document.body, {
-        backgroundColor: document.body.classList.contains("theme-clair") ? "#f8fafc" : "#0f172a",
-        scale: Math.min(window.devicePixelRatio || 1, 1.5),
-        useCORS: true,
-        logging: false,
-        width: window.innerWidth,
-        height: window.innerHeight,
-        windowWidth: window.innerWidth,
-        windowHeight: window.innerHeight
-      });
-      if (btnC) btnC.style.visibility = "visible";
-      return cv.toDataURL("image/jpeg", 0.85);
-    } catch (e) {
-      const btnC = document.getElementById("chMobCapBtn");
-      if (btnC) btnC.style.visibility = "visible";
-      return capturerVisuelAuto();
-    }
-  }
-
-  function capturerVisuelAuto() {
-    try {
-      const cv = document.createElement("canvas");
-      cv.width = Math.min(window.innerWidth, 900);
-      cv.height = Math.min(window.innerHeight, 900);
-      const ctx = cv.getContext("2d");
-      ctx.fillStyle = document.body.classList.contains("theme-clair") ? "#f8fafc" : "#0f172a";
-      ctx.fillRect(0, 0, cv.width, cv.height);
-      document.querySelectorAll("canvas").forEach(c => {
-        try {
-          const r = c.getBoundingClientRect();
-          if (r.width > 10 && r.height > 10) ctx.drawImage(c, r.left, r.top, r.width, r.height);
-        } catch (_) {}
-      });
-      const boxes = [
-        ["#0284C7", "TOPBAR", ".topbar, #topbar, header"],
-        ["#F59E0B", "COCKPIT", "#ch-radar-cockpit-box"],
-        ["#10B981", "PERIODES", "#timeframeBar, .timeframe-bar, [id*='timeframe']"],
-        ["#EC4899", "OUTILS", "#chMobileToolsPopover, .ch-tools-popover, [id*='MobileTools']"]
-      ];
-      ctx.font = "bold 11px sans-serif";
-      for (const [col, lbl, sel] of boxes) {
-        const el = document.querySelector(sel);
-        if (!el) continue;
-        const r = el.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0 && getComputedStyle(el).display !== "none") {
-          ctx.strokeStyle = col;
-          ctx.lineWidth = 2;
-          ctx.strokeRect(r.left, r.top, r.width, r.height);
-          ctx.fillStyle = col;
-          ctx.fillText(`${lbl} (${Math.round(r.width)}x${Math.round(r.height)})`, Math.max(4, r.left + 4), Math.max(14, r.top + 13));
-        }
-      }
-      return cv.toDataURL("image/jpeg", 0.85);
-    } catch (e) { return ""; }
-  }
-    function initMobCaptureBtn() {
-    if (!isMobileDevice() || document.getElementById("chMobCapBtn")) return;
-    const btn = document.createElement("button");
-    btn.id = "chMobCapBtn";
-    btn.type = "button";
-    btn.textContent = "📸 Capture";
-    btn.style.cssText = "position:fixed;bottom:54px;right:8px;z-index:99998;background:linear-gradient(135deg,#0284C7,#2563EB);color:#fff;border:1px solid rgba(255,255,255,0.25);border-radius:999px;padding:5px 11px;font-size:11px;font-weight:800;box-shadow:0 4px 14px rgba(2,132,199,0.45);cursor:pointer;";
-    document.body.appendChild(btn);
-
-    btn.addEventListener("click", async () => {
-      btn.textContent = "⏳...";
-      const autoImg = await capturerVisuelAuto();
-      btn.textContent = "📸 Capture";
-      const autoGeom = collecterGeometrieEcran();
-      const metaInfo = `${window.innerWidth}x${window.innerHeight} (DPR:${window.devicePixelRatio||1}) | ${window.innerWidth > window.innerHeight ? "Paysage" : "Portrait"}`;
-      let modal = document.getElementById("chMobCapModal");
-      if (!modal) {
-        modal = document.createElement("div");
-        modal.id = "chMobCapModal";
-        modal.style.cssText = "position:fixed;inset:0;z-index:100001;background:rgba(2,6,23,0.88);display:flex;align-items:center;justify-content:center;padding:12px;";
-        document.body.appendChild(modal);
-      }
-      modal.innerHTML = `<div style="background:#0F172A;border:1px solid #334155;border-radius:14px;width:100%;max-width:420px;padding:14px;color:#F8FAFC;font-family:Segoe UI,sans-serif;box-shadow:0 20px 40px rgba(0,0,0,0.75);"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span style="font-weight:800;font-size:14px;">📸 Capture Auto Mobile</span><button id="chMobCapClose" type="button" style="background:#334155;color:#fff;border:none;border-radius:6px;padding:4px 9px;font-weight:700;">✕</button></div><div style="font-size:11px;color:#38BDF8;margin-bottom:8px;">✅ Prête (${metaInfo})</div><textarea id="chMobCapNote" rows="2" placeholder="Note facultative..." style="width:100%;margin-bottom:10px;background:#1E293B;color:#F8FAFC;padding:7px;border-radius:8px;border:1px solid #475569;box-sizing:border-box;font-size:12px;"></textarea><button id="chMobCapSend" type="button" style="width:100%;background:#10B981;color:#022C22;border:none;border-radius:8px;padding:10px;font-weight:800;font-size:13px;cursor:pointer;">🚀 Envoyer Capture Auto</button><div id="chMobCapStatus" style="margin-top:8px;font-size:12px;text-align:center;color:#38BDF8;"></div></div>`;
-      modal.style.display = "flex";
-      document.getElementById("chMobCapClose").onclick = () => { modal.style.display = "none"; };
-      document.getElementById("chMobCapSend").onclick = async () => {
-        const stDiv = document.getElementById("chMobCapStatus");
-        const sendBtn = document.getElementById("chMobCapSend");
-        sendBtn.disabled = true; stDiv.textContent = "⏳ Envoi...";
-        try {
-          const payload = { cmd: "mobile_capture", image_b64: autoImg, note: document.getElementById("chMobCapNote").value || "", meta: metaInfo, layout: autoGeom };
-          let ok = false, msg = "";
-          const tk = sessionStorage.getItem("ch_bvmt_auth_token") || localStorage.getItem("ch_bvmt_auth_token") || "";
-          const bodyObj = { ...payload, token: tk };
-          const r1 = await fetch("/gradio_api/call/bvmt_data", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ data: [JSON.stringify(bodyObj)] })
-          });
-          if (r1.ok) {
-            const j1 = await r1.json();
-            if (j1 && j1.event_id) {
-              const r2 = await fetch("/gradio_api/call/bvmt_data/" + j1.event_id);
-              const txt2 = await r2.text();
-              for (const ln of txt2.split("\n")) {
-                if (ln.trim().startsWith("data:")) {
-                  const arr = JSON.parse(ln.trim().slice(5).trim());
-                  const inner = typeof arr[0] === "string" ? JSON.parse(arr[0]) : arr[0];
-                  ok = !!(inner && inner.status === 200);
-                  msg = (inner && (inner.fichier || inner.err)) || "";
-                }
-              }
-            }
-          }
-          stDiv.style.color = ok ? "#34D399" : "#F87171";
-          stDiv.textContent = ok ? ("✅ Envoyé : " + msg) : ("❌ Erreur : " + (msg || "échec"));
-          if (ok) setTimeout(() => { modal.style.display = "none"; }, 1100);
-        } catch (err) { stDiv.style.color = "#F87171"; stDiv.textContent = "❌ " + err.message; }
-        finally { sendBtn.disabled = false; }
-      };
-    });
-  }
-  window.addEventListener("DOMContentLoaded", initMobCaptureBtn);
-  window.addEventListener("resize", initMobCaptureBtn);
-})();
-</script>
-
 
 <script id="ch-pc-fullscreen-btn">
 (function(){
@@ -16519,609 +15124,6 @@ body.theme-clair .ch-embedded-scrub-btn.active {
   }
   window.addEventListener("DOMContentLoaded", initPcFullscreen);
   setTimeout(initPcFullscreen, 700);
-})();
-</script>
-
-<script id="ch-mobile-drawer-and-fs-fix">
-(function(){
-  if (window.__chMobSyncV7) return;
-  window.__chMobSyncV7 = true;
-
-  // 1. Transfert automatique des erreurs JS mobile vers le serveur (recuperable via Captures Mobile)
-  const _sentErrs = new Set();
-  async function rapporterErreurMobile(source, msg) {
-    if (window.innerWidth > 760 || !msg) return;
-    const key = String(msg).slice(0, 120);
-    if (_sentErrs.has(key)) return;
-    _sentErrs.add(key);
-    try {
-      const tk = sessionStorage.getItem("ch_bvmt_auth_token") || localStorage.getItem("ch_bvmt_auth_token") || "";
-      const payload = {
-        cmd: "mobile_capture",
-        image_b64: "",
-        note: `ERREUR MOBILE (${source})`,
-        meta: `${window.innerWidth}x${window.innerHeight} | ${window.innerWidth > window.innerHeight ? "Paysage" : "Portrait"}`,
-        layout: `=== RAPPORT ERREUR MOBILE AUTOMATIQUE ===
-Source: ${source}
-Message: ${msg}
-URL: ${location.href}`,
-        token: tk
-      };
-      await fetch("/gradio_api/call/bvmt_data", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ data: [JSON.stringify(payload)] })
-      });
-    } catch (_) {}
-  }
-  window.addEventListener("error", e => rapporterErreurMobile("window.onerror", `${e.message} (${e.filename}:${e.lineno})`));
-  window.addEventListener("unhandledrejection", e => rapporterErreurMobile("PromiseRejection", String(e.reason)));
-
-  // 2. Ouverture / Fermeture garantie du tiroir Menu mobile
-  function fermerMenuMobile(e) {
-    if (e) { e.preventDefault(); e.stopPropagation(); }
-    const tb = document.querySelector(".topbar");
-    const bd = document.getElementById("chMobDrawerBackdrop");
-    if (tb) {
-      tb.classList.remove("ch-mobile-drawer", "open", "show");
-      tb.setAttribute("data-open", "0");
-      tb.style.setProperty("transform", "translateX(-115%)", "important");
-    }
-    if (bd) bd.style.display = "none";
-    const menuBtn = document.querySelector("#chMobControls button");
-    if (menuBtn) menuBtn.textContent = "☰ Menu";
-  }
-
-  function ouvrirMenuMobile(e) {
-    if (e) { e.preventDefault(); e.stopPropagation(); }
-    const tb = document.querySelector(".topbar");
-    if (!tb) return;
-    tb.setAttribute("data-open", "1");
-    tb.style.setProperty("z-index", "2147483647", "important");
-    tb.style.setProperty("pointer-events", "auto", "important");
-    tb.style.setProperty("transform", "translateX(0px)", "important");
-
-    let closeTop = document.getElementById("chMobInsideCloseBtn");
-    if (!closeTop) {
-      closeTop = document.createElement("button");
-      closeTop.id = "chMobInsideCloseBtn";
-      closeTop.type = "button";
-      closeTop.textContent = "✕ Fermer le menu";
-      closeTop.style.cssText = "width:100%;height:40px;background:#EF4444;color:#FFFFFF;border:none;border-radius:8px;font-weight:800;font-size:14px;margin-bottom:8px;cursor:pointer;flex-shrink:0;touch-action:manipulation;";
-      closeTop.addEventListener("click", fermerMenuMobile, true);
-      closeTop.addEventListener("touchend", fermerMenuMobile, true);
-      tb.insertBefore(closeTop, tb.firstChild);
-      const toolsToggle = document.createElement("button");
-      toolsToggle.id = "chMobToggleToolsInMenu";
-      toolsToggle.type = "button";
-      toolsToggle.textContent = "🛠️ Afficher / Masquer Outils";
-      toolsToggle.style.cssText = "width:100%;height:34px;background:#0284C7;color:#FFFFFF;border:none;border-radius:7px;font-weight:700;font-size:12px;cursor:pointer;flex-shrink:0;";
-      toolsToggle.onclick = () => {
-        document.querySelectorAll("div, section").forEach(el => {
-          const t = el.innerText || "";
-          if (el.offsetWidth > 140 && el.offsetWidth < 380 && t.includes("Main libre") && t.includes("Chandeliers 3D")) {
-            el.style.display = (getComputedStyle(el).display === "none") ? "block" : "none";
-          }
-        });
-        fermerMenuMobile();
-      };
-      tb.insertBefore(toolsToggle, closeTop.nextSibling);
-    }
-
-    let bd = document.getElementById("chMobDrawerBackdrop");
-    if (!bd) {
-      bd = document.createElement("div");
-      bd.id = "chMobDrawerBackdrop";
-      bd.style.cssText = "position:fixed;inset:0;z-index:2147483640;background:rgba(2,6,23,0.6);touch-action:manipulation;";
-      bd.addEventListener("click", fermerMenuMobile, true);
-      bd.addEventListener("touchend", fermerMenuMobile, true);
-      document.body.appendChild(bd);
-    }
-    bd.style.display = "block";
-  }
-
-  // 3. Bascule Plein Ecran / Quitter garantie
-  function basculerPleinEcranMobile(e) {
-    if (e) { e.preventDefault(); e.stopPropagation(); }
-    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.body.classList.contains("ch-mob-pseudo-fs"));
-    if (!isFs) {
-      document.body.classList.add("ch-mob-pseudo-fs");
-      const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
-      if (req) req.call(document.documentElement).catch(() => {});
-    } else {
-      document.body.classList.remove("ch-mob-pseudo-fs");
-      const ex = document.exitFullscreen || document.webkitExitFullscreen;
-      if (ex && (document.fullscreenElement || document.webkitFullscreenElement)) {
-        ex.call(document).catch(() => {});
-      }
-    }
-    setTimeout(majTexteFsBtn, 120);
-  }
-
-  function majTexteFsBtn() {
-    const ctrls = document.querySelectorAll("#chMobControls button");
-    const fsBtn = ctrls[1];
-    if (!fsBtn) return;
-    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.body.classList.contains("ch-mob-pseudo-fs"));
-    fsBtn.textContent = isFs ? "🗗 Quitter" : "⛶ Plein écran";
-  }
-
-  function syncMobileControls() {
-    if (window.innerWidth > 760) return;
-    const oldBlackExit = document.getElementById("chMobExitFsBtn");
-    if (oldBlackExit) oldBlackExit.remove();
-
-    const ctrls = document.querySelectorAll("#chMobControls button");
-    const menuBtn = ctrls[0];
-    const fsBtn = ctrls[1];
-
-    if (menuBtn && !menuBtn.dataset.chBoundV7) {
-      menuBtn.dataset.chBoundV7 = "1";
-      menuBtn.addEventListener("click", (e) => {
-        const tb = document.querySelector(".topbar");
-        const isOpen = tb && tb.getAttribute("data-open") === "1";
-        if (isOpen) fermerMenuMobile(e); else ouvrirMenuMobile(e);
-      }, true);
-    }
-
-    if (fsBtn && !fsBtn.dataset.chFsBoundV7) {
-      fsBtn.dataset.chFsBoundV7 = "1";
-      fsBtn.addEventListener("click", basculerPleinEcranMobile, true);
-    }
-    majTexteFsBtn();
-
-    // Fermer automatiquement la fenetre blanche Outils (Main libre / Chandeliers 3D) au demarrage mobile
-    if (!window.__chMobToolsHiddenOnce) {
-      document.querySelectorAll("div, section").forEach(el => {
-        if (el.offsetWidth > 150 && el.offsetWidth < 360 && el.offsetHeight > 140 && el.offsetHeight < 420) {
-          const t = el.innerText || "";
-          if (t.includes("Main libre") && t.includes("Chandeliers 3D")) {
-            window.__chMobToolsHiddenOnce = true;
-            el.style.display = "none";
-          }
-        }
-      });
-    }
-  }
-
-  document.addEventListener("fullscreenchange", majTexteFsBtn);
-  window.addEventListener("DOMContentLoaded", syncMobileControls);
-  setInterval(syncMobileControls, 600);
-})();
-</script>
-
-<script id="ch-mobile-layout-auditor">
-(function(){
-  if (window.__chMobAuditorInit) return;
-  window.__chMobAuditorInit = true;
-
-  function analyserAffichageMobile(triggerLabel) {
-    if (window.innerWidth > 760) return null;
-    const vw = window.innerWidth, vh = window.innerHeight;
-    const ori = vw > vh ? "Paysage" : "Portrait";
-    const cibles = [
-      ["HeaderMobile", "#chMobControls"],
-      ["CockpitBois", "#ch-radar-cockpit-box"],
-      ["BoiteOutils", "#floatingToolsBox, .floating-tools-box, #toolsBox"],
-      ["BarrePeriodes", "#ch-period-bar, .period-bar"],
-      ["BadgeLive", "#badgeLive, [id*='badgeLive']"],
-      ["QuitterPleinEcran", "#chMobExitFsBtn"],
-      ["BoutonCapture", "#chMobCapBtn"]
-    ];
-
-    const visibles = [];
-    const lignes = [
-      `=== AUDIT AUTOMATIQUE AFFICHAGE SMARTPHONE ===`,
-      `Declencheur : ${triggerLabel}`,
-      `Viewport : ${vw}x${vh} (DPR:${window.devicePixelRatio || 1}) | Orientation : ${ori}`,
-      `PleinEcran : ${!!document.fullscreenElement ? "OUI" : "NON"}`,
-      ``
-    ];
-    const anomalies = [];
-
-    for (const [nom, sel] of cibles) {
-      const el = document.querySelector(sel);
-      if (!el) continue;
-      const st = getComputedStyle(el);
-      if (st.display === "none" || st.visibility === "hidden" || parseFloat(st.opacity || "1") === 0) continue;
-      const r = el.getBoundingClientRect();
-      if (r.width <= 1 || r.height <= 1) continue;
-      const box = { nom, left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) };
-      visibles.push(box);
-      lignes.push(`[VISIBLE] ${nom}: x=${box.left}..${box.right} (w=${box.w}), y=${box.top}..${box.bottom} (h=${box.h})`);
-      if (box.left < -2 || box.right > vw + 2) {
-        anomalies.push(`DEBORDEMENT HORIZONTAL: ${nom} (${box.left}..${box.right} vs 0..${vw})`);
-      }
-      if (box.top < -2 || box.bottom > vh + 2) {
-        anomalies.push(`DEBORDEMENT VERTICAL: ${nom} (${box.top}..${box.bottom} vs 0..${vh})`);
-      }
-    }
-
-    // Detection mathematique de chevauchement entre paires d'elements visibles
-    for (let i = 0; i < visibles.length; i++) {
-      for (let j = i + 1; j < visibles.length; j++) {
-        const a = visibles[i], b = visibles[j];
-        const interW = Math.min(a.right, b.right) - Math.max(a.left, b.left);
-        const interH = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-        if (interW > 4 && interH > 4) {
-          anomalies.push(`CHEVAUCHEMENT: ${a.nom} <-> ${b.nom} (zone ${interW}x${interH}px)`);
-        }
-      }
-    }
-
-    lignes.push(``);
-    lignes.push(`=== VERDICT GEOMETRIQUE : ${anomalies.length === 0 ? "0 ANOMALIE (100% PROPRE)" : anomalies.length + " ANOMALIE(S)"} ===`);
-    anomalies.forEach(a => lignes.push(`  [!] ${a}`));
-    return { rapport: lignes.join("\n"), anomalies, meta: `${vw}x${vh} | ${ori}` };
-  }
-
-  async function envoyerLogAuditAuto(triggerLabel) {
-    const res = analyserAffichageMobile(triggerLabel);
-    if (!res) return;
-    window.__CH_LAST_MOBILE_AUDIT = res.rapport;
-    // Eviter le spam : 1 envoi max par orientation/declencheur par session
-    const sig = `${triggerLabel}_${res.meta}_${res.anomalies.length}`;
-    if (window.__chSentAuditSigs && window.__chSentAuditSigs.has(sig)) return;
-    if (!window.__chSentAuditSigs) window.__chSentAuditSigs = new Set();
-    window.__chSentAuditSigs.add(sig);
-
-    try {
-      const tk = sessionStorage.getItem("ch_bvmt_auth_token") || localStorage.getItem("ch_bvmt_auth_token") || "";
-      const payload = {
-        cmd: "mobile_capture",
-        image_b64: "",
-        note: `LOG AUTO (${triggerLabel}) - ${res.anomalies.length} anomalie(s)`,
-        meta: res.meta,
-        layout: res.rapport,
-        token: tk
-      };
-      await fetch("/gradio_api/call/bvmt_data", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ data: [JSON.stringify(payload)] })
-      });
-    } catch (_) {}
-  }
-
-  window.addEventListener("load", () => setTimeout(() => envoyerLogAuditAuto("Ouverture_Page"), 1800));
-  window.addEventListener("orientationchange", () => setTimeout(() => envoyerLogAuditAuto("Rotation_Ecran"), 700));
-  document.addEventListener("fullscreenchange", () => setTimeout(() => envoyerLogAuditAuto("Bascule_PleinEcran"), 500));
-})();
-</script>
-
-
-
-
-<style id="ch-mobile-v9-fix">
-@media screen and (max-width: 760px) {
-  #chMobToolsBtn, .ch-mob-tools-btn, #ch-mob-tools-fab, [id*="ToolsFab"], [class*="tools-fab"] {
-    display: none !important;
-  }
-  #ch-radar-cockpit-box {
-    top: calc(39px + env(safe-area-inset-top, 0px)) !important;
-    left: 4px !important; right: 4px !important; width: calc(100vw - 8px) !important;
-    padding: 3px 5px !important; z-index: 99985 !important;
-  }
-  #ch-radar-cockpit-box * { font-size: clamp(9.5px, 2.7vw, 12px) !important; }
-  #ch-radar-cockpit-box button, [id*="baladeur"], [class*="baladeur"] {
-    pointer-events: auto !important; touch-action: manipulation !important; cursor: pointer !important;
-  }
-  #ch-axis-detector, [id*="detector"], [id*="detecteur"] {
-    max-width: 240px !important; width: auto !important;
-    font-size: 9.5px !important; line-height: 1.25 !important;
-    padding: 5px 7px !important; border-radius: 8px !important;
-    touch-action: none !important; z-index: 99992 !important;
-  }
-  #ch-axis-detector *, [id*="detector"] *, [id*="detecteur"] * {
-    font-size: 9.5px !important; line-height: 1.25 !important;
-  }
-  #chart-container, [_echarts_instance_] {
-    top: calc(92px + env(safe-area-inset-top, 0px)) !important;
-    bottom: calc(54px + env(safe-area-inset-bottom, 0px)) !important;
-  }
-  @media screen and (orientation: landscape) and (max-height: 460px) {
-    #chart-container, [_echarts_instance_] { top: 72px !important; bottom: 46px !important; }
-  }
-}
-</style>
-<script id="ch-mobile-v9-logic">
-(function(){
-  if (window.__chMobileV9Installed) return;
-  window.__chMobileV9Installed = true;
-
-  function rafraichirLayoutRotation() {
-    document.body.classList.toggle("ch-is-mobile", window.innerWidth <= 760);
-    document.body.classList.toggle("ch-is-landscape", window.innerWidth > window.innerHeight);
-    document.body.classList.toggle("ch-is-portrait", window.innerHeight >= window.innerWidth);
-    setTimeout(() => {
-      document.querySelectorAll("[_echarts_instance_]").forEach(el => {
-        try { if (window.echarts) { const inst = window.echarts.getInstanceByDom(el); const o = inst && inst.getOption ? inst.getOption() : null; if (o && o.series && o.series.length) inst.resize(); } } catch(_) {}
-      });
-      window.dispatchEvent(new Event("resize"));
-    }, 120);
-  }
-
-  window.addEventListener("orientationchange", rafraichirLayoutRotation);
-  if (screen && screen.orientation && screen.orientation.addEventListener) {
-    screen.orientation.addEventListener("change", rafraichirLayoutRotation);
-  }
-
-  function activerInteractionsV9() {
-    document.querySelectorAll("div, section").forEach(box => {
-      const txt = box.innerText || "";
-      if (box.offsetWidth > 140 && box.offsetWidth < 390 && txt.includes("Main libre") && txt.includes("Chandeliers 3D")) {
-        if (box.previousElementSibling && (box.previousElementSibling.innerText || "").trim() === "Outils") {
-          box.previousElementSibling.style.display = "none";
-        }
-        box.querySelectorAll("button").forEach(btn => {
-          const bTxt = (btn.textContent || "").trim();
-          if (bTxt === "✕" || bTxt === "×" || bTxt.toLowerCase() === "x") {
-            btn.onclick = (e) => { e.stopPropagation(); box.style.display = "none"; };
-          }
-        });
-      }
-      if (txt.includes("DÉTECTEUR & MESURE AXES") && !box.dataset.v9Drag) {
-        box.dataset.v9Drag = "1";
-        let sx = 0, sy = 0, ol = 0, ot = 0;
-        box.addEventListener("touchstart", (e) => {
-          if (e.target.tagName === "BUTTON") return;
-          const t = e.touches[0], r = box.getBoundingClientRect();
-          sx = t.clientX; sy = t.clientY; ol = r.left; ot = r.top;
-          box.style.right = "auto"; box.style.bottom = "auto";
-          box.style.left = ol + "px"; box.style.top = ot + "px";
-        }, { passive: true });
-        box.addEventListener("touchmove", (e) => {
-          if (e.target.tagName === "BUTTON") return;
-          const t = e.touches[0];
-          box.style.left = Math.max(4, Math.min(window.innerWidth - box.offsetWidth - 4, ol + (t.clientX - sx))) + "px";
-          box.style.top = Math.max(38, Math.min(window.innerHeight - box.offsetHeight - 30, ot + (t.clientY - sy))) + "px";
-        }, { passive: true });
-        box.querySelectorAll("button").forEach(btn => {
-          const bt = (btn.textContent || "").trim();
-          if (bt === "✕" || bt === "×") btn.onclick = (e) => { e.stopPropagation(); box.style.display = "none"; };
-          if (bt === "−" || bt === "-") btn.onclick = (e) => {
-            e.stopPropagation();
-            const c = box.dataset.collapsed === "1";
-            box.dataset.collapsed = c ? "0" : "1";
-            Array.from(box.children).forEach((ch, i) => { if (i > 0) ch.style.display = c ? "" : "none"; });
-          };
-        });
-      }
-    });
-    document.querySelectorAll("button, div, span").forEach(el => {
-      if ((el.textContent || "").includes("Baladeur :")) { el.style.pointerEvents = "auto"; el.style.cursor = "pointer"; }
-    });
-  }
-
-  setInterval(activerInteractionsV9, 800);
-  window.addEventListener("load", () => { rafraichirLayoutRotation(); activerInteractionsV9(); });
-})();
-</script>
-
-
-<script id="ch-mobile-v10-screenshot-and-audit">
-(function(){
-  if (window.__chMobileV15CapInstalled) return;
-  window.__chMobileV15CapInstalled = true;
-
-  // Capture instantanee (< 50ms) a echelle 1x (zero gel memoire sur Android)
-  window.__chVraiScreenshotMobile = async function() {
-    const w = window.innerWidth, h = window.innerHeight;
-    const isLight = document.body.classList.contains("theme-clair");
-    const cv = document.createElement("canvas");
-    cv.width = w; cv.height = h;
-    const ctx = cv.getContext("2d");
-    ctx.fillStyle = isLight ? "#f8fafc" : "#0b1220";
-    ctx.fillRect(0, 0, w, h);
-
-    // 1. Dessiner tous les canvas ECharts visibles
-    document.querySelectorAll("canvas").forEach(c => {
-      try {
-        const r = c.getBoundingClientRect();
-        if (r.width > 10 && r.height > 10 && r.right > 0 && r.left < w) {
-          ctx.drawImage(c, r.left, r.top, r.width, r.height);
-        }
-      } catch(_) {}
-    });
-
-    // 2. Dessiner les barres UI (Header, Cockpit Bois, Periodes, Detecteur)
-    ["#chMobControls", "#ch-radar-cockpit-box", "#ch-period-bar", ".period-bar", "#ch-axis-detector"].forEach(sel => {
-      const el = document.querySelector(sel);
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      if (r.width < 10 || r.height < 10 || r.right <= 0 || r.left >= w) return;
-      ctx.fillStyle = isLight ? "rgba(248,250,252,0.95)" : "rgba(15,23,42,0.94)";
-      ctx.fillRect(r.left, r.top, r.width, r.height);
-      ctx.strokeStyle = "rgba(148,163,184,0.4)";
-      ctx.strokeRect(r.left, r.top, r.width, r.height);
-      ctx.fillStyle = isLight ? "#0f172a" : "#f1f5f9";
-      ctx.font = "bold 10px sans-serif";
-      const txt = (el.innerText || "").replace(/\s+/g, " ").trim();
-      if (txt) ctx.fillText(txt.slice(0, 90), r.left + 6, r.top + Math.min(r.height - 5, 14));
-    });
-
-    // 3. Dessiner le tiroir menu s'il est ouvert
-    const tb = document.querySelector(".topbar");
-    if (tb) {
-      const tr = tb.getBoundingClientRect();
-      if (tr.right > 5 && tr.width > 40) {
-        ctx.fillStyle = isLight ? "#ffffff" : "#0f172a";
-        ctx.fillRect(tr.left, tr.top, tr.width, tr.height);
-        ctx.fillStyle = isLight ? "#0f172a" : "#e2e8f0";
-        ctx.font = "11px sans-serif";
-        (tb.innerText || "").split("\n").map(s => s.trim()).filter(Boolean).slice(0, 22).forEach((ln, idx) => {
-          ctx.fillText(ln.slice(0, 36), tr.left + 10, tr.top + 20 + idx * 18);
-        });
-      }
-    }
-
-    ctx.fillStyle = "#0284c7";
-    ctx.fillRect(4, h - 18, 210, 15);
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 9.5px monospace";
-    ctx.fillText(`CH-WC ${w}x${h} ${document.fullscreenElement ? "FULL" : "NORM"}`, 8, h - 7);
-    return cv.toDataURL("image/jpeg", 0.85);
-  };
-
-  document.addEventListener("click", async function(e) {
-    const btn = e.target && e.target.closest("#chMobCapBtn");
-    if (!btn) return;
-    if (btn.dataset.v15Bypass === "1") { btn.dataset.v15Bypass = "0"; return; }
-    e.stopImmediatePropagation();
-    e.preventDefault();
-    const dataUrl = await window.__chVraiScreenshotMobile();
-    window.__chLastFullScreenshot = dataUrl;
-    btn.dataset.v15Bypass = "1";
-    btn.click();
-    setTimeout(() => {
-      const modal = document.getElementById("chMobCapModal") || document.querySelector("[id*='CapModal'], [id*='capModal']");
-      if (modal) {
-        modal.style.display = "flex";
-        modal.style.zIndex = "2147483647";
-        const img = modal.querySelector("img");
-        if (img && dataUrl) img.src = dataUrl;
-      }
-    }, 40);
-  }, true);
-})();
-</script>
-
-
-<style id="ch-mobile-v12-fullscreen-and-clean">
-@media screen and (max-width: 760px) {
-  #chMobControls,
-  :fullscreen #chMobControls,
-  :-webkit-full-screen #chMobControls {
-    position: fixed !important;
-    top: env(safe-area-inset-top, 0px) !important;
-    left: 0 !important;
-    right: 0 !important;
-    width: 100vw !important;
-    max-width: 100vw !important;
-  }
-}
-</style>
-<script id="ch-mobile-v12-guard">
-(function(){
-  if (window.__chMobileV12Installed) return;
-  window.__chMobileV12Installed = true;
-  window.addEventListener("orientationchange", () => {
-    setTimeout(() => {
-      document.querySelectorAll("[_echarts_instance_]").forEach(el => {
-        try {
-          if (window.echarts) {
-            const inst = window.echarts.getInstanceByDom(el);
-            const opt = inst && inst.getOption ? inst.getOption() : null;
-            if (opt && Array.isArray(opt.series) && opt.series.length > 0) inst.resize();
-          }
-        } catch(_) {}
-      });
-    }, 180);
-  });
-})();
-</script>
-
-
-<script id="ch-mobile-v13-lock">
-(function(){
-  if (window.__chMobileV13Installed) return;
-  window.__chMobileV13Installed = true;
-
-  // 1. Verrouiller #chMobControls tout en haut (top:0, left:0, width:100vw) meme en Plein Ecran
-  function verrouillerHeaderMobile() {
-    if (window.innerWidth > 760) return;
-    const hdr = document.getElementById("chMobControls");
-    if (!hdr) return;
-    hdr.style.setProperty("position", "fixed", "important");
-    hdr.style.setProperty("top", "env(safe-area-inset-top, 0px)", "important");
-    hdr.style.setProperty("left", "0px", "important");
-    hdr.style.setProperty("right", "0px", "important");
-    hdr.style.setProperty("width", "100vw", "important");
-    hdr.style.setProperty("max-width", "100vw", "important");
-  }
-  setInterval(verrouillerHeaderMobile, 300);
-  document.addEventListener("fullscreenchange", verrouillerHeaderMobile);
-  document.addEventListener("webkitfullscreenchange", verrouillerHeaderMobile);
-  window.addEventListener("resize", verrouillerHeaderMobile);
-
-  // 2. Filtrer les faux logs auto (0 anomalie ou faux positif BadgeLive) avant envoi reseau
-  const origFetch = window.fetch;
-  if (origFetch) {
-    window.fetch = function(url, opts) {
-      try {
-        if (opts && typeof opts.body === "string" && opts.body.includes("VERDICT GEOMETRIQUE")) {
-          const isAuto = opts.body.includes("LOG AUTO");
-          const onlyBadgeLive = opts.body.includes("1 ANOMALIE(S)") && opts.body.includes("DEBORDEMENT HORIZONTAL: BadgeLive");
-          const zeroAnom = opts.body.includes("0 ANOMALIE");
-          if (isAuto && (zeroAnom || onlyBadgeLive)) {
-            return Promise.resolve(new Response('{"status":200,"skipped":true}', { status: 200 }));
-          }
-        }
-      } catch(_) {}
-      return origFetch.apply(this, arguments);
-    };
-  }
-
-  // 3. Proteger ECharts dispatchAction contre "reading 'coordinateSystem'" avant init
-  const origEchartsInit = window.echarts && window.echarts.init;
-  if (origEchartsInit && !window.echarts.__v13Wrapped) {
-    window.echarts.__v13Wrapped = true;
-    window.echarts.init = function() {
-      const inst = origEchartsInit.apply(this, arguments);
-      if (inst && inst.dispatchAction && !inst.__v13SafeDispatch) {
-        inst.__v13SafeDispatch = true;
-        const origDispatch = inst.dispatchAction.bind(inst);
-        inst.dispatchAction = function(payload) {
-          try {
-            const opt = inst.getOption ? inst.getOption() : null;
-            if (!opt || !Array.isArray(opt.series) || opt.series.length === 0) return;
-            return origDispatch(payload);
-          } catch(_) {}
-        };
-      }
-      return inst;
-    };
-  }
-})();
-</script>
-
-
-<style id="ch-mobile-v15-final">
-/* PC (y compris demi-ecran >= 761px) : JAMAIS de mode mobile ni de pilule Outils */
-@media screen and (min-width: 761px) {
-  #chMobControls, #chMobCapBtn, #chMobileToolsPopover,
-  #ch-mobile-fab-dock, .ch-mob-fab, #chMobToolsBtn { display: none !important; }
-}
-
-/* Smartphone uniquement (<= 760px ou mobile paysage tactile <= 460px de haut) */
-@media screen and (max-width: 760px), screen and (orientation: landscape) and (max-height: 460px) and (pointer: coarse) {
-  #chMobCapBtn,
-  :fullscreen #chMobCapBtn,
-  :-webkit-full-screen #chMobCapBtn {
-    position: fixed !important;
-    bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
-    right: 6px !important;
-    top: auto !important;
-    z-index: 2147483646 !important;
-    display: inline-flex !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-    pointer-events: auto !important;
-  }
-}
-</style>
-<script id="ch-mobile-v15-clean-fab">
-(function(){
-  function nettoyerPiluleOutils() {
-    document.querySelectorAll("div, button, span").forEach(el => {
-      const t = (el.textContent || "").replace(/\s+/g, " ").trim();
-      if (t === "❖ 🛠️ Outils" || t === "🛠️ Outils" || (t === "Outils" && getComputedStyle(el).position === "fixed")) {
-        el.remove();
-      }
-    });
-  }
-  setInterval(nettoyerPiluleOutils, 500);
-  window.addEventListener("load", nettoyerPiluleOutils);
 })();
 </script>
 
