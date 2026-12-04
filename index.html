@@ -15441,26 +15441,25 @@ html.ch-is-mobile-device {
       const bFull = document.createElement("button");
       bFull.type = "button"; bFull.textContent = "⛶";
       bFull.style.cssText = "background:rgba(30,41,59,0.85);color:#f8fafc;border:1px solid rgba(148,163,184,0.25);";
-      bFull.id = "chMobV41FullBtn";
-      let __v41IsFull = false;
+      bFull.id = "chMobV42FullBtn";
       bFull.onclick = (e) => {
-        if (e) e.stopPropagation();
-        __v41IsFull = !__v41IsFull;
-        bFull.textContent = __v41IsFull ? "🗗" : "⛶";
-        bFull.style.background = __v41IsFull ? "rgba(2, 132, 199, 0.92)" : "rgba(30, 41, 59, 0.85)";
-        document.documentElement.classList.toggle("ch-fs-lock", __v41IsFull);
-        document.body.classList.toggle("ch-is-fullscreen", __v41IsFull);
-
-        const el = document.documentElement;
-        if (__v41IsFull) {
-          if (el.requestFullscreen) el.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
-          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-          window.scrollTo(0, 1);
+        e.stopPropagation();
+        if (!document.fullscreenElement) {
+          if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(() => {
+              // Si Hugging Face bloque l'iframe, ouvrir l'URL directe du Space ou le vrai Plein Ecran Android fonctionne
+              if (window.self !== window.top) window.open("https://hf.space", "_blank");
+            });
+          }
         } else {
-          if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
-          else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+          document.exitFullscreen?.().catch(() => {});
         }
       };
+      document.addEventListener("fullscreenchange", () => {
+        const isFs = !!document.fullscreenElement;
+        bFull.textContent = isFs ? "🗗" : "⛶";
+        bFull.style.background = isFs ? "rgba(2, 132, 199, 0.92)" : "rgba(30, 41, 59, 0.85)";
+      });
 
       hdr.append(bMenu, sel, bFull);
       document.body.appendChild(hdr);
