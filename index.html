@@ -15257,30 +15257,6 @@ html.ch-is-mobile-device {
   html.ch-is-mobile-device #chMobV16CapBtn { bottom: 72px !important; width: 25px !important; height: 21px !important; font-size: 11px !important; }
 }
 
-html.ch-is-mobile-device.ch-mob-immersive #chMobV16Header {
-  background: transparent !important;
-  border-bottom: none !important;
-  backdrop-filter: none !important;
-  pointer-events: none !important;
-}
-html.ch-is-mobile-device.ch-mob-immersive #chMobV16Header select {
-  display: none !important;
-}
-html.ch-is-mobile-device.ch-mob-immersive #chMobV16Header button {
-  pointer-events: auto !important;
-  opacity: 0.85 !important;
-  background: rgba(2, 132, 199, 0.92) !important;
-}
-html.ch-is-mobile-device.ch-mob-immersive #ch-radar-cockpit-box,
-html.ch-is-mobile-device.ch-mob-immersive #ch-radar-cockpit-box.ch-radar-active,
-html.ch-is-mobile-device.ch-mob-immersive #ch-cockpit-gauge {
-  display: none !important;
-}
-html.ch-is-mobile-device.ch-mob-immersive #chart-container {
-  top: 0px !important;
-  height: calc(100dvh - 28px) !important;
-}
-
 </style>
 
 
@@ -15465,28 +15441,32 @@ html.ch-is-mobile-device.ch-mob-immersive #chart-container {
       const bFull = document.createElement("button");
       bFull.type = "button"; bFull.textContent = "⛶";
       bFull.style.cssText = "background:rgba(30,41,59,0.85);color:#f8fafc;border:1px solid rgba(148,163,184,0.25);";
-      bFull.onclick = () => {
-        const isNativeFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
-        const targetEl = document.body || document.documentElement;
-        if (!isNativeFs) {
-          if (targetEl.requestFullscreen) {
-            targetEl.requestFullscreen().catch(() => {
-              if (window.self !== window.top) window.open(window.location.href, "_blank");
-            });
-          } else if (targetEl.webkitRequestFullscreen) {
-            targetEl.webkitRequestFullscreen();
-          } else if (window.self !== window.top) {
-            window.open(window.location.href, "_blank");
-          }
-          document.documentElement.classList.add("ch-mob-immersive");
-          bFull.textContent = "🗗";
-        } else {
-          if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
-          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-          document.documentElement.classList.remove("ch-mob-immersive");
-          bFull.textContent = "⛶";
-        }
+      const syncFullIcon = () => {
+        const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        bFull.textContent = isFs ? "🗗" : "⛶";
+        bFull.style.background = isFs ? "rgba(2, 132, 199, 0.9)" : "rgba(30, 41, 59, 0.85)";
         setTimeout(() => rafraichirChartMobile(true), 180);
+      };
+      document.addEventListener("fullscreenchange", syncFullIcon);
+      document.addEventListener("webkitfullscreenchange", syncFullIcon);
+
+      bFull.onclick = async () => {
+        const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        try {
+          if (!isFs) {
+            const el = document.documentElement;
+            if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: "hide" });
+            else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+            window.scrollTo(0, 1);
+          } else {
+            if (document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          }
+        } catch (errFs) {
+          if (window.self !== window.top) {
+            window.open("https://hf.space", "_blank");
+          }
+        }
       };
 
       hdr.append(bMenu, sel, bFull);
@@ -15513,7 +15493,12 @@ html.ch-is-mobile-device.ch-mob-immersive #chart-container {
       bClose.style.cssText = "width:30px;height:28px;background:rgba(220,38,38,0.88);color:#fff;border:none;border-radius:6px;font-weight:700;font-size:12px;cursor:pointer;";
       bClose.onclick = () => toggleMenuV16(false);
 
-      topRow.append(bTools, bClose);
+      const bDirect = document.createElement("button");
+      bDirect.type = "button"; bDirect.textContent = "↗ App";
+      bDirect.title = "Ouvrir hors cadre Hugging Face pour le vrai plein écran";
+      bDirect.style.cssText = "height:28px;padding:0 7px;background:rgba(16,185,129,0.88);color:#fff;border:none;border-radius:6px;font-weight:700;font-size:11px;cursor:pointer;";
+      bDirect.onclick = () => window.open("https://hf.space", "_blank");
+      topRow.append(bTools, bDirect, bClose);
       tb.insertBefore(topRow, tb.firstChild);
     }
 
