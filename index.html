@@ -15154,7 +15154,7 @@ html.ch-is-mobile-device {
   html.ch-is-mobile-device #chMobV16Header select {
     height: 27px !important; font-size: 12px !important; font-weight: 800 !important;
     border-radius: 6px !important; padding: 0 6px !important;
-    flex: 1 1 auto !important; min-width: 80px !important; max-width: 68vw !important;
+    flex: 1 1 auto !important; min-width: 80px !important; max-width: 54vw !important;
   }
 
   #ch-radar-cockpit-box, #ch-radar-cockpit-box.ch-radar-active, #ch-cockpit-gauge {
@@ -15611,7 +15611,7 @@ html.ch-is-mobile-device {
           xhr.setRequestHeader("Content-Type", "application/json");
           xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve(xhr.responseText) : reject(new Error("POST " + xhr.status));
           xhr.onerror = () => reject(new Error("Reseau POST"));
-          xhr.send(JSON.stringify({ data: [JSON.stringify({ cmd: "mobile_capture", image: imgData, log: logTxt })] }));
+          xhr.send(JSON.stringify({ data: [JSON.stringify({ cmd: "mobile_capture", image_b64: imgData, note: note, meta: `${window.innerWidth}x${window.innerHeight} | ${window.innerWidth > window.innerHeight ? "Paysage" : "Portrait"} | ${document.fullscreenElement ? "PleinEcran" : "Normal"}`, layout: logTxt })] }));
         });
         const j1 = JSON.parse(postRes);
         if (!j1 || !j1.event_id) throw new Error("Pas d'event_id");
