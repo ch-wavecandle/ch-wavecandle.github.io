@@ -15441,33 +15441,20 @@ html.ch-is-mobile-device {
       const bFull = document.createElement("button");
       bFull.type = "button"; bFull.textContent = "⛶";
       bFull.style.cssText = "background:rgba(30,41,59,0.85);color:#f8fafc;border:1px solid rgba(148,163,184,0.25);";
-      const syncFullIcon = () => {
-        const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
-        bFull.textContent = isFs ? "🗗" : "⛶";
-        bFull.style.background = isFs ? "rgba(2, 132, 199, 0.9)" : "rgba(30, 41, 59, 0.85)";
-        setTimeout(() => rafraichirChartMobile(true), 180);
-      };
-      document.addEventListener("fullscreenchange", syncFullIcon);
-      document.addEventListener("webkitfullscreenchange", syncFullIcon);
-
-      bFull.onclick = async () => {
-        const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
-        try {
-          if (!isFs) {
-            const el = document.documentElement;
-            if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: "hide" });
-            else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-            window.scrollTo(0, 1);
-          } else {
-            if (document.exitFullscreen) await document.exitFullscreen();
-            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-          }
-        } catch (errFs) {
-          if (window.self !== window.top) {
-            window.open("https://hf.space", "_blank");
-          }
+      bFull.id = "chMobV39FullBtn";
+      const lancerPleinEcranNatif = (e) => {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        if (typeof window.__chToggleUniversalFullscreen === "function") {
+          window.__chToggleUniversalFullscreen();
         }
+        setTimeout(() => {
+          const isFs = document.body.classList.contains("ch-is-fullscreen") || !!(document.fullscreenElement || document.webkitFullscreenElement);
+          bFull.textContent = isFs ? "🗗" : "⛶";
+          bFull.style.background = isFs ? "rgba(2, 132, 199, 0.92)" : "rgba(30, 41, 59, 0.85)";
+          rafraichirChartMobile(true);
+        }, 120);
       };
+      bFull.onclick = lancerPleinEcranNatif;
 
       hdr.append(bMenu, sel, bFull);
       document.body.appendChild(hdr);
