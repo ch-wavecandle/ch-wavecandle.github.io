@@ -15120,5 +15120,471 @@ body.theme-clair .ch-embedded-scrub-btn.active {
 })();
 </script>
 
+
+<!-- CH_MOBILE_V16_START -->
+<style id="ch-mobile-v16-css">
+@media screen and (min-width: 761px) {
+  #chMobV16Header, #chMobV16CapBtn, #chMobV16Backdrop { display: none !important; }
+}
+
+@media screen and (max-width: 760px), screen and (orientation: landscape) and (max-height: 460px) and (pointer: coarse) {
+  html, body {
+    margin: 0 !important; padding: 0 !important;
+    width: 100vw !important; height: 100dvh !important; overflow: hidden !important;
+    -webkit-text-size-adjust: 100% !important; touch-action: manipulation !important;
+  }
+
+  #chMobV16Header,
+  :fullscreen #chMobV16Header,
+  :-webkit-full-screen #chMobV16Header {
+    position: fixed !important; top: env(safe-area-inset-top, 0px) !important;
+    left: 0 !important; right: 0 !important; width: 100vw !important; height: 34px !important;
+    padding: 3px 6px !important; box-sizing: border-box !important;
+    display: flex !important; align-items: center !important; justify-content: space-between !important;
+    gap: 6px !important; z-index: 2147483645 !important;
+    background: rgba(15, 23, 42, 0.92) !important; backdrop-filter: blur(8px) !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18) !important;
+  }
+  body.theme-clair #chMobV16Header {
+    background: rgba(248, 250, 252, 0.94) !important; border-bottom: 1px solid rgba(15, 23, 42, 0.12) !important;
+  }
+  #chMobV16Header button {
+    width: 30px !important; height: 27px !important; padding: 0 !important;
+    font-size: 13px !important; font-weight: 700 !important; border-radius: 6px !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    flex-shrink: 0 !important; cursor: pointer !important;
+  }
+  #chMobV16Header select {
+    height: 27px !important; font-size: clamp(11px, 3vw, 12.5px) !important; font-weight: 800 !important;
+    border-radius: 6px !important; padding: 0 6px !important;
+    flex: 1 1 auto !important; min-width: 80px !important; max-width: 68vw !important;
+  }
+
+  #ch-radar-cockpit-box {
+    position: fixed !important; top: calc(36px + env(safe-area-inset-top, 0px)) !important;
+    left: 4px !important; right: 4px !important; width: calc(100vw - 8px) !important;
+    max-width: calc(100vw - 8px) !important; transform: none !important;
+    margin: 0 !important; padding: 2px 5px !important; box-sizing: border-box !important;
+    border-radius: 7px !important; z-index: 99985 !important;
+  }
+  #ch-radar-cockpit-box * {
+    max-width: 100% !important; box-sizing: border-box !important;
+    font-size: clamp(9px, 2.5vw, 11.5px) !important; line-height: 1.2 !important;
+  }
+  #ch-radar-cockpit-box button {
+    pointer-events: auto !important; touch-action: manipulation !important; cursor: pointer !important;
+    padding: 1px 5px !important; height: 20px !important;
+  }
+
+  #chart-container, [_echarts_instance_] {
+    position: fixed !important;
+    top: calc(86px + env(safe-area-inset-top, 0px)) !important;
+    bottom: calc(48px + env(safe-area-inset-bottom, 0px)) !important;
+    left: 0 !important; right: 0 !important; width: 100vw !important; height: auto !important;
+  }
+
+  #ch-period-bar, .period-bar {
+    position: fixed !important; left: 4px !important; right: 4px !important; top: auto !important;
+    bottom: calc(22px + env(safe-area-inset-bottom, 0px)) !important;
+    width: calc(100vw - 8px) !important; height: 24px !important;
+    transform: none !important; display: flex !important; flex-direction: row !important;
+    flex-wrap: nowrap !important; align-items: center !important; overflow-x: auto !important;
+    scrollbar-width: none !important; gap: 3px !important; padding: 1px 4px !important;
+    box-sizing: border-box !important; border-radius: 6px !important; z-index: 99988 !important;
+  }
+  #ch-period-bar::-webkit-scrollbar, .period-bar::-webkit-scrollbar { display: none !important; }
+  #ch-period-bar button, .period-bar button {
+    flex: 0 0 auto !important; min-width: 27px !important; height: 19px !important;
+    padding: 0 5px !important; font-size: 10px !important; font-weight: 700 !important; border-radius: 4px !important;
+  }
+
+  #chMobV16CapBtn,
+  :fullscreen #chMobV16CapBtn,
+  :-webkit-full-screen #chMobV16CapBtn {
+    position: fixed !important; right: 6px !important; top: auto !important;
+    bottom: calc(49px + env(safe-area-inset-bottom, 0px)) !important;
+    width: 28px !important; height: 24px !important; padding: 0 !important;
+    font-size: 12px !important; background: rgba(15, 23, 42, 0.78) !important; color: #38bdf8 !important;
+    border: 1px solid rgba(56, 189, 248, 0.35) !important; border-radius: 6px !important;
+    z-index: 2147483645 !important; display: inline-flex !important; align-items: center !important;
+    justify-content: center !important; cursor: pointer !important; backdrop-filter: blur(6px) !important;
+  }
+
+  .topbar {
+    position: fixed !important; top: 0 !important; left: 0 !important; bottom: 0 !important;
+    width: min(68vw, 245px) !important; max-width: 245px !important; height: 100dvh !important;
+    overflow-y: auto !important; overflow-x: hidden !important;
+    padding: 8px 8px 80px 8px !important; box-sizing: border-box !important;
+    display: flex !important; flex-direction: column !important; align-items: stretch !important;
+    justify-content: flex-start !important; gap: 4px !important; z-index: 2147483647 !important;
+    background: rgba(15, 23, 42, 0.93) !important; backdrop-filter: blur(12px) !important;
+    border-right: 1px solid rgba(148, 163, 184, 0.2) !important;
+    transform: translateX(-115%) !important; transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  body.theme-clair .topbar {
+    background: rgba(248, 250, 252, 0.95) !important; border-right: 1px solid rgba(15, 23, 42, 0.14) !important;
+  }
+  .topbar.ch-v16-open { transform: translateX(0) !important; }
+  .topbar > * {
+    flex: 0 0 auto !important; width: 100% !important; min-height: 29px !important; max-height: 33px !important;
+    margin: 0 !important; padding: 3px 7px !important; font-size: 11px !important;
+    border-radius: 6px !important; box-sizing: border-box !important;
+  }
+
+  #ch-axis-detector {
+    width: clamp(170px, 46vw, 225px) !important; max-width: 52vw !important;
+    font-size: clamp(8.5px, 2.3vw, 10px) !important; line-height: 1.22 !important;
+    padding: 4px 6px !important; border-radius: 7px !important;
+    touch-action: none !important; z-index: 99992 !important;
+  }
+  #ch-axis-detector * {
+    font-size: clamp(8.5px, 2.3vw, 10px) !important; line-height: 1.22 !important;
+  }
+
+  @media screen and (orientation: landscape) and (max-height: 460px) {
+    #chMobV16Header { height: 30px !important; padding: 2px 6px !important; }
+    #chMobV16Header button { width: 26px !important; height: 24px !important; font-size: 12px !important; }
+    #chMobV16Header select { height: 24px !important; font-size: 11px !important; }
+    #ch-radar-cockpit-box { top: 31px !important; padding: 1px 5px !important; }
+    #chart-container, [_echarts_instance_] { top: 68px !important; bottom: 42px !important; }
+    #ch-period-bar, .period-bar { bottom: 19px !important; height: 21px !important; }
+    #ch-period-bar button, .period-bar button { height: 17px !important; font-size: 9.5px !important; }
+    #chMobV16CapBtn { bottom: 42px !important; width: 25px !important; height: 21px !important; font-size: 11px !important; }
+  }
+}
+</style>
+
+
+<script id="ch-mobile-v16-js">
+(function(){
+  if (window.__chV16Installed) return;
+  window.__chV16Installed = true;
+
+  function isMob() {
+    return window.innerWidth <= 760 || (window.innerHeight <= 460 && window.matchMedia("(pointer: coarse)").matches);
+  }
+
+  function adapterProportionsGraphiques() {
+    if (!isMob()) return;
+    const w = window.innerWidth, h = window.innerHeight;
+    const isLand = w > h;
+    document.querySelectorAll("[_echarts_instance_]").forEach(el => {
+      try {
+        if (!window.echarts) return;
+        const inst = window.echarts.getInstanceByDom(el);
+        const opt = inst && inst.getOption ? inst.getOption() : null;
+        if (!opt || !Array.isArray(opt.series) || opt.series.length === 0) return;
+
+        let needPieUpdate = false;
+        const newSeries = opt.series.map(s => {
+          if (s && s.type === "pie") {
+            needPieUpdate = true;
+            return {
+              radius: isLand ? ["26%", "46%"] : ["24%", "42%"],
+              center: isLand ? ["50%", "54%"] : ["50%", "53%"],
+              label: { fontSize: Math.max(9, Math.round(Math.min(w, h) * 0.025)), overflow: "truncate" }
+            };
+          }
+          return {};
+        });
+        if (needPieUpdate) {
+          inst.setOption({
+            title: {
+              top: 4, left: "center",
+              textStyle: { fontSize: Math.max(11, Math.round(Math.min(w, h) * 0.031)) },
+              subtextStyle: { fontSize: Math.max(9, Math.round(Math.min(w, h) * 0.024)) }
+            },
+            series: newSeries
+          });
+        }
+        inst.resize();
+      } catch(_) {}
+    });
+  }
+
+  function findToolsBox() {
+    let found = null;
+    document.querySelectorAll("div, section").forEach(el => {
+      if (found) return;
+      const t = el.innerText || "";
+      if (el.offsetWidth > 140 && el.offsetWidth < 390 && t.includes("Main libre") && t.includes("Chandeliers 3D")) {
+        found = el;
+      }
+    });
+    return found;
+  }
+
+  function toggleMenuV16(forceState) {
+    const tb = document.querySelector(".topbar");
+    const bd = document.getElementById("chMobV16Backdrop");
+    if (!tb) return;
+    const open = typeof forceState === "boolean" ? forceState : !tb.classList.contains("ch-v16-open");
+    tb.classList.toggle("ch-v16-open", open);
+    if (bd) bd.style.display = open ? "block" : "none";
+  }
+
+  function activerDetecteurTactile() {
+    const det = document.getElementById("ch-axis-detector");
+    if (!det || det.dataset.v16Drag) return;
+    det.dataset.v16Drag = "1";
+    let sx = 0, sy = 0, ol = 0, ot = 0;
+    det.addEventListener("touchstart", (e) => {
+      if (e.target.tagName === "BUTTON") return;
+      const t = e.touches[0], r = det.getBoundingClientRect();
+      sx = t.clientX; sy = t.clientY; ol = r.left; ot = r.top;
+      det.style.right = "auto"; det.style.bottom = "auto";
+      det.style.left = ol + "px"; det.style.top = ot + "px";
+    }, { passive: true });
+    det.addEventListener("touchmove", (e) => {
+      if (e.target.tagName === "BUTTON") return;
+      const t = e.touches[0];
+      det.style.left = Math.max(4, Math.min(window.innerWidth - det.offsetWidth - 4, ol + (t.clientX - sx))) + "px";
+      det.style.top = Math.max(36, Math.min(window.innerHeight - det.offsetHeight - 28, ot + (t.clientY - sy))) + "px";
+    }, { passive: true });
+    det.querySelectorAll("button").forEach(btn => {
+      const bt = (btn.textContent || "").trim();
+      if (bt === "✕" || bt === "×") btn.onclick = (e) => { e.stopPropagation(); det.style.display = "none"; };
+      if (bt === "−" || bt === "-") btn.onclick = (e) => {
+        e.stopPropagation();
+        const c = det.dataset.collapsed === "1";
+        det.dataset.collapsed = c ? "0" : "1";
+        Array.from(det.children).forEach((ch, i) => { if (i > 0) ch.style.display = c ? "" : "none"; });
+      };
+    });
+  }
+
+
+  function synchroniserSelecteurValeur() {
+    const origSel = document.getElementById("selTicker");
+    const mobSel = document.getElementById("chMobV16TickerSel");
+    if (!origSel || !mobSel) return;
+    if (mobSel.options.length !== origSel.options.length) mobSel.innerHTML = origSel.innerHTML;
+    if (origSel.value && mobSel.value !== origSel.value) mobSel.value = origSel.value;
+  }
+
+  function initUI_V16() {
+    if (!isMob()) return;
+
+    if (!document.getElementById("chMobV16Backdrop")) {
+      const bd = document.createElement("div");
+      bd.id = "chMobV16Backdrop";
+      bd.style.cssText = "display:none;position:fixed;inset:0;background:rgba(2,6,23,0.45);z-index:2147483646;";
+      bd.onclick = () => toggleMenuV16(false);
+      document.body.appendChild(bd);
+    }
+
+    if (!document.getElementById("chMobV16Header")) {
+      const hdr = document.createElement("div");
+      hdr.id = "chMobV16Header";
+
+      const bMenu = document.createElement("button");
+      bMenu.type = "button";
+      bMenu.title = "Menu";
+      bMenu.textContent = "☰";
+      bMenu.style.cssText = "background:rgba(30,41,59,0.85);color:#f8fafc;border:1px solid rgba(148,163,184,0.25);";
+      bMenu.onclick = () => toggleMenuV16();
+
+      const sel = document.createElement("select");
+      sel.id = "chMobV16TickerSel";
+      sel.style.cssText = "background:rgba(15,23,42,0.85);color:#38bdf8;border:1px solid rgba(148,163,184,0.25);";
+      const origSel = document.getElementById("selTicker");
+      if (origSel) {
+        sel.innerHTML = origSel.innerHTML;
+        sel.value = origSel.value;
+        sel.onchange = () => {
+          origSel.value = sel.value;
+          origSel.dispatchEvent(new Event("change", { bubbles: true }));
+        };
+      }
+
+      const bFull = document.createElement("button");
+      bFull.type = "button";
+      bFull.title = "Plein écran";
+      bFull.textContent = "⛶";
+      bFull.style.cssText = "background:rgba(30,41,59,0.85);color:#f8fafc;border:1px solid rgba(148,163,184,0.25);";
+      bFull.onclick = async () => {
+        try {
+          if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+          else await document.exitFullscreen();
+        } catch(_) {}
+        setTimeout(adapterProportionsGraphiques, 160);
+      };
+
+      hdr.append(bMenu, sel, bFull);
+      document.body.appendChild(hdr);
+    }
+
+    const tb = document.querySelector(".topbar");
+    if (tb && !document.getElementById("chMobV16TopRow")) {
+      const topRow = document.createElement("div");
+      topRow.id = "chMobV16TopRow";
+      topRow.style.cssText = "display:flex;gap:5px;align-items:center;justify-content:space-between;background:transparent;padding:0;min-height:28px;";
+
+      const bTools = document.createElement("button");
+      bTools.type = "button";
+      bTools.textContent = "🛠️ Outils";
+      bTools.style.cssText = "flex:1;height:28px;background:rgba(2,132,199,0.88);color:#fff;border:none;border-radius:6px;font-weight:700;font-size:11px;cursor:pointer;";
+      bTools.onclick = () => {
+        const box = findToolsBox();
+        if (box) box.style.display = (getComputedStyle(box).display === "none") ? "block" : "none";
+        toggleMenuV16(false);
+      };
+
+      const bClose = document.createElement("button");
+      bClose.type = "button";
+      bClose.textContent = "✕";
+      bClose.style.cssText = "width:30px;height:28px;background:rgba(220,38,38,0.88);color:#fff;border:none;border-radius:6px;font-weight:700;font-size:12px;cursor:pointer;";
+      bClose.onclick = () => toggleMenuV16(false);
+
+      topRow.append(bTools, bClose);
+      tb.insertBefore(topRow, tb.firstChild);
+    }
+
+    const toolsBox = findToolsBox();
+    if (toolsBox && !toolsBox.dataset.v16Init) {
+      toolsBox.dataset.v16Init = "1";
+      toolsBox.style.display = "none";
+      toolsBox.querySelectorAll("button").forEach(b => {
+        const t = (b.textContent || "").trim();
+        if (t === "✕" || t === "×" || t.toLowerCase() === "x") {
+          b.onclick = (e) => { e.stopPropagation(); toolsBox.style.display = "none"; };
+        }
+      });
+    }
+
+    if (!document.getElementById("chMobV16CapBtn")) {
+      const capBtn = document.createElement("button");
+      capBtn.id = "chMobV16CapBtn";
+      capBtn.type = "button";
+      capBtn.title = "Capture d'écran";
+      capBtn.textContent = "📸";
+      capBtn.onclick = () => ouvrirModaleCaptureV16();
+      document.body.appendChild(capBtn);
+    }
+
+    synchroniserSelecteurValeur();
+    activerDetecteurTactile();
+  }
+
+
+  function genererScreenshotV16() {
+    const w = window.innerWidth, h = window.innerHeight;
+    const isLight = document.body.classList.contains("theme-clair");
+    const cv = document.createElement("canvas");
+    cv.width = w; cv.height = h;
+    const ctx = cv.getContext("2d");
+    ctx.fillStyle = isLight ? "#f8fafc" : "#0b1220";
+    ctx.fillRect(0, 0, w, h);
+
+    document.querySelectorAll("canvas").forEach(c => {
+      try {
+        const r = c.getBoundingClientRect();
+        if (r.width > 10 && r.height > 10 && r.right > 0 && r.left < w) {
+          ctx.drawImage(c, r.left, r.top, r.width, r.height);
+        }
+      } catch(_) {}
+    });
+
+    ["#chMobV16Header", "#ch-radar-cockpit-box", "#ch-period-bar", ".period-bar", "#ch-axis-detector"].forEach(sel => {
+      const el = document.querySelector(sel);
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (r.width < 10 || r.height < 10 || r.right <= 0 || r.left >= w) return;
+      ctx.fillStyle = isLight ? "rgba(248,250,252,0.95)" : "rgba(15,23,42,0.94)";
+      ctx.fillRect(r.left, r.top, r.width, r.height);
+      ctx.strokeStyle = "rgba(148,163,184,0.35)";
+      ctx.strokeRect(r.left, r.top, r.width, r.height);
+      ctx.fillStyle = isLight ? "#0f172a" : "#f1f5f9";
+      ctx.font = "bold 10px sans-serif";
+      const txt = (el.innerText || "").replace(/\s+/g, " ").trim();
+      if (txt) ctx.fillText(txt.slice(0, 90), r.left + 6, r.top + Math.min(r.height - 5, 14));
+    });
+
+    const tools = findToolsBox();
+    if (tools && getComputedStyle(tools).display !== "none") {
+      const tr = tools.getBoundingClientRect();
+      if (tr.width > 20 && tr.height > 20) {
+        ctx.fillStyle = isLight ? "#ffffff" : "#0f172a";
+        ctx.fillRect(tr.left, tr.top, tr.width, tr.height);
+        ctx.strokeStyle = "#0284c7";
+        ctx.strokeRect(tr.left, tr.top, tr.width, tr.height);
+        ctx.fillStyle = isLight ? "#0f172a" : "#f8fafc";
+        ctx.font = "10px sans-serif";
+        (tools.innerText || "").split("\n").map(s => s.trim()).filter(Boolean).slice(0, 14).forEach((ln, i) => {
+          ctx.fillText(ln.slice(0, 32), tr.left + 8, tr.top + 16 + i * 16);
+        });
+      }
+    }
+
+    const tb = document.querySelector(".topbar.ch-v16-open");
+    if (tb) {
+      const tr = tb.getBoundingClientRect();
+      ctx.fillStyle = isLight ? "#ffffff" : "#0f172a";
+      ctx.fillRect(tr.left, tr.top, tr.width, tr.height);
+      ctx.fillStyle = isLight ? "#0f172a" : "#e2e8f0";
+      ctx.font = "11px sans-serif";
+      (tb.innerText || "").split("\n").map(s => s.trim()).filter(Boolean).slice(0, 22).forEach((ln, i) => {
+        ctx.fillText(ln.slice(0, 34), tr.left + 10, tr.top + 20 + i * 18);
+      });
+    }
+
+    ctx.fillStyle = "#0284c7";
+    ctx.fillRect(4, h - 18, 210, 15);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 9.5px monospace";
+    ctx.fillText(`CH-WC V16 ${w}x${h} ${document.fullscreenElement ? "FULL" : "NORM"}`, 8, h - 7);
+    return cv.toDataURL("image/jpeg", 0.86);
+  }
+
+  function ouvrirModaleCaptureV16() {
+    const imgData = genererScreenshotV16();
+    let modal = document.getElementById("chMobV16Modal");
+    if (modal) modal.remove();
+    modal = document.createElement("div");
+    modal.id = "chMobV16Modal";
+    modal.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,0.88);z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;";
+    modal.innerHTML = `
+      <div style="background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px;max-width:94vw;max-height:90dvh;display:flex;flex-direction:column;gap:8px;color:#f8fafc;">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px;">
+          <span>📸 Capture (${window.innerWidth}x${window.innerHeight})</span>
+          <button id="chV16CapClose" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-weight:700;">✕</button>
+        </div>
+        <img src="${imgData}" style="max-width:100%;max-height:56dvh;border-radius:8px;border:1px solid #334155;object-fit:contain;" />
+        <input id="chV16CapNote" type="text" placeholder="Note optionnelle..." style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:7px;padding:7px 9px;font-size:12px;" />
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <a href="${imgData}" download="capture_mobile_v16.jpg" style="background:#334155;color:#fff;text-decoration:none;padding:7px 12px;border-radius:7px;font-weight:700;font-size:12px;">💾 Enregistrer</a>
+          <button id="chV16CapSend" style="background:#0284c7;color:#fff;border:none;padding:7px 12px;border-radius:7px;font-weight:700;font-size:12px;cursor:pointer;">📤 Envoyer PC</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+    document.getElementById("chV16CapClose").onclick = () => modal.remove();
+    document.getElementById("chV16CapSend").onclick = async () => {
+      const btnSend = document.getElementById("chV16CapSend");
+      btnSend.textContent = "⏳ Envoi...";
+      try {
+        const note = (document.getElementById("chV16CapNote").value || "").trim();
+        const logTxt = `Date: ${new Date().toLocaleString("fr-FR")}\nEcran: ${window.innerWidth}x${window.innerHeight} | ${window.innerWidth > window.innerHeight ? "Paysage" : "Portrait"} | ${document.fullscreenElement ? "PleinEcran" : "Normal"}\nNote: ${note}`;
+        await fetch("/api/mobile-capture", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image: imgData, log: logTxt })
+        });
+        btnSend.textContent = "✅ Envoyé";
+        setTimeout(() => modal.remove(), 600);
+      } catch (_) {
+        btnSend.textContent = "❌ Erreur";
+      }
+    };
+  }
+
+  window.addEventListener("orientationchange", () => setTimeout(() => { initUI_V16(); adapterProportionsGraphiques(); }, 160));
+  window.addEventListener("resize", () => { initUI_V16(); adapterProportionsGraphiques(); });
+  setInterval(() => { synchroniserSelecteurValeur(); adapterProportionsGraphiques(); }, 1200);
+  document.addEventListener("DOMContentLoaded", () => { initUI_V16(); setTimeout(adapterProportionsGraphiques, 300); });
+  setTimeout(() => { initUI_V16(); adapterProportionsGraphiques(); }, 350);
+})();
+</script>
+<!-- CH_MOBILE_V16_END -->
+
 </body>
 </html>
