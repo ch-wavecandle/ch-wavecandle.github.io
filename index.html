@@ -15441,20 +15441,28 @@ html.ch-is-mobile-device {
       const bFull = document.createElement("button");
       bFull.type = "button"; bFull.textContent = "⛶";
       bFull.style.cssText = "background:rgba(30,41,59,0.85);color:#f8fafc;border:1px solid rgba(148,163,184,0.25);";
-      bFull.id = "chMobV39FullBtn";
-      const lancerPleinEcranNatif = (e) => {
+      bFull.id = "chMobV40FullBtn";
+      const relayerVersBoutonsNatifsPleinEcran = (e) => {
         if (e) { e.preventDefault(); e.stopPropagation(); }
-        if (typeof window.__chToggleUniversalFullscreen === "function") {
-          window.__chToggleUniversalFullscreen();
+        const tousBoutons = Array.from(document.querySelectorAll("button")).filter(b => b.id !== "chMobV40FullBtn");
+        const btnQuitter = tousBoutons.find(b => /quitter|exit/i.test(b.textContent || ""));
+        const btnPlein = tousBoutons.find(b => /plein/i.test(b.textContent || ""));
+        const estPlein = !!(document.fullscreenElement || document.webkitFullscreenElement || document.body.classList.contains("ch-is-fullscreen"));
+
+        if (estPlein && btnQuitter) {
+          btnQuitter.click();
+          bFull.textContent = "⛶";
+          bFull.style.background = "rgba(30, 41, 59, 0.85)";
+        } else if (!estPlein && btnPlein) {
+          btnPlein.click();
+          bFull.textContent = "🗗";
+          bFull.style.background = "rgba(2, 132, 199, 0.92)";
+        } else if (btnPlein) {
+          btnPlein.click();
         }
-        setTimeout(() => {
-          const isFs = document.body.classList.contains("ch-is-fullscreen") || !!(document.fullscreenElement || document.webkitFullscreenElement);
-          bFull.textContent = isFs ? "🗗" : "⛶";
-          bFull.style.background = isFs ? "rgba(2, 132, 199, 0.92)" : "rgba(30, 41, 59, 0.85)";
-          rafraichirChartMobile(true);
-        }, 120);
+        setTimeout(() => rafraichirChartMobile(true), 200);
       };
-      bFull.onclick = lancerPleinEcranNatif;
+      bFull.onclick = relayerVersBoutonsNatifsPleinEcran;
 
       hdr.append(bMenu, sel, bFull);
       document.body.appendChild(hdr);
