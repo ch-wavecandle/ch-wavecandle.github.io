@@ -15260,6 +15260,13 @@ body.theme-clair .ch-embedded-scrub-btn.active {
   if (window.__chV16Installed) return;
   window.__chV16Installed = true;
 
+  window.addEventListener("error", function(ev) {
+    if (ev && ev.message && ev.message.includes("reading 'coordinateSystem'")) {
+      ev.preventDefault();
+      return true;
+    }
+  }, true);
+
   function isMob() {
     return window.innerWidth <= 760 || (window.innerHeight <= 460 && window.matchMedia("(pointer: coarse)").matches);
   }
