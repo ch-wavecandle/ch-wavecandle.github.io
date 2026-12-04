@@ -15465,21 +15465,28 @@ html.ch-is-mobile-device.ch-mob-immersive #chart-container {
       const bFull = document.createElement("button");
       bFull.type = "button"; bFull.textContent = "⛶";
       bFull.style.cssText = "background:rgba(30,41,59,0.85);color:#f8fafc;border:1px solid rgba(148,163,184,0.25);";
-      bFull.onclick = async () => {
-        const root = document.documentElement;
-        const goingFull = !root.classList.contains("ch-mob-immersive");
-        root.classList.toggle("ch-mob-immersive", goingFull);
-        bFull.textContent = goingFull ? "🗗" : "⛶";
-        try {
-          if (goingFull) {
-            if (root.requestFullscreen) await root.requestFullscreen();
-            else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
-          } else {
-            if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
-            else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+      bFull.onclick = () => {
+        const isNativeFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        const targetEl = document.body || document.documentElement;
+        if (!isNativeFs) {
+          if (targetEl.requestFullscreen) {
+            targetEl.requestFullscreen().catch(() => {
+              if (window.self !== window.top) window.open(window.location.href, "_blank");
+            });
+          } else if (targetEl.webkitRequestFullscreen) {
+            targetEl.webkitRequestFullscreen();
+          } else if (window.self !== window.top) {
+            window.open(window.location.href, "_blank");
           }
-        } catch(_) {}
-        setTimeout(() => rafraichirChartMobile(true), 120);
+          document.documentElement.classList.add("ch-mob-immersive");
+          bFull.textContent = "🗗";
+        } else {
+          if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          document.documentElement.classList.remove("ch-mob-immersive");
+          bFull.textContent = "⛶";
+        }
+        setTimeout(() => rafraichirChartMobile(true), 180);
       };
 
       hdr.append(bMenu, sel, bFull);
