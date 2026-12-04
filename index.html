@@ -15275,22 +15275,6 @@ body.theme-clair .ch-embedded-scrub-btn.active {
       } catch(_) {}
     });
   }
-          return {};
-        });
-        if (needPieUpdate) {
-          inst.setOption({
-            title: {
-              top: 4, left: "center",
-              textStyle: { fontSize: Math.max(11, Math.round(Math.min(w, h) * 0.031)) },
-              subtextStyle: { fontSize: Math.max(9, Math.round(Math.min(w, h) * 0.024)) }
-            },
-            series: newSeries
-          });
-        }
-        inst.resize();
-      } catch(_) {}
-    });
-  }
 
   function findToolsBox() {
     let found = null;
