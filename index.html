@@ -3450,7 +3450,7 @@ async function chargerDonnees(dateIso = "", ticker = "", strict = false) {
     parsed = parserLignesCsv(txt);
     if (parsed && parsed.ops && parsed.ops.length > 0 && !_cdIsLive) sChoisie._parsedCache = parsed;
   }
-  if (document.getElementById("chkAutoDernier")?.checked && parsed.ops.length > 0) { const opR = trouverDerniereOpChrono(parsed.ops); if (opR && opR.ticker) ticker = opR.ticker.trim(); } const data = construireObjetSeance(sChoisie, parsed.ops, parsed.tickers, ticker);
+  if (document.getElementById("selHorizon")?.value === "LIVE" && document.getElementById("chkAutoDernier")?.checked && parsed.ops.length > 0) { const opR = trouverDerniereOpChrono(parsed.ops); if (opR && opR.ticker) ticker = opR.ticker.trim(); } const data = construireObjetSeance(sChoisie, parsed.ops, parsed.tickers, ticker);
   globalData = data;
   const selT = document.getElementById('selTicker');
   if (selT.options.length === 0 && data.tickers) data.tickers.forEach(t => selT.add(new Option(t, t)));
@@ -3623,7 +3623,7 @@ async function rafraichirFluxLive(forcer = false) {
 
     const rawLiveCsv = await dernierFichier.text(); if (document.getElementById("selHorizon")?.value !== "LIVE") return; const parsed = parserLignesCsv(rawLiveCsv);
     let ticker = document.getElementById('selTicker').value || "";
-    if (document.getElementById('chkAutoDernier').checked && parsed.ops.length > 0) {
+    if (document.getElementById('selHorizon')?.value === 'LIVE' && document.getElementById('chkAutoDernier').checked && parsed.ops.length > 0) {
       const opRec = trouverDerniereOpChrono(parsed.ops);
       if (opRec && opRec.ticker) {
         ticker = opRec.ticker.trim();
@@ -4070,7 +4070,7 @@ document.getElementById('btnSimulerLive').onclick = async () => {
     if (liveEnPause) return;
     const tranche = opsSimul.slice(0, idxSimul);
     let tk = document.getElementById('selTicker').value || '';
-    if (document.getElementById('chkAutoDernier').checked && tranche.length > 0) {
+    if (document.getElementById('selHorizon')?.value === 'LIVE' && document.getElementById('chkAutoDernier').checked && tranche.length > 0) {
       const opRec = trouverDerniereOpChrono(tranche);
       if (opRec) tk = opRec.ticker;
     }
@@ -15772,6 +15772,72 @@ html.ch-is-mobile-device #ch-time-scrubber-line {
     } catch(_) {}
     _busyIdxWatch = false;
   }, 3000);
+})();
+</script>
+
+
+<script id="ch-radar-multi-option">
+(function(){
+  if (window.__chRadarMultiOptInit) return;
+  window.__chRadarMultiOptInit = true;
+  const KEY = "ch_radar_multi_enabled";
+
+  function isRadarMultiOn() {
+    try { return localStorage.getItem(KEY) === "1"; } catch(_) { return false; }
+  }
+
+  function injectOptionDansAutres() {
+    const btnAutres = document.getElementById("btnAutresMenu");
+    const panel = btnAutres && btnAutres.parentElement ? btnAutres.parentElement.querySelector(".ch-pop-panel") : null;
+    if (!panel || document.getElementById("chkRadarMultiMode")) return;
+
+    const row = document.createElement("div");
+    row.className = "ch-pop-row";
+    row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-top:1px dashed rgba(148,163,184,0.25);margin-top:4px;";
+
+    const lbl = document.createElement("label");
+    lbl.htmlFor = "chkRadarMultiMode";
+    lbl.style.cssText = "display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer;color:inherit;margin:0;";
+
+    const chk = document.createElement("input");
+    chk.type = "checkbox";
+    chk.id = "chkRadarMultiMode";
+    chk.checked = isRadarMultiOn();
+    chk.style.cssText = "accent-color:#00E5FF;cursor:pointer;";
+
+    const txt = document.createElement("span");
+    txt.textContent = "📡 Compteur Radar (Multiséances)";
+
+    lbl.append(chk, txt);
+    row.appendChild(lbl);
+    panel.appendChild(row);
+
+    chk.addEventListener("change", () => {
+      try { localStorage.setItem(KEY, chk.checked ? "1" : "0"); } catch(_) {}
+      appliquerEtatRadarMulti();
+    });
+  }
+
+  function appliquerEtatRadarMulti() {
+    const hz = document.getElementById("selHorizon")?.value || "";
+    const radBox = document.getElementById("ch-radar-cockpit-box");
+    const normBox = document.getElementById("ch-cockpit-gauge");
+    if (hz === "MULTI") {
+      const actif = isRadarMultiOn();
+      if (radBox) {
+        radBox.style.setProperty("display", actif ? "flex" : "none", "important");
+        radBox.classList.toggle("ch-radar-active", actif);
+      }
+      if (normBox && actif) {
+        normBox.style.setProperty("display", "none", "important");
+      }
+    }
+  }
+
+  setInterval(() => {
+    injectOptionDansAutres();
+    appliquerEtatRadarMulti();
+  }, 600);
 })();
 </script>
 
