@@ -15264,12 +15264,38 @@ body.theme-clair .ch-embedded-scrub-btn.active {
   if (window.__chV22Installed) return;
   window.__chV22Installed = true;
 
+  window.__chMobErrors = window.__chMobErrors || [];
+  function logMobErr(src, msg) {
+    const line = `[${new Date().toLocaleTimeString("fr-FR")}] [${src}] ${String(msg || "").slice(0, 260)}`;
+    window.__chMobErrors.push(line);
+    if (window.__chMobErrors.length > 25) window.__chMobErrors.shift();
+  }
   window.addEventListener("error", function(ev) {
-    if (ev && ev.message && (ev.message.includes("reading 'coordinateSystem'") || ev.message.includes("reading 'scale'"))) {
-      ev.preventDefault();
-      return true;
-    }
+    if (ev && ev.message) logMobErr("JS_ERR", `${ev.message} (L${ev.lineno || "?"})`);
   }, true);
+  window.addEventListener("unhandledrejection", function(ev) {
+    logMobErr("PROMISE_ERR", ev && ev.reason ? (ev.reason.message || String(ev.reason)) : "Rejet");
+  });
+
+  // Empecher tout ancetre de #chart-container de masquer le graphique (display:none / height:0) en Plein Ecran ou Outils
+  function verrouillerAncetresGraphique() {
+    if (!isMob()) return;
+    const cc = document.getElementById("chart-container");
+    if (!cc) return;
+    let p = cc.parentElement;
+    while (p && p !== document.body && p !== document.documentElement) {
+      if (getComputedStyle(p).display === "none") p.style.setProperty("display", "block", "important");
+      if (getComputedStyle(p).visibility === "hidden") p.style.setProperty("visibility", "visible", "important");
+      if (p.offsetHeight < 100) {
+        p.style.setProperty("height", "100dvh", "important");
+        p.style.setProperty("min-height", "100dvh", "important");
+      }
+      p = p.parentElement;
+    }
+    const rBox = document.getElementById("ch-radar-cockpit-box");
+    if (rBox && rBox.parentElement !== document.body) document.body.appendChild(rBox);
+  }
+  setInterval(verrouillerAncetresGraphique, 350);
 
   function isMob() {
     return window.innerWidth <= 760 || (window.innerHeight <= 460 && window.matchMedia("(pointer: coarse)").matches);
@@ -15459,6 +15485,14 @@ body.theme-clair .ch-embedded-scrub-btn.active {
       document.body.appendChild(capBtn);
     }
 
+    const rb = document.getElementById("ch-radar-cockpit-box");
+    if (rb) {
+      const z = (window.innerWidth > window.innerHeight) ? "0.58" : "0.68";
+      rb.style.setProperty("zoom", z, "important");
+      rb.style.setProperty("top", (window.innerWidth > window.innerHeight ? "31px" : "36px"), "important");
+      rb.style.setProperty("left", "50%", "important");
+      rb.style.setProperty("transform", "translateX(-50%)", "important");
+    }
     synchroniserSelecteurValeur();
     activerDetecteurTactile();
   }
@@ -15528,7 +15562,13 @@ body.theme-clair .ch-embedded-scrub-btn.active {
       btnSend.textContent = "⏳ Envoi...";
       try {
         const note = (document.getElementById("chV16CapNote").value || "").trim();
-        const logTxt = `Date: ${new Date().toLocaleString("fr-FR")}\nEcran: ${window.innerWidth}x${window.innerHeight} | ${window.innerWidth > window.innerHeight ? "Paysage" : "Portrait"} | ${document.fullscreenElement ? "PleinEcran" : "Normal"}\nNote: ${note}`;
+        const cc = document.getElementById("chart-container");
+        const cr = cc ? cc.getBoundingClientRect() : { width: 0, height: 0, top: 0 };
+        const rb = document.getElementById("ch-radar-cockpit-box");
+        const rr = rb ? rb.getBoundingClientRect() : { width: 0, height: 0, top: 0 };
+        const diagGeom = `ChartContainer: ${Math.round(cr.width)}x${Math.round(cr.height)} top=${Math.round(cr.top)} | Cockpit: ${Math.round(rr.width)}x${Math.round(rr.height)} top=${Math.round(rr.top)}`;
+        const errsTxt = (window.__chMobErrors && window.__chMobErrors.length) ? window.__chMobErrors.join("\n") : "Aucune erreur JS enregistree";
+        const logTxt = `Date: ${new Date().toLocaleString("fr-FR")}\nEcran: ${window.innerWidth}x${window.innerHeight} | ${window.innerWidth > window.innerHeight ? "Paysage" : "Portrait"} | ${document.fullscreenElement ? "PleinEcran" : "Normal"}\nNote: ${note}\n${diagGeom}\n\n=== ERREURS JS MOBILE ===\n${errsTxt}`;
         if (typeof appelerGradioApi === "function") {
           await appelerGradioApi("bvmt_data", { cmd: "mobile_capture", image: imgData, log: logTxt });
         }
