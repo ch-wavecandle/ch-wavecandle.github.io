@@ -15136,9 +15136,9 @@ html.ch-is-mobile-device {
   :-webkit-full-screen #chMobV16Header {
     position: fixed !important; top: env(safe-area-inset-top, 0px) !important;
     left: 0 !important; right: 0 !important; width: 100vw !important; height: 34px !important;
-    padding: 3px 6px !important; box-sizing: border-box !important;
+    padding: 3px 14px !important; box-sizing: border-box !important;
     display: flex !important; align-items: center !important; justify-content: space-between !important;
-    gap: 6px !important; z-index: 2147483645 !important;
+    gap: 10px !important; z-index: 2147483645 !important;
     background: rgba(15, 23, 42, 0.92) !important; backdrop-filter: blur(8px) !important;
     border-bottom: 1px solid rgba(148, 163, 184, 0.18) !important;
   }
@@ -15441,18 +15441,20 @@ html.ch-is-mobile-device {
       bFull.type = "button"; bFull.textContent = "⛶";
       bFull.style.cssText = "background:rgba(30,41,59,0.85);color:#f8fafc;border:1px solid rgba(148,163,184,0.25);";
       bFull.onclick = async () => {
+        const root = document.documentElement;
+        const goingFull = !root.classList.contains("ch-mob-immersive");
+        root.classList.toggle("ch-mob-immersive", goingFull);
+        bFull.textContent = goingFull ? "🗗" : "⛶";
         try {
-          const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
-          if (!isFs) {
-            const el = document.documentElement;
-            if (el.requestFullscreen) await el.requestFullscreen();
-            else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+          if (goingFull) {
+            if (root.requestFullscreen) await root.requestFullscreen();
+            else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
           } else {
-            if (document.exitFullscreen) await document.exitFullscreen();
-            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
           }
         } catch(_) {}
-        setTimeout(() => rafraichirChartMobile(true), 250);
+        setTimeout(() => rafraichirChartMobile(true), 120);
       };
 
       hdr.append(bMenu, sel, bFull);
