@@ -5735,9 +5735,7 @@ document.addEventListener("change", (e) => {
     document.documentElement.classList.toggle("ch-fs-lock", actif);
     document.body.classList.toggle("ch-is-fullscreen", actif);
 
-    if (btnFull) btnFull.textContent = actif ? "🗗 Quitter" : "⛶ Plein écran";
-
-    if (zPad) zPad.style.display = actif ? "flex" : "none";
+    const _bf = document.getElementById("btnPcFullscreen"); if (_bf) _bf.textContent = actif ? "🗗 Quitter" : "⛶ Plein écran";
 
     // Masquer les éléments parasites éventuels (Google Translate / barres Gradio)
     const gt = document.getElementById("google_translate_element");
@@ -14515,7 +14513,7 @@ body.theme-clair .ch-embedded-scrub-btn.active {
   function syncRadarBoxAnchor(){
     const host = document.getElementById("chart-container");
     const rBox = document.getElementById("ch-radar-cockpit-box");
-    if(!host || !rBox || rBox.dataset.userDragged === "1") return;
+    if(!host || !rBox || rBox.dataset.userDragged === "1" || window.innerWidth <= 760 || (window.innerHeight <= 460 && window.matchMedia("(pointer: coarse)").matches)) return;
     const hr = host.getBoundingClientRect();
     if(hr.width > 0 && hr.height > 0){
       rBox.style.position = "fixed";
@@ -15160,13 +15158,13 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     flex: 1 1 auto !important; min-width: 80px !important; max-width: 68vw !important;
   }
 
-  #ch-radar-cockpit-box, #ch-radar-cockpit-box.ch-radar-active {
+  #ch-radar-cockpit-box, #ch-radar-cockpit-box.ch-radar-active, #ch-cockpit-gauge {
     position: fixed !important;
-    top: calc(35px + env(safe-area-inset-top, 0px)) !important;
+    top: calc(36px + env(safe-area-inset-top, 0px)) !important;
     left: 50% !important;
     right: auto !important;
-    transform: translateX(-50%) scale(0.70) !important;
-    transform-origin: top center !important;
+    transform: translateX(-50%) !important;
+    zoom: 0.70 !important;
     margin: 0 !important;
     z-index: 99985 !important;
   }
@@ -15243,11 +15241,11 @@ body.theme-clair .ch-embedded-scrub-btn.active {
   #chMobV16Header { height: 30px !important; padding: 2px 6px !important; }
   #chMobV16Header button { width: 26px !important; height: 24px !important; font-size: 12px !important; }
   #chMobV16Header select { height: 24px !important; font-size: 11px !important; }
-  #ch-radar-cockpit-box, #ch-radar-cockpit-box.ch-radar-active {
+  #ch-radar-cockpit-box, #ch-radar-cockpit-box.ch-radar-active, #ch-cockpit-gauge {
     top: 31px !important;
     left: 50% !important;
-    transform: translateX(-50%) scale(0.60) !important;
-    transform-origin: top center !important;
+    transform: translateX(-50%) !important;
+    zoom: 0.58 !important;
   }
   #chart-container {
     top: 66px !important;
@@ -15404,11 +15402,15 @@ body.theme-clair .ch-embedded-scrub-btn.active {
       bFull.type = "button"; bFull.textContent = "⛶";
       bFull.style.cssText = "background:rgba(30,41,59,0.85);color:#f8fafc;border:1px solid rgba(148,163,184,0.25);";
       bFull.onclick = async () => {
-        try {
-          if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
-          else await document.exitFullscreen();
-        } catch(_) {}
-        rafraichirChartMobile(true);
+        if (typeof window.__chToggleUniversalFullscreen === "function") {
+          await window.__chToggleUniversalFullscreen();
+        } else {
+          try {
+            if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+            else await document.exitFullscreen();
+          } catch(_) {}
+        }
+        setTimeout(() => rafraichirChartMobile(true), 250);
       };
 
       hdr.append(bMenu, sel, bFull);
@@ -15442,6 +15444,7 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     const toolsBox = findToolsBox();
     if (toolsBox && !toolsBox.dataset.v16Init) {
       toolsBox.dataset.v16Init = "1";
+      toolsBox.classList.add("ch-v16-tools-floating");
       toolsBox.style.display = "none";
       toolsBox.querySelectorAll("button").forEach(b => {
         const t = (b.textContent || "").trim();
