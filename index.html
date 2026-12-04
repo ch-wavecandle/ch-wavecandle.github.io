@@ -15266,25 +15266,15 @@ body.theme-clair .ch-embedded-scrub-btn.active {
 
   function adapterProportionsGraphiques() {
     if (!isMob()) return;
-    const w = window.innerWidth, h = window.innerHeight;
-    const isLand = w > h;
     document.querySelectorAll("[_echarts_instance_]").forEach(el => {
       try {
         if (!window.echarts) return;
         const inst = window.echarts.getInstanceByDom(el);
         const opt = inst && inst.getOption ? inst.getOption() : null;
-        if (!opt || !Array.isArray(opt.series) || opt.series.length === 0) return;
-
-        let needPieUpdate = false;
-        const newSeries = opt.series.map(s => {
-          if (s && s.type === "pie") {
-            needPieUpdate = true;
-            return {
-              radius: isLand ? ["26%", "46%"] : ["24%", "42%"],
-              center: isLand ? ["50%", "54%"] : ["50%", "53%"],
-              label: { fontSize: Math.max(9, Math.round(Math.min(w, h) * 0.025)), overflow: "truncate" }
-            };
-          }
+        if (opt && Array.isArray(opt.series) && opt.series.length > 0) inst.resize();
+      } catch(_) {}
+    });
+  }
           return {};
         });
         if (needPieUpdate) {
