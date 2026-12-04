@@ -15161,11 +15161,16 @@ body.theme-clair .ch-embedded-scrub-btn.active {
   }
 
   #ch-radar-cockpit-box {
-    position: fixed !important; display: flex !important; flex-wrap: wrap !important; justify-content: space-around !important; align-items: center !important; top: calc(36px + env(safe-area-inset-top, 0px)) !important;
-    left: 4px !important; right: 4px !important; width: calc(100vw - 8px) !important;
-    max-width: calc(100vw - 8px) !important; transform: none !important;
-    margin: 0 !important; padding: 2px 5px !important; box-sizing: border-box !important;
-    border-radius: 7px !important; z-index: 99985 !important;
+    position: fixed !important; top: calc(35px + env(safe-area-inset-top, 0px)) !important;
+    left: 50% !important; transform: translateX(-50%) scale(0.76) !important;
+    transform-origin: top center !important;
+    margin: 0 !important; z-index: 99985 !important;
+  }
+  @media screen and (orientation: landscape) and (max-height: 460px) {
+    #ch-radar-cockpit-box {
+      top: 31px !important;
+      transform: translateX(-50%) scale(0.66) !important;
+    }
   }
   #ch-radar-cockpit-box * {
     max-width: 100% !important; box-sizing: border-box !important;
@@ -15176,11 +15181,16 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     padding: 1px 5px !important; height: 20px !important;
   }
 
-  #chart-container {
-    position: relative !important;
-    margin-top: calc(106px + env(safe-area-inset-top, 0px)) !important;
-    width: 100vw !important;
-    height: calc(100dvh - 156px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+  #chart-container, #main, .chart-container {
+    box-sizing: border-box !important;
+    padding-top: calc(88px + env(safe-area-inset-top, 0px)) !important;
+    padding-bottom: calc(46px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  @media screen and (orientation: landscape) and (max-height: 460px) {
+    #chart-container, #main, .chart-container {
+      padding-top: 66px !important;
+      padding-bottom: 40px !important;
+    }
   }
 
   #ch-period-bar, .period-bar {
@@ -15278,9 +15288,13 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     }
   }, true);
 
+  let __v20LastW = window.innerWidth;
   let __v19ResizeTimer = null;
-  function adapterProportionsGraphiques() {
+  function adapterProportionsGraphiques(forceOrientation) {
     if (!isMob()) return;
+    const dw = Math.abs(window.innerWidth - __v20LastW);
+    if (!forceOrientation && dw < 40) return;
+    __v20LastW = window.innerWidth;
     clearTimeout(__v19ResizeTimer);
     __v19ResizeTimer = setTimeout(() => {
       document.querySelectorAll("[_echarts_instance_]").forEach(el => {
@@ -15288,10 +15302,13 @@ body.theme-clair .ch-embedded-scrub-btn.active {
           if (!window.echarts || el.clientWidth < 60 || el.clientHeight < 60) return;
           const inst = window.echarts.getInstanceByDom(el);
           const opt = inst && inst.getOption ? inst.getOption() : null;
-          if (opt && Array.isArray(opt.series) && opt.series.length > 0) inst.resize();
+          if (opt && Array.isArray(opt.series) && opt.series.length > 0) {
+            inst.resize();
+            inst.setOption(opt, false);
+          }
         } catch(_) {}
       });
-    }, 360);
+    }, 350);
   }
 
   function findToolsBox() {
@@ -15577,7 +15594,7 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     };
   }
 
-  window.addEventListener("orientationchange", () => setTimeout(() => { initUI_V16(); adapterProportionsGraphiques(); }, 160));
+  window.addEventListener("orientationchange", () => setTimeout(() => { initUI_V16(); adapterProportionsGraphiques(true); }, 200));
   window.addEventListener("resize", () => { initUI_V16(); adapterProportionsGraphiques(); });
   setInterval(synchroniserSelecteurValeur, 1200);
   document.addEventListener("DOMContentLoaded", () => { initUI_V16(); setTimeout(adapterProportionsGraphiques, 300); });
