@@ -15238,7 +15238,7 @@ html.ch-is-mobile-device {
 
 }
 @media screen and (orientation: landscape) {
-  html.ch-is-mobile-device #chMobV16Header { height: 30px !important; padding: 2px 6px !important; }
+  html.ch-is-mobile-device #chMobV16Header { height: 30px !important; padding: 2px 14px !important; }
   html.ch-is-mobile-device #chMobV16Header button { width: 26px !important; height: 24px !important; font-size: 12px !important; }
   html.ch-is-mobile-device #chMobV16Header select { height: 24px !important; font-size: 11px !important; }
   html.ch-is-mobile-device #ch-radar-cockpit-box, html.ch-is-mobile-device #ch-radar-cockpit-box.ch-radar-active, html.ch-is-mobile-device #ch-cockpit-gauge {
@@ -15256,6 +15256,31 @@ html.ch-is-mobile-device {
   html.ch-is-mobile-device #ch-period-bar button, html.ch-is-mobile-device .period-bar button { height: 17px !important; font-size: 9.5px !important; }
   html.ch-is-mobile-device #chMobV16CapBtn { bottom: 72px !important; width: 25px !important; height: 21px !important; font-size: 11px !important; }
 }
+
+html.ch-is-mobile-device.ch-mob-immersive #chMobV16Header {
+  background: transparent !important;
+  border-bottom: none !important;
+  backdrop-filter: none !important;
+  pointer-events: none !important;
+}
+html.ch-is-mobile-device.ch-mob-immersive #chMobV16Header select {
+  display: none !important;
+}
+html.ch-is-mobile-device.ch-mob-immersive #chMobV16Header button {
+  pointer-events: auto !important;
+  opacity: 0.85 !important;
+  background: rgba(2, 132, 199, 0.92) !important;
+}
+html.ch-is-mobile-device.ch-mob-immersive #ch-radar-cockpit-box,
+html.ch-is-mobile-device.ch-mob-immersive #ch-radar-cockpit-box.ch-radar-active,
+html.ch-is-mobile-device.ch-mob-immersive #ch-cockpit-gauge {
+  display: none !important;
+}
+html.ch-is-mobile-device.ch-mob-immersive #chart-container {
+  top: 0px !important;
+  height: calc(100dvh - 28px) !important;
+}
+
 </style>
 
 
