@@ -4243,15 +4243,21 @@ async function demarrageAutomatiqueHttp() {
 
     const construireSeancesDepuisListe = (listeNoms) => {
       const arr = [];
-      (listeNoms || []).forEach(nom => {
-        const cleanNom = nom.replace(/^Historique\//, '');
+      (listeNoms || []).forEach(item => {
+        const rawNom = (typeof item === 'string') ? item : (item && (item.Name || item.name || item.path) ? String(item.Name || item.name || item.path) : '');
+        if (!rawNom) return;
+        const isLivePath = rawNom.includes('Cache_Live/') || rawNom.includes('temp_');
+        const cleanNom = rawNom.replace(/^Historique\//, '').replace(/^Cache_Live\//, '');
         const baseNom = cleanNom.split('/').pop().split('\\').pop();
-        const c = baseNom.replace('bourse_historique_reel_', '').replace('.csv', '');
-        if (c.length === 8) {
+        const c = baseNom.replace(/^temp_/, '').replace('bourse_historique_reel_', '').replace('.csv', '');
+        if (c.length === 8 && /^\d{8}$/.test(c)) {
+          const cheminSrv = isLivePath ? ('Cache_Live/' + baseNom) : ('Historique/' + cleanNom);
           arr.push({
             date_iso: `${c.slice(4,8)}-${c.slice(2,4)}-${c.slice(0,2)}`,
             date_fr: `${c.slice(0,2)}/${c.slice(2,4)}/${c.slice(4,8)}`,
-            handle: creerHandleHttp('Historique/' + cleanNom, cleanNom)
+            est_live: isLivePath,
+            chemin: cheminSrv,
+            handle: creerHandleHttp(cheminSrv, baseNom, item && item.Mtime, item && item.Length)
           });
         }
       });
