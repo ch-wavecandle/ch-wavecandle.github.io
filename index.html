@@ -4419,7 +4419,6 @@ window.addEventListener('load', () => {
       const hasDelice = Array.from(selTk.options).some(o => o.value === "DELICE HOLDING");
       selTk.value = hasDelice ? "DELICE HOLDING" : selTk.options.item(0).value;
     }
-    if (selMobTk && selTk) selMobTk.value = selTk.value;
   }
 
   function idbBoot(mode, key, val) {
@@ -4551,13 +4550,6 @@ window.addEventListener('load', () => {
 })();
 </script>
 <!-- CH_BTN_TOUTE_SEANCE_END -->
-<!-- CH_MOB_RADAR_SYNC_START -->
-<script>
-(function() {
-  }
-})();
-</script>
-<!-- CH_MOB_RADAR_SYNC_END -->
 <!-- CH_LIGHT_ECHARTS_START -->
 <script>
 (function() {
@@ -5792,6 +5784,7 @@ document.addEventListener("change", (e) => {
   };
 
   function brancherPleinEcranUniversel() {
+    const btns = Array.from(document.querySelectorAll("button"));
     const btnFull = btns.find(b => b.textContent.includes("Plein") || b.textContent.includes("Quitter"));
     if (btnFull && !btnFull.dataset.univFsBound) {
       btnFull.dataset.univFsBound = "1";
