@@ -2017,8 +2017,9 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SEMAINE">Bougie : Semaine</option><option value="MOIS">Bougie : Mois</option><option value="TRIMESTRE">Bougie : Trimestre</option><option value="SEMESTRE">Bougie : Semestre</option><option value="ANNEE">Bougie : Année</option>
   </select>
   <select id="selCadenceLive" style="display:none;">
-    <option value="500">Rafraîchir : 0,5 sec</option>
-    <option value="1000" selected>Rafraîchir : 1 sec</option>
+    <option value="250">Rafraîchir : 0,25 sec</option>
+            <option value="500" selected>Rafraîchir : 0,5 sec</option>
+    <option value="1000">Rafraîchir : 1 sec</option>
     <option value="2000">Rafraîchir : 2 sec</option>
     <option value="5000">Rafraîchir : 5 sec</option>
     <option value="10000">Rafraîchir : 10 sec</option>
@@ -2026,7 +2027,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
   <input type="file" id="inpFichiersLive" multiple accept=".csv,.txt" style="display:none;" />
   <button id="btnDossierLive" class="btn-action" style="display:none; border-color:#00FF66; color:#00FF66;" title="Choisir le dossier contenant les fichiers temps réel (.csv / DonneesSource.txt)">&#128193; Dossier Live</button>
   <button id="btnFichiersLive" class="btn-action" style="display:none; border-color:#00E5FF; color:#00E5FF;" title="Sélectionner directement les fichiers dans AppData/Temp/Bourse_MACSA_Cache">&#128196; Fichiers Live (Temp)</button>
-  <select id="selDateReplay" style="display:none; border-color:#FFD700; color:#FFD700;" title="Choisir la séance historique à rejouer en Replay"></select><button id="btnSimulerLive" class="btn-action" style="display:none; border-color:#FFD700; color:#FFD700;" title="Rejouer la séance sélectionnée tick par tick">🎬 Replay Séance</button><select id="selVitesseReplay" style="display:none; border-color:#FFD700; color:#FFD700;" title="Vitesse de défilement du Replay de séance"><option value="1000" selected>Vitesse : x1 (1s)</option><option value="500">Vitesse : x2 (0,5s)</option><option value="200">Vitesse : x5 (0,2s)</option><option value="100">Vitesse : x10 (0,1s)</option><option value="40">Vitesse : x25 (40ms)</option><option value="15">Vitesse : Max (15ms)</option></select><button id="btnTouteSeance" class="btn-action" style="display:none; border-color:#00FF66; color:#00FF66;" title="Arrêter le replay et afficher toute la séance complète">📊 Toute la séance</button>
+  <select id="selDateReplay" style="display:none; border-color:#FFD700; color:#FFD700;" title="Choisir la séance historique à rejouer en Replay"></select><button id="btnSimulerLive" class="btn-action" style="display:none; border-color:#FFD700; color:#FFD700;" title="Rejouer la séance sélectionnée tick par tick">🎬 Replay Séance</button><select id="selVitesseReplay" style="display:none; border-color:#FFD700; color:#FFD700;" title="Vitesse de défilement du Replay de séance"><option value="1000">Vitesse : x1 (1s)</option><option value="500">Vitesse : x2 (0,5s)</option><option value="200">Vitesse : x5 (0,2s)</option><option value="100">Vitesse : x10 (0,1s)</option><option value="40">Vitesse : x25 (40ms)</option><option value="15">Vitesse : Max (15ms)</option></select><button id="btnTouteSeance" class="btn-action" style="display:none; border-color:#00FF66; color:#00FF66;" title="Arrêter le replay et afficher toute la séance complète">📊 Toute la séance</button>
   <select id="selSourceLive" style="display:none;">
     <option value="AUTO" selected>Flux : Auto (Dernier actif)</option>
     <option value="SIMULATION">Flux : Simulateur</option>
@@ -15773,7 +15774,7 @@ html.ch-is-mobile-device #ch-time-scrubber-line {
       }
     } catch(_) {}
     _busyIdxWatch = false;
-  }, 3000);
+  }, 750);
 })();
 </script>
 
@@ -15787,6 +15788,9 @@ html.ch-multi-radar-on #ch-radar-cockpit-box {
   display: flex !important;
   visibility: visible !important;
   opacity: 1 !important;
+}
+html.ch-multi-radar-on #ch-radar-cockpit-box #cgEmbeddedScrubRadar {
+  display: none !important;
 }
 </style>
 <script id="ch-radar-multi-option">
@@ -15896,7 +15900,7 @@ html.ch-multi-radar-on #ch-radar-cockpit-box {
   setInterval(() => {
     injectOptionDansAutres();
     synchroniserClasseMulti();
-  }, 500);
+  }, 250);
 })();
 </script>
 
