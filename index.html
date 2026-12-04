@@ -3435,11 +3435,20 @@ async function chargerDonnees(dateIso = "", ticker = "", strict = false) {
     return;
   }
   if (!sChoisie) sChoisie = seancesLocales[0];
-  let parsed = sChoisie._parsedCache;
+  const _cdTodayIso = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Tunis" });
+  const _cdIsLive = !!(sChoisie.est_live || sChoisie.date_iso === _cdTodayIso);
+  let parsed = _cdIsLive ? null : sChoisie._parsedCache;
   if (!parsed) {
-    const txt = await (await sChoisie.handle.getFile()).text();
+    let txt = "";
+    if (_cdIsLive && sChoisie.chemin) {
+      try {
+        const rFresh = await fetch("/bvmt_api/files/" + String(sChoisie.chemin).replace(/^\/+/, "") + "?t=" + Date.now(), { cache: "no-store" });
+        if (rFresh.ok) txt = await rFresh.text();
+      } catch(_) {}
+    }
+    if (!txt) txt = await (await sChoisie.handle.getFile()).text();
     parsed = parserLignesCsv(txt);
-    if (parsed && parsed.ops && parsed.ops.length > 0) sChoisie._parsedCache = parsed;
+    if (parsed && parsed.ops && parsed.ops.length > 0 && !_cdIsLive) sChoisie._parsedCache = parsed;
   }
   if (document.getElementById("chkAutoDernier")?.checked && parsed.ops.length > 0) { const opR = trouverDerniereOpChrono(parsed.ops); if (opR && opR.ticker) ticker = opR.ticker.trim(); } const data = construireObjetSeance(sChoisie, parsed.ops, parsed.tickers, ticker);
   globalData = data;
