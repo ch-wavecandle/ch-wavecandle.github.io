@@ -15704,5 +15704,61 @@ html.ch-is-mobile-device #ch-time-scrubber-line {
 
 <!-- CH_MOBILE_V16_END -->
 
+
+<script id="ch-dir-hash-watcher">
+(function(){
+  if (window.__chDirHashWatcherInit) return;
+  window.__chDirHashWatcherInit = true;
+  let _lastKnownIdxHash = "";
+  let _busyIdxWatch = false;
+
+  setInterval(async () => {
+    if (_busyIdxWatch) return;
+    _busyIdxWatch = true;
+    try {
+      const r = await fetch('/bvmt_api/index?live=1&t=' + Date.now());
+      if (!r.ok) { _busyIdxWatch = false; return; }
+      const raw = await r.text();
+      let idx = null;
+      if (raw.trim().startsWith('{')) idx = JSON.parse(raw);
+      if (!idx) { _busyIdxWatch = false; return; }
+
+      const newHash = JSON.stringify(idx.hist || []) + "|" + JSON.stringify((idx.live || []).map(f => [f.Name, f.Length, f.Mtime]));
+      if (!_lastKnownIdxHash) {
+        _lastKnownIdxHash = newHash;
+        _busyIdxWatch = false;
+        return;
+      }
+      if (newHash !== _lastKnownIdxHash) {
+        _lastKnownIdxHash = newHash;
+        if (typeof construireSeancesDepuisListe === "function") {
+          const histList = construireSeancesDepuisListe(idx.hist || []);
+          const liveList = construireSeancesDepuisListe((idx.live || []).map(f => ({ ...f, Name: 'Cache_Live/' + String(f.Name || '').replace(/^Cache_Live\//, '') })));
+          liveList.forEach(ls => {
+            ls.est_live = true;
+            const iEx = histList.findIndex(s => s.date_iso === ls.date_iso);
+            if (iEx !== -1) histList[iEx] = ls;
+            else histList.unshift(ls);
+          });
+          histList.sort((a, b) => b.date_iso.localeCompare(a.date_iso));
+          seancesLocales = histList;
+
+          const hz = document.getElementById("selHorizon")?.value || "";
+          if (hz === "MULTI" && typeof window.chargerMultiSeances === "function") {
+            await window.chargerMultiSeances();
+          } else if ((hz === "SEANCE" || hz === "UNIQUE") && seancesLocales.length > 0) {
+            seancesLocales[0]._parsedCache = null;
+            if (typeof chargerDonnees === "function") {
+              await chargerDonnees(seancesLocales[0].date_iso, document.getElementById("selTicker")?.value || "", false);
+            }
+          }
+        }
+      }
+    } catch(_) {}
+    _busyIdxWatch = false;
+  }, 3000);
+})();
+</script>
+
 </body>
 </html>
