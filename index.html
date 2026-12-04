@@ -4203,7 +4203,7 @@ document.getElementById('btnFermerSetup').onclick = () => {
   document.getElementById('modalAutoSetup').style.display = 'none';
 };
 
-window.onresize = () => { chart.resize(); if (document.getElementById('selHorizon').value === 'MULTI') dessinerMarqueursMoisAxe(); else placerLabelAgressivite(_dernierPiePos, _dernierPieSt); };
+window.onresize = () => { if (window.innerWidth <= 760) return; chart.resize(); if (document.getElementById('selHorizon').value === 'MULTI') dessinerMarqueursMoisAxe(); else placerLabelAgressivite(_dernierPiePos, _dernierPieSt); };
 
 async function demarrageAutomatiqueHttp() {
   if (!window.location.protocol.startsWith('http')) return;
@@ -15122,7 +15122,7 @@ body.theme-clair .ch-embedded-scrub-btn.active {
 
 
 <!-- CH_MOBILE_V16_START -->
-<style id="ch-mobile-v16-css">
+<style id="ch-mobile-v22-css">
 @media screen and (min-width: 761px) {
   #chMobV16Header, #chMobV16CapBtn, #chMobV16Backdrop { display: none !important; }
 }
@@ -15155,42 +15155,31 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     flex-shrink: 0 !important; cursor: pointer !important;
   }
   #chMobV16Header select {
-    height: 27px !important; font-size: clamp(11px, 3vw, 12.5px) !important; font-weight: 800 !important;
+    height: 27px !important; font-size: 12px !important; font-weight: 800 !important;
     border-radius: 6px !important; padding: 0 6px !important;
     flex: 1 1 auto !important; min-width: 80px !important; max-width: 68vw !important;
   }
 
   #ch-radar-cockpit-box {
-    position: fixed !important; top: calc(35px + env(safe-area-inset-top, 0px)) !important;
-    left: 50% !important; transform: translateX(-50%) scale(0.76) !important;
+    position: fixed !important;
+    top: calc(35px + env(safe-area-inset-top, 0px)) !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) scale(0.70) !important;
     transform-origin: top center !important;
-    margin: 0 !important; z-index: 99985 !important;
-  }
-  @media screen and (orientation: landscape) and (max-height: 460px) {
-    #ch-radar-cockpit-box {
-      top: 31px !important;
-      transform: translateX(-50%) scale(0.66) !important;
-    }
-  }
-  #ch-radar-cockpit-box * {
-    max-width: 100% !important; box-sizing: border-box !important;
-    font-size: clamp(9px, 2.5vw, 11.5px) !important; line-height: 1.2 !important;
-  }
-  #ch-radar-cockpit-box button {
-    pointer-events: auto !important; touch-action: manipulation !important; cursor: pointer !important;
-    padding: 1px 5px !important; height: 20px !important;
+    margin: 0 !important;
+    z-index: 99985 !important;
   }
 
-  #chart-container, #main, .chart-container {
-    box-sizing: border-box !important;
-    padding-top: calc(88px + env(safe-area-inset-top, 0px)) !important;
-    padding-bottom: calc(46px + env(safe-area-inset-bottom, 0px)) !important;
-  }
-  @media screen and (orientation: landscape) and (max-height: 460px) {
-    #chart-container, #main, .chart-container {
-      padding-top: 66px !important;
-      padding-bottom: 40px !important;
-    }
+  #chart-container {
+    position: fixed !important;
+    top: calc(82px + env(safe-area-inset-top, 0px)) !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: calc(100dvh - 128px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+    min-height: 210px !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   #ch-period-bar, .period-bar {
@@ -15212,12 +15201,12 @@ body.theme-clair .ch-embedded-scrub-btn.active {
   :fullscreen #chMobV16CapBtn,
   :-webkit-full-screen #chMobV16CapBtn {
     position: fixed !important; right: 6px !important; top: auto !important;
-    bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
     width: 28px !important; height: 24px !important; padding: 0 !important;
-    font-size: 12px !important; background: rgba(15, 23, 42, 0.78) !important; color: #38bdf8 !important;
+    font-size: 12px !important; background: rgba(15, 23, 42, 0.82) !important; color: #38bdf8 !important;
     border: 1px solid rgba(56, 189, 248, 0.35) !important; border-radius: 6px !important;
     z-index: 2147483645 !important; display: inline-flex !important; align-items: center !important;
-    justify-content: center !important; cursor: pointer !important; backdrop-filter: blur(6px) !important;
+    justify-content: center !important; cursor: pointer !important;
   }
 
   .topbar {
@@ -15227,12 +15216,12 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     padding: 8px 8px 80px 8px !important; box-sizing: border-box !important;
     display: flex !important; flex-direction: column !important; align-items: stretch !important;
     justify-content: flex-start !important; gap: 4px !important; z-index: 2147483647 !important;
-    background: rgba(15, 23, 42, 0.93) !important; backdrop-filter: blur(12px) !important;
+    background: rgba(15, 23, 42, 0.94) !important; backdrop-filter: blur(12px) !important;
     border-right: 1px solid rgba(148, 163, 184, 0.2) !important;
-    transform: translateX(-115%) !important; transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    transform: translateX(-115%) !important; transition: transform 0.2s ease !important;
   }
   body.theme-clair .topbar {
-    background: rgba(248, 250, 252, 0.95) !important; border-right: 1px solid rgba(15, 23, 42, 0.14) !important;
+    background: rgba(248, 250, 252, 0.96) !important; border-right: 1px solid rgba(15, 23, 42, 0.14) !important;
   }
   .topbar.ch-v16-open { transform: translateX(0) !important; }
   .topbar > * {
@@ -15242,36 +15231,41 @@ body.theme-clair .ch-embedded-scrub-btn.active {
   }
 
   #ch-axis-detector {
-    width: clamp(170px, 46vw, 225px) !important; max-width: 52vw !important;
-    font-size: clamp(8.5px, 2.3vw, 10px) !important; line-height: 1.22 !important;
+    width: clamp(165px, 44vw, 215px) !important; max-width: 50vw !important;
+    font-size: 9px !important; line-height: 1.2 !important;
     padding: 4px 6px !important; border-radius: 7px !important;
     touch-action: none !important; z-index: 99992 !important;
   }
-  #ch-axis-detector * {
-    font-size: clamp(8.5px, 2.3vw, 10px) !important; line-height: 1.22 !important;
-  }
+  #ch-axis-detector * { font-size: 9px !important; line-height: 1.2 !important; }
+}
 
-  @media screen and (orientation: landscape) and (max-height: 460px) {
-    #chMobV16Header { height: 30px !important; padding: 2px 6px !important; }
-    #chMobV16Header button { width: 26px !important; height: 24px !important; font-size: 12px !important; }
-    #chMobV16Header select { height: 24px !important; font-size: 11px !important; }
-    #ch-radar-cockpit-box { top: 31px !important; padding: 1px 5px !important; }
-    #chart-container { margin-top: 72px !important; height: calc(100dvh - 116px) !important; }
-    #ch-period-bar, .period-bar { bottom: 19px !important; height: 21px !important; }
-    #ch-period-bar button, .period-bar button { height: 17px !important; font-size: 9.5px !important; }
-    #chMobV16CapBtn { bottom: 76px !important; width: 25px !important; height: 21px !important; font-size: 11px !important; }
+@media screen and (orientation: landscape) and (max-height: 460px) and (pointer: coarse) {
+  #chMobV16Header { height: 30px !important; padding: 2px 6px !important; }
+  #chMobV16Header button { width: 26px !important; height: 24px !important; font-size: 12px !important; }
+  #chMobV16Header select { height: 24px !important; font-size: 11px !important; }
+  #ch-radar-cockpit-box {
+    top: 31px !important;
+    transform: translateX(-50%) scale(0.60) !important;
   }
+  #chart-container {
+    top: 66px !important;
+    height: calc(100dvh - 108px) !important;
+    min-height: 160px !important;
+  }
+  #ch-period-bar, .period-bar { bottom: 19px !important; height: 21px !important; }
+  #ch-period-bar button, .period-bar button { height: 17px !important; font-size: 9.5px !important; }
+  #chMobV16CapBtn { bottom: 72px !important; width: 25px !important; height: 21px !important; font-size: 11px !important; }
 }
 </style>
 
 
-<script id="ch-mobile-v16-js">
+<script id="ch-mobile-v22-js">
 (function(){
-  if (window.__chV16Installed) return;
-  window.__chV16Installed = true;
+  if (window.__chV22Installed) return;
+  window.__chV22Installed = true;
 
   window.addEventListener("error", function(ev) {
-    if (ev && ev.message && ev.message.includes("reading 'coordinateSystem'")) {
+    if (ev && ev.message && (ev.message.includes("reading 'coordinateSystem'") || ev.message.includes("reading 'scale'"))) {
       ev.preventDefault();
       return true;
     }
@@ -15281,34 +15275,28 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     return window.innerWidth <= 760 || (window.innerHeight <= 460 && window.matchMedia("(pointer: coarse)").matches);
   }
 
-  window.addEventListener("error", function(ev) {
-    if (ev && ev.message && (ev.message.includes("reading 'coordinateSystem'") || ev.message.includes("reading 'scale'"))) {
-      ev.preventDefault();
-      return true;
-    }
-  }, true);
+  const origSyncRadar = window.syncRadarBoxAnchor;
+  window.syncRadarBoxAnchor = function() {
+    if (isMob()) return;
+    if (typeof origSyncRadar === "function") return origSyncRadar.apply(this, arguments);
+  };
 
-  let __v20LastW = window.innerWidth;
-  let __v19ResizeTimer = null;
-  function adapterProportionsGraphiques(forceOrientation) {
+  let lastValidW = window.innerWidth;
+  let lastValidH = window.innerHeight;
+  function rafraichirChartMobile(force) {
     if (!isMob()) return;
-    const dw = Math.abs(window.innerWidth - __v20LastW);
-    if (!forceOrientation && dw < 40) return;
-    __v20LastW = window.innerWidth;
-    clearTimeout(__v19ResizeTimer);
-    __v19ResizeTimer = setTimeout(() => {
-      document.querySelectorAll("[_echarts_instance_]").forEach(el => {
+    const w = window.innerWidth, h = window.innerHeight;
+    if (!force && Math.abs(w - lastValidW) < 35 && Math.abs(h - lastValidH) < 90) return;
+    lastValidW = w; lastValidH = h;
+    setTimeout(() => {
+      const el = document.getElementById("chart-container");
+      if (!el || el.clientWidth < 80 || el.clientHeight < 80) return;
+      if (typeof chart !== "undefined" && chart) {
         try {
-          if (!window.echarts || el.clientWidth < 60 || el.clientHeight < 60) return;
-          const inst = window.echarts.getInstanceByDom(el);
-          const opt = inst && inst.getOption ? inst.getOption() : null;
-          if (opt && Array.isArray(opt.series) && opt.series.length > 0) {
-            inst.resize();
-            inst.setOption(opt, false);
-          }
+          chart.resize({ width: el.clientWidth, height: el.clientHeight });
         } catch(_) {}
-      });
-    }, 350);
+      }
+    }, 280);
   }
 
   function findToolsBox() {
@@ -15316,9 +15304,7 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     document.querySelectorAll("div, section").forEach(el => {
       if (found) return;
       const t = el.innerText || "";
-      if (el.offsetWidth > 140 && el.offsetWidth < 390 && t.includes("Main libre") && t.includes("Chandeliers 3D")) {
-        found = el;
-      }
+      if (el.offsetWidth > 140 && el.offsetWidth < 390 && t.includes("Main libre") && t.includes("Chandeliers 3D")) found = el;
     });
     return found;
   }
@@ -15387,9 +15373,7 @@ body.theme-clair .ch-embedded-scrub-btn.active {
       hdr.id = "chMobV16Header";
 
       const bMenu = document.createElement("button");
-      bMenu.type = "button";
-      bMenu.title = "Menu";
-      bMenu.textContent = "☰";
+      bMenu.type = "button"; bMenu.textContent = "☰";
       bMenu.style.cssText = "background:rgba(30,41,59,0.85);color:#f8fafc;border:1px solid rgba(148,163,184,0.25);";
       bMenu.onclick = () => toggleMenuV16();
 
@@ -15407,16 +15391,14 @@ body.theme-clair .ch-embedded-scrub-btn.active {
       }
 
       const bFull = document.createElement("button");
-      bFull.type = "button";
-      bFull.title = "Plein écran";
-      bFull.textContent = "⛶";
+      bFull.type = "button"; bFull.textContent = "⛶";
       bFull.style.cssText = "background:rgba(30,41,59,0.85);color:#f8fafc;border:1px solid rgba(148,163,184,0.25);";
       bFull.onclick = async () => {
         try {
           if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
           else await document.exitFullscreen();
         } catch(_) {}
-        setTimeout(adapterProportionsGraphiques, 160);
+        rafraichirChartMobile(true);
       };
 
       hdr.append(bMenu, sel, bFull);
@@ -15430,8 +15412,7 @@ body.theme-clair .ch-embedded-scrub-btn.active {
       topRow.style.cssText = "display:flex;gap:5px;align-items:center;justify-content:space-between;background:transparent;padding:0;min-height:28px;";
 
       const bTools = document.createElement("button");
-      bTools.type = "button";
-      bTools.textContent = "🛠️ Outils";
+      bTools.type = "button"; bTools.textContent = "🛠️ Outils";
       bTools.style.cssText = "flex:1;height:28px;background:rgba(2,132,199,0.88);color:#fff;border:none;border-radius:6px;font-weight:700;font-size:11px;cursor:pointer;";
       bTools.onclick = () => {
         const box = findToolsBox();
@@ -15440,8 +15421,7 @@ body.theme-clair .ch-embedded-scrub-btn.active {
       };
 
       const bClose = document.createElement("button");
-      bClose.type = "button";
-      bClose.textContent = "✕";
+      bClose.type = "button"; bClose.textContent = "✕";
       bClose.style.cssText = "width:30px;height:28px;background:rgba(220,38,38,0.88);color:#fff;border:none;border-radius:6px;font-weight:700;font-size:12px;cursor:pointer;";
       bClose.onclick = () => toggleMenuV16(false);
 
@@ -15455,18 +15435,13 @@ body.theme-clair .ch-embedded-scrub-btn.active {
       toolsBox.style.display = "none";
       toolsBox.querySelectorAll("button").forEach(b => {
         const t = (b.textContent || "").trim();
-        if (t === "✕" || t === "×" || t.toLowerCase() === "x") {
-          b.onclick = (e) => { e.stopPropagation(); toolsBox.style.display = "none"; };
-        }
+        if (t === "✕" || t === "×" || t.toLowerCase() === "x") b.onclick = (e) => { e.stopPropagation(); toolsBox.style.display = "none"; };
       });
     }
 
     if (!document.getElementById("chMobV16CapBtn")) {
       const capBtn = document.createElement("button");
-      capBtn.id = "chMobV16CapBtn";
-      capBtn.type = "button";
-      capBtn.title = "Capture d'écran";
-      capBtn.textContent = "📸";
+      capBtn.id = "chMobV16CapBtn"; capBtn.type = "button"; capBtn.textContent = "📸";
       capBtn.onclick = () => ouvrirModaleCaptureV16();
       document.body.appendChild(capBtn);
     }
@@ -15488,9 +15463,7 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     document.querySelectorAll("canvas").forEach(c => {
       try {
         const r = c.getBoundingClientRect();
-        if (r.width > 10 && r.height > 10 && r.right > 0 && r.left < w) {
-          ctx.drawImage(c, r.left, r.top, r.width, r.height);
-        }
+        if (r.width > 10 && r.height > 10 && r.right > 0 && r.left < w) ctx.drawImage(c, r.left, r.top, r.width, r.height);
       } catch(_) {}
     });
 
@@ -15509,39 +15482,9 @@ body.theme-clair .ch-embedded-scrub-btn.active {
       if (txt) ctx.fillText(txt.slice(0, 90), r.left + 6, r.top + Math.min(r.height - 5, 14));
     });
 
-    const tools = findToolsBox();
-    if (tools && getComputedStyle(tools).display !== "none") {
-      const tr = tools.getBoundingClientRect();
-      if (tr.width > 20 && tr.height > 20) {
-        ctx.fillStyle = isLight ? "#ffffff" : "#0f172a";
-        ctx.fillRect(tr.left, tr.top, tr.width, tr.height);
-        ctx.strokeStyle = "#0284c7";
-        ctx.strokeRect(tr.left, tr.top, tr.width, tr.height);
-        ctx.fillStyle = isLight ? "#0f172a" : "#f8fafc";
-        ctx.font = "10px sans-serif";
-        (tools.innerText || "").split("\n").map(s => s.trim()).filter(Boolean).slice(0, 14).forEach((ln, i) => {
-          ctx.fillText(ln.slice(0, 32), tr.left + 8, tr.top + 16 + i * 16);
-        });
-      }
-    }
-
-    const tb = document.querySelector(".topbar.ch-v16-open");
-    if (tb) {
-      const tr = tb.getBoundingClientRect();
-      ctx.fillStyle = isLight ? "#ffffff" : "#0f172a";
-      ctx.fillRect(tr.left, tr.top, tr.width, tr.height);
-      ctx.fillStyle = isLight ? "#0f172a" : "#e2e8f0";
-      ctx.font = "11px sans-serif";
-      (tb.innerText || "").split("\n").map(s => s.trim()).filter(Boolean).slice(0, 22).forEach((ln, i) => {
-        ctx.fillText(ln.slice(0, 34), tr.left + 10, tr.top + 20 + i * 18);
-      });
-    }
-
-    ctx.fillStyle = "#0284c7";
-    ctx.fillRect(4, h - 18, 210, 15);
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 9.5px monospace";
-    ctx.fillText(`CH-WC V16 ${w}x${h} ${document.fullscreenElement ? "FULL" : "NORM"}`, 8, h - 7);
+    ctx.fillStyle = "#0284c7"; ctx.fillRect(4, h - 18, 210, 15);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 9.5px monospace";
+    ctx.fillText(`CH-WC V22 ${w}x${h} ${document.fullscreenElement ? "FULL" : "NORM"}`, 8, h - 7);
     return cv.toDataURL("image/jpeg", 0.86);
   }
 
@@ -15561,7 +15504,7 @@ body.theme-clair .ch-embedded-scrub-btn.active {
         <img src="${imgData}" style="max-width:100%;max-height:56dvh;border-radius:8px;border:1px solid #334155;object-fit:contain;" />
         <input id="chV16CapNote" type="text" placeholder="Note optionnelle..." style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:7px;padding:7px 9px;font-size:12px;" />
         <div style="display:flex;gap:8px;justify-content:flex-end;">
-          <a href="${imgData}" download="capture_mobile_v16.jpg" style="background:#334155;color:#fff;text-decoration:none;padding:7px 12px;border-radius:7px;font-weight:700;font-size:12px;">💾 Enregistrer</a>
+          <a href="${imgData}" download="capture_mobile_v22.jpg" style="background:#334155;color:#fff;text-decoration:none;padding:7px 12px;border-radius:7px;font-weight:700;font-size:12px;">💾 Enregistrer</a>
           <button id="chV16CapSend" style="background:#0284c7;color:#fff;border:none;padding:7px 12px;border-radius:7px;font-weight:700;font-size:12px;cursor:pointer;">📤 Envoyer PC</button>
         </div>
       </div>`;
@@ -15575,16 +15518,6 @@ body.theme-clair .ch-embedded-scrub-btn.active {
         const logTxt = `Date: ${new Date().toLocaleString("fr-FR")}\nEcran: ${window.innerWidth}x${window.innerHeight} | ${window.innerWidth > window.innerHeight ? "Paysage" : "Portrait"} | ${document.fullscreenElement ? "PleinEcran" : "Normal"}\nNote: ${note}`;
         if (typeof appelerGradioApi === "function") {
           await appelerGradioApi("bvmt_data", { cmd: "mobile_capture", image: imgData, log: logTxt });
-        } else {
-          const r1 = await fetch("/gradio_api/call/bvmt_data", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ data: [JSON.stringify({ cmd: "mobile_capture", image: imgData, log: logTxt })] })
-          });
-          if (r1.ok) {
-            const j1 = await r1.json();
-            if (j1 && j1.event_id) await fetch("/gradio_api/call/bvmt_data/" + j1.event_id);
-          }
         }
         btnSend.textContent = "✅ Envoyé";
         setTimeout(() => modal.remove(), 600);
@@ -15594,13 +15527,14 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     };
   }
 
-  window.addEventListener("orientationchange", () => setTimeout(() => { initUI_V16(); adapterProportionsGraphiques(true); }, 200));
-  window.addEventListener("resize", () => { initUI_V16(); adapterProportionsGraphiques(); });
+  window.addEventListener("orientationchange", () => { initUI_V16(); rafraichirChartMobile(true); });
+  window.addEventListener("resize", () => { initUI_V16(); rafraichirChartMobile(false); });
   setInterval(synchroniserSelecteurValeur, 1200);
-  document.addEventListener("DOMContentLoaded", () => { initUI_V16(); setTimeout(adapterProportionsGraphiques, 300); });
-  setTimeout(() => { initUI_V16(); adapterProportionsGraphiques(); }, 350);
+  document.addEventListener("DOMContentLoaded", () => { initUI_V16(); rafraichirChartMobile(true); });
+  setTimeout(() => { initUI_V16(); rafraichirChartMobile(true); }, 350);
 })();
 </script>
+
 <!-- CH_MOBILE_V16_END -->
 
 </body>
