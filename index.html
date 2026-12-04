@@ -15266,9 +15266,17 @@ body.theme-clair .ch-embedded-scrub-btn.active {
 
   window.__chMobErrors = window.__chMobErrors || [];
   function logMobErr(src, msg) {
-    const line = `[${new Date().toLocaleTimeString("fr-FR")}] [${src}] ${String(msg || "").slice(0, 260)}`;
+    const clean = String(msg || "").slice(0, 260);
+    const line = `[${new Date().toLocaleTimeString("fr-FR")}] [${src}] ${clean}`;
     window.__chMobErrors.push(line);
     if (window.__chMobErrors.length > 25) window.__chMobErrors.shift();
+    try {
+      if (typeof window.tracerDiag === "function") window.tracerDiag(src, clean);
+      const pill = document.querySelector("[id*='err'], [id*='Err'], .err-badge");
+      if (pill && pill.textContent && pill.textContent.includes("Erreur")) {
+        pill.title = window.__chMobErrors.join("\n");
+      }
+    } catch(_) {}
   }
   window.addEventListener("error", function(ev) {
     if (ev && ev.message) logMobErr("JS_ERR", `${ev.message} (L${ev.lineno || "?"})`);
@@ -15569,13 +15577,24 @@ body.theme-clair .ch-embedded-scrub-btn.active {
         const diagGeom = `ChartContainer: ${Math.round(cr.width)}x${Math.round(cr.height)} top=${Math.round(cr.top)} | Cockpit: ${Math.round(rr.width)}x${Math.round(rr.height)} top=${Math.round(rr.top)}`;
         const errsTxt = (window.__chMobErrors && window.__chMobErrors.length) ? window.__chMobErrors.join("\n") : "Aucune erreur JS enregistree";
         const logTxt = `Date: ${new Date().toLocaleString("fr-FR")}\nEcran: ${window.innerWidth}x${window.innerHeight} | ${window.innerWidth > window.innerHeight ? "Paysage" : "Portrait"} | ${document.fullscreenElement ? "PleinEcran" : "Normal"}\nNote: ${note}\n${diagGeom}\n\n=== ERREURS JS MOBILE ===\n${errsTxt}`;
-        if (typeof appelerGradioApi === "function") {
-          await appelerGradioApi("bvmt_data", { cmd: "mobile_capture", image: imgData, log: logTxt });
-        }
+        const baseHf = window.location.hostname.endsWith(".hf.space") ? "" : "https://hf.space";
+        const r1 = await fetch(baseHf + "/gradio_api/call/bvmt_data", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ data: [JSON.stringify({ cmd: "mobile_capture", image: imgData, log: logTxt })] })
+        });
+        if (!r1.ok) throw new Error("HTTP POST " + r1.status);
+        const j1 = await r1.json();
+        if (!j1 || !j1.event_id) throw new Error("event_id absent");
+        const r2 = await fetch(baseHf + "/gradio_api/call/bvmt_data/" + j1.event_id);
+        const sseTxt = await r2.text();
+        if (sseTxt.includes("event: error")) throw new Error("Gradio SSE error: " + sseTxt.slice(0, 140));
         btnSend.textContent = "✅ Envoyé";
         setTimeout(() => modal.remove(), 600);
-      } catch (_) {
-        btnSend.textContent = "❌ Erreur";
+      } catch (errSend) {
+        const m = errSend && errSend.message ? errSend.message : String(errSend);
+        logMobErr("SEND_CAP_ERR", m);
+        btnSend.textContent = "❌ " + m.slice(0, 22);
       }
     };
   }
