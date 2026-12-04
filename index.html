@@ -15160,7 +15160,7 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     flex: 1 1 auto !important; min-width: 80px !important; max-width: 68vw !important;
   }
 
-  #ch-radar-cockpit-box {
+  #ch-radar-cockpit-box, #ch-radar-cockpit-box.ch-radar-active {
     position: fixed !important;
     top: calc(35px + env(safe-area-inset-top, 0px)) !important;
     left: 50% !important;
@@ -15243,9 +15243,11 @@ body.theme-clair .ch-embedded-scrub-btn.active {
   #chMobV16Header { height: 30px !important; padding: 2px 6px !important; }
   #chMobV16Header button { width: 26px !important; height: 24px !important; font-size: 12px !important; }
   #chMobV16Header select { height: 24px !important; font-size: 11px !important; }
-  #ch-radar-cockpit-box {
+  #ch-radar-cockpit-box, #ch-radar-cockpit-box.ch-radar-active {
     top: 31px !important;
+    left: 50% !important;
     transform: translateX(-50%) scale(0.60) !important;
+    transform-origin: top center !important;
   }
   #chart-container {
     top: 66px !important;
@@ -15286,18 +15288,26 @@ body.theme-clair .ch-embedded-scrub-btn.active {
   function rafraichirChartMobile(force) {
     if (!isMob()) return;
     const w = window.innerWidth, h = window.innerHeight;
-    if (!force && Math.abs(w - lastValidW) < 35 && Math.abs(h - lastValidH) < 90) return;
+    if (!force && Math.abs(w - lastValidW) < 35 && Math.abs(h - lastValidH) < 120) return;
     lastValidW = w; lastValidH = h;
     setTimeout(() => {
       const el = document.getElementById("chart-container");
       if (!el || el.clientWidth < 80 || el.clientHeight < 80) return;
       if (typeof chart !== "undefined" && chart) {
         try {
+          const opt = chart.getOption ? chart.getOption() : null;
           chart.resize({ width: el.clientWidth, height: el.clientHeight });
+          if (opt && Array.isArray(opt.series) && opt.series.length > 0) {
+            chart.setOption(opt, { notMerge: true });
+          } else if (typeof tracerGraphique === "function") {
+            tracerGraphique();
+          }
         } catch(_) {}
       }
-    }, 280);
+    }, 320);
   }
+  document.addEventListener("fullscreenchange", () => rafraichirChartMobile(true));
+  document.addEventListener("webkitfullscreenchange", () => rafraichirChartMobile(true));
 
   function findToolsBox() {
     let found = null;
