@@ -15441,28 +15441,26 @@ html.ch-is-mobile-device {
       const bFull = document.createElement("button");
       bFull.type = "button"; bFull.textContent = "⛶";
       bFull.style.cssText = "background:rgba(30,41,59,0.85);color:#f8fafc;border:1px solid rgba(148,163,184,0.25);";
-      bFull.id = "chMobV40FullBtn";
-      const relayerVersBoutonsNatifsPleinEcran = (e) => {
-        if (e) { e.preventDefault(); e.stopPropagation(); }
-        const tousBoutons = Array.from(document.querySelectorAll("button")).filter(b => b.id !== "chMobV40FullBtn");
-        const btnQuitter = tousBoutons.find(b => /quitter|exit/i.test(b.textContent || ""));
-        const btnPlein = tousBoutons.find(b => /plein/i.test(b.textContent || ""));
-        const estPlein = !!(document.fullscreenElement || document.webkitFullscreenElement || document.body.classList.contains("ch-is-fullscreen"));
+      bFull.id = "chMobV41FullBtn";
+      let __v41IsFull = false;
+      bFull.onclick = (e) => {
+        if (e) e.stopPropagation();
+        __v41IsFull = !__v41IsFull;
+        bFull.textContent = __v41IsFull ? "🗗" : "⛶";
+        bFull.style.background = __v41IsFull ? "rgba(2, 132, 199, 0.92)" : "rgba(30, 41, 59, 0.85)";
+        document.documentElement.classList.toggle("ch-fs-lock", __v41IsFull);
+        document.body.classList.toggle("ch-is-fullscreen", __v41IsFull);
 
-        if (estPlein && btnQuitter) {
-          btnQuitter.click();
-          bFull.textContent = "⛶";
-          bFull.style.background = "rgba(30, 41, 59, 0.85)";
-        } else if (!estPlein && btnPlein) {
-          btnPlein.click();
-          bFull.textContent = "🗗";
-          bFull.style.background = "rgba(2, 132, 199, 0.92)";
-        } else if (btnPlein) {
-          btnPlein.click();
+        const el = document.documentElement;
+        if (__v41IsFull) {
+          if (el.requestFullscreen) el.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+          window.scrollTo(0, 1);
+        } else {
+          if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+          else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
         }
-        setTimeout(() => rafraichirChartMobile(true), 200);
       };
-      bFull.onclick = relayerVersBoutonsNatifsPleinEcran;
 
       hdr.append(bMenu, sel, bFull);
       document.body.appendChild(hdr);
@@ -15522,6 +15520,15 @@ html.ch-is-mobile-device {
       rb.style.setProperty("top", (window.innerWidth > window.innerHeight ? "31px" : "36px"), "important");
       rb.style.setProperty("left", "50%", "important");
       rb.style.setProperty("transform", "translateX(-50%)", "important");
+    }
+    const cc = document.getElementById("chart-container");
+    if (cc) {
+      const isLand = window.innerWidth > window.innerHeight;
+      cc.style.setProperty("position", "fixed", "important");
+      cc.style.setProperty("top", isLand ? "64px" : "82px", "important");
+      cc.style.setProperty("left", "0px", "important");
+      cc.style.setProperty("width", "100vw", "important");
+      cc.style.setProperty("height", isLand ? "calc(100dvh - 104px)" : "calc(100dvh - 128px)", "important");
     }
     synchroniserSelecteurValeur();
     activerDetecteurTactile();
