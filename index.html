@@ -14608,7 +14608,8 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     const hz = document.getElementById("selHorizon")?.value || "";
     const radOn = !!document.getElementById("chkAutoDernier")?.checked;
     const isRep = (typeof timerSimulLive !== "undefined" && !!timerSimulLive) || (document.getElementById("badgeLive")?.dataset?.showReplay === "1");
-    const useDedicated = (hz === "UNIQUE" && radOn && !isRep);
+    const isMultiRadar = (hz === "MULTI" && document.documentElement.classList.contains("ch-multi-radar-on"));
+    const useDedicated = ((hz === "UNIQUE" && radOn && !isRep) || isMultiRadar);
 
     const bNorm = document.getElementById("cgEmbeddedScrubNorm");
     const bRad = document.getElementById("cgEmbeddedScrubRadar");
@@ -14628,7 +14629,8 @@ body.theme-clair .ch-embedded-scrub-btn.active {
       if(normBox.classList.contains("ch-hidden-by-radar")) normBox.classList.remove("ch-hidden-by-radar");
       return;
     }
-    if(!normBox.classList.contains("ch-hidden-by-radar")) normBox.classList.add("ch-hidden-by-radar");
+    if(!isMultiRadar && !normBox.classList.contains("ch-hidden-by-radar")) normBox.classList.add("ch-hidden-by-radar");
+    if(isMultiRadar && normBox.classList.contains("ch-hidden-by-radar")) normBox.classList.remove("ch-hidden-by-radar");
     if(!radBox.classList.contains("ch-radar-active")) radBox.classList.add("ch-radar-active");
 
     const gd = (typeof globalData !== "undefined" && globalData) ? globalData : window.globalData;
@@ -15776,11 +15778,23 @@ html.ch-is-mobile-device #ch-time-scrubber-line {
 </script>
 
 
+<style id="ch-radar-multi-css">
+html.ch-multi-radar-on #ch-cockpit-gauge {
+  display: flex !important;
+  visibility: visible !important;
+}
+html.ch-multi-radar-on #ch-radar-cockpit-box {
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+</style>
 <script id="ch-radar-multi-option">
 (function(){
   if (window.__chRadarMultiOptInit) return;
   window.__chRadarMultiOptInit = true;
   const KEY = "ch_radar_multi_enabled";
+  let _posMultiInitDone = false;
 
   function isRadarMultiOn() {
     try { return localStorage.getItem(KEY) === "1"; } catch(_) { return false; }
@@ -15813,31 +15827,76 @@ html.ch-is-mobile-device #ch-time-scrubber-line {
     panel.appendChild(row);
 
     chk.addEventListener("change", () => {
-      try { localStorage.setItem(KEY, chk.checked ? "1" : "0"); } catch(_) {}
-      appliquerEtatRadarMulti();
+      const actif = chk.checked;
+      try { localStorage.setItem(KEY, actif ? "1" : "0"); } catch(_) {}
+      const chkRad = document.getElementById("chkAutoDernier");
+      if (chkRad && chkRad.checked !== actif) {
+        chkRad.checked = actif;
+        chkRad.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      _posMultiInitDone = false;
+      synchroniserClasseMulti();
     });
   }
 
-  function appliquerEtatRadarMulti() {
+  function synchroniserClasseMulti() {
     const hz = document.getElementById("selHorizon")?.value || "";
-    const radBox = document.getElementById("ch-radar-cockpit-box");
-    const normBox = document.getElementById("ch-cockpit-gauge");
-    if (hz === "MULTI") {
-      const actif = isRadarMultiOn();
-      if (radBox) {
-        radBox.style.setProperty("display", actif ? "flex" : "none", "important");
-        radBox.classList.toggle("ch-radar-active", actif);
+    const actif = (hz === "MULTI") && isRadarMultiOn();
+    document.documentElement.classList.toggle("ch-multi-radar-on", actif);
+
+    if (!actif) {
+      _posMultiInitDone = false;
+      return;
+    }
+    // Alimenter window.__CH_LIVE_DERNIERE_OP depuis la seance du jour en direct
+    try {
+      const sToday = (typeof seancesLocales !== "undefined" && seancesLocales.length > 0) ? seancesLocales[0] : null;
+      if (sToday && sToday.chemin && typeof parserLignesCsv === "function" && typeof trouverDerniereOpChrono === "function") {
+        fetch("/bvmt_api/files/" + String(sToday.chemin).replace(/^\/+/, "") + "?t=" + Date.now(), { cache: "no-store" })
+          .then(r => r.ok ? r.text() : "")
+          .then(txt => {
+            if (!txt) return;
+            const p = parserLignesCsv(txt);
+            if (p && Array.isArray(p.ops) && p.ops.length > 0) {
+              const lastOp = trouverDerniereOpChrono(p.ops);
+              if (lastOp && lastOp.prix > 0) {
+                window.__CH_LIVE_DERNIERE_OP = lastOp;
+                window.__CH_LOCKED_RADAR_OP = lastOp;
+              }
+            }
+          }).catch(() => {});
       }
-      if (normBox && actif) {
-        normBox.style.setProperty("display", "none", "important");
+    } catch(_) {}
+
+    const chkRad = document.getElementById("chkAutoDernier");
+    if (chkRad && !chkRad.checked) {
+      chkRad.checked = true;
+      chkRad.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    if (!_posMultiInitDone) {
+      const radBox = document.getElementById("ch-radar-cockpit-box");
+      const normBox = document.getElementById("ch-cockpit-gauge");
+      if (radBox && normBox) {
+        const rN = normBox.getBoundingClientRect();
+        if (rN.width > 0) {
+          radBox.style.left = Math.min(window.innerWidth - 365, Math.round(rN.right + 16)) + "px";
+          radBox.style.top = Math.round(rN.top) + "px";
+          radBox.style.transform = "none";
+          _posMultiInitDone = true;
+        }
       }
     }
   }
 
+  document.addEventListener("change", (e) => {
+    if (e && e.target && e.target.id === "selHorizon") synchroniserClasseMulti();
+  });
+
   setInterval(() => {
     injectOptionDansAutres();
-    appliquerEtatRadarMulti();
-  }, 600);
+    synchroniserClasseMulti();
+  }, 500);
 })();
 </script>
 
