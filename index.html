@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <script id="ch-bvmt-bridge-throttle">
 (function(){
@@ -4289,7 +4289,7 @@ document.getElementById('btnSimulerLive').onclick = async () => {
   dateSimul = { date_iso: sRef.date_iso, date_fr: sRef.date_fr };
   idxSimul = Math.min(5, opsSimul.length);
 
-  document.getElementById('btnSimulerLive').innerHTML = '&#9209; Stop Simul.';
+  if(document.getElementById('btnSimulerLive')) document.getElementById('btnSimulerLive').innerHTML = '&#9209; Stop Simul.';
   document.getElementById('badgeLive').style.display = 'inline-flex';
   if(document.getElementById('txtBadgeLive')) document.getElementById('txtBadgeLive').innerText = 'REPLAY ' + dateSimul.date_fr;
 
@@ -6982,7 +6982,7 @@ document.addEventListener("change", (e) => {
     <strong id="chDocTitle" style="font-size:13px;color:#38BDF8;">📄 Aperçu du document</strong>
     <div style="display:flex;gap:8px;align-items:center;">
       <a id="chDocDownloadBtn" href="#" download="" class="btn-action" style="padding:3px 10px;font-size:11px;text-decoration:none;border-color:#10B981;color:#10B981;">⬇️ Télécharger</a>
-      <button type="button" onclick="document.getElementById('chDocModal').classList.remove('open');document.getElementById('chDocBody').innerHTML='';" class="btn-action" style="padding:3px 10px;font-size:11px;">✕ Fermer</button>
+      <button type="button" onclick="document.getElementById('chDocModal').classList.remove('open');if(document.getElementById('chDocBody'))document.getElementById('chDocBody').innerHTML='';" class="btn-action" style="padding:3px 10px;font-size:11px;">✕ Fermer</button>
     </div>
   </div>
   <div id="chDocBody"></div>
@@ -14238,7 +14238,7 @@ window.addEventListener("load", () => {
     const hist = loadHistory();
     const fpsColor = s.fps >= 50 ? "#4ade80" : (s.fps >= 30 ? "#facc15" : "#f87171");
     const msColor = s.lastRenderMs <= 16 ? "#4ade80" : (s.lastRenderMs <= 45 ? "#facc15" : "#f87171");
-    document.getElementById("ch-perf-metrics").innerHTML = `
+    if(document.getElementById("ch-perf-metrics")) document.getElementById("ch-perf-metrics").innerHTML = `
       <div>FPS: <b style="color:${fpsColor}">${s.fps}</b> | Render: <b style="color:${msColor}">${s.lastRenderMs} ms</b> (max ${s.maxRenderMs}ms)</div>
       <div>Appels/s: <b>${s.setOptPerSec}</b> | Dessins: <b>${drawCount}</b> | DOM: <b>${s.domNodes}</b>${s.memMb !== null ? ` | RAM: <b>${s.memMb} Mo</b>` : ""}</div>
       <div style="color:#38bdf8;font-size:10px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Dernière action : <b>${s.action}</b></div>
