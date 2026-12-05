@@ -26,8 +26,60 @@
 })();
 </script>
 <head>
+
+<script id="ch-eco-cpu-governor">
+(function(){
+  if (window.__chEcoCpuActive) return;
+  window.__chEcoCpuActive = true;
+  const origSetInterval = window.setInterval.bind(window);
+  const origRAF = window.requestAnimationFrame ? window.requestAnimationFrame.bind(window) : null;
+
+  function estHorsSeanceTunis() {
+    try {
+      const now = new Date();
+      const tnStr = now.toLocaleString("en-GB", { timeZone: "Africa/Tunis", hour12: false });
+      const parts = tnStr.split(", ");
+      const dParts = parts[0].split("/");
+      const dtTn = new Date(Number(dParts[2]), Number(dParts[1]) - 1, Number(dParts[0]));
+      const day = dtTn.getDay();
+      if (day === 0 || day === 6) return true;
+      const hms = (parts[1] || "00:00:00").replace(/:/g, "");
+      return (hms < "082500" || hms > "151000");
+    } catch (e) {
+      return false;
+    }
+  }
+
+  window.setInterval = function(fn, delay, ...args) {
+    const d = Number(delay) || 0;
+    if (typeof fn === "function" && d > 0 && d < 1000) {
+      let lastRun = 0;
+      const wrapped = function() {
+        const now = Date.now();
+        const minGap = document.hidden ? 2000 : (estHorsSeanceTunis() ? Math.max(d, 600) : d);
+        if (now - lastRun < minGap * 0.85) return;
+        lastRun = now;
+        return fn.apply(this, args);
+      };
+      return origSetInterval(wrapped, Math.max(d, 100));
+    }
+    return origSetInterval(fn, delay, ...args);
+  };
+
+  if (origRAF) {
+    window.requestAnimationFrame = function(cb) {
+      if (document.hidden) {
+        return setTimeout(() => cb(performance.now()), 500);
+      }
+      return origRAF(cb);
+    };
+  }
+})();
+</script>
+
   <meta name="ch-version" content="v02.12-1900" data-prev-version="v02.12-1900" />
-<style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
+<style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }</style>
+<style>
 /* HARMONISATION PROPORTIONNELLE CADRANS RADAR / BALADEUR (v02.12-1900) */
 #ch-radar-cockpit-box .rc-dials-row {
   align-items: stretch !important;
@@ -45,7 +97,6 @@
   display: none !important;
 }
 
-
 /* POSITION BOUTON BALADEUR A CHEVAL SUR LA BORDURE INFERIEURE (v02.12-1900) */
 #ch-cockpit-gauge {
   padding-bottom: 14px !important;
@@ -59,7 +110,6 @@
   z-index: 49 !important;
   margin: 0 !important;
 }
-
 
 /* RENDU COCKPIT ULTRA-REALISTE (VERRE BOMBE, LUNETTE BISEAUTEE, GRADUATIONS & JAUGES LED) - v02.12-1900 */
 #ch-cockpit-gauge, #ch-radar-cockpit-box .rc-dials-row {
@@ -145,7 +195,6 @@
     inset 0 1px 0 rgba(254, 240, 138, 0.4) !important;
 }
 
-
 /* BERCEAU INFERIEUR ALIGNE AU PIXEL PRES SANS REMONTÉE DE TRAIT (v02.12-1900) */
 #ch-cockpit-gauge::before {
   content: "" !important;
@@ -179,8 +228,6 @@
   bottom: -10px !important;
   z-index: 50 !important;
 }
-
-
 
 /* CONCEPTION COCKPIT BOISE VERNI & CADRANS IVOIRE EN MODE CLAIR (v02.12-1900) */
 body.theme-clair #ch-cockpit-gauge,
@@ -344,7 +391,6 @@ body.theme-clair #ch-radar-cockpit-box .ch-dial-arc {
   opacity: 0.92 !important;
 }
 
-
 /* FORCE TEXTURE BOISEE SUR LE COMPTEUR AU REPOS EN MODE CLAIR (v02.12-1900) */
 html body.theme-clair #ch-cockpit-gauge {
   background:
@@ -370,7 +416,6 @@ html body.theme-clair #ch-cockpit-gauge::after {
   height: 3px !important;
   bottom: -1.5px !important;
 }
-
 
 /* CONCEPTION COCKPIT BOIS FONCE PRECIEUX (NOYER FUME / ACAJOU VERNI) EN MODE SOMBRE (v02.12-1900) */
 html body:not(.theme-clair) #ch-cockpit-gauge,
@@ -493,7 +538,6 @@ html body:not(.theme-clair) #cgEmbeddedScrubRadar.active {
   }
 })();
 </script>
-
 
 <script id="ch-anti-crash-live">
 (function(){
@@ -1095,146 +1139,6 @@ body.theme-clair .statusbar {
 })();
 </script>
 <!-- CH_WEB_LIVE_FIX_END -->
-<!-- CH_MOBILE_MODE_START -->
-<style id="ch-mobile-pro-css">
-  #chMobControls, #chMobBackdrop { display: none; }
-
-  @media screen and (max-width: 960px) and (pointer: coarse), screen and (max-width: 768px) {
-    html, body {
-      width: 100% !important;
-      height: 100dvh !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      overflow: hidden !important;
-      background: #020617 !important;
-    }
-
-    /* Empêcher le menu Copier / Sélectionner lors des gestes tactiles sur le graphique */
-    canvas, #chart, #mainChart, .echarts-tooltip {
-      -webkit-user-select: none !important;
-      user-select: none !important;
-      -webkit-touch-callout: none !important;
-      touch-action: none !important;
-    }
-    /* Boutons flottants ultra-compacts en haut à gauche */
-    #chMobControls {
-      display: flex !important;
-      gap: 5px !important;
-      position: fixed !important;
-      top: calc(4px + env(safe-area-inset-top)) !important;
-      left: calc(6px + env(safe-area-inset-left)) !important;
-      z-index: 100002 !important;
-    }
-
-    #chMobControls select {
-      background: rgba(15, 23, 42, 0.82) !important;
-      backdrop-filter: blur(4px);
-      color: #FFD700 !important;
-      border: 1px solid rgba(255, 215, 0, 0.55) !important;
-      border-radius: 5px !important;
-      padding: 2px 6px !important;
-      font-size: 11px !important;
-      font-weight: 700 !important;
-      min-height: 24px !important;
-      max-width: 135px !important;
-      cursor: pointer;
-    }
-    #chMobControls button {
-      background: rgba(15, 23, 42, 0.78) !important;
-      backdrop-filter: blur(4px);
-      color: #38bdf8 !important;
-      border: 1px solid rgba(56, 189, 248, 0.5) !important;
-      border-radius: 5px !important;
-      padding: 2px 7px !important;
-      font-size: 11px !important;
-      font-weight: 600 !important;
-      min-height: 24px !important;
-      line-height: 1.2 !important;
-      cursor: pointer;
-    }
-
-    #chMobBackdrop {
-      position: fixed !important;
-      inset: 0 !important;
-      background: rgba(0, 0, 0, 0.6) !important;
-      z-index: 100000 !important;
-    }
-    body.ch-drawer-open #chMobBackdrop { display: block !important; }
-
-    /* Tiroir coulissant latéral pour tous les contrôles */
-    header, .top-bar, #topBar, div:has(> #selTicker) {
-      position: fixed !important;
-      top: 0 !important;
-      left: 0 !important;
-      bottom: 0 !important;
-      width: min(295px, 82vw) !important;
-      height: 100dvh !important;
-      z-index: 100001 !important;
-      background: #0f172a !important;
-      border-right: 1px solid #334155 !important;
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: stretch !important;
-      gap: 6px !important;
-      padding: calc(36px + env(safe-area-inset-top)) 10px 14px 10px !important;
-      overflow-y: auto !important;
-      transform: translateX(-105%) !important;
-      transition: transform 0.22s ease !important;
-    }
-
-    body.ch-drawer-open header,
-    body.ch-drawer-open .top-bar,
-    body.ch-drawer-open #topBar,
-    body.ch-drawer-open div:has(> #selTicker) {
-      transform: translateX(0) !important;
-    }
-
-    header select, header input, header button,
-    div:has(> #selTicker) select, div:has(> #selTicker) input, div:has(> #selTicker) button {
-      width: 100% !important;
-      max-width: 100% !important;
-      min-height: 34px !important;
-      font-size: 13px !important;
-    }
-
-    footer, #chCacheBarWrap, #chCacheBadge, div:has(> #diagBadge) { display: none !important; }
-
-    /* === MODE PORTRAIT : MINI-RUBAN KPI COMPACT + GRAPHIQUE SUR 90% DE L'ECRAN === */
-    @media screen and (orientation: portrait) {
-      .ch-kpi-strip {
-        display: flex !important;
-        flex-wrap: nowrap !important;
-        align-items: center !important;
-        overflow-x: auto !important;
-        padding: 4px 6px 4px 145px !important;
-        height: 44px !important;
-        max-height: 44px !important;
-        gap: 6px !important;
-        scrollbar-width: none;
-      }
-      .ch-kpi-strip::-webkit-scrollbar { display: none; }
-      .ch-kpi-strip > div {
-        padding: 2px 6px !important;
-        min-width: auto !important;
-        flex-shrink: 0 !important;
-      }
-      .ch-kpi-strip * {
-        font-size: 10px !important;
-        line-height: 1.15 !important;
-      }
-      #chart-container { width: 100vw !important; height: calc(100dvh - 76px) !important; }
-    }
-
-    /* === MODE PAYSAGE (HORIZONTAL) : 100% GRAPHIQUE PLEIN ECRAN === */
-    @media screen and (orientation: landscape) {
-      .ch-kpi-strip, .ch-bottom-bar {
-        display: none !important;
-      }
-      #chart-container { width: 100vw !important; height: calc(100dvh - 76px) !important; }
-    }
-  }
-</style>
-<!-- CH_MOBILE_MODE_END -->
 <!-- CH_LIGHT_THEME_PRO_START -->
 <style id="ch-light-theme-pro">
   /* Typographie financière nette et chiffres tabulaires alignés */
@@ -1351,26 +1255,7 @@ body.theme-clair .statusbar {
     color: #334155 !important;
   }
 
-  /* Contrôles flottants mobile et tiroir en mode clair */
-  body.theme-clair #chMobControls button, body.light-mode #chMobControls button,
-  body.theme-clair #chMobZoomPad button, body.light-mode #chMobZoomPad button {
-    background: rgba(255, 255, 255, 0.92) !important;
-    color: #0369A1 !important;
-    border-color: #93C5FD !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12) !important;
-  }
-
-  body.theme-clair #chMobControls select, body.light-mode #chMobControls select {
-    background: rgba(255, 255, 255, 0.94) !important;
-    color: #B45309 !important;
-    border-color: #F59E0B !important;
-  }
-
-  body.theme-clair .topbar.ch-mobile-drawer, body.light-mode .topbar.ch-mobile-drawer {
-    background: #F8FAFC !important;
-    border-right: 1px solid #CBD5E1 !important;
-  }
-</style>
+  </style>
 <!-- CH_LIGHT_THEME_PRO_END -->
 <!-- CH_LOGO_HEAD_START -->
 <link id="chFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='13' fill='%230A0A0A' stroke='%23FFD700' stroke-width='2.5'/%3E%3Cpolygon points='8,53 18,39 28,45 40,25 55,14 55,53' fill='%23059669' fill-opacity='0.35'/%3E%3Cpolyline points='8,53 18,39 28,45 40,25 55,14' fill='none' stroke='%2310B981' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpolyline points='47,13 56,13 55,22' fill='none' stroke='%2338BDF8' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='21' y1='15' x2='21' y2='44' stroke='%23FFD700' stroke-width='2'/%3E%3Crect x='17' y='21' width='8' height='15' rx='1.5' fill='%23FFD700'/%3E%3Cline x1='42' y1='10' x2='42' y2='36' stroke='%23FFD700' stroke-width='2'/%3E%3Crect x='38' y='15' width='8' height='13' rx='1.5' fill='%230A0A0A' stroke='%23FFD700' stroke-width='2'/%3E%3C/svg%3E">
@@ -1424,79 +1309,10 @@ body.theme-clair .statusbar {
 </style>
 <!-- CH_LOGO_HEAD_END -->
 <!-- CH_ZBAR_FS_CSS_START -->
-<style id="ch-zbar-fullscreen-only">
-  #chMobZoomPad {
-    display: none !important;
-  }
-  :fullscreen #chMobZoomPad,
-  :-webkit-full-screen #chMobZoomPad,
-  body.ch-is-fullscreen #chMobZoomPad {
-    display: flex !important;
-    position: fixed !important;
-    top: calc(4px + env(safe-area-inset-top)) !important;
-    bottom: auto !important;
-    right: calc(115px + env(safe-area-inset-right)) !important;
-    left: auto !important;
-    z-index: 100002 !important;
-    gap: 4px !important;
-  }
-</style>
+
 <!-- CH_ZBAR_FS_CSS_END -->
 <!-- CH_UNIVERSAL_FS_CSS_START -->
-<style id="ch-universal-fullscreen-css">
-  /* Plein écran hybride universel (Android, iPhone Safari, Chrome, Samsung Internet) */
-  html.ch-fs-lock, body.ch-is-fullscreen {
-    position: fixed !important;
-    inset: 0 !important;
-    width: 100vw !important;
-    height: 100dvh !important;
-    max-height: 100dvh !important;
-    margin: 0 !important;
-    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) !important;
-    overflow: hidden !important;
-    overscroll-behavior: none !important;
-    z-index: 99990 !important;
-  }
 
-  body.ch-is-fullscreen #chart,
-  body.ch-is-fullscreen #mainChart {
-    position: fixed !important;
-    top: calc(34px + env(safe-area-inset-top)) !important;
-    left: env(safe-area-inset-left) !important;
-    right: env(safe-area-inset-right) !important;
-    bottom: env(safe-area-inset-bottom) !important;
-    width: calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)) !important;
-    height: calc(100dvh - 34px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
-  }
-
-  /* Barre supérieure compacte sur 1 seule ligne en plein écran mobile */
-  body.ch-is-fullscreen #chMobControls {
-    top: calc(3px + env(safe-area-inset-top)) !important;
-    left: calc(6px + env(safe-area-inset-left)) !important;
-    max-width: calc(100vw - 185px - env(safe-area-inset-left) - env(safe-area-inset-right)) !important;
-    flex-wrap: nowrap !important;
-    overflow-x: auto !important;
-    scrollbar-width: none !important;
-  }
-  body.ch-is-fullscreen #chMobControls::-webkit-scrollbar { display: none !important; }
-
-  body.ch-is-fullscreen #chMobZoomPad {
-    display: flex !important;
-    top: calc(3px + env(safe-area-inset-top)) !important;
-    right: calc(82px + env(safe-area-inset-right)) !important;
-    gap: 3px !important;
-  }
-
-  @media screen and (max-width: 640px) {
-    body.ch-is-fullscreen #chMobControls button,
-    body.ch-is-fullscreen #chMobControls select,
-    body.ch-is-fullscreen #chMobZoomPad button {
-      padding: 2px 6px !important;
-      font-size: 11px !important;
-      min-height: 25px !important;
-    }
-  }
-</style>
 <!-- CH_UNIVERSAL_FS_CSS_END -->
 <style id="ch-pdf-scroll-fix-css">
   .ch-doc-thumb-card img, .ch-doc-thumb-card canvas {
@@ -1520,17 +1336,6 @@ body.theme-clair .statusbar {
 <style id="ch-opt-img-size">.ch-msg-img, .ch-doc-thumb-card img, .ch-doc-thumb-card canvas { width: auto !important; max-width: min(100%, 420px) !important; height: auto !important; max-height: 240px !important; object-fit: contain !important; border-radius: 6px !important; cursor: zoom-in !important; display: block !important; }
 </style>
 
-
-
-
-<style id="ch-mobile-hd-css">@media (pointer: coarse), (max-width: 960px) { html, body { margin:0 !important; padding:0 !important; width:100vw !important; height:100dvh !important; overflow:hidden !important; font-family:"Segoe UI",system-ui,sans-serif !important; font-variant-numeric:tabular-nums !important; } [_echarts_instance_] { width:100vw !important; height:calc(100dvh - 20px) !important; max-height:calc(100dvh - 20px) !important; margin:0 !important; padding:0 !important; } button, select { font-size:9.5px !important; padding:2px 6px !important; min-height:22px !important; height:22px !important; border-radius:5px !important; } }
-</style>
-<style id="ch-mobile-hd-css">@media (pointer: coarse), (max-width: 960px) { html, body { margin:0 !important; padding:0 !important; width:100vw !important; height:100dvh !important; overflow:hidden !important; font-family:"Segoe UI",system-ui,sans-serif !important; font-variant-numeric:tabular-nums !important; } [_echarts_instance_] { width:100vw !important; height:calc(100dvh - 20px) !important; max-height:calc(100dvh - 20px) !important; margin:0 !important; padding:0 !important; } button, select { font-size:9.5px !important; padding:2px 6px !important; min-height:22px !important; height:22px !important; border-radius:5px !important; } }
-</style>
-
-
-<style id="ch-mob-toolbar-fix">@media (pointer: coarse), (max-width: 960px) { #chMobCurRowFix { display: flex !important; flex-wrap: wrap !important; gap: 6px !important; width: 100% !important; align-items: stretch !important; } #chMobCurBtnFix, #chMobThemeBtnFix { flex: 1 1 46% !important; width: auto !important; min-width: 110px !important; max-width: none !important; height: 34px !important; min-height: 34px !important; padding: 4px 10px !important; font-size: 12px !important; font-weight: 700 !important; white-space: nowrap !important; overflow: visible !important; text-overflow: clip !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important; } #chMobZoomBoxFix { top: 4px !important; right: 44px !important; padding: 2px 4px !important; gap: 3px !important; border-radius: 6px !important; align-items: center !important; display: inline-flex !important; z-index: 45 !important; transform: scale(0.88) !important; transform-origin: top right !important; } #chMobZoomBoxFix button { height: 22px !important; min-height: 22px !important; max-height: 22px !important; padding: 0 7px !important; font-size: 11px !important; line-height: 20px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; margin: 0 !important; } }
-</style>
 <style id="ch-tuto-css">
 #chTutoOverlay{display:none;position:fixed;inset:0;z-index:100200;pointer-events:auto;font-family:"Segoe UI",system-ui,sans-serif;}#chTutoOverlay.open{display:block;}#chTutoSpot{position:fixed;border:2px solid #38BDF8;border-radius:8px;box-shadow:0 0 0 9999px rgba(2,6,23,0.68),0 0 18px rgba(56,189,248,0.65);transition:all .25s ease;pointer-events:none;z-index:100201;}#chTutoCard{position:fixed;z-index:100202;width:min(350px,90vw);background:#0F172A;color:#F8FAFC;border:1px solid #38BDF8;border-radius:12px;padding:12px 14px;box-shadow:0 14px 38px rgba(0,0,0,0.8);font-size:12px;line-height:1.45;}#chTutoCard h4{margin:0 0 6px;font-size:13.5px;color:#38BDF8;display:flex;align-items:center;justify-content:space-between;}#chTutoCard p{margin:0 0 10px;color:#CBD5E1;font-size:11.5px;}.ch-tuto-actions{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;}.ch-tuto-btn{border:none;border-radius:6px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;height:auto!important;min-height:26px!important;}.ch-tuto-btn-pri{background:#0284C7;color:#FFF;}.ch-tuto-btn-sec{background:#1E293B;color:#CBD5E1;border:1px solid #334155;}.ch-tuto-btn-lex{background:rgba(245,158,11,0.18);color:#FBBF24;border:1px solid rgba(245,158,11,0.5);}#chLexModal{display:none;position:fixed;inset:0;z-index:100210;background:rgba(2,6,23,0.88);align-items:center;justify-content:center;padding:14px;font-family:"Segoe UI",system-ui,sans-serif;}#chLexModal.open{display:flex;}.ch-lex-box{width:min(760px,96vw);max-height:88vh;background:#0F172A;color:#F8FAFC;border:1px solid #334155;border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,0.85);}.ch-lex-hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#1E293B;border-bottom:1px solid #334155;}.ch-lex-tabs{display:flex;gap:6px;padding:8px 12px;background:#0B1120;border-bottom:1px solid #1E293B;overflow-x:auto;}.ch-lex-tab{background:#1E293B;color:#94A3B8;border:1px solid #334155;border-radius:6px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;height:auto!important;}.ch-lex-tab.active{background:#0284C7;color:#FFF;border-color:#38BDF8;}.ch-lex-body{padding:12px 14px;overflow-y:auto;font-size:12px;line-height:1.5;color:#CBD5E1;display:grid;gap:10px;}.ch-lex-item{background:#1E293B;border:1px solid #334155;border-radius:8px;padding:10px 12px;}.ch-lex-item strong{color:#38BDF8;display:block;margin-bottom:4px;font-size:12.5px;}.ch-lex-badge{display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;margin-right:6px;}
 </style>
@@ -1780,46 +1585,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
   color: #0f172a !important;
 }
 </style>
-<style id="ch-topbar-zero-jump-css">
-  /* Maintenir strictement la barre superieure sur 1 seule ligne fixe des la milliseconde 0 */
-  @media (min-width: 961px) {
-    .topbar {
-      flex-wrap: nowrap !important;
-      min-height: 44px;
-      max-height: 44px;
-      overflow: visible !important;
-    }
-  }
-  @media (max-width: 960px) {
-    .topbar {
-      max-height: none !important;
-      height: 100dvh !important;
-    }
-  }
-  /* Masquer dans .topbar tout bouton/select/bloc destine a la boite Outils ou au menu Autres s'il tente de s'y inserer transitoirement */
-  .topbar > #selExpandAxes,
-  .topbar > #boxHorlogeMarche,
-  .topbar > #boxLblDeb,
-  .topbar > #boxLblFin,
-  .topbar > #selModeRendu,
-  .topbar > #selOutilDessin,
-  .topbar > #selPosCamembert,
-  .topbar > #btnToggleTheme,
-  .topbar > div > #selOutilDessin,
-  .topbar > div > #btnToggleTheme,
-  .topbar > div > #boxHorlogeMarche,
-  .topbar > div > #boxLblDeb,
-  .topbar > div > #boxLblFin {
-    display: none !important;
-  }
-  .ch-pop-panel select,
-  .ch-pop-panel button,
-  .ch-pop-panel label {
-    display: inline-flex !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-  }
-</style>
+
 <script id="ch-topbar-zero-jump">
 (function(){
   // Cacher instantanement tout element transitoire (Indicateurs, Mes Analyses, Etiquettes, Aide & Lexique, Axes) s'il est cree dans .topbar avant son montage dans Outils/Autres
@@ -1877,6 +1643,155 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
   }, 300);
 })();
 </script>
+
+<style id="ch-gauge-skins-css">
+/* 1. Suppression totale du cadre arriere de #ch-multi-live-radar-box */
+html body #ch-multi-live-radar-box,
+html[data-ch-skin] body #ch-multi-live-radar-box {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  align-items: center !important;
+  min-width: 335px !important;
+}
+
+/* 2. Pilule du haut plus etroite, centree et collee directement sur la capsule du bas */
+html body #ch-multi-live-radar-box .mrc-top {
+  align-self: center !important;
+  width: fit-content !important;
+  max-width: 84% !important;
+  padding: 2px 7px !important;
+  margin: 0 auto -2px auto !important;
+  gap: 3px !important;
+  z-index: 3 !important;
+  border-radius: 14px 14px 4px 4px !important;
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.97) 0%, rgba(15, 23, 42, 0.99) 100%) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.55) !important;
+  border-bottom: none !important;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.22), 0 -3px 10px rgba(0, 0, 0, 0.45) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+body.theme-clair #ch-multi-live-radar-box .mrc-top {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%) !important;
+  border-color: rgba(2, 132, 199, 0.55) !important;
+  box-shadow: inset 0 1px 2px #ffffff, 0 -2px 8px rgba(15, 23, 42, 0.12) !important;
+}
+
+/* Elements internes compacts du haut : plus de place au nom de la valeur */
+html body #ch-multi-live-radar-box #mrcTicker {
+  max-width: 118px !important;
+  font-size: 11px !important;
+  letter-spacing: 0.2px !important;
+}
+html body #ch-multi-live-radar-box #mrcModeBtn {
+  height: 17px !important;
+  padding: 0 4px !important;
+  font-size: 8px !important;
+  letter-spacing: -0.2px !important;
+  background: linear-gradient(180deg, rgba(14, 165, 233, 0.36) 0%, rgba(2, 132, 199, 0.22) 55%, rgba(3, 105, 161, 0.45) 100%) !important;
+  border: 1px solid rgba(125, 211, 252, 0.65) !important;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.32), 0 1px 3px rgba(0, 0, 0, 0.4) !important;
+}
+html body #ch-multi-live-radar-box #mrcStatusPill {
+  padding: 1px 4px !important;
+  font-size: 7.5px !important;
+  letter-spacing: -0.1px !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25) !important;
+}
+html body #ch-multi-live-radar-box #mrcTime {
+  padding: 1px 5px !important;
+  font-size: 9px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.85) 0%, rgba(9, 13, 24, 0.95) 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+}
+body.theme-clair #ch-multi-live-radar-box #mrcTime {
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%) !important;
+  border-color: rgba(148, 163, 184, 0.5) !important;
+}
+
+/* 3. Capsule du bas (3 cadrans) */
+html body #ch-multi-live-radar-box .rc-dials-row {
+  width: 100% !important;
+  padding: 6px 10px !important;
+  gap: 6px !important;
+  border-radius: 999px !important;
+  background: rgba(10, 15, 28, 0.95) !important;
+  border: 1.5px solid rgba(56, 189, 248, 0.55) !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65) !important;
+}
+body.theme-clair #ch-multi-live-radar-box .rc-dials-row {
+  background: rgba(255, 255, 255, 0.97) !important;
+  border-color: rgba(2, 132, 199, 0.55) !important;
+}
+html body #ch-multi-live-radar-box #mrcMnt,
+html body #ch-multi-live-radar-box #mrcPrix,
+html body #ch-multi-live-radar-box #mrcQte {
+  white-space: nowrap !important;
+  font-size: 12.5px !important;
+}
+html body #ch-multi-live-radar-box #mrcPrix {
+  font-size: 14px !important;
+}
+
+/* 4. Themes uniformes appliques sur le haut (.mrc-top) ET la capsule (.rc-dials-row) */
+html[data-ch-skin="carbone-pro"] #ch-cockpit-gauge,
+html[data-ch-skin="carbone-pro"] #ch-radar-cockpit-box .rc-dials-row,
+html[data-ch-skin="carbone-pro"] #ch-multi-live-radar-box .mrc-top,
+html[data-ch-skin="carbone-pro"] #ch-multi-live-radar-box .rc-dials-row {
+  background: rgba(10, 15, 28, 0.96) !important;
+  border-color: rgba(56, 189, 248, 0.6) !important;
+  color: #f8fafc !important;
+}
+html[data-ch-skin="fibre-carbone"] #ch-cockpit-gauge,
+html[data-ch-skin="fibre-carbone"] #ch-radar-cockpit-box .rc-dials-row,
+html[data-ch-skin="fibre-carbone"] #ch-multi-live-radar-box .mrc-top,
+html[data-ch-skin="fibre-carbone"] #ch-multi-live-radar-box .rc-dials-row {
+  background-color: #111317 !important;
+  background-image:
+    linear-gradient(27deg, #181b20 5px, transparent 5px),
+    linear-gradient(207deg, #181b20 5px, transparent 5px),
+    linear-gradient(27deg, #22262e 5px, transparent 5px),
+    linear-gradient(207deg, #22262e 5px, transparent 5px) !important;
+  background-size: 16px 16px !important;
+  border-color: rgba(148, 163, 184, 0.6) !important;
+  color: #f1f5f9 !important;
+}
+html[data-ch-skin="bois-noyer"] #ch-cockpit-gauge,
+html[data-ch-skin="bois-noyer"] #ch-radar-cockpit-box .rc-dials-row,
+html[data-ch-skin="bois-noyer"] #ch-multi-live-radar-box .mrc-top,
+html[data-ch-skin="bois-noyer"] #ch-multi-live-radar-box .rc-dials-row {
+  background-color: #2b180c !important;
+  background-image:
+    repeating-linear-gradient(92deg, rgba(255, 215, 160, 0.04) 0px, rgba(255, 215, 160, 0.04) 2px, transparent 2px, transparent 9px),
+    linear-gradient(135deg, #3b2110 0%, #241308 55%, #341c0d 100%) !important;
+  border-color: #d97706 !important;
+  color: #fef3c7 !important;
+}
+html[data-ch-skin="bois-noyer"] .ch-dial-lbl { color: #fbbf24 !important; }
+html[data-ch-skin="terminal-hft"] #ch-cockpit-gauge,
+html[data-ch-skin="terminal-hft"] #ch-radar-cockpit-box .rc-dials-row,
+html[data-ch-skin="terminal-hft"] #ch-multi-live-radar-box .mrc-top,
+html[data-ch-skin="terminal-hft"] #ch-multi-live-radar-box .rc-dials-row {
+  background: radial-gradient(circle at top, #041f17 0%, #020b08 100%) !important;
+  border-color: #10b981 !important;
+  color: #ecfdf5 !important;
+}
+html[data-ch-skin="marbre-or"] #ch-cockpit-gauge,
+html[data-ch-skin="marbre-or"] #ch-radar-cockpit-box .rc-dials-row,
+html[data-ch-skin="marbre-or"] #ch-multi-live-radar-box .mrc-top,
+html[data-ch-skin="marbre-or"] #ch-multi-live-radar-box .rc-dials-row {
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 48%, #f1f5f9 100%) !important;
+  border-color: #ca8a04 !important;
+  color: #0f172a !important;
+}
+html[data-ch-skin="marbre-or"] .ch-dial-lbl { color: #854d0e !important; }
+</style>
 </head>
 <body>
 <style>
@@ -2250,8 +2165,9 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="SEMAINE">Bougie : Semaine</option><option value="MOIS">Bougie : Mois</option><option value="TRIMESTRE">Bougie : Trimestre</option><option value="SEMESTRE">Bougie : Semestre</option><option value="ANNEE">Bougie : Année</option>
   </select>
   <select id="selCadenceLive" style="display:none;">
-    <option value="500">Rafraîchir : 0,5 sec</option>
-    <option value="1000" selected>Rafraîchir : 1 sec</option>
+    <option value="250">Rafraîchir : 0,25 sec</option>
+            <option value="500" selected>Rafraîchir : 0,5 sec</option>
+    <option value="1000">Rafraîchir : 1 sec</option>
     <option value="2000">Rafraîchir : 2 sec</option>
     <option value="5000">Rafraîchir : 5 sec</option>
     <option value="10000">Rafraîchir : 10 sec</option>
@@ -2259,7 +2175,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
   <input type="file" id="inpFichiersLive" multiple accept=".csv,.txt" style="display:none;" />
   <button id="btnDossierLive" class="btn-action" style="display:none; border-color:#00FF66; color:#00FF66;" title="Choisir le dossier contenant les fichiers temps réel (.csv / DonneesSource.txt)">&#128193; Dossier Live</button>
   <button id="btnFichiersLive" class="btn-action" style="display:none; border-color:#00E5FF; color:#00E5FF;" title="Sélectionner directement les fichiers dans AppData/Temp/Bourse_MACSA_Cache">&#128196; Fichiers Live (Temp)</button>
-  <select id="selDateReplay" style="display:none; border-color:#FFD700; color:#FFD700;" title="Choisir la séance historique à rejouer en Replay"></select><button id="btnSimulerLive" class="btn-action" style="display:none; border-color:#FFD700; color:#FFD700;" title="Rejouer la séance sélectionnée tick par tick">🎬 Replay Séance</button><select id="selVitesseReplay" style="display:none; border-color:#FFD700; color:#FFD700;" title="Vitesse de défilement du Replay de séance"><option value="1000" selected>Vitesse : x1 (1s)</option><option value="500">Vitesse : x2 (0,5s)</option><option value="200">Vitesse : x5 (0,2s)</option><option value="100">Vitesse : x10 (0,1s)</option><option value="40">Vitesse : x25 (40ms)</option><option value="15">Vitesse : Max (15ms)</option></select><button id="btnTouteSeance" class="btn-action" style="display:none; border-color:#00FF66; color:#00FF66;" title="Arrêter le replay et afficher toute la séance complète">📊 Toute la séance</button>
+  <select id="selDateReplay" style="display:none; border-color:#FFD700; color:#FFD700;" title="Choisir la séance historique à rejouer en Replay"></select><button id="btnSimulerLive" class="btn-action" style="display:none; border-color:#FFD700; color:#FFD700;" title="Rejouer la séance sélectionnée tick par tick">🎬 Replay Séance</button><select id="selVitesseReplay" style="display:none; border-color:#FFD700; color:#FFD700;" title="Vitesse de défilement du Replay de séance"><option value="1000">Vitesse : x1 (1s)</option><option value="500">Vitesse : x2 (0,5s)</option><option value="200">Vitesse : x5 (0,2s)</option><option value="100">Vitesse : x10 (0,1s)</option><option value="40">Vitesse : x25 (40ms)</option><option value="15">Vitesse : Max (15ms)</option></select><button id="btnTouteSeance" class="btn-action" style="display:none; border-color:#00FF66; color:#00FF66;" title="Arrêter le replay et afficher toute la séance complète">📊 Toute la séance</button>
   <select id="selSourceLive" style="display:none;">
     <option value="AUTO" selected>Flux : Auto (Dernier actif)</option>
     <option value="SIMULATION">Flux : Simulateur</option>
@@ -2279,7 +2195,7 @@ body.theme-clair .ch-preset-ind > span:first-child, body.light-mode .ch-preset-i
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
   <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v02.12-1900</span>
-  <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:none;">
+  <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
     <option value="CHANDELIERS">Mode : Chandeliers 3D</option>
@@ -2675,7 +2591,6 @@ function creerSerieCamembertUnique(st, centerPos) { if(Array.isArray(centerPos)&
   };
 }
 window.creerSerieCamembertUnique = creerSerieCamembertUnique;
-
 
 let dessinsUtilisateur = []; try { Object.defineProperty(window, 'dessinsUtilisateur', { get: () => dessinsUtilisateur, set: v => { dessinsUtilisateur = Array.isArray(v) ? v : []; }, configurable: true }); } catch(e){}
 let dessinEnCours = null;
@@ -3254,7 +3169,6 @@ function dessinerChandeliersMulti(data) { if (document.getElementById('selHorizo
   dessinerMarqueursMoisAxe(); placerLabelAgressivite(pieAuto.pos, s);
 }
 
-
 function dessinerChandeliersIntraday(data, pasMinutes) { const rp = String(pasMinutes||"15").trim().toUpperCase(); pasMinutes = (rp==="5M"||rp==="5")?5:(rp==="10M"||rp==="10")?10:(rp==="15M"||rp==="15")?15:(rp==="30M"||rp==="30")?30:(rp==="1H"||rp==="60")?60:15;
   const rawPas = String(pasMinutes || "15").trim().toUpperCase();
   if (rawPas === "5M" || rawPas === "5") pasMinutes = 5;
@@ -3589,11 +3503,19 @@ function _parserLignesCsvImpl(texte) {
   for (let i = 0; i < lignes.length; i++) {
     const c = lignes[i].split(';');
     if (c.length < 6) continue;
-    const tk = c.at(0).trim().replace(/"/g, '').toUpperCase();
+    const tk = (c[0] || '').trim().replace(/"/g, '').toUpperCase();
     if (!tk || tk === 'TICKER' || tk.length > 26 || /^[0-9A-F]{16,}$/.test(tk) || tk.includes('{') || tk.includes(':')) continue;
-    const heure = (c[1] || c[2]).trim().replace(/"/g, ''), sens = c[3].trim().replace(/"/g, '').toUpperCase();
-    const qte = parseInt(c[4].trim().replace(/"/g, '').replace(/\s/g, ''), 10);
-    const prix = parseFloat(c[5].trim().replace(/"/g, '').replace(',', '.'));
+    let heure = ((c[1] || c[2] || '')).trim().replace(/"/g, '');
+    let sens = (c[3] || '').trim().replace(/"/g, '').toUpperCase();
+    let qte = parseInt((c[4] || '').trim().replace(/"/g, '').replace(/\s/g, ''), 10);
+    let prix = parseFloat((c[5] || '').trim().replace(/"/g, '').replace(',', '.'));
+    if (!(prix > 0 && qte > 0) && c.length >= 9) {
+      sens = ((c[4] || c[3] || 'NEUTRE')).trim().replace(/"/g, '').toUpperCase() || 'NEUTRE';
+      qte = parseInt((c[8] || '').trim().replace(/"/g, '').replace(/\s/g, ''), 10);
+      const rawPrix = (c[6] || c[20] || c[7] || '').trim().replace(/"/g, '').replace(',', '.');
+      prix = parseFloat(rawPrix);
+      if (!heure) heure = '09:00:00';
+    }
     if (prix > 0 && qte > 0) { tks.add(tk); ops.push({ ticker: tk, heure, sens, qte, prix }); }
   }
   return { ops, tickers: Array.from(tks).sort() };
@@ -3670,16 +3592,31 @@ async function chargerDonnees(dateIso = "", ticker = "", strict = false) {
     return;
   }
   if (!sChoisie) sChoisie = seancesLocales[0];
-  let parsed = sChoisie._parsedCache;
+  const _cdTodayIso = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Tunis" });
+  const _cdIsLive = !!(sChoisie.est_live || sChoisie.date_iso === _cdTodayIso);
+  let parsed = _cdIsLive ? null : sChoisie._parsedCache;
   if (!parsed) {
-    const txt = await (await sChoisie.handle.getFile()).text();
+    let txt = "";
+    if (_cdIsLive && sChoisie.chemin) {
+      try {
+        const rFresh = await fetch("/bvmt_api/files/" + String(sChoisie.chemin).replace(/^\/+/, "") + "?t=" + Date.now(), { cache: "no-store" });
+        if (rFresh.ok) txt = await rFresh.text();
+      } catch(_) {}
+    }
+    if (!txt) txt = await (await sChoisie.handle.getFile()).text();
     parsed = parserLignesCsv(txt);
-    if (parsed && parsed.ops && parsed.ops.length > 0) sChoisie._parsedCache = parsed;
+    if (parsed && parsed.ops && parsed.ops.length > 0 && !_cdIsLive) sChoisie._parsedCache = parsed;
   }
-  if (document.getElementById("chkAutoDernier")?.checked && parsed.ops.length > 0) { const opR = trouverDerniereOpChrono(parsed.ops); if (opR && opR.ticker) ticker = opR.ticker.trim(); } const data = construireObjetSeance(sChoisie, parsed.ops, parsed.tickers, ticker);
+  if (document.getElementById("selHorizon")?.value === "LIVE" && document.getElementById("chkAutoDernier")?.checked && parsed.ops.length > 0) { const opR = trouverDerniereOpChrono(parsed.ops); if (opR && opR.ticker) ticker = opR.ticker.trim(); } const data = construireObjetSeance(sChoisie, parsed.ops, parsed.tickers, ticker);
   globalData = data;
   const selT = document.getElementById('selTicker');
-  if (selT.options.length === 0 && data.tickers) data.tickers.forEach(t => selT.add(new Option(t, t)));
+  const _allTksSet = new Set([...(window.BVMT_ALL_TICKERS || []), ...(data.tickers || [])].map(x => String(x || "").trim().toUpperCase()).filter(Boolean));
+  if (_allTksSet.size > 0 && selT.options.length < _allTksSet.size) {
+    const _curVal = selT.value || data.ticker || "";
+    selT.innerHTML = "";
+    Array.from(_allTksSet).sort().forEach(t => selT.add(new Option(t, t)));
+    if (_curVal) selT.value = _curVal;
+  }
   selT.value = data.ticker;
   const _tnNow = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Tunis" }));
   const _tnTodayFr = String(_tnNow.getDate()).padStart(2,"0") + "/" + String(_tnNow.getMonth()+1).padStart(2,"0") + "/" + _tnNow.getFullYear();
@@ -3849,7 +3786,7 @@ async function rafraichirFluxLive(forcer = false) {
 
     const rawLiveCsv = await dernierFichier.text(); if (document.getElementById("selHorizon")?.value !== "LIVE") return; const parsed = parserLignesCsv(rawLiveCsv);
     let ticker = document.getElementById('selTicker').value || "";
-    if (document.getElementById('chkAutoDernier').checked && parsed.ops.length > 0) {
+    if (document.getElementById('selHorizon')?.value === 'LIVE' && document.getElementById('chkAutoDernier').checked && parsed.ops.length > 0) {
       const opRec = trouverDerniereOpChrono(parsed.ops);
       if (opRec && opRec.ticker) {
         ticker = opRec.ticker.trim();
@@ -3910,9 +3847,9 @@ document.getElementById('btnDossierRacine').onclick = async () => {
     dirHandleHist = await histHandle.getDirectoryHandle('bourse_historique_reel');
     seancesLocales = [];
     for await (const entry of dirHandleHist.values()) {
-      if (entry.kind === 'file' && entry.name.startsWith('bourse_historique_reel_') && entry.name.endsWith('.csv')) {
-        const c = entry.name.replace('bourse_historique_reel_', '').replace('.csv', '');
-        if (c.length === 8) seancesLocales.push({ date_iso: `${c.slice(4,8)}-${c.slice(2,4)}-${c.slice(0,2)}`, date_fr: `${c.slice(0,2)}/${c.slice(2,4)}/${c.slice(4,8)}`, handle: entry });
+      if (entry.kind === 'file' && entry.name.includes('bourse_historique_reel_') && entry.name.toLowerCase().endsWith('.csv')) {
+        const mDate = entry.name.match(/(\d{8})/);
+        if (mDate) { const c = mDate[1]; seancesLocales.push({ date_iso: `${c.slice(4,8)}-${c.slice(2,4)}-${c.slice(0,2)}`, date_fr: `${c.slice(0,2)}/${c.slice(2,4)}/${c.slice(4,8)}`, handle: entry }); }
       }
     }
     seancesLocales.sort((a, b) => b.date_iso.localeCompare(a.date_iso));
@@ -4223,7 +4160,6 @@ document.getElementById('btnClearDessin').onclick = () => {
   rafraichirDessinsGraphique();
 };
 
-
 let timerSimulLive = null, opsSimul = [], idxSimul = 0, tickersSimul = [], dateSimul = { date_iso: '', date_fr: '' };
 
 window.arreterSimulationLive = function arreterSimulationLive() {
@@ -4289,7 +4225,7 @@ document.getElementById('btnSimulerLive').onclick = async () => {
   dateSimul = { date_iso: sRef.date_iso, date_fr: sRef.date_fr };
   idxSimul = Math.min(5, opsSimul.length);
 
-  if(document.getElementById('btnSimulerLive')) document.getElementById('btnSimulerLive').innerHTML = '&#9209; Stop Simul.';
+  document.getElementById('btnSimulerLive').innerHTML = '&#9209; Stop Simul.';
   document.getElementById('badgeLive').style.display = 'inline-flex';
   if(document.getElementById('txtBadgeLive')) document.getElementById('txtBadgeLive').innerText = 'REPLAY ' + dateSimul.date_fr;
 
@@ -4297,7 +4233,7 @@ document.getElementById('btnSimulerLive').onclick = async () => {
     if (liveEnPause) return;
     const tranche = opsSimul.slice(0, idxSimul);
     let tk = document.getElementById('selTicker').value || '';
-    if (document.getElementById('chkAutoDernier').checked && tranche.length > 0) {
+    if (document.getElementById('selHorizon')?.value === 'LIVE' && document.getElementById('chkAutoDernier').checked && tranche.length > 0) {
       const opRec = trouverDerniereOpChrono(tranche);
       if (opRec) tk = opRec.ticker;
     }
@@ -4326,8 +4262,6 @@ document.getElementById('btnSimulerLive').onclick = async () => {
   window.__jouerTickReplay = jouerTick; const cadence = parseInt(document.getElementById('selVitesseReplay')?.value || '1000', 10);
   timerSimulLive = setInterval(jouerTick, cadence);
 };
-
-
 
 function encoderPsBase64(scriptText) {
   const bytes = new Uint8Array(scriptText.length * 2);
@@ -4441,7 +4375,7 @@ document.getElementById('btnFermerSetup').onclick = () => {
   document.getElementById('modalAutoSetup').style.display = 'none';
 };
 
-window.onresize = () => { chart.resize(); if (document.getElementById('selHorizon').value === 'MULTI') dessinerMarqueursMoisAxe(); else placerLabelAgressivite(_dernierPiePos, _dernierPieSt); };
+window.onresize = () => { if (document.documentElement.classList.contains('ch-is-mobile-device')) return; chart.resize(); if (document.getElementById('selHorizon').value === 'MULTI') dessinerMarqueursMoisAxe(); else placerLabelAgressivite(_dernierPiePos, _dernierPieSt); };
 
 async function demarrageAutomatiqueHttp() {
   if (!window.location.protocol.startsWith('http')) return;
@@ -4481,15 +4415,21 @@ async function demarrageAutomatiqueHttp() {
 
     const construireSeancesDepuisListe = (listeNoms) => {
       const arr = [];
-      (listeNoms || []).forEach(nom => {
-        const cleanNom = nom.replace(/^Historique\//, '');
+      (listeNoms || []).forEach(item => {
+        const rawNom = (typeof item === 'string') ? item : (item && (item.Name || item.name || item.path) ? String(item.Name || item.name || item.path) : '');
+        if (!rawNom) return;
+        const isLivePath = rawNom.includes('Cache_Live/') || rawNom.includes('temp_');
+        const cleanNom = rawNom.replace(/^Historique\//, '').replace(/^Cache_Live\//, '');
         const baseNom = cleanNom.split('/').pop().split('\\').pop();
-        const c = baseNom.replace('bourse_historique_reel_', '').replace('.csv', '');
-        if (c.length === 8) {
+        const c = baseNom.replace(/^temp_/, '').replace('bourse_historique_reel_', '').replace('.csv', '');
+        if (c.length === 8 && /^\d{8}$/.test(c)) {
+          const cheminSrv = isLivePath ? ('Cache_Live/' + baseNom) : ('Historique/' + cleanNom);
           arr.push({
             date_iso: `${c.slice(4,8)}-${c.slice(2,4)}-${c.slice(0,2)}`,
             date_fr: `${c.slice(0,2)}/${c.slice(2,4)}/${c.slice(4,8)}`,
-            handle: creerHandleHttp('Historique/' + cleanNom, cleanNom)
+            est_live: isLivePath,
+            chemin: cheminSrv,
+            handle: creerHandleHttp(cheminSrv, baseNom, item && item.Mtime, item && item.Length)
           });
         }
       });
@@ -4505,7 +4445,7 @@ async function demarrageAutomatiqueHttp() {
         seancesLocales = construireSeancesDepuisListe(locaux);
         if (seancesLocales.length > 0) {
           renduInitialFait = true;
-          const _tnD = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Tunis" })); const _tnFr = String(_tnD.getDate()).padStart(2,"0")+"/"+String(_tnD.getMonth()+1).padStart(2,"0")+"/"+_tnD.getFullYear(); const _av0830 = (_tnD.getDay()===0||_tnD.getDay()===6||(_tnD.getHours()*60+_tnD.getMinutes())<510); const dern = (_av0830 ? seancesLocales.find(s => s && s.date_fr !== _tnFr) : null) || seancesLocales;
+          const _tnD = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Tunis" })); const _tnFr = String(_tnD.getDate()).padStart(2,"0")+"/"+String(_tnD.getMonth()+1).padStart(2,"0")+"/"+_tnD.getFullYear(); const _av0830 = (_tnD.getDay()===0||_tnD.getDay()===6||(_tnD.getHours()*60+_tnD.getMinutes())<510); const dern = (_av0830 ? seancesLocales.find(s => s && s.date_fr !== _tnFr) : null) || seancesLocales[0];
           const inpDate = document.getElementById('txtDateSeance');
           if (inpDate && !inpDate.value) inpDate.value = dern.date_fr;
           const hInit = document.getElementById('selHorizon')?.value || 'SEANCE';
@@ -4516,7 +4456,7 @@ async function demarrageAutomatiqueHttp() {
     }
 
     // 2. VERIFICATION DE CONCORDANCE AVEC LE SERVEUR EN ARRIERE-PLAN
-    const r = await fetch('/bvmt_api/index' + (document.getElementById('selHorizon')?.value === 'LIVE' ? '?live=1' : ''));
+    const r = await fetch('/bvmt_api/index?live=1&t=' + Date.now());
     if (!r.ok) return;
     const rawIdx = await r.text();
     let idx = null;
@@ -4524,6 +4464,14 @@ async function demarrageAutomatiqueHttp() {
     if(!idx) return;
 
     const nouvellesSeances = construireSeancesDepuisListe(idx.hist || []);
+    const liveSeances = construireSeancesDepuisListe((idx.live || []).map(f => ({ ...f, Name: 'Cache_Live/' + String(f.Name || '').replace(/^Cache_Live\//, '') })));
+    liveSeances.forEach(ls => {
+      ls.est_live = true;
+      const iExist = nouvellesSeances.findIndex(s => s.date_iso === ls.date_iso);
+      if (iExist !== -1) nouvellesSeances[iExist] = ls;
+      else nouvellesSeances.unshift(ls);
+    });
+    nouvellesSeances.sort((a, b) => b.date_iso.localeCompare(a.date_iso));
     const avantCount = seancesLocales.length;
     seancesLocales = nouvellesSeances;
 
@@ -4572,7 +4520,6 @@ async function demarrageAutomatiqueHttp() {
 initialiserTheme();
 demarrageAutomatiqueHttp();
 
-</script>
 </script>
 <div id="modalSuperDiag" class="modal-overlay" style="z-index:99999;">
   <div class="modal-box" style="max-width:760px; width:92%; text-align:left; border:1px solid #FF5252;">
@@ -4635,374 +4582,13 @@ window.addEventListener('load', () => {
   [100, 400, 1000].forEach(ms => setTimeout(() => { if (typeof chart !== 'undefined' && chart) chart.resize(); }, ms));
 });
 </script>
-<!-- CH_MOBILE_JS_START -->
-<script>
-(function() {
-  function estEcranMobile() {
-    return window.innerWidth <= 960 && (window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 768);
-  }
 
-  // Repérer et marquer le conteneur parent des cartes KPI pour le masquer en paysage
-  function marquerBandeKpi() { if (window.innerWidth <= 960) return;
-    const kpiEl = document.getElementById("kDernier") || document.getElementById("kCmp") || document.getElementById("kVolume");
-    if (kpiEl) {
-      let p = kpiEl.parentElement;
-      while (p && p !== document.body) {
-        if (p.children.length >= 4) {
-          p.classList.add("ch-kpi-strip");
-          break;
-        }
-        p = p.parentElement;
-      }
-    }
-  }
-
-  // Adaptation proportionnelle des polices sur le canvas (paysage & portrait sans débordement)
-  const protoCtx = CanvasRenderingContext2D && CanvasRenderingContext2D.prototype;
-  if (protoCtx) {
-    const descFont = Object.getOwnPropertyDescriptor(protoCtx, "font");
-    if (descFont && descFont.set) {
-      Object.defineProperty(protoCtx, "font", {
-        get: descFont.get,
-        set: function(val) {
-          if (estEcranMobile() && typeof val === "string") {
-            const isPortrait = window.innerHeight > window.innerWidth;
-            const ratio = isPortrait
-              ? Math.max(0.52, Math.min(0.68, window.innerWidth / 580))
-              : Math.max(0.60, Math.min(0.76, window.innerHeight / 540));
-            val = val.replace(/(\d+(?:\.\d+)?)px/g, (_, px) => Math.max(8, Math.round(parseFloat(px) * ratio)) + "px");
-          }
-          return descFont.set.call(this, val);
-        }
-      });
-    }
-  }
-
-  function synchroniserCanvas() {
-    marquerBandeKpi();
-    document.querySelectorAll("canvas").forEach(cv => {
-      const rect = cv.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const targetW = Math.round(rect.width * dpr);
-        const targetH = Math.round(rect.height * dpr);
-        if (Math.abs(cv.width - targetW) > 2 || Math.abs(cv.height - targetH) > 2) {
-          cv.width = targetW;
-          cv.height = targetH;
-        }
-      }
-    });
-    window.dispatchEvent(new Event("resize"));
-    if (typeof window.dessiner === "function") {
-      try { window.dessiner(); } catch (_) {}
-    }
-  }
-
-  function initMobileV3() {
-    marquerBandeKpi();
-    if (document.getElementById("chMobControls")) return;
-
-    const backdrop = document.createElement("div");
-    backdrop.id = "chMobBackdrop";
-
-    const bar = document.createElement("div");
-    bar.id = "chMobControls";
-
-    const btnMenu = document.createElement("button");
-    btnMenu.id = "chMobFabBtn";
-    btnMenu.type = "button";
-    btnMenu.textContent = "☰ Menu";
-
-    const btnFull = document.createElement("button");
-    btnFull.id = "chMobFullBtn";
-    btnFull.type = "button";
-    btnFull.textContent = "⛶ Plein écran";
-
-    function toggleDrawer(force) {
-      const open = (typeof force === "boolean") ? force : !document.body.classList.contains("ch-drawer-open");
-      document.body.classList.toggle("ch-drawer-open", open);
-      btnMenu.textContent = open ? "✕ Fermer" : "☰ Menu";
-      setTimeout(synchroniserCanvas, 240);
-    }
-
-    btnMenu.onclick = () => toggleDrawer();
-    backdrop.onclick = () => toggleDrawer(false);
-
-    btnFull.onclick = async () => {
-      try {
-        const el = document.documentElement;
-        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-          if (el.requestFullscreen) await el.requestFullscreen();
-          else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
-          if (screen.orientation && screen.orientation.lock) {
-            try { await screen.orientation.lock("landscape"); } catch (_) {}
-          }
-          btnFull.textContent = "🗗 Quitter";
-        } else {
-          if (document.exitFullscreen) await document.exitFullscreen();
-          else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
-          btnFull.textContent = "⛶ Plein écran";
-        }
-      } catch (errFs) {
-        // Si bloqué par iframe HF, ouvrir directement l'URL directe de l'application en plein écran
-        if (window.self !== window.top) {
-          window.open(window.location.href, "_blank");
-        }
-      }
-      setTimeout(synchroniserCanvas, 300);
-    };
-
-    document.addEventListener("fullscreenchange", () => {
-      const isFsNow = !!(document.fullscreenElement || document.webkitFullscreenElement); document.body.classList.toggle("ch-is-fullscreen", isFsNow); btnFull.textContent = isFsNow ? "🗗 Quitter" : "⛶ Plein écran";
-      setTimeout(synchroniserCanvas, 250);
-    });
-
-    const selMobTicker = document.createElement("select");
-    selMobTicker.id = "chMobTickerSel";
-    selMobTicker.title = "Choix de valeur à afficher";
-
-    const origTicker = document.getElementById("selTicker");
-    if (origTicker) {
-      const syncOptions = () => {
-        selMobTicker.innerHTML = origTicker.innerHTML;
-        selMobTicker.value = origTicker.value;
-      };
-      syncOptions();
-
-      // Observer tout chargement/mise à jour de la liste des valeurs
-      new MutationObserver(syncOptions).observe(origTicker, { childList: true, subtree: true });
-
-      // Synchronisation bidirectionnelle lors d'un changement de valeur
-      selMobTicker.onchange = () => {
-        origTicker.value = selMobTicker.value;
-        origTicker.dispatchEvent(new Event("change", { bubbles: true }));
-      };
-      origTicker.addEventListener("change", () => {
-        if (selMobTicker.value !== origTicker.value) selMobTicker.value = origTicker.value;
-      });
-    }
-
-    bar.appendChild(btnMenu);
-    bar.appendChild(btnFull);
-    bar.appendChild(selMobTicker);
-    document.body.appendChild(backdrop);
-    const stFoot = document.getElementById("statusText")?.parentElement; if (stFoot && stFoot.lastElementChild) { stFoot.insertBefore(bar, stFoot.lastElementChild); } else { document.body.appendChild(bar); }
-
-    const tickerEl = document.getElementById("selTicker");
-    if (tickerEl && tickerEl.parentElement) {
-      tickerEl.parentElement.addEventListener("change", (e) => {
-        if (estEcranMobile() && e.target.tagName === "SELECT") setTimeout(() => toggleDrawer(false), 160);
-      });
-      tickerEl.parentElement.addEventListener("click", (e) => {
-        if (estEcranMobile() && e.target.tagName === "BUTTON") setTimeout(() => toggleDrawer(false), 160);
-      });
-    }
-
-    window.addEventListener("orientationchange", () => {
-      toggleDrawer(false);
-      setTimeout(synchroniserCanvas, 250);
-      setTimeout(synchroniserCanvas, 600);
-    });
-    if (estEcranMobile()) setTimeout(synchroniserCanvas, 350);
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initMobileV3);
-  } else {
-    initMobileV3();
-  }
-})();
-</script>
-<!-- CH_MOBILE_JS_END -->
-<!-- CH_MOBILE_ZOOM_START -->
-<script>
-(function() {
-  document.addEventListener("contextmenu", function(e) {
-    if (e.target instanceof Element && (e.target.tagName === "CANVAS" || e.target.closest("#chart, #mainChart"))) {
-      e.preventDefault();
-    }
-  }, { passive: false });
-
-  document.addEventListener("selectstart", function(e) {
-    if (e.target instanceof Element && (e.target.tagName === "CANVAS" || e.target.closest("#chart, #mainChart"))) {
-      e.preventDefault();
-    }
-  }, { passive: false });
-
-  function initZoomMobilePro() {
-    if (typeof chart === "undefined" || !chart) {
-      setTimeout(initZoomMobilePro, 300);
-      return;
-    }
-    const domChart = chart.getDom();
-    if (!domChart || domChart.dataset.mobZoomReady) return;
-    domChart.dataset.mobZoomReady = "1";
-
-    let pinchStartDist = 0;
-    let pinchStartSpan = new Array(0, 100);
-    let rangeSelectMode = false;
-    let rangeStartPct = null;
-
-    const selBox = document.createElement("div");
-    selBox.style.cssText = "display:none;position:fixed;top:0;bottom:0;background:rgba(56,189,248,0.22);border-left:2px solid #38bdf8;border-right:2px solid #38bdf8;pointer-events:none;z-index:99998;";
-    document.body.appendChild(selBox);
-
-    function getZoomRange() {
-      const opt = chart.getOption();
-      if (opt && opt.dataZoom && opt.dataZoom.length > 0) {
-        const dz0 = opt.dataZoom.at(0);
-        return new Array(dz0.start ?? 0, dz0.end ?? 100);
-      }
-      return new Array(0, 100);
-    }
-
-    function applyZoomX(s, e) {
-      const ns = Math.max(0, Math.min(98, s));
-      const ne = Math.max(ns + 2, Math.min(100, e));
-      chart.dispatchAction({ type: "dataZoom", dataZoomId: "zoomX_inside", start: ns, end: ne });
-    }
-
-    domChart.addEventListener("touchstart", function(e) {
-      if (e.touches.length === 2) {
-        if (e.cancelable) e.preventDefault();
-        e.stopPropagation();
-        const t0 = e.touches.item(0), t1 = e.touches.item(1);
-        pinchStartDist = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
-        pinchStartSpan = getZoomRange();
-      } else if (rangeSelectMode && e.touches.length === 1) {
-        const t0 = e.touches.item(0);
-        const rect = domChart.getBoundingClientRect();
-        rangeStartPct = Math.max(0, Math.min(100, ((t0.clientX - rect.left) / rect.width) * 100));
-        selBox.style.left = t0.clientX + "px";
-        selBox.style.width = "2px";
-        selBox.style.display = "block";
-      }
-    }, { passive: false, capture: true });
-
-    domChart.addEventListener("touchmove", function(e) {
-      if (e.touches.length === 2 && pinchStartDist > 10) {
-        if (e.cancelable) e.preventDefault();
-        e.stopPropagation();
-        const t0 = e.touches.item(0), t1 = e.touches.item(1);
-        const curDist = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY);
-        const scale = pinchStartDist / Math.max(curDist, 10);
-        const curWidth = pinchStartSpan.at(1) - pinchStartSpan.at(0);
-        const newWidth = Math.max(3, Math.min(100, curWidth * scale));
-        const center = (pinchStartSpan.at(0) + pinchStartSpan.at(1)) / 2;
-        applyZoomX(center - newWidth / 2, center + newWidth / 2);
-      } else if (rangeSelectMode && rangeStartPct !== null && e.touches.length === 1) {
-        const t0 = e.touches.item(0);
-        const rect = domChart.getBoundingClientRect();
-        const x1 = rect.left + (rangeStartPct / 100) * rect.width;
-        const x2 = Math.max(rect.left, Math.min(rect.right, t0.clientX));
-        selBox.style.left = Math.min(x1, x2) + "px";
-        selBox.style.width = Math.abs(x2 - x1) + "px";
-      }
-    }, { passive: false, capture: true });
-
-    domChart.addEventListener("touchend", function(e) {
-      if (e.touches.length < 2) pinchStartDist = 0;
-      if (rangeSelectMode && rangeStartPct !== null && e.changedTouches && e.changedTouches.length === 1) {
-        const t0 = e.changedTouches.item(0);
-        const rect = domChart.getBoundingClientRect();
-        const endPct = Math.max(0, Math.min(100, ((t0.clientX - rect.left) / rect.width) * 100));
-        selBox.style.display = "none";
-        const spanArr = getZoomRange();
-        const curS = spanArr.at(0), curE = spanArr.at(1);
-        const pMin = Math.min(rangeStartPct, endPct) / 100;
-        const pMax = Math.max(rangeStartPct, endPct) / 100;
-        rangeStartPct = null;
-        if (Math.abs(pMax - pMin) > 0.03) {
-          const span = curE - curS;
-          applyZoomX(curS + pMin * span, curS + pMax * span);
-        }
-        rangeSelectMode = false;
-        const btnPlage = document.getElementById("chMobRangeBtn");
-        if (btnPlage) {
-          btnPlage.style.background = "rgba(15, 23, 42, 0.78)";
-          btnPlage.style.color = "#38bdf8";
-        }
-      }
-    }, { passive: false, capture: true });
-
-    if (window.innerWidth <= 960 && (window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 768)) {
-      try {
-        chart.setOption({
-          dataZoom: new Array(
-            { id: "zoomX_inside", disabled: (typeof estEditionOuSelectionDessin === "function" && estEditionOuSelectionDessin()) },
-            { id: "zoomY_inside", disabled: true }
-          )
-        });
-      } catch (_) {}
-      const zBar = document.createElement("div");
-      zBar.id = "chMobZoomPad";
-      zBar.style.cssText = "position:fixed;top:calc(4px + env(safe-area-inset-top));right:calc(98px + env(safe-area-inset-right));z-index:100002;display:none;gap:4px;";
-
-      const mkBtn = (txt, title, fn) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.textContent = txt;
-        b.title = title;
-        b.style.cssText = "background:rgba(15,23,42,0.82);backdrop-filter:blur(4px);color:#38bdf8;border:1px solid rgba(56,189,248,0.5);border-radius:6px;padding:4px 9px;font-size:12px;font-weight:700;min-height:28px;cursor:pointer;-webkit-user-select:none;user-select:none;";
-        b.onclick = fn;
-        return b;
-      };
-
-      const btnRange = mkBtn("↔ Plage", "Sélectionner un intervalle de temps au doigt", () => {
-        rangeSelectMode = !rangeSelectMode;
-        btnRange.style.background = rangeSelectMode ? "#0284c7" : "rgba(15,23,42,0.82)";
-        btnRange.style.color = rangeSelectMode ? "#ffffff" : "#38bdf8";
-      });
-      btnRange.id = "chMobRangeBtn";
-
-      const btnIn = mkBtn("➕", "Zoomer", () => {
-        const sp = getZoomRange();
-        const mid = (sp.at(0) + sp.at(1)) / 2, half = (sp.at(1) - sp.at(0)) * 0.32;
-        applyZoomX(mid - half, mid + half);
-      });
-
-      const btnOut = mkBtn("➖", "Dézoomer", () => {
-        const sp = getZoomRange();
-        const mid = (sp.at(0) + sp.at(1)) / 2, half = Math.min(50, (sp.at(1) - sp.at(0)) * 0.75);
-        applyZoomX(mid - half, mid + half);
-      });
-
-      const btnReset = mkBtn("↺", "Réinitialiser le zoom", () => {
-        chart.dispatchAction({ type: "dataZoom", dataZoomIndex: 0, start: 0, end: 100 });
-        chart.dispatchAction({ type: "dataZoom", dataZoomIndex: 1, start: 0, end: 100 });
-        if (typeof restaurerStatsGlobales === "function") restaurerStatsGlobales();
-      });
-
-      zBar.appendChild(btnRange);
-      zBar.appendChild(btnIn);
-      zBar.appendChild(btnOut);
-      zBar.appendChild(btnReset);
-      document.body.appendChild(zBar);
-      const majVisibiliteZBar = () => {
-        const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
-        zBar.style.display = isFs ? "flex" : "none";
-      };
-      majVisibiliteZBar();
-      document.addEventListener("fullscreenchange", majVisibiliteZBar);
-      document.addEventListener("webkitfullscreenchange", majVisibiliteZBar);
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initZoomMobilePro);
-  } else {
-    initZoomMobilePro();
-  }
-})();
-</script>
-<!-- CH_MOBILE_ZOOM_END -->
 <!-- CH_INSTANT_BOOT_START -->
 <script>
 (function() {
   function reinitialiserControlesInitiaux() {
     // Remettre chaque menu déroulant sur son option par défaut (selected par défaut HTML ou index 0)
     document.querySelectorAll("select").forEach(sel => {
-      if (sel.id === "selTicker" || sel.id === "chMobTickerSel") return;
       const optDef = Array.from(sel.options).find(o => o.defaultSelected);
       if (optDef) sel.value = optDef.value;
       else if (sel.options.length > 0) sel.selectedIndex = 0;
@@ -5019,8 +4605,6 @@ window.addEventListener('load', () => {
       const hasDelice = Array.from(selTk.options).some(o => o.value === "DELICE HOLDING");
       selTk.value = hasDelice ? "DELICE HOLDING" : selTk.options.item(0).value;
     }
-    const selMobTk = document.getElementById("chMobTickerSel");
-    if (selMobTk && selTk) selMobTk.value = selTk.value;
   }
 
   function idbBoot(mode, key, val) {
@@ -5152,71 +4736,6 @@ window.addEventListener('load', () => {
 })();
 </script>
 <!-- CH_BTN_TOUTE_SEANCE_END -->
-<!-- CH_MOB_RADAR_SYNC_START -->
-<script>
-(function() {
-  function synchroniserValeurMobile(nomValeur) {
-    const selMob = document.getElementById("chMobTickerSel");
-    const selOrig = document.getElementById("selTicker");
-    if (!selMob) return;
-
-    // Si le sélecteur principal a de nouvelles options, les recopier
-    if (selOrig && selMob.options.length !== selOrig.options.length) {
-      selMob.innerHTML = selOrig.innerHTML;
-    }
-
-    const cible = (nomValeur || (selOrig ? selOrig.value : "") || "").trim().toUpperCase();
-    if (!cible) return;
-
-    // Si la valeur du Radar n'est pas encore dans les options, l'ajouter temporairement
-    let existe = Array.from(selMob.options).some(o => o.value.toUpperCase() === cible);
-    if (!existe) {
-      const opt = document.createElement("option");
-      opt.value = cible;
-      opt.textContent = cible;
-      selMob.appendChild(opt);
-    }
-    if (selMob.value.toUpperCase() !== cible) {
-      selMob.value = cible;
-    }
-  }
-
-  function hookRadarSyncMobile() {
-    if (typeof window.dessinerGraphique !== "function" || typeof window.dessinerChandeliersMulti !== "function") {
-      setTimeout(hookRadarSyncMobile, 150);
-      return;
-    }
-
-    const origDraw1 = window.dessinerGraphique;
-    window.dessinerGraphique = function(data) {
-      const r = origDraw1.apply(this, arguments);
-      if (data && data.ticker) synchroniserValeurMobile(data.ticker);
-      return r;
-    };
-
-    const origDraw2 = window.dessinerChandeliersMulti;
-    window.dessinerChandeliersMulti = function(data) {
-      const r = origDraw2.apply(this, arguments);
-      if (data && data.ticker) synchroniserValeurMobile(data.ticker);
-      return r;
-    };
-
-    // Vérification continue légère (toutes les 400 ms) au cas où le mode Radar modifie #selTicker par code
-    window.addEventListener("keydown", e => { if(e.altKey && e.key.toLowerCase() === "p"){ e.preventDefault(); window.togglePerfProfiler(); } }); setInterval(() => {
-      const selOrig = document.getElementById("selTicker");
-      const tkData = (typeof globalData !== "undefined" && globalData && globalData.ticker) ? globalData.ticker : "";
-      synchroniserValeurMobile(tkData || (selOrig ? selOrig.value : ""));
-    }, 400);
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", hookRadarSyncMobile);
-  } else {
-    hookRadarSyncMobile();
-  }
-})();
-</script>
-<!-- CH_MOB_RADAR_SYNC_END -->
 <!-- CH_LIGHT_ECHARTS_START -->
 <script>
 (function() {
@@ -6313,7 +5832,7 @@ document.addEventListener("change", (e) => {
       if(document.getElementById("selHorizon")?.value !== "LIVE") return; const isEncoreMulti = globalData && Array.isArray(globalData.bougies) && !globalData.vagues;
       const mauvValeur = !document.getElementById("chkAutoDernier")?.checked && globalData && globalData.ticker && globalData.ticker.toUpperCase() !== tk.toUpperCase();
       if ((isEncoreMulti || mauvValeur || !globalData) && typeof seancesLocales !== "undefined" && seancesLocales.length > 0) {
-        const _tnD = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Tunis" })); const _tnFr = String(_tnD.getDate()).padStart(2,"0")+"/"+String(_tnD.getMonth()+1).padStart(2,"0")+"/"+_tnD.getFullYear(); const _av0830 = (_tnD.getDay()===0||_tnD.getDay()===6||(_tnD.getHours()*60+_tnD.getMinutes())<510); const dern = (_av0830 ? seancesLocales.find(s => s && s.date_fr !== _tnFr) : null) || seancesLocales;
+        const _tnD = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Tunis" })); const _tnFr = String(_tnD.getDate()).padStart(2,"0")+"/"+String(_tnD.getMonth()+1).padStart(2,"0")+"/"+_tnD.getFullYear(); const _av0830 = (_tnD.getDay()===0||_tnD.getDay()===6||(_tnD.getHours()*60+_tnD.getMinutes())<510); const dern = (_av0830 ? seancesLocales.find(s => s && s.date_fr !== _tnFr) : null) || seancesLocales[0];
         if (typeof chargerDonnees === "function") {
           await chargerDonnees(dern.date_iso, tk, false);
           const st = document.getElementById("statusText");
@@ -6402,11 +5921,7 @@ document.addEventListener("change", (e) => {
     document.documentElement.classList.toggle("ch-fs-lock", actif);
     document.body.classList.toggle("ch-is-fullscreen", actif);
 
-    const btnFull = Array.from(document.querySelectorAll("#chMobControls button")).find(b => b.textContent.includes("Plein") || b.textContent.includes("Quitter"));
-    if (btnFull) btnFull.textContent = actif ? "🗗 Quitter" : "⛶ Plein écran";
-
-    const zPad = document.getElementById("chMobZoomPad");
-    if (zPad) zPad.style.display = actif ? "flex" : "none";
+    const _bf = document.getElementById("btnPcFullscreen"); if (_bf) _bf.textContent = actif ? "🗗 Quitter" : "⛶ Plein écran";
 
     // Masquer les éléments parasites éventuels (Google Translate / barres Gradio)
     const gt = document.getElementById("google_translate_element");
@@ -6453,7 +5968,7 @@ document.addEventListener("change", (e) => {
   };
 
   function brancherPleinEcranUniversel() {
-    const btns = Array.from(document.querySelectorAll("#chMobControls button"));
+    const btns = Array.from(document.querySelectorAll("button"));
     const btnFull = btns.find(b => b.textContent.includes("Plein") || b.textContent.includes("Quitter"));
     if (btnFull && !btnFull.dataset.univFsBound) {
       btnFull.dataset.univFsBound = "1";
@@ -6982,7 +6497,7 @@ document.addEventListener("change", (e) => {
     <strong id="chDocTitle" style="font-size:13px;color:#38BDF8;">📄 Aperçu du document</strong>
     <div style="display:flex;gap:8px;align-items:center;">
       <a id="chDocDownloadBtn" href="#" download="" class="btn-action" style="padding:3px 10px;font-size:11px;text-decoration:none;border-color:#10B981;color:#10B981;">⬇️ Télécharger</a>
-      <button type="button" onclick="document.getElementById('chDocModal').classList.remove('open');if(document.getElementById('chDocBody'))document.getElementById('chDocBody').innerHTML='';" class="btn-action" style="padding:3px 10px;font-size:11px;">✕ Fermer</button>
+      <button type="button" onclick="document.getElementById('chDocModal').classList.remove('open');document.getElementById('chDocBody').innerHTML='';" class="btn-action" style="padding:3px 10px;font-size:11px;">✕ Fermer</button>
     </div>
   </div>
   <div id="chDocBody"></div>
@@ -7070,29 +6585,12 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
 
 <script id="ch-img-lightbox-fix">(function(){document.addEventListener("click",function(e){const img=e.target&&e.target.closest&&e.target.closest(".ch-msg-img, [id*=chat i] img:not(.ch-emoji), [class*=chat i] img:not(.ch-emoji)");if(!img||!img.src||img.closest(".ch-doc-thumb-card"))return;e.preventDefault();e.stopImmediatePropagation();let lb=document.getElementById("chCustomImgModal"),lbImg=document.getElementById("chCustomImgModalImg");if(!lb){lb=document.createElement("div");lb.id="chCustomImgModal";lb.style.cssText="display:none;position:fixed;inset:0;width:100vw;height:100vh;background:rgba(2,6,23,0.92);z-index:100095;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;cursor:zoom-out;";lbImg=document.createElement("img");lbImg.id="chCustomImgModalImg";lbImg.style.cssText="max-width:92vw;max-height:88vh;width:auto;height:auto;object-fit:contain;border-radius:8px;box-shadow:0 12px 45px rgba(0,0,0,0.8);background:#0B1120;cursor:default;";const btn=document.createElement("button");btn.textContent="✕ Fermer";btn.style.cssText="position:fixed;top:18px;right:24px;background:#EF4444;color:#fff;border:none;border-radius:6px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;z-index:100096;box-shadow:0 4px 12px rgba(0,0,0,0.4);";btn.onclick=()=>lb.style.display="none";lb.onclick=(ev)=>{if(ev.target===lb)lb.style.display="none";};document.addEventListener("keydown",(ev)=>{if(ev.key==="Escape")lb.style.display="none";});lb.appendChild(lbImg);lb.appendChild(btn);document.body.appendChild(lb);}lbImg.src=img.src;lb.style.display="flex";},true);})();</script>
 
-
-
-
-
-
-
-
-<script id="ch-slim-datazoom">(function(){const isMob=()=>window.innerWidth<=960&&(window.innerHeight<=560||window.innerWidth<=768);const fitAll=()=>{if(!isMob())return;const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;let barH=18;document.querySelectorAll("div,footer,section").forEach(el=>{const t=(el.innerText||"").trim();if(t.includes("Diagnostic")&&t.includes("CH-WAVECANDLE")&&el.offsetHeight>12&&el.offsetHeight<90){el.style.cssText+=";position:fixed!important;left:0!important;right:0!important;bottom:0!important;height:18px!important;min-height:18px!important;max-height:18px!important;padding:0 8px!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;overflow:hidden!important;z-index:50!important;";el.querySelectorAll("div,span").forEach(c=>{c.style.whiteSpace="nowrap";c.style.fontSize="8.8px";c.style.lineHeight="17px";});barH=18;}});document.querySelectorAll("[_echarts_instance_]:not(#ch-pie-w-canvas)").forEach(el=>{el.style.setProperty("position","fixed","important");el.style.setProperty("top","0","important");el.style.setProperty("left","0","important");el.style.setProperty("width","100vw","important");el.style.setProperty("height",(vh-barH)+"px","important");el.style.setProperty("max-height",(vh-barH)+"px","important");el.style.setProperty("margin","0","important");el.style.setProperty("padding","0","important");});};const smartLayout=function(opt){if(!opt||typeof opt!=="object")return;const mob=isMob();const dzW=mob?6:13,dzH=mob?6:13;if(opt.dataZoom){const list=Array.isArray(opt.dataZoom)?opt.dataZoom:[opt.dataZoom];list.forEach(dz=>{if(!dz||typeof dz!=="object"||dz.type==="inside")return;const isVert=dz.orient==="vertical"||(dz.yAxisIndex!==undefined&&dz.xAxisIndex===undefined);if(isVert){const hasSub=Array.isArray(opt.grid)&&opt.grid.filter(x=>x&&x.show!==false).length>1;dz.width=mob?18:36;dz.right=8;dz.top=32;dz.height=hasSub?"40%":Math.max(260,(document.getElementById('chart-container')?.clientHeight||520)-92);delete dz.bottom;dz.handleSize=mob?16:22;}else{dz.height=12;dz.bottom=6;dz.showDetail=false;dz.handleSize=mob?"65%":"90%";}});}if(opt.grid){const grids=Array.isArray(opt.grid)?opt.grid:[opt.grid];const first=grids[0];if(first&&typeof first==="object"){first.top=mob?24:24;first.left=mob?16:48;}const last=grids[grids.length-1];if(last&&typeof last==="object"){last.bottom=mob?(dzH+34):62;last.right=grids.length>1?100:(mob?(dzW+36):50);}}if(opt.xAxis){(Array.isArray(opt.xAxis)?opt.xAxis:[opt.xAxis]).forEach(x=>{if(x&&x.axisLabel){x.axisLabel.fontSize=mob?8.5:11;x.axisLabel.margin=mob?2:6;}});}if(opt.yAxis){(Array.isArray(opt.yAxis)?opt.yAxis:[opt.yAxis]).forEach(y=>{if(y&&y.axisLabel){y.axisLabel.fontSize=mob?8.5:11;y.axisLabel.margin=mob?2:6;}});}};const patchInst=function(inst){if(!inst||inst.__chSlimDZ||typeof inst.setOption!=="function")return inst;inst.__chSlimDZ=true;const orig=inst.setOption.bind(inst);inst.setOption=function(opt,notMerge,lazyUpdate){try{const hValLive=document.getElementById("selHorizon")?.value||"";if(hValLive==="LIVE"&&opt&&typeof opt==="object"){opt.animation=false;opt.animationDurationUpdate=0;}smartLayout(opt);if(opt&&Array.isArray(opt.series)){opt.series.forEach(s=>{if(s&&typeof s==="object"){s.large=false;s.progressive=0;s.progressiveThreshold=100000;if((s.id==="pieCamembert"||s.type==="pie")&&inst.getDom&&inst.getDom()?.id==="chart-container"){s.radius=new Array(0,0);s.label={show:false};s.data=new Array();}}});}}catch(e){}return orig(opt,notMerge,lazyUpdate);};try{fitAll();inst.resize({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))});}catch(e){}return inst;};const hook=function(){if(!window.echarts||window.echarts.__chHooked)return;window.echarts.__chHooked=true;const origInit=window.echarts.init.bind(window.echarts);window.echarts.init=function(dom,theme,opts){fitAll();const o=Object.assign({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))},opts||{});return patchInst(origInit(dom,theme,o));};document.querySelectorAll("[_echarts_instance_]:not(#ch-pie-w-canvas)").forEach(el=>{try{patchInst(window.echarts.getInstanceByDom(el));}catch(e){}});};const onResize=()=>{fitAll();document.querySelectorAll("[_echarts_instance_]:not(#ch-pie-w-canvas)").forEach(el=>{try{const ins=window.echarts.getInstanceByDom(el);if(ins)ins.resize({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))});}catch(e){}});};hook();window.addEventListener("load",()=>{fitAll();hook();onResize();});window.addEventListener("resize",onResize);if(window.visualViewport)window.visualViewport.addEventListener("resize",onResize);setTimeout(onResize,400);})();</script>
-
-
-
-
-
-<script id="ch-mobile-pdf-viewer">(function(){const wrapPdfModal=()=>{const orig=window.__chOuvrirDocumentForum;if(typeof orig!=="function"||orig.__chMobPdf)return;const wrapped=function(dUrl,fname,rows,pages){orig.apply(this,arguments);const isPdf=(dUrl&&dUrl.startsWith("data:application/pdf"))||(fname&&fname.toLowerCase().endsWith(".pdf"));const isTouch=(window.matchMedia&&window.matchMedia("(pointer: coarse)").matches)||window.innerWidth<=960;if(!isPdf||!isTouch)return;const modal=document.getElementById("chDocModal");if(!modal)return;Array.from(modal.children).forEach((ch,idx)=>{if(idx>0&&ch.id!=="chMobPdfPages")ch.style.setProperty("display","none","important");});modal.querySelectorAll("button").forEach(b=>{b.style.setProperty("height","auto","important");b.style.setProperty("min-height","28px","important");b.style.setProperty("padding","5px 10px","important");b.style.setProperty("line-height","1.2","important");});let box=document.getElementById("chMobPdfPages");if(!box){box=document.createElement("div");box.id="chMobPdfPages";box.style.cssText="flex:1;width:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#0F172A;padding:10px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:12px;border:1px solid #334155;border-top:none;border-radius:0 0 8px 8px;";modal.appendChild(box);}box.style.setProperty("display","flex","important");if(Array.isArray(pages)&&pages.length>0){box.innerHTML="";pages.forEach((src,i)=>{const wrap=document.createElement("div");wrap.style.cssText="width:100%;max-width:720px;text-align:center;";const im=document.createElement("img");im.src=src;im.alt="Page "+(i+1);im.style.cssText="width:100%;height:auto;background:#FFFFFF;border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,0.45);display:block;";const lbl=document.createElement("div");lbl.textContent="Page "+(i+1)+" / "+pages.length;lbl.style.cssText="color:#94A3B8;font-size:10px;margin-top:4px;";wrap.appendChild(im);wrap.appendChild(lbl);box.appendChild(wrap);});}else{box.innerHTML="<div style='color:#F87171;padding:20px;text-align:center;'>Aperçu multi-pages indisponible. Utilisez le bouton <b>Télécharger</b> en haut.</div>";}};wrapped.__chMobPdf=true;window.__chOuvrirDocumentForum=wrapped;};wrapPdfModal();window.addEventListener("load",wrapPdfModal);setTimeout(wrapPdfModal,500);})();</script>
-
-
-
-
+<script id="ch-slim-datazoom">(function(){const isMob=()=>window.innerWidth <= 760&&(window.innerHeight<=560||window.innerWidth<=768);const fitAll=()=>{if(!isMob())return;const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;let barH=18;document.querySelectorAll("div,footer,section").forEach(el=>{const t=(el.innerText||"").trim();if(t.includes("Diagnostic")&&t.includes("CH-WAVECANDLE")&&el.offsetHeight>12&&el.offsetHeight<90){el.style.cssText+=";position:fixed!important;left:0!important;right:0!important;bottom:0!important;height:18px!important;min-height:18px!important;max-height:18px!important;padding:0 8px!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;overflow:hidden!important;z-index:50!important;";el.querySelectorAll("div,span").forEach(c=>{c.style.whiteSpace="nowrap";c.style.fontSize="8.8px";c.style.lineHeight="17px";});barH=18;}});document.querySelectorAll("[_echarts_instance_]:not(#ch-pie-w-canvas)").forEach(el=>{el.style.setProperty("position","fixed","important");el.style.setProperty("top","0","important");el.style.setProperty("left","0","important");el.style.setProperty("width","100vw","important");el.style.setProperty("height",(vh-barH)+"px","important");el.style.setProperty("max-height",(vh-barH)+"px","important");el.style.setProperty("margin","0","important");el.style.setProperty("padding","0","important");});};const smartLayout=function(opt){if(!opt||typeof opt!=="object")return;const mob=isMob();const dzW=mob?6:13,dzH=mob?6:13;if(opt.dataZoom){const list=Array.isArray(opt.dataZoom)?opt.dataZoom:[opt.dataZoom];list.forEach(dz=>{if(!dz||typeof dz!=="object"||dz.type==="inside")return;const isVert=dz.orient==="vertical"||(dz.yAxisIndex!==undefined&&dz.xAxisIndex===undefined);if(isVert){const hasSub=Array.isArray(opt.grid)&&opt.grid.filter(x=>x&&x.show!==false).length>1;dz.width=mob?18:36;dz.right=8;dz.top=32;dz.height=hasSub?"40%":Math.max(260,(document.getElementById('chart-container')?.clientHeight||520)-92);delete dz.bottom;dz.handleSize=mob?16:22;}else{dz.height=12;dz.bottom=6;dz.showDetail=false;dz.handleSize=mob?"65%":"90%";}});}if(opt.grid){const grids=Array.isArray(opt.grid)?opt.grid:[opt.grid];const first=grids[0];if(first&&typeof first==="object"){first.top=mob?24:24;first.left=mob?16:48;}const last=grids[grids.length-1];if(last&&typeof last==="object"){last.bottom=mob?(dzH+34):62;last.right=grids.length>1?100:(mob?(dzW+36):50);}}if(opt.xAxis){(Array.isArray(opt.xAxis)?opt.xAxis:[opt.xAxis]).forEach(x=>{if(x&&x.axisLabel){x.axisLabel.fontSize=mob?8.5:11;x.axisLabel.margin=mob?2:6;}});}if(opt.yAxis){(Array.isArray(opt.yAxis)?opt.yAxis:[opt.yAxis]).forEach(y=>{if(y&&y.axisLabel){y.axisLabel.fontSize=mob?8.5:11;y.axisLabel.margin=mob?2:6;}});}};const patchInst=function(inst){if(!inst||inst.__chSlimDZ||typeof inst.setOption!=="function")return inst;inst.__chSlimDZ=true;const orig=inst.setOption.bind(inst);inst.setOption=function(opt,notMerge,lazyUpdate){try{const hValLive=document.getElementById("selHorizon")?.value||"";if(hValLive==="LIVE"&&opt&&typeof opt==="object"){opt.animation=false;opt.animationDurationUpdate=0;}smartLayout(opt);if(opt&&Array.isArray(opt.series)){opt.series.forEach(s=>{if(s&&typeof s==="object"){s.large=false;s.progressive=0;s.progressiveThreshold=100000;if((s.id==="pieCamembert"||s.type==="pie")&&inst.getDom&&inst.getDom()?.id==="chart-container"){s.radius=new Array(0,0);s.label={show:false};s.data=new Array();}}});}}catch(e){}return orig(opt,notMerge,lazyUpdate);};try{fitAll();inst.resize({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))});}catch(e){}return inst;};const hook=function(){if(!window.echarts||window.echarts.__chHooked)return;window.echarts.__chHooked=true;const origInit=window.echarts.init.bind(window.echarts);window.echarts.init=function(dom,theme,opts){fitAll();const o=Object.assign({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))},opts||{});return patchInst(origInit(dom,theme,o));};document.querySelectorAll("[_echarts_instance_]:not(#ch-pie-w-canvas)").forEach(el=>{try{patchInst(window.echarts.getInstanceByDom(el));}catch(e){}});};const onResize=()=>{fitAll();document.querySelectorAll("[_echarts_instance_]:not(#ch-pie-w-canvas)").forEach(el=>{try{const ins=window.echarts.getInstanceByDom(el);if(ins)ins.resize({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))});}catch(e){}});};hook();window.addEventListener("load",()=>{fitAll();hook();onResize();});window.addEventListener("resize",onResize);if(window.visualViewport)window.visualViewport.addEventListener("resize",onResize);setTimeout(onResize,400);})();</script>
 
 <script id="ch-mob-toolbar-js">
 (function(){
   function fixMobTools(){
-    if(window.innerWidth > 960) return;
+    if(window.innerWidth > 760) return;
     const allBtns = Array.from(document.querySelectorAll("button"));
     const themeBtn = allBtns.find(b => /sombre|clair/i.test(b.textContent || ""));
     let curBtn = allBtns.find(b => /curseur|\bcur\b/i.test((b.title || "") + " " + (b.textContent || "")));
@@ -7100,7 +6598,6 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
       curBtn = Array.from(themeBtn.parentElement.querySelectorAll("button")).find(b => b !== themeBtn);
     }
     if(curBtn){
-      curBtn.id = "chMobCurBtnFix";
       curBtn.style.setProperty("overflow", "visible", "important");
       curBtn.style.setProperty("width", "auto", "important");
       curBtn.style.setProperty("min-width", "110px", "important");
@@ -7108,21 +6605,14 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
       if(rawTxt.length <= 4){
         curBtn.textContent = (curBtn.textContent || "").includes("Zoom") ? "🖱️ Zoom" : "🖱️ Curseur";
       }
-      if(curBtn.parentElement) curBtn.parentElement.id = "chMobCurRowFix";
     }
-    if(themeBtn) themeBtn.id = "chMobThemeBtnFix";
     const resetBtn = allBtns.find(b => (b.textContent || "").trim() === "↺" || /reset|réinitialiser/i.test(b.title || ""));
-    if(resetBtn && resetBtn.parentElement) resetBtn.parentElement.id = "chMobZoomBoxFix";
   }
   window.addEventListener("load", ()=>{ fixMobTools(); setTimeout(fixMobTools, 600); });
   window.addEventListener("resize", fixMobTools);
   new MutationObserver(fixMobTools).observe(document.body, {childList:true, subtree:true});
 })();
 </script>
-
-
-
-
 
 <script id="ch-step1-ind">
 (function(){
@@ -7666,7 +7156,6 @@ window.addEventListener("load", () => {
 
 </script>
 
-
 <script id="ch-cursor-horizon-fix">
 (function(){
   const PENCIL_CURSOR = "url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3czLm9yZyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiPjxwYXRoIGZpbGw9IiNGQkJGMjQiIHN0cm9rZT0iIzBGMTcyQSIgc3Ryb2tlLXdpZHRoPSIxLjYiIGQ9Ik0zIDE3LjI1VjIxaDMuNzVMMTcuODEgOS45NGwtMy43NS0zLjc1TDMgMTcuMjV6TTIwLjcxIDcuMDRhMSAxIDAgMCAwIDAtMS40MmwtMi4zNC0yLjM0YTEgMSAwIDAgMC0xLjQyIDBsLTEuODMgMS44MyAzLjc1IDMuNzUgMS44NC0xLjgyeiIvPjwvc3ZnPg==') 2 22, auto";
@@ -7815,9 +7304,6 @@ window.addEventListener("load", () => {
   new MutationObserver(boot).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style"] });
 })();
 </script>
-
-
-
 
 <script id="ch-date-lock-fix">
 (function(){
@@ -7969,8 +7455,6 @@ window.addEventListener("load", () => {
   }).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
-
-
 
 <script id="ch-native-draw-manager">
 (function(){
@@ -8404,7 +7888,6 @@ window.addEventListener("load", () => {
 })();
 </script>
 
-
 <script id="ch-force-fresh-charger">
 (function(){
   async function fetchFreshCsvViaRpc(relPath){
@@ -8483,10 +7966,6 @@ window.addEventListener("load", () => {
   new MutationObserver(hookBtnChargerDate).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
-
-
-
-
 
 <script id="ch-axis-expand-future">
 (function(){
@@ -8703,18 +8182,6 @@ window.addEventListener("load", () => {
   }).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
-
-
-
-
-
-
-
-
-
-
-
-
 
 <script id="ch-adjust-handles-interact">
 (function(){
@@ -10934,8 +10401,8 @@ body.theme-clair .ch-per-btn:hover {
     bar.addEventListener("mousedown", e => { onPDown(e.clientX, e.clientY); });
     window.addEventListener("mousemove", e => onPMove(e.clientX, e.clientY));
     window.addEventListener("mouseup", onPUp);
-    bar.addEventListener("touchstart", e => { if(e.touches.length === 1) onPDown(e.touches.at(0).clientX, e.touches.at(0).clientY); }, { passive: true });
-    window.addEventListener("touchmove", e => { if(pDrag && e.touches.length === 1) onPMove(e.touches.at(0).clientX, e.touches.at(0).clientY); }, { passive: true });
+    bar.addEventListener("touchstart", e => { if(e.touches.length === 1) onPDown(e.touches.clientX, e.touches.clientY); }, { passive: true });
+    window.addEventListener("touchmove", e => { if(pDrag && e.touches.length === 1) onPMove(e.touches.clientX, e.touches.clientY); }, { passive: true });
     window.addEventListener("touchend", onPUp);
 
     ["selHorizon", "selModeRendu", "selGranularite", "selGranulariteIntra"].forEach(id => {
@@ -11176,6 +10643,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
   function getBvmtLogoUrls(ticker){ const key = String(ticker || "").trim().toUpperCase(); const entry = BVMT_DOMAINS[key] || ["bvmt.com.tn", "#0284C7"]; const dom = entry.at(0), col = entry.at(1); return { primary: ["https:/", "www.google.com", "s2", "favicons?domain=" + encodeURIComponent(dom) + "&sz=128"].join("/"), fallback: makeHdBadgePng(key, col) }; }
   window.__CH_BAD_FAV = window.__CH_BAD_FAV || new Set(); function setImgWithFallback(img, ticker){ const u = getBvmtLogoUrls(ticker); img.src = u.fallback; if(window.__CH_BAD_FAV.has(u.primary)) return; const probe = new Image(); probe.onerror = function(){ window.__CH_BAD_FAV.add(u.primary); }; probe.onload = function(){ if(probe.naturalWidth > 16) img.src = u.primary; else window.__CH_BAD_FAV.add(u.primary); }; probe.src = u.primary; }
   window.getBvmtLogoUrls = getBvmtLogoUrls;
+  window.BVMT_ALL_TICKERS = Object.keys(BVMT_DOMAINS).sort();
   function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if(!sel) return; const tk = (sel.value || "DELICE HOLDING").trim().toUpperCase(); sel.style.setProperty("display", "none", "important"); let uBtn = document.getElementById("chUnifiedTickerBtn"); if(!uBtn){ uBtn = document.createElement("button"); uBtn.type = "button"; uBtn.id = "chUnifiedTickerBtn"; uBtn.style.cssText = "display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px 0 6px;border-radius:6px;border:1px solid rgba(148,163,184,0.38);font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;"; uBtn.innerHTML = '<img id="chTopTickerLogo" class="ch-tk-logo-img" style="margin:0;" /><span id="chUnifiedTickerLbl"></span><span style="opacity:0.65;font-size:10px;margin-left:4px;">&#9662;</span>'; sel.parentElement.insertBefore(uBtn, sel); } const isDark = !document.body.classList.contains("theme-clair"); uBtn.style.background = isDark ? "rgba(15,23,42,0.88)" : "#FFFFFF"; uBtn.style.color = isDark ? "#F8FAFC" : "#0F172A"; const lblSpan = document.getElementById("chUnifiedTickerLbl"); if(lblSpan && lblSpan.textContent !== tk) lblSpan.textContent = tk; const topLogo = document.getElementById("chTopTickerLogo"); if(topLogo && topLogo.dataset.tk !== tk){ topLogo.dataset.tk = tk; setImgWithFallback(topLogo, tk); } const banner = document.getElementById("chChartTickerBanner"); if(banner){ if(!banner.dataset.logoObs){ banner.dataset.logoObs = "1"; new MutationObserver(() => syncTickerLogos()).observe(banner, { childList: true }); } let bLogo = banner.querySelector(".ch-tk-logo-img"); if(!bLogo){ bLogo = document.createElement("img"); bLogo.className = "ch-tk-logo-img"; banner.insertBefore(bLogo, banner.firstChild); } if(bLogo.dataset.tk !== tk){ bLogo.dataset.tk = tk; setImgWithFallback(bLogo, tk); } } }
   function initVisualLogoDropdown(){ const sel = document.getElementById("selTicker"), topLogo = document.getElementById("chUnifiedTickerBtn") || document.getElementById("chTopTickerLogo"); if(!sel || !topLogo || document.getElementById("chLogoPickerDrop")) return; const drop = document.createElement("div"); drop.id = "chLogoPickerDrop"; drop.innerHTML = '<input id="chLogoPickerSearch" type="text" placeholder="Rechercher parmi les 77 valeurs BVMT..." /><div id="chLogoPickerList"></div>'; document.body.appendChild(drop); const inp = drop.querySelector("#chLogoPickerSearch"), listBox = drop.querySelector("#chLogoPickerList"); function renderItems(filter){ const q = (filter || "").trim().toUpperCase(), cur = (sel.value || "").trim().toUpperCase(); listBox.innerHTML = ""; Array.from(sel.options).forEach(opt => { const val = opt.value.trim().toUpperCase(); if(q && !val.includes(q)) return; const row = document.createElement("div"); row.className = "ch-lp-item" + (val === cur ? " active" : ""); const im = document.createElement("img"); im.className = "ch-tk-logo-img"; setImgWithFallback(im, val); const sp = document.createElement("span"); sp.textContent = opt.textContent || val; row.appendChild(im); row.appendChild(sp); row.onclick = () => { sel.value = opt.value; window.__CH_MOB_SHEET_SELECTING = true; sel.dispatchEvent(new Event("change", { bubbles: true })); setTimeout(() => { window.__CH_MOB_SHEET_SELECTING = false; }, 80); drop.style.display = "none"; syncTickerLogos(); }; listBox.appendChild(row); }); } topLogo.onclick = (e) => { e.stopPropagation(); if(drop.style.display === "flex"){ drop.style.display = "none"; return; } const r = topLogo.getBoundingClientRect(); drop.style.left = Math.max(8, r.left) + "px"; drop.style.top = (r.bottom + 6) + "px"; drop.style.display = "flex"; inp.value = ""; renderItems(""); setTimeout(() => inp.focus(), 30); }; inp.oninput = () => renderItems(inp.value); drop.onclick = (e) => e.stopPropagation(); document.addEventListener("click", () => { drop.style.display = "none"; }); }
   function bootLogos(){ syncTickerLogos(); initVisualLogoDropdown(); const sel = document.getElementById("selTicker"); if(sel && !sel.dataset.logoHooked){ sel.dataset.logoHooked = "1"; sel.addEventListener("change", syncTickerLogos); } }
@@ -11456,7 +10924,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
   hookContinuousZoom();
   setInterval(hookContinuousZoom, 600);
 })();
-</script></script></script></script>
+</script>
 <script id="ch-live-closed-guard">
 (function(){
   function getBvmtSessionSchedule(tnDate){
@@ -11575,7 +11043,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
   window.addEventListener("load", () => setTimeout(checkLiveGuard, 150));
   setInterval(checkLiveGuard, 2000);
 })();
-</script></script>
+</script>
 
 <script id="ch-sync-pie-and-exact-time">
 (function(){
@@ -11829,7 +11297,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
       if(getComputedStyle(container).position === "static") container.style.position = "relative";
       container.appendChild(wm);
     }
-    if(isClosedVisible || window.innerWidth <= 960){
+    if(isClosedVisible || window.innerWidth <= 760){
       wm.style.display = "none";
       return;
     }
@@ -11847,7 +11315,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
     const toolsOpen = toolsBox && toolsBox.offsetParent !== null && toolsBox.offsetWidth > 60 && toolsBox.getBoundingClientRect().left < 220;
     const piePos = document.getElementById("selPosCamembert")?.value || "AUTO";
 
-    const isMobileView = window.innerWidth <= 960;
+    const isMobileView = window.innerWidth <= 760;
     let leftPx = isMobileView ? 12 : (toolsOpen ? 196 : 18);
     let topPx = isMobileView ? 44 : 10;
     let bottomPx = "auto";
@@ -11910,650 +11378,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
   setInterval(updateSmartTickerWatermark, 400);
 })();
 </script>
-<style id="ch-mobile-pro-ui">
-@media screen and (max-width: 960px) and (pointer: coarse), screen and (max-width: 768px) {
-  html, body {
-    width: 100% !important;
-    height: 100dvh !important;
-    overflow: hidden !important;
-    font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif !important;
-  }
 
-  #chMobControls {
-    top: calc(4px + env(safe-area-inset-top)) !important;
-    left: calc(6px + env(safe-area-inset-left)) !important;
-    right: calc(6px + env(safe-area-inset-right)) !important;
-    height: 36px !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: 6px !important;
-    z-index: 100002 !important;
-    pointer-events: auto !important;
-  }
-  #chMobControls button {
-    height: 34px !important;
-    padding: 0 10px !important;
-    font-size: 12px !important;
-    font-weight: 700 !important;
-    border-radius: 8px !important;
-    white-space: nowrap !important;
-    flex-shrink: 0 !important;
-  }
-  #chMobControls select {
-    height: 34px !important;
-    font-size: 12.5px !important;
-    font-weight: 800 !important;
-    border-radius: 8px !important;
-    padding: 0 8px !important;
-    flex: 1 1 auto !important;
-    min-width: 110px !important;
-    max-width: 52vw !important;
-  }
-
-  .ch-kpi-strip {
-    margin-top: calc(42px + env(safe-area-inset-top)) !important;
-    padding: 4px 8px !important;
-    display: flex !important;
-    flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
-    -webkit-overflow-scrolling: touch !important;
-    gap: 6px !important;
-    scrollbar-width: none !important;
-  }
-  .ch-kpi-strip::-webkit-scrollbar { display: none !important; }
-  .ch-kpi-strip > * {
-    flex: 0 0 auto !important;
-    font-size: 11.5px !important;
-    padding: 4px 9px !important;
-    border-radius: 7px !important;
-    white-space: nowrap !important;
-  }
-
-  /* Barre de periodes en COLONNE verticale compacte sur le bord gauche */
-  #ch-period-bar, .period-bar {
-    position: fixed !important;
-    left: calc(4px + env(safe-area-inset-left)) !important;
-    top: 46px !important;
-    bottom: 76px !important;
-    width: 38px !important;
-    max-width: 38px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 3px !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    -webkit-overflow-scrolling: touch !important;
-    scrollbar-width: none !important;
-    padding: 4px 2px !important;
-    border-radius: 10px !important;
-    z-index: 95000 !important;
-  }
-  #ch-period-bar::-webkit-scrollbar, .period-bar::-webkit-scrollbar { display: none !important; }
-  #ch-period-bar button, .period-bar button {
-    width: 32px !important;
-    min-width: 32px !important;
-    max-width: 32px !important;
-    height: 25px !important;
-    min-height: 25px !important;
-    padding: 0 !important;
-    font-size: 10.5px !important;
-    font-weight: 700 !important;
-    border-radius: 6px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    flex-shrink: 0 !important;
-  }
-
-  /* Cartouche Valeur + Logo en arriere-plan (z-index: 1) */
-  #ch-chart-ticker-watermark {
-    left: 48px !important;
-    top: 46px !important;
-    z-index: 1 !important;
-    opacity: 0.65 !important;
-    background: transparent !important;
-    border: none !important;
-    padding: 2px 4px !important;
-    gap: 7px !important;
-    max-width: 58vw !important;
-  }
-  #ch-chart-ticker-watermark > div:last-child > div:first-child { font-size: 13px !important; }
-  #ch-chart-ticker-watermark > div:last-child > div:last-child { font-size: 9.5px !important; }
-
-  #btnPickDir, #btnAutoDir, #btnLoadCsv, button[id*="Dossier"], button[id*="Auto"] { display: none !important; }
-  header button, div:has(> #selTicker) button {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 8px !important;
-    font-size: 13px !important;
-    min-height: 38px !important;
-    border-radius: 8px !important;
-  }
-  header input[type="checkbox"], div:has(> #selTicker) input[type="checkbox"], #ch-menu-hud-chk {
-    width: 18px !important;
-    height: 18px !important;
-    min-width: 18px !important;
-    max-width: 18px !important;
-    flex: 0 0 18px !important;
-    margin: 0 !important;
-  }
-  #ch-menu-hud-item {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 10px !important;
-    padding: 10px 12px !important;
-    font-size: 13px !important;
-    border-radius: 8px !important;
-  }
-
-  #ch-hud-tools {
-    max-width: min(86vw, 295px) !important;
-    max-height: calc(100dvh - 82px) !important;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-    border-radius: 14px !important;
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42) !important;
-    z-index: 100005 !important;
-    touch-action: none !important;
-  }
-  #ch-hud-tools select, #ch-hud-tools button {
-    min-height: 36px !important;
-    font-size: 12.5px !important;
-    font-weight: 600 !important;
-    border-radius: 8px !important;
-    pointer-events: auto !important;
-    touch-action: manipulation !important;
-  }
-  #ch-hud-tools.ch-mob-tools-closed {
-    width: auto !important;
-    min-width: 0 !important;
-    max-height: none !important;
-    overflow: visible !important;
-    padding: 0 !important;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-  }
-  #ch-hud-tools.ch-mob-tools-closed > *:not(#ch-mob-tools-fab) { display: none !important; }
-}
-</style>
-<script id="ch-mobile-pro-touch-engine">
-(function(){
-  function isMobileViewport(){
-    return window.innerWidth <= 960;
-  }
-
-  window.__CH_IS_ACTUAL_DRAW = function(sel){
-    if(!sel) return false;
-    const v = String(sel.value || "").trim().toUpperCase();
-    const lbl = (sel.options && sel.selectedIndex >= 0) ? String(sel.options.item(sel.selectedIndex)?.text || "").toUpperCase() : "";
-    if(!v || v === "NONE" || v === "CURSEUR" || v === "CURSOR" || v === "MAIN" || v === "MAIN_LIBRE" || v === "PAN" || v === "SELECT" || v === "DEFAULT") return false;
-    if(lbl.includes("MAIN LIBRE") || lbl.includes("CURSEUR")) return false;
-    return true;
-  };
-
-  function openMobileActionSheetForSelect(sel){
-    if(!sel || !sel.options || sel.options.length === 0) return;
-    let sheetOverlay = document.getElementById("ch-mob-select-sheet-overlay");
-    if(sheetOverlay) sheetOverlay.remove();
-
-    sheetOverlay = document.createElement("div");
-    sheetOverlay.id = "ch-mob-select-sheet-overlay";
-    sheetOverlay.style.cssText = "position:fixed;inset:0;z-index:200000;background:rgba(2,6,23,0.72);display:flex;align-items:flex-end;justify-content:center;padding:10px;backdrop-filter:blur(4px);";
-
-    const card = document.createElement("div");
-    card.style.cssText = "width:100%;max-width:440px;max-height:72dvh;background:#0f172a;color:#f8fafc;border:1px solid rgba(56,189,248,0.4);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,0.55);font-family:Inter,system-ui,sans-serif;";
-
-    const header = document.createElement("div");
-    header.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid rgba(148,163,184,0.2);font-size:13.5px;font-weight:800;color:#38bdf8;";
-    const titleSpan = document.createElement("span");
-    titleSpan.textContent = sel.title || sel.getAttribute("aria-label") || "Sélectionner une option";
-    const closeBtn = document.createElement("button");
-    closeBtn.type = "button";
-    closeBtn.textContent = "✕";
-    closeBtn.style.cssText = "background:#ef4444;color:#fff;border:none;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;";
-    closeBtn.onclick = () => sheetOverlay.remove();
-    header.appendChild(titleSpan);
-    header.appendChild(closeBtn);
-    card.appendChild(header);
-
-    const list = document.createElement("div");
-    list.style.cssText = "overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px;display:flex;flex-direction:column;gap:6px;";
-
-    for(let i = 0; i < sel.options.length; i++){
-      const opt = sel.options.item(i);
-      if(!opt) continue;
-      const isSelected = (sel.selectedIndex === i);
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.style.cssText = `width:100%;text-align:left;padding:11px 14px;border-radius:10px;border:1px solid ${isSelected ? "#38bdf8" : "rgba(148,163,184,0.2)"};background:${isSelected ? "rgba(56,189,248,0.2)" : "#1e293b"};color:${isSelected ? "#38bdf8" : "#f1f5f9"};font-size:13.5px;font-weight:${isSelected ? "800" : "600"};display:flex;align-items:center;justify-content:space-between;cursor:pointer;`;
-      const lblSpan = document.createElement("span");
-      lblSpan.textContent = opt.text;
-      btn.appendChild(lblSpan);
-      if(isSelected){
-        const chkSpan = document.createElement("span");
-        chkSpan.textContent = "✓";
-        btn.appendChild(chkSpan);
-      }
-      btn.onclick = () => {
-        sel.selectedIndex = i;
-        sel.value = opt.value;
-        window.__CH_MOB_SHEET_SELECTING = true; sel.dispatchEvent(new Event("change", { bubbles: true })); setTimeout(() => { window.__CH_MOB_SHEET_SELECTING = false; }, 80);
-        sheetOverlay.remove();
-      };
-      list.appendChild(btn);
-    }
-
-    card.appendChild(list);
-    sheetOverlay.appendChild(card);
-    sheetOverlay.onclick = (e) => { if(e.target === sheetOverlay) sheetOverlay.remove(); };
-    const fsHost = document.fullscreenElement || document.body;
-    if(fsHost) fsHost.appendChild(sheetOverlay);
-  }
-
-  window.__CH_OPEN_MOB_SHEET = openMobileActionSheetForSelect;
-})();
-</script>
-<script id="ch-mobile-pro-fab-and-draw">
-(function(){
-  function isMobileViewport(){ return window.innerWidth <= 960; }
-
-  window.__CH_MOB_DRAW_BANNER = function(toolLabel){
-    let banner = document.getElementById("ch-mob-draw-banner");
-    if(!toolLabel){ if(banner) banner.style.display = "none"; return; }
-    const host = document.fullscreenElement || document.body;
-    if(!host) return;
-    if(!banner){
-      banner = document.createElement("div");
-      banner.id = "ch-mob-draw-banner";
-      banner.style.cssText = "position:fixed;bottom:calc(34px + env(safe-area-inset-bottom));right:10px;z-index:100006;background:rgba(15,23,42,0.92);color:#38bdf8;border:1px solid #38bdf8;border-radius:999px;padding:7px 12px;font-size:11.5px;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,0.35);";
-    }
-    if(banner.parentElement !== host) host.appendChild(banner);
-    banner.innerHTML = "";
-    const txtSpan = document.createElement("span");
-    txtSpan.textContent = "✏️ " + toolLabel + " : touchez & glissez";
-    const exitBtn = document.createElement("button");
-    exitBtn.type = "button";
-    exitBtn.textContent = "Fin";
-    exitBtn.style.cssText = "background:#ef4444;color:#fff;border:none;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;cursor:pointer;";
-    exitBtn.onclick = () => {
-      const selOutil = document.getElementById("selOutilDessin");
-      if(selOutil){ selOutil.selectedIndex = 0; selOutil.dispatchEvent(new Event("change", { bubbles: true })); }
-      banner.style.display = "none";
-    };
-    banner.appendChild(txtSpan);
-    banner.appendChild(exitBtn);
-    banner.style.display = "flex";
-  };
-
-  window.__CH_SET_MOB_TOOLS = function(open){
-    const hud = document.getElementById("ch-hud-tools");
-    const fab = document.getElementById("ch-mob-tools-fab");
-    if(!hud || !fab) return;
-    if(open){
-      hud.classList.remove("ch-mob-tools-closed");
-      hud.style.display = "flex";
-      hud.style.flexDirection = "column";
-      if(!hud.dataset.userMoved){
-        hud.style.top = "46px";
-        hud.style.bottom = "calc(34px + env(safe-area-inset-bottom))";
-        hud.style.left = "48px";
-      }
-      fab.textContent = "✕ Fermer Outils (Glisser)";
-      fab.style.background = "linear-gradient(135deg,#dc2626,#b91c1c)";
-      fab.style.marginBottom = "8px";
-    } else {
-      hud.classList.add("ch-mob-tools-closed");
-      if(!hud.dataset.userMoved){
-        hud.style.top = "auto";
-        hud.style.bottom = "calc(34px + env(safe-area-inset-bottom))";
-        hud.style.left = "48px";
-      }
-      fab.textContent = "✥ 🛠 Outils";
-      fab.style.background = "linear-gradient(135deg,#0284c7,#0369a1)";
-      fab.style.marginBottom = "0";
-    }
-  };
-
-  window.__CH_IS_MOB_VIEW = isMobileViewport;
-})();
-</script>
-<script id="ch-mobile-pro-drag-and-bridge">
-(function(){
-  function setupMobileToolsFabAndDrag(){
-    const hud = document.getElementById("ch-hud-tools");
-    if(!hud) return;
-    const isMob = (typeof window.__CH_IS_MOB_VIEW === "function") ? window.__CH_IS_MOB_VIEW() : (window.innerWidth <= 960);
-
-    if(!hud.dataset.controlsUnlocked){
-      hud.dataset.controlsUnlocked = "1";
-      hud.addEventListener("touchstart", function(e){
-        const t = e.target;
-        const sel = t && (t.tagName === "SELECT" ? t : t.closest("select"));
-        if(sel && isMob && typeof window.__CH_OPEN_MOB_SHEET === "function"){
-          e.preventDefault(); e.stopPropagation(); window.__CH_OPEN_MOB_SHEET(sel); return;
-        }
-        if(t && (t.tagName === "BUTTON" || t.tagName === "INPUT" || t.closest("button"))) e.stopPropagation();
-      }, { capture: true, passive: false });
-
-      hud.addEventListener("click", function(e){
-        const t = e.target;
-        const sel = t && (t.tagName === "SELECT" ? t : t.closest("select"));
-        if(sel && isMob && typeof window.__CH_OPEN_MOB_SHEET === "function"){
-          e.preventDefault(); e.stopPropagation(); window.__CH_OPEN_MOB_SHEET(sel);
-        }
-      }, { capture: true });
-
-      const selOutil = document.getElementById("selOutilDessin");
-      if(selOutil && !selOutil.dataset.mobAutoCollapse){
-        selOutil.dataset.mobAutoCollapse = "1";
-        selOutil.addEventListener("change", function(){
-          if(window.innerWidth > 960) return;
-          if(typeof window.__CH_IS_ACTUAL_DRAW === "function" && window.__CH_IS_ACTUAL_DRAW(selOutil)){
-            if(typeof window.__CH_SET_MOB_TOOLS === "function") window.__CH_SET_MOB_TOOLS(false);
-            const lbl = selOutil.options.item(selOutil.selectedIndex)?.text || selOutil.value;
-            if(typeof window.__CH_MOB_DRAW_BANNER === "function") window.__CH_MOB_DRAW_BANNER(lbl);
-          } else {
-            if(typeof window.__CH_MOB_DRAW_BANNER === "function") window.__CH_MOB_DRAW_BANNER("");
-          }
-        });
-      }
-    }
-
-    if(!isMob){
-      hud.classList.remove("ch-mob-tools-closed");
-      const fabOld = document.getElementById("ch-mob-tools-fab");
-      if(fabOld) fabOld.style.display = "none";
-      return;
-    }
-
-    if(!hud.dataset.mobFabInit){
-      hud.dataset.mobFabInit = "1";
-      hud.classList.add("ch-mob-tools-closed");
-      hud.style.top = "auto";
-      hud.style.bottom = "calc(34px + env(safe-area-inset-bottom))";
-      hud.style.left = "48px";
-    }
-
-    let fab = document.getElementById("ch-mob-tools-fab");
-    if(!fab){
-      fab = document.createElement("button");
-      fab.id = "ch-mob-tools-fab";
-      fab.type = "button";
-      fab.style.cssText = "display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 13px;border-radius:999px;background:linear-gradient(135deg,#0284c7,#0369a1);color:#ffffff;border:1px solid rgba(255,255,255,0.3);font-family:Inter,system-ui,sans-serif;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(2,132,199,0.45);cursor:grab;pointer-events:auto;touch-action:none;";
-      fab.textContent = "✥ 🛠 Outils";
-
-      let dragging = false, moved = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
-      fab.addEventListener("touchstart", function(e){
-        if(e.touches.length !== 1) return;
-        const t = e.touches.item(0);
-        const r = hud.getBoundingClientRect();
-        dragging = true; moved = false; startX = t.clientX; startY = t.clientY; origLeft = r.left; origTop = r.top;
-      }, { passive: true });
-
-      fab.addEventListener("touchmove", function(e){
-        if(!dragging || e.touches.length !== 1) return;
-        const t = e.touches.item(0);
-        const dx = t.clientX - startX, dy = t.clientY - startY;
-        if(Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
-        if(moved){
-          e.preventDefault();
-          hud.dataset.userMoved = "1";
-          hud.style.left = Math.max(44, Math.min(window.innerWidth - 110, origLeft + dx)) + "px";
-          hud.style.top = Math.max(44, Math.min(window.innerHeight - 68, origTop + dy)) + "px";
-          hud.style.bottom = "auto"; hud.style.right = "auto";
-        }
-      }, { passive: false });
-
-      fab.addEventListener("touchend", function(e){
-        if(!dragging) return;
-        dragging = false;
-        if(!moved){
-          e.stopPropagation();
-          if(typeof window.__CH_SET_MOB_TOOLS === "function") window.__CH_SET_MOB_TOOLS(hud.classList.contains("ch-mob-tools-closed"));
-        }
-      }, { passive: false });
-
-      hud.insertBefore(fab, hud.firstChild);
-    }
-    fab.style.display = "inline-flex";
-  }
-
-  function installTouchDrawingBridge(){
-    const container = document.getElementById("chart-container");
-    if(!container || container.dataset.touchBridgeInstalled) return;
-    container.dataset.touchBridgeInstalled = "1";
-
-    function simMouse(type, touch, target){
-      if(!touch || !target) return;
-      target.dispatchEvent(new MouseEvent(type, {
-        bubbles: true, cancelable: true, view: window,
-        clientX: touch.clientX, clientY: touch.clientY, screenX: touch.screenX, screenY: touch.screenY,
-        button: 0, buttons: type === "mouseup" ? 0 : 1
-      }));
-    }
-
-    let activeDraw = false;
-    container.addEventListener("touchstart", function(e){
-      if(e.touches.length !== 1) return;
-      const selTool = document.getElementById("selOutilDessin");
-      if(typeof window.__CH_IS_ACTUAL_DRAW === "function" && window.__CH_IS_ACTUAL_DRAW(selTool)){
-        activeDraw = true; e.preventDefault();
-        const t = e.touches.item(0);
-        const target = document.elementFromPoint(t.clientX, t.clientY) || container;
-        simMouse("mousemove", t, target); simMouse("mousedown", t, target);
-      }
-    }, { passive: false });
-
-    container.addEventListener("touchmove", function(e){
-      if(!activeDraw || e.touches.length !== 1) return;
-      e.preventDefault();
-      const t = e.touches.item(0);
-      const target = document.elementFromPoint(t.clientX, t.clientY) || container;
-      simMouse("mousemove", t, target);
-    }, { passive: false });
-
-    container.addEventListener("touchend", function(e){
-      if(!activeDraw) return;
-      activeDraw = false;
-      const t = e.changedTouches ? e.changedTouches.item(0) : null;
-      const target = (t && document.elementFromPoint(t.clientX, t.clientY)) || container;
-      simMouse("mouseup", t, target); simMouse("click", t, target);
-    }, { passive: false });
-  }
-
-window.addEventListener("load", () => { setupMobileToolsFabAndDrag(); installTouchDrawingBridge(); });
-  window.addEventListener("resize", setupMobileToolsFabAndDrag);
-  window.addEventListener("keydown", e => { if(e.altKey && e.key.toLowerCase() === "p"){ e.preventDefault(); window.togglePerfProfiler(); } }); setInterval(() => { setupMobileToolsFabAndDrag(); installTouchDrawingBridge(); }, 600);
-})();
-</script>
-<style id="ch-mobile-modal-tools-css">
-@media screen and (max-width: 960px) and (pointer: coarse), screen and (max-width: 768px) {
-  #ch-chart-ticker-watermark { display: none !important; }
-
-  #ch-hud-tools {
-    display: none !important;
-  }
-  #ch-hud-tools.ch-mob-modal-open {
-    display: flex !important;
-    flex-direction: column !important;
-    position: fixed !important;
-    top: 46px !important;
-    left: 10px !important;
-    right: 10px !important;
-    bottom: 38px !important;
-    width: auto !important;
-    max-width: none !important;
-    height: auto !important;
-    max-height: none !important;
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-    padding: 12px !important;
-    gap: 8px !important;
-    border-radius: 16px !important;
-    background: rgba(15, 23, 42, 0.96) !important;
-    border: 1px solid rgba(56, 189, 248, 0.45) !important;
-    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65) !important;
-    z-index: 160000 !important;
-    touch-action: pan-y !important;
-  }
-  #ch-hud-tools.ch-mob-modal-open * {
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-  }
-  #ch-hud-tools.ch-mob-modal-open .ch-hud-ctrl-bar {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    width: 100% !important;
-    gap: 8px !important;
-  }
-  #ch-hud-tools.ch-mob-modal-open select,
-  #ch-hud-tools.ch-mob-modal-open button {
-    width: 100% !important;
-    min-height: 40px !important;
-    font-size: 13.5px !important;
-    border-radius: 10px !important;
-  }
-}
-</style>
-
-<script id="ch-mobile-autonomous-pill">
-(function(){
-  function isMobScreen(){ return window.innerWidth <= 960; }
-
-  // 1. Afficher le logo officiel de la valeur directement dans la barre superieure #chMobControls
-  function syncTopMobileTickerLogo(){
-    const bar = document.getElementById("chMobControls");
-    const selTk = document.getElementById("selTicker");
-    if(!bar || !selTk || !isMobScreen()) return;
-    let badge = document.getElementById("ch-mob-top-logo");
-    if(!badge){
-      badge = document.createElement("div");
-      badge.id = "ch-mob-top-logo";
-      badge.style.cssText = "width:28px;height:28px;border-radius:7px;background:#ffffff;border:1px solid rgba(148,163,184,0.45);display:flex;align-items:center;justify-content:center;padding:2px;flex-shrink:0;overflow:hidden;";
-      const mobSel = bar.querySelector("select");
-      if(mobSel) bar.insertBefore(badge, mobSel);
-      else bar.appendChild(badge);
-    }
-    const prev = selTk.previousElementSibling || (selTk.parentElement && selTk.parentElement.querySelector("[id*='logo'], [class*='logo']"));
-    const imgEl = prev ? (prev.tagName === "IMG" ? prev : prev.querySelector("img")) : null;
-    if(imgEl && imgEl.src){
-      if(badge.dataset.src !== imgEl.src){
-        badge.dataset.src = imgEl.src;
-        badge.innerHTML = "";
-        const im = document.createElement("img");
-        im.src = imgEl.src;
-        im.style.cssText = "width:24px;height:24px;object-fit:contain;display:block;";
-        badge.appendChild(im);
-      }
-    }
-  }
-
-  // 2. Pilule flottante autonome librement deplacable au doigt sur tout l'ecran
-  function ensureAutonomousMobileToolsPill(){
-    const host = document.fullscreenElement || document.body;
-    if(!host) return;
-    let pill = document.getElementById("ch-mob-tools-pill");
-
-    if(!isMobScreen()){
-      if(pill) pill.style.display = "none";
-      const hud = document.getElementById("ch-hud-tools");
-      if(hud) hud.classList.remove("ch-mob-modal-open");
-      return;
-    }
-
-    if(!pill){
-      pill = document.createElement("button");
-      pill.id = "ch-mob-tools-pill";
-      pill.type = "button";
-      pill.textContent = "✥ 🛠 Outils";
-      pill.style.cssText = "position:fixed;left:48px;bottom:34px;z-index:165000;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:999px;background:linear-gradient(135deg,#0284c7,#0369a1);color:#ffffff;border:1px solid rgba(255,255,255,0.35);font-family:Inter,system-ui,sans-serif;font-size:12.5px;font-weight:800;box-shadow:0 6px 20px rgba(2,132,199,0.5);cursor:grab;touch-action:none;user-select:none;";
-
-      let dragging = false, moved = false, sx = 0, sy = 0, ol = 0, ot = 0;
-      pill.addEventListener("touchstart", function(e){
-        if(e.touches.length !== 1) return;
-        const t = e.touches.item(0);
-        const r = pill.getBoundingClientRect();
-        dragging = true; moved = false; sx = t.clientX; sy = t.clientY; ol = r.left; ot = r.top;
-      }, { passive: true });
-
-      pill.addEventListener("touchmove", function(e){
-        if(!dragging || e.touches.length !== 1) return;
-        const t = e.touches.item(0);
-        const dx = t.clientX - sx, dy = t.clientY - sy;
-        if(Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
-        if(moved){
-          e.preventDefault();
-          pill.style.left = Math.max(8, Math.min(window.innerWidth - 115, ol + dx)) + "px";
-          pill.style.top = Math.max(44, Math.min(window.innerHeight - 66, ot + dy)) + "px";
-          pill.style.bottom = "auto";
-          pill.style.right = "auto";
-        }
-      }, { passive: false });
-
-      pill.addEventListener("touchend", function(e){
-        if(!dragging) return;
-        dragging = false;
-        if(!moved){
-          e.preventDefault();
-          e.stopPropagation();
-          const hud = document.getElementById("ch-hud-tools");
-          if(hud){
-            const open = hud.classList.toggle("ch-mob-modal-open");
-            if(open){
-              pill.textContent = "✕ Fermer Outils";
-              pill.style.background = "linear-gradient(135deg,#dc2626,#b91c1c)";
-              if(typeof window.__CH_UNLOCK_HUD_CONTROLS === "function") window.__CH_UNLOCK_HUD_CONTROLS();
-            } else {
-              pill.textContent = "✥ 🛠 Outils";
-              pill.style.background = "linear-gradient(135deg,#0284c7,#0369a1)";
-            }
-          }
-        }
-      }, { passive: false });
-    }
-
-    if(pill.parentElement !== host) host.appendChild(pill);
-    pill.style.display = "inline-flex";
-  }
-
-  // Refermer automatiquement la modale Outils des qu'un outil de dessin est selectionne
-  document.addEventListener("change", function(e){
-    if(e.target && e.target.id === "selOutilDessin" && isMobScreen()){
-      const hud = document.getElementById("ch-hud-tools");
-      const pill = document.getElementById("ch-mob-tools-pill");
-      if(hud && hud.classList.contains("ch-mob-modal-open")){
-        hud.classList.remove("ch-mob-modal-open");
-        if(pill){
-          pill.textContent = "✥ 🛠 Outils";
-          pill.style.background = "linear-gradient(135deg,#0284c7,#0369a1)";
-        }
-      }
-    }
-  });
-
-window.addEventListener("load", () => {
-    syncTopMobileTickerLogo();
-    ensureAutonomousMobileToolsPill();
-    if(typeof chart !== "undefined" && chart) setTimeout(() => chart.resize(), 150);
-  });
-  window.addEventListener("resize", () => {
-    ensureAutonomousMobileToolsPill();
-    if(typeof chart !== "undefined" && chart) setTimeout(() => chart.resize(), 100);
-  });
-  window.addEventListener("keydown", e => { if(e.altKey && e.key.toLowerCase() === "p"){ e.preventDefault(); window.togglePerfProfiler(); } }); setInterval(() => {
-    syncTopMobileTickerLogo();
-    ensureAutonomousMobileToolsPill();
-  }, 500);
-})();
-</script>
 <script id="ch-per-ticker-zoom-memory">
 (function(){
   window.__CH_ZOOM_BY_TICKER = window.__CH_ZOOM_BY_TICKER || {};
@@ -12602,7 +11427,7 @@ window.addEventListener("load", () => {
 
   // Supprimer le titre central en haut du graphique sur PC (deja affiche dans le cartouche haut-gauche)
   function hideDuplicateCenterTitleOnDesktop(){
-    if(window.innerWidth <= 960) return;
+    if(window.innerWidth <= 760) return;
     const curTk = getCurrentTickerKey();
     // 1. Masquer tout element DOM d'en-tete central du graphique portant le nom de la valeur
     const container = document.getElementById("chart-container");
@@ -13003,7 +11828,7 @@ window.addEventListener("load", () => {
         container.appendChild(legendBox);
       }
 
-      const isMob = window.innerWidth <= 960;
+      const isMob = window.innerWidth <= 760;
       if(!legendBox.dataset.dragBound){
         legendBox.dataset.dragBound = "1";
         let dragL = false, sx = 0, sy = 0, ol = 0, ot = 0;
@@ -13815,7 +12640,6 @@ window.addEventListener("load", () => {
 })();
 </script>
 
-
 <script id="ch-bulk-history-downloader">
 (function(){
   let bulkRunning = false, bulkAbort = false;
@@ -13825,7 +12649,7 @@ window.addEventListener("load", () => {
     if(!bar){
       bar = document.createElement("div");
       bar.id = "ch-bulk-dl-banner";
-      bar.style.cssText = "position:fixed;top:44px;left:50%;transform:translateX(-50%);z-index:99999;background:#0f172a;border:1px solid #38bdf8;color:#f8fafc;padding:8px 14px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.45);display:none;align-items:center;gap:12px;font-family:Consolas,monospace;font-size:12px;";
+      bar.style.cssText = "position:fixed;top:44px;left:50%;transform:translateX(-50%);z-index:2147483646;background:#0f172a;border:1px solid #38bdf8;color:#f8fafc;padding:8px 14px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.45);display:none;align-items:center;gap:12px;font-family:Consolas,monospace;font-size:12px;";
       bar.innerHTML = `<span id="ch-bulk-dl-status">Préparation...</span><div style="width:160px;height:8px;background:#1e293b;border-radius:4px;overflow:hidden;"><div id="ch-bulk-dl-fill" style="width:0%;height:100%;background:#38bdf8;"></div></div><button id="ch-bulk-dl-stop" type="button" style="background:#ef4444;color:#fff;border:none;border-radius:4px;padding:3px 9px;font-weight:700;cursor:pointer;">⏹ Arrêter</button>`;
       document.body.appendChild(bar);
       document.getElementById("ch-bulk-dl-stop").onclick = () => { bulkAbort = true; document.getElementById("ch-bulk-dl-status").textContent = "Arrêt en cours..."; };
@@ -13838,7 +12662,7 @@ window.addEventListener("load", () => {
       let selectedDir = defaultDir || null;
       const isLight = (typeof estThemeClair === "function") ? estThemeClair() : document.body.classList.contains("light-mode");
       const overlay = document.createElement("div");
-      overlay.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,0.68);z-index:100000;display:flex;align-items:center;justify-content:center;font-family:Segoe UI,Consolas,sans-serif;";
+      overlay.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,0.68);z-index:2147483645;display:flex;align-items:center;justify-content:center;font-family:Segoe UI,Consolas,sans-serif;";
       const bg = isLight ? "#ffffff" : "#0f172a", fg = isLight ? "#0f172a" : "#f8fafc", sub = isLight ? "#475569" : "#94a3b8", boxBg = isLight ? "#f1f5f9" : "#1e293b", border = isLight ? "#cbd5e1" : "#334155";
       overlay.innerHTML = `<div style="background:${bg};color:${fg};border:1px solid ${border};border-radius:10px;padding:18px 20px;width:430px;max-width:92vw;box-shadow:0 16px 40px rgba(0,0,0,0.5);"><div style="font-size:15px;font-weight:700;margin-bottom:6px;">📥 Télécharger Tout l'Historique BVMT</div><div style="font-size:12px;color:${sub};margin-bottom:12px;">Répertoires : <strong>bourse_historique_reel</strong> et <strong>Synthese_cloture</strong>.</div><div style="background:${boxBg};border:1px solid ${border};border-radius:7px;padding:10px 12px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;"><div style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span style="color:${sub};">Destination :</span> <strong id="ch-bulk-folder-name" style="color:#38bdf8;">${selectedDir ? "📂 " + selectedDir.name : "💾 Cache local navigateur"}</strong></div><button id="ch-bulk-pick-other" type="button" style="background:#0284c7;color:#fff;border:none;border-radius:5px;padding:5px 10px;font-size:11px;font-weight:600;cursor:pointer;">📂 Choisir un autre...</button></div><div style="display:flex;justify-content:flex-end;gap:8px;"><button id="ch-bulk-cancel" type="button" style="background:transparent;color:${sub};border:1px solid ${border};border-radius:6px;padding:6px 12px;font-size:12px;cursor:pointer;">Annuler</button><button id="ch-bulk-confirm" type="button" style="background:#10b981;color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;">▶ Démarrer</button></div>`;
       document.body.appendChild(overlay);
@@ -13947,7 +12771,7 @@ window.addEventListener("load", () => {
     });
   }, 400);
 
-  async function verifyAndHealLocalFolderOnBoot(){ if(window.innerWidth <= 960 || localStorage.getItem("ch_boot_cache_verified") === "1") return; localStorage.setItem("ch_boot_cache_verified", "1");
+  async function verifyAndHealLocalFolderOnBoot(){ if(window.innerWidth <= 760 || localStorage.getItem("ch_boot_cache_verified") === "1") return; localStorage.setItem("ch_boot_cache_verified", "1");
     const eng = window.__CH_DISK_ENGINE;
     if(!eng || typeof eng.getUserDir !== "function") return;
     const dir = eng.getUserDir();
@@ -14026,8 +12850,6 @@ window.addEventListener("load", () => {
   });
 })();
 </script>
-
-
 
 <script id="ch-performance-profiler-hud">
 (function(){
@@ -14238,7 +13060,7 @@ window.addEventListener("load", () => {
     const hist = loadHistory();
     const fpsColor = s.fps >= 50 ? "#4ade80" : (s.fps >= 30 ? "#facc15" : "#f87171");
     const msColor = s.lastRenderMs <= 16 ? "#4ade80" : (s.lastRenderMs <= 45 ? "#facc15" : "#f87171");
-    if(document.getElementById("ch-perf-metrics")) document.getElementById("ch-perf-metrics").innerHTML = `
+    document.getElementById("ch-perf-metrics").innerHTML = `
       <div>FPS: <b style="color:${fpsColor}">${s.fps}</b> | Render: <b style="color:${msColor}">${s.lastRenderMs} ms</b> (max ${s.maxRenderMs}ms)</div>
       <div>Appels/s: <b>${s.setOptPerSec}</b> | Dessins: <b>${drawCount}</b> | DOM: <b>${s.domNodes}</b>${s.memMb !== null ? ` | RAM: <b>${s.memMb} Mo</b>` : ""}</div>
       <div style="color:#38bdf8;font-size:10px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Dernière action : <b>${s.action}</b></div>
@@ -14323,9 +13145,6 @@ window.addEventListener("load", () => {
   }, 1000);
 })();
 </script>
-
-
-
 
 <script id="ch-pie-single-detect-lock">
 (function(){
@@ -14465,7 +13284,6 @@ window.addEventListener("load", () => {
       }
       
 
-
       lastIdleSig = sig;
       lastSeriesRenderTime = now;
       return origSetOption(opt, notMerge, true);
@@ -14478,7 +13296,6 @@ window.addEventListener("load", () => {
   });
 })();
 </script>
-
 
 <script id="ch-mode-rendu-guard">
 (function(){
@@ -14562,11 +13379,10 @@ window.addEventListener("load", () => {
     } catch(_){}
 
     const rLow = gpuRenderer.toLowerCase();
-    const isMobile = /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent || "") || window.innerWidth <= 768;
+    const isMobile = /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent || "") || window.innerWidth <= 760;
     const cores = navigator.hardwareConcurrency || 4; const ramGb = navigator.deviceMemory || 8; const isDedicated = !isMobile && (/nvidia|geforce|rtx|gtx|quadro|radeon rx|radeon pro|apple m[1-9]|intel\(r\) arc|arc a\d+/i.test(rLow) || cores >= 20);
     const isMobilePro = isMobile && /apple gpu|adreno \(tm\) [78]\d\d|adreno [78]\d\d|immortalis|mali-g7[12]\d|mali-g9\d/i.test(rLow);
     const isSoftware = /swiftshader|llvmpipe|software|microsoft basic/i.test(rLow);
-
 
     if(isDedicated){
       tier = "ULTRA-GPU";
@@ -14761,8 +13577,6 @@ window.addEventListener("load", () => {
       };
     }
 
-
-
     const closeToast = () => { if(toast && toast.parentNode) toast.remove(); };
     const dismissWithWhereToFindHint = (saveNever) => {
       if(saveNever) localStorage.setItem("ch_gpu_prompt_dismissed", "1");
@@ -14820,7 +13634,9 @@ window.addEventListener("load", () => {
               pop.document.write(`<!doctype html><html>
 <head>
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }</style><meta charset="utf-8"><title>Guide GPU — ${appName}</title>
-</head><body style="margin:0;">${guideBodyHtml}</body></html>`);
+</head><body style="margin:0;">${guideBodyHtml}
+
+</body></html>`);
               pop.document.close();
               setTimeout(() => { try { pop.focus(); } catch(_){} }, 500);
             }
@@ -15769,8 +14585,8 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     box.addEventListener("mousedown", e => { if(e.target && e.target.closest && e.target.closest("button")) return; e.preventDefault(); onDown(e.clientX, e.clientY); });
     window.addEventListener("mousemove", e => onMove(e.clientX, e.clientY));
     window.addEventListener("mouseup", onUp);
-    box.addEventListener("touchstart", e => { if(e.touches.length === 1) onDown(e.touches.at(0).clientX, e.touches.at(0).clientY); }, { passive: true });
-    window.addEventListener("touchmove", e => { if(dragging && e.touches.length === 1) onMove(e.touches.at(0).clientX, e.touches.at(0).clientY); }, { passive: true });
+    box.addEventListener("touchstart", e => { if(e.touches.length === 1) onDown(e.touches.clientX, e.touches.clientY); }, { passive: true });
+    window.addEventListener("touchmove", e => { if(dragging && e.touches.length === 1) onMove(e.touches.clientX, e.touches.clientY); }, { passive: true });
     window.addEventListener("touchend", onUp);
   }
 
@@ -15884,7 +14700,7 @@ body.theme-clair .ch-embedded-scrub-btn.active {
   function syncRadarBoxAnchor(){
     const host = document.getElementById("chart-container");
     const rBox = document.getElementById("ch-radar-cockpit-box");
-    if(!host || !rBox || rBox.dataset.userDragged === "1") return;
+    if(!host || !rBox || rBox.dataset.userDragged === "1" || document.documentElement.classList.contains("ch-is-mobile-device")) return;
     const hr = host.getBoundingClientRect();
     if(hr.width > 0 && hr.height > 0){
       rBox.style.position = "fixed";
@@ -16407,7 +15223,6 @@ body.theme-clair .ch-embedded-scrub-btn.active {
 })();
 </script>
 
-
 <script id="ch-active-handle-keyboard-nudge-v02_12_1828">
 (function(){
   if(window.__CH_HANDLE_KBD_INIT) return;
@@ -16441,5 +15256,965 @@ body.theme-clair .ch-embedded-scrub-btn.active {
 })();
 </script>
 
+<script id="ch-pc-fullscreen-btn">
+(function(){
+  if (window.__chPcFsInit) return;
+  window.__chPcFsInit = true;
+  function initPcFullscreen() {
+    if (window.innerWidth <= 760) return;
+    if (document.getElementById("btnPcFullscreen")) return;
+
+    const btn = document.createElement("button");
+    btn.id = "btnPcFullscreen";
+    btn.type = "button";
+    btn.title = "Basculer en mode Plein Ecran (F11)";
+    btn.textContent = "⛶ Plein écran";
+
+    // Chercher l'en-tete de la boite Outils (a cote des boutons -, □, x)
+    const toolsBox = document.getElementById("floatingToolsBox") || document.querySelector(".floating-tools-box, #toolsBox");
+    const toolsHeader = toolsBox ? (toolsBox.querySelector(".tools-header, .box-header, div:first-child")) : null;
+
+    if (toolsHeader) {
+      btn.style.cssText = "height:22px;padding:0 7px;margin-right:4px;border-radius:5px;border:1px solid rgba(56,189,248,0.45);background:rgba(2,132,199,0.22);color:#38BDF8;font-size:10.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;";
+      const firstCtrl = toolsHeader.querySelector("button");
+      if (firstCtrl) {
+        toolsHeader.insertBefore(btn, firstCtrl);
+      } else {
+        toolsHeader.appendChild(btn);
+      }
+    } else {
+      // Repli propre en bas a droite au-dessus de la barre d'etat
+      btn.style.cssText = "position:fixed;bottom:52px;right:12px;z-index:95;height:24px;padding:0 10px;border-radius:7px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.85);color:#F8FAFC;font-size:11px;font-weight:700;cursor:pointer;";
+      document.body.appendChild(btn);
+    }
+
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(()=>{});
+      } else {
+        document.exitFullscreen?.().catch(()=>{});
+      }
+    };
+    document.addEventListener("fullscreenchange", () => {
+      btn.textContent = document.fullscreenElement ? "🗗 Quitter" : "⛶ Plein écran";
+    });
+  }
+  window.addEventListener("DOMContentLoaded", initPcFullscreen);
+  setTimeout(initPcFullscreen, 700);
+})();
+</script>
+
+
+<!-- CH_MOBILE_V16_START -->
+<style id="ch-mobile-v22-css">
+html:not(.ch-is-mobile-device) #chMobV16Header, html:not(.ch-is-mobile-device) #chMobV16CapBtn, html:not(.ch-is-mobile-device) #chMobV16Backdrop, html:not(.ch-is-mobile-device) #chMobV28Probe { display: none !important; }
+html.ch-is-mobile-device #btnPcFullscreen { display: none !important; }
+
+html.ch-is-mobile-device {
+  html, body {
+    margin: 0 !important; padding: 0 !important;
+    width: 100vw !important; height: 100dvh !important; overflow: hidden !important;
+    -webkit-text-size-adjust: 100% !important; touch-action: manipulation !important;
+  }
+
+  #chMobV16Header,
+  :fullscreen #chMobV16Header,
+  :-webkit-full-screen #chMobV16Header {
+    position: fixed !important; top: env(safe-area-inset-top, 0px) !important;
+    left: 0 !important; right: 0 !important; width: 100vw !important; height: 34px !important;
+    padding: 3px 14px !important; box-sizing: border-box !important;
+    display: flex !important; align-items: center !important; justify-content: space-between !important;
+    gap: 10px !important; z-index: 2147483645 !important;
+    background: rgba(15, 23, 42, 0.92) !important; backdrop-filter: blur(8px) !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18) !important;
+  }
+  body.theme-clair #chMobV16Header {
+    background: rgba(248, 250, 252, 0.94) !important; border-bottom: 1px solid rgba(15, 23, 42, 0.12) !important;
+  }
+  html.ch-is-mobile-device #chMobV16Header button {
+    width: 30px !important; height: 27px !important; padding: 0 !important;
+    font-size: 13px !important; font-weight: 700 !important; border-radius: 6px !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    flex-shrink: 0 !important; cursor: pointer !important;
+  }
+  html.ch-is-mobile-device #chMobV16Header select {
+    height: 27px !important; font-size: 12px !important; font-weight: 800 !important;
+    border-radius: 6px !important; padding: 0 6px !important;
+    flex: 1 1 auto !important; min-width: 80px !important; max-width: 54vw !important;
+  }
+
+  #ch-radar-cockpit-box, #ch-radar-cockpit-box.ch-radar-active, #ch-cockpit-gauge {
+    position: fixed !important;
+    top: calc(36px + env(safe-area-inset-top, 0px)) !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    zoom: 0.70 !important;
+    margin: 0 !important;
+    z-index: 99985 !important;
+  }
+
+  #chart-container {
+    position: fixed !important;
+    top: calc(82px + env(safe-area-inset-top, 0px)) !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: calc(100dvh - 128px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+    min-height: 210px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  #ch-period-bar, .period-bar {
+    position: fixed !important; left: 4px !important; right: 4px !important; top: auto !important;
+    bottom: calc(22px + env(safe-area-inset-bottom, 0px)) !important;
+    width: calc(100vw - 8px) !important; height: 24px !important;
+    transform: none !important; display: flex !important; flex-direction: row !important;
+    flex-wrap: nowrap !important; align-items: center !important; overflow-x: auto !important;
+    scrollbar-width: none !important; gap: 3px !important; padding: 1px 4px !important;
+    box-sizing: border-box !important; border-radius: 6px !important; z-index: 99988 !important;
+  }
+  #ch-period-bar::-webkit-scrollbar, .period-bar::-webkit-scrollbar { display: none !important; }
+  #ch-period-bar button, .period-bar button {
+    flex: 0 0 auto !important; min-width: 27px !important; height: 19px !important;
+    padding: 0 5px !important; font-size: 10px !important; font-weight: 700 !important; border-radius: 4px !important;
+  }
+
+  #chMobV16CapBtn,
+  :fullscreen #chMobV16CapBtn,
+  :-webkit-full-screen #chMobV16CapBtn {
+    position: fixed !important; right: 6px !important; top: auto !important;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+    width: 28px !important; height: 24px !important; padding: 0 !important;
+    font-size: 12px !important; background: rgba(15, 23, 42, 0.82) !important; color: #38bdf8 !important;
+    border: 1px solid rgba(56, 189, 248, 0.35) !important; border-radius: 6px !important;
+    z-index: 2147483645 !important; display: inline-flex !important; align-items: center !important;
+    justify-content: center !important; cursor: pointer !important;
+  }
+
+  .topbar {
+    position: fixed !important; top: 0 !important; left: 0 !important; bottom: 0 !important;
+    width: min(68vw, 245px) !important; max-width: 245px !important; height: 100dvh !important;
+    overflow-y: auto !important; overflow-x: hidden !important;
+    padding: 8px 8px 80px 8px !important; box-sizing: border-box !important;
+    display: flex !important; flex-direction: column !important; align-items: stretch !important;
+    justify-content: flex-start !important; gap: 4px !important; z-index: 2147483647 !important;
+    background: rgba(15, 23, 42, 0.94) !important; backdrop-filter: blur(12px) !important;
+    border-right: 1px solid rgba(148, 163, 184, 0.2) !important;
+    transform: translateX(-115%) !important; transition: transform 0.2s ease !important;
+  }
+  body.theme-clair .topbar {
+    background: rgba(248, 250, 252, 0.96) !important; border-right: 1px solid rgba(15, 23, 42, 0.14) !important;
+  }
+  .topbar.ch-v16-open { transform: translateX(0) !important; }
+  .topbar > * {
+    flex: 0 0 auto !important; width: 100% !important; min-height: 29px !important; max-height: 33px !important;
+    margin: 0 !important; padding: 3px 7px !important; font-size: 11px !important;
+    border-radius: 6px !important; box-sizing: border-box !important;
+  }
+
+  #ch-axis-detector {
+    width: clamp(165px, 44vw, 215px) !important; max-width: 50vw !important;
+    font-size: 9px !important; line-height: 1.2 !important;
+    padding: 4px 6px !important; border-radius: 7px !important;
+    touch-action: none !important; z-index: 99992 !important;
+  }
+  #ch-axis-detector * { font-size: 9px !important; line-height: 1.2 !important; }
+}
+
+}
+@media screen and (orientation: landscape) {
+  html.ch-is-mobile-device #chMobV16Header { height: 30px !important; padding: 2px 14px !important; }
+  html.ch-is-mobile-device #chMobV16Header button { width: 26px !important; height: 24px !important; font-size: 12px !important; }
+  html.ch-is-mobile-device #chMobV16Header select { height: 24px !important; font-size: 11px !important; }
+  html.ch-is-mobile-device #ch-radar-cockpit-box, html.ch-is-mobile-device #ch-radar-cockpit-box.ch-radar-active, html.ch-is-mobile-device #ch-cockpit-gauge {
+    top: 31px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    zoom: 0.58 !important;
+  }
+  html.ch-is-mobile-device #chart-container {
+    top: 66px !important;
+    height: calc(100dvh - 108px) !important;
+    min-height: 160px !important;
+  }
+  html.ch-is-mobile-device #ch-period-bar, html.ch-is-mobile-device .period-bar { bottom: 19px !important; height: 21px !important; }
+  html.ch-is-mobile-device #ch-period-bar button, html.ch-is-mobile-device .period-bar button { height: 17px !important; font-size: 9.5px !important; }
+  html.ch-is-mobile-device #chMobV16CapBtn { bottom: 72px !important; width: 25px !important; height: 21px !important; font-size: 11px !important; }
+}
+
+
+html.ch-is-mobile-device #cgEmbeddedScrubRadar,
+html.ch-is-mobile-device #cgEmbeddedScrubNorm {
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+  position: relative !important;
+  z-index: 2147483646 !important;
+  cursor: pointer !important;
+}
+html.ch-is-mobile-device #ch-time-scrubber-handle {
+  z-index: 2147483645 !important;
+  touch-action: none !important;
+  min-height: 26px !important;
+  padding: 2px 10px !important;
+  font-size: 11px !important;
+}
+html.ch-is-mobile-device #ch-time-scrubber-line {
+  z-index: 2147483644 !important;
+  pointer-events: none !important;
+}
+
+</style>
+
+
+<script id="ch-mobile-v22-js">
+(function(){
+  if (window.__chV22Installed) return;
+  window.__chV22Installed = true;
+
+  window.__chMobErrors = window.__chMobErrors || [];
+  function logMobErr(src, msg) {
+    const clean = String(msg || "").slice(0, 260);
+    const line = `[${new Date().toLocaleTimeString("fr-FR")}] [${src}] ${clean}`;
+    window.__chMobErrors.push(line);
+    if (window.__chMobErrors.length > 25) window.__chMobErrors.shift();
+    try {
+      if (typeof window.tracerDiag === "function") window.tracerDiag(src, clean);
+      const pill = document.querySelector("[id*='err'], [id*='Err'], .err-badge");
+      if (pill && pill.textContent && pill.textContent.includes("Erreur")) {
+        pill.title = window.__chMobErrors.join("\n");
+      }
+    } catch(_) {}
+  }
+  window.addEventListener("error", function(ev) {
+    if (ev && ev.message) logMobErr("JS_ERR", `${ev.message} (L${ev.lineno || "?"})`);
+  }, true);
+  window.addEventListener("unhandledrejection", function(ev) {
+    logMobErr("PROMISE_ERR", ev && ev.reason ? (ev.reason.message || String(ev.reason)) : "Rejet");
+  });
+
+  // Empecher tout ancetre de #chart-container de masquer le graphique (display:none / height:0) en Plein Ecran ou Outils
+  function verrouillerAncetresGraphique() {
+    if (!isMob()) return;
+    const cc = document.getElementById("chart-container");
+    if (!cc) return;
+    let p = cc.parentElement;
+    while (p && p !== document.body && p !== document.documentElement) {
+      if (getComputedStyle(p).display === "none") p.style.setProperty("display", "block", "important");
+      if (getComputedStyle(p).visibility === "hidden") p.style.setProperty("visibility", "visible", "important");
+      if (p.offsetHeight < 100) {
+        p.style.setProperty("height", "100dvh", "important");
+        p.style.setProperty("min-height", "100dvh", "important");
+      }
+      p = p.parentElement;
+    }
+    const rBox = document.getElementById("ch-radar-cockpit-box");
+    if (rBox && rBox.parentElement !== document.body) document.body.appendChild(rBox);
+  }
+  setInterval(verrouillerAncetresGraphique, 350);
+
+  const __IS_MOBILE_HW = /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent || "") || Math.min(window.screen.width || 999, window.screen.height || 999) <= 520;
+  if (__IS_MOBILE_HW) document.documentElement.classList.add("ch-is-mobile-device");
+  function isMob() {
+    return __IS_MOBILE_HW;
+  }
+
+  const origSyncRadar = window.syncRadarBoxAnchor;
+  window.syncRadarBoxAnchor = function() {
+    if (isMob()) return;
+    if (typeof origSyncRadar === "function") return origSyncRadar.apply(this, arguments);
+  };
+
+  let lastValidW = window.innerWidth;
+  let lastValidH = window.innerHeight;
+  function rafraichirChartMobile(force) {
+    if (!isMob()) return;
+    const w = window.innerWidth, h = window.innerHeight;
+    if (!force && Math.abs(w - lastValidW) < 35 && Math.abs(h - lastValidH) < 120) return;
+    lastValidW = w; lastValidH = h;
+    setTimeout(() => {
+      const el = document.getElementById("chart-container");
+      if (!el || el.clientWidth < 80 || el.clientHeight < 80) return;
+      if (typeof chart !== "undefined" && chart) {
+        try {
+          const opt = chart.getOption ? chart.getOption() : null;
+          chart.resize({ width: el.clientWidth, height: el.clientHeight });
+          if (opt && Array.isArray(opt.series) && opt.series.length > 0) {
+            chart.setOption(opt, { notMerge: true });
+          } else if (typeof tracerGraphique === "function") {
+            tracerGraphique();
+          }
+        } catch(_) {}
+      }
+    }, 320);
+  }
+  document.addEventListener("fullscreenchange", () => rafraichirChartMobile(true));
+  document.addEventListener("webkitfullscreenchange", () => rafraichirChartMobile(true));
+
+  function findToolsBox() {
+    if (window.__chV30ToolsEl && document.body.contains(window.__chV30ToolsEl)) return window.__chV30ToolsEl;
+    let best = null;
+    document.querySelectorAll("div, section, aside").forEach(el => {
+      const t = el.textContent || "";
+      if (t.includes("Main libre") && t.includes("Chandeliers 3D") && t.length < 1500) {
+        if (!best || t.length < (best.textContent || "").length) best = el;
+      }
+    });
+    if (best) window.__chV30ToolsEl = best;
+    return best;
+  }
+
+  function toggleMenuV16(forceState) {
+    const tb = document.querySelector(".topbar");
+    const bd = document.getElementById("chMobV16Backdrop");
+    if (!tb) return;
+    const open = typeof forceState === "boolean" ? forceState : !tb.classList.contains("ch-v16-open");
+    tb.classList.toggle("ch-v16-open", open);
+    if (bd) bd.style.display = open ? "block" : "none";
+  }
+
+  function activerDetecteurTactile() {
+    const det = document.getElementById("ch-axis-detector");
+    if (!det || det.dataset.v16Drag) return;
+    det.dataset.v16Drag = "1";
+    let sx = 0, sy = 0, ol = 0, ot = 0;
+    det.addEventListener("touchstart", (e) => {
+      if (e.target.tagName === "BUTTON") return;
+      const t = e.touches[0], r = det.getBoundingClientRect();
+      sx = t.clientX; sy = t.clientY; ol = r.left; ot = r.top;
+      det.style.right = "auto"; det.style.bottom = "auto";
+      det.style.left = ol + "px"; det.style.top = ot + "px";
+    }, { passive: true });
+    det.addEventListener("touchmove", (e) => {
+      if (e.target.tagName === "BUTTON") return;
+      const t = e.touches[0];
+      det.style.left = Math.max(4, Math.min(window.innerWidth - det.offsetWidth - 4, ol + (t.clientX - sx))) + "px";
+      det.style.top = Math.max(36, Math.min(window.innerHeight - det.offsetHeight - 28, ot + (t.clientY - sy))) + "px";
+    }, { passive: true });
+    det.querySelectorAll("button").forEach(btn => {
+      const bt = (btn.textContent || "").trim();
+      if (bt === "✕" || bt === "×") btn.onclick = (e) => { e.stopPropagation(); det.style.display = "none"; };
+      if (bt === "−" || bt === "-") btn.onclick = (e) => {
+        e.stopPropagation();
+        const c = det.dataset.collapsed === "1";
+        det.dataset.collapsed = c ? "0" : "1";
+        Array.from(det.children).forEach((ch, i) => { if (i > 0) ch.style.display = c ? "" : "none"; });
+      };
+    });
+  }
+
+
+  function synchroniserSelecteurValeur() {
+    const origSel = document.getElementById("selTicker");
+    const mobSel = document.getElementById("chMobV16TickerSel");
+    if (!origSel || !mobSel) return;
+    if (mobSel.options.length !== origSel.options.length) mobSel.innerHTML = origSel.innerHTML;
+    if (origSel.value && mobSel.value !== origSel.value) mobSel.value = origSel.value;
+  }
+
+  function initUI_V16() {
+    if (!isMob()) return;
+
+    if (!document.getElementById("chMobV16Backdrop")) {
+      const bd = document.createElement("div");
+      bd.id = "chMobV16Backdrop";
+      bd.style.cssText = "display:none;position:fixed;inset:0;background:rgba(2,6,23,0.45);z-index:2147483646;";
+      bd.onclick = () => toggleMenuV16(false);
+      document.body.appendChild(bd);
+    }
+
+    if (!document.getElementById("chMobV16Header")) {
+      const hdr = document.createElement("div");
+      hdr.id = "chMobV16Header";
+
+      const bMenu = document.createElement("button");
+      bMenu.type = "button"; bMenu.textContent = "☰";
+      bMenu.style.cssText = "background:rgba(30,41,59,0.85);color:#f8fafc;border:1px solid rgba(148,163,184,0.25);";
+      bMenu.onclick = () => toggleMenuV16();
+
+      const sel = document.createElement("select");
+      sel.id = "chMobV16TickerSel";
+      sel.style.cssText = "background:rgba(15,23,42,0.85);color:#38bdf8;border:1px solid rgba(148,163,184,0.25);";
+      const origSel = document.getElementById("selTicker");
+      if (origSel) {
+        sel.innerHTML = origSel.innerHTML;
+        sel.value = origSel.value;
+        sel.onchange = () => {
+          origSel.value = sel.value;
+          origSel.dispatchEvent(new Event("change", { bubbles: true }));
+        };
+      }
+
+      const bFull = document.createElement("button");
+      bFull.type = "button"; bFull.textContent = "⛶";
+      bFull.style.cssText = "background:rgba(30,41,59,0.85);color:#f8fafc;border:1px solid rgba(148,163,184,0.25);";
+      bFull.id = "chMobV42FullBtn";
+      bFull.onclick = (e) => {
+        e.stopPropagation();
+        if (!document.fullscreenElement) {
+          if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(() => {
+              // Si Hugging Face bloque l'iframe, ouvrir l'URL directe du Space ou le vrai Plein Ecran Android fonctionne
+              if (window.self !== window.top) window.open("https://hf.space", "_blank");
+            });
+          }
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      };
+      document.addEventListener("fullscreenchange", () => {
+        const isFs = !!document.fullscreenElement;
+        bFull.textContent = isFs ? "🗗" : "⛶";
+        bFull.style.background = isFs ? "rgba(2, 132, 199, 0.92)" : "rgba(30, 41, 59, 0.85)";
+      });
+
+      hdr.append(bMenu, sel, bFull);
+      document.body.appendChild(hdr);
+    }
+
+    const tb = document.querySelector(".topbar");
+    if (tb && !document.getElementById("chMobV16TopRow")) {
+      const topRow = document.createElement("div");
+      topRow.id = "chMobV16TopRow";
+      topRow.style.cssText = "display:flex;gap:5px;align-items:center;justify-content:space-between;background:transparent;padding:0;min-height:28px;";
+
+      const bTools = document.createElement("button");
+      bTools.type = "button"; bTools.textContent = "🛠️ Outils";
+      bTools.style.cssText = "flex:1;height:28px;background:rgba(2,132,199,0.88);color:#fff;border:none;border-radius:6px;font-weight:700;font-size:11px;cursor:pointer;";
+      bTools.onclick = () => {
+        const box = findToolsBox();
+        if (box) { const isHidden = getComputedStyle(box).display === "none"; box.style.setProperty("display", isHidden ? "block" : "none", "important"); box.style.setProperty("position", "fixed", "important"); box.style.setProperty("top", "42px", "important"); box.style.setProperty("left", "8px", "important"); box.style.setProperty("z-index", "2147483646", "important"); }
+        toggleMenuV16(false);
+      };
+
+      const bClose = document.createElement("button");
+      bClose.type = "button"; bClose.textContent = "✕";
+      bClose.style.cssText = "width:30px;height:28px;background:rgba(220,38,38,0.88);color:#fff;border:none;border-radius:6px;font-weight:700;font-size:12px;cursor:pointer;";
+      bClose.onclick = () => toggleMenuV16(false);
+
+      const bDirect = document.createElement("button");
+      bDirect.type = "button"; bDirect.textContent = "↗ App";
+      bDirect.title = "Ouvrir hors cadre Hugging Face pour le vrai plein écran";
+      bDirect.style.cssText = "height:28px;padding:0 7px;background:rgba(16,185,129,0.88);color:#fff;border:none;border-radius:6px;font-weight:700;font-size:11px;cursor:pointer;";
+      bDirect.onclick = () => window.open("https://hf.space", "_blank");
+      topRow.append(bTools, bDirect, bClose);
+      tb.insertBefore(topRow, tb.firstChild);
+    }
+
+    const toolsBox = findToolsBox();
+    if (toolsBox && !toolsBox.dataset.v16Init) {
+      toolsBox.dataset.v16Init = "1";
+      toolsBox.classList.add("ch-v16-tools-floating");
+      toolsBox.style.display = "none";
+      toolsBox.querySelectorAll("button").forEach(b => {
+        const t = (b.textContent || "").trim();
+        if (t === "✕" || t === "×" || t.toLowerCase() === "x") b.onclick = (e) => { e.stopPropagation(); toolsBox.style.display = "none"; };
+      });
+    }
+
+    if (!document.getElementById("chMobV16CapBtn")) {
+      const capBtn = document.createElement("button");
+      capBtn.id = "chMobV16CapBtn"; capBtn.type = "button"; capBtn.textContent = "📸";
+      capBtn.onclick = () => ouvrirModaleCaptureV16();
+      document.body.appendChild(capBtn);
+    }
+
+    const rb = document.getElementById("ch-radar-cockpit-box");
+    if (rb) {
+      const z = (window.innerWidth > window.innerHeight) ? "0.58" : "0.68";
+      rb.style.setProperty("zoom", z, "important");
+      rb.style.setProperty("top", (window.innerWidth > window.innerHeight ? "31px" : "36px"), "important");
+      rb.style.setProperty("left", "50%", "important");
+      rb.style.setProperty("transform", "translateX(-50%)", "important");
+    }
+    const cc = document.getElementById("chart-container");
+    if (cc) {
+      const isLand = window.innerWidth > window.innerHeight;
+      cc.style.setProperty("position", "fixed", "important");
+      cc.style.setProperty("top", isLand ? "64px" : "82px", "important");
+      cc.style.setProperty("left", "0px", "important");
+      cc.style.setProperty("width", "100vw", "important");
+      cc.style.setProperty("height", isLand ? "calc(100dvh - 104px)" : "calc(100dvh - 128px)", "important");
+    }
+
+    ["cgEmbeddedScrubRadar", "cgEmbeddedScrubNorm"].forEach(bid => {
+      const bScrub = document.getElementById(bid);
+      if (bScrub && !bScrub.dataset.v43ScrubBound) {
+        bScrub.dataset.v43ScrubBound = "1";
+        bScrub.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const alt = document.getElementById("chBottomScrubAltBtn");
+          if (alt) alt.click();
+        }, true);
+      }
+    });
+
+    synchroniserSelecteurValeur();
+    activerDetecteurTactile();
+  }
+
+
+  function genererScreenshotV16() {
+    const w = window.innerWidth, h = window.innerHeight;
+    const isLight = document.body.classList.contains("theme-clair");
+    const cv = document.createElement("canvas");
+    cv.width = w; cv.height = h;
+    const ctx = cv.getContext("2d");
+    ctx.fillStyle = isLight ? "#f8fafc" : "#0b1220";
+    ctx.fillRect(0, 0, w, h);
+
+    document.querySelectorAll("canvas").forEach(c => {
+      try {
+        const r = c.getBoundingClientRect();
+        if (r.width > 10 && r.height > 10 && r.right > 0 && r.left < w) ctx.drawImage(c, r.left, r.top, r.width, r.height);
+      } catch(_) {}
+    });
+
+    ["#chMobV16Header", "#ch-radar-cockpit-box", "#ch-period-bar", ".period-bar", "#ch-axis-detector"].forEach(sel => {
+      const el = document.querySelector(sel);
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (r.width < 10 || r.height < 10 || r.right <= 0 || r.left >= w) return;
+      ctx.fillStyle = isLight ? "rgba(248,250,252,0.95)" : "rgba(15,23,42,0.94)";
+      ctx.fillRect(r.left, r.top, r.width, r.height);
+      ctx.strokeStyle = "rgba(148,163,184,0.35)";
+      ctx.strokeRect(r.left, r.top, r.width, r.height);
+      ctx.fillStyle = isLight ? "#0f172a" : "#f1f5f9";
+      ctx.font = "bold 10px sans-serif";
+      const txt = (el.innerText || "").replace(/\s+/g, " ").trim();
+      if (txt) ctx.fillText(txt.slice(0, 90), r.left + 6, r.top + Math.min(r.height - 5, 14));
+    });
+
+    ctx.fillStyle = "#0284c7"; ctx.fillRect(4, h - 18, 210, 15);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 9.5px monospace";
+    ctx.fillText(`CH-WC V22 ${w}x${h} ${document.fullscreenElement ? "FULL" : "NORM"}`, 8, h - 7);
+    return cv.toDataURL("image/jpeg", 0.70);
+  }
+
+  function ouvrirModaleCaptureV16() {
+    const imgData = genererScreenshotV16();
+    let modal = document.getElementById("chMobV16Modal");
+    if (modal) modal.remove();
+    modal = document.createElement("div");
+    modal.id = "chMobV16Modal";
+    modal.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,0.88);z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;";
+    modal.innerHTML = `
+      <div style="background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px;max-width:94vw;max-height:90dvh;display:flex;flex-direction:column;gap:8px;color:#f8fafc;">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:13px;">
+          <span>📸 Capture (${window.innerWidth}x${window.innerHeight})</span>
+          <button id="chV16CapClose" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-weight:700;">✕</button>
+        </div>
+        <img src="${imgData}" style="max-width:100%;max-height:56dvh;border-radius:8px;border:1px solid #334155;object-fit:contain;" />
+        <input id="chV16CapNote" type="text" placeholder="Note optionnelle..." style="background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:7px;padding:7px 9px;font-size:12px;" />
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <a href="${imgData}" download="capture_mobile_v22.jpg" style="background:#334155;color:#fff;text-decoration:none;padding:7px 12px;border-radius:7px;font-weight:700;font-size:12px;">💾 Enregistrer</a>
+          <button id="chV16CapSend" style="background:#0284c7;color:#fff;border:none;padding:7px 12px;border-radius:7px;font-weight:700;font-size:12px;cursor:pointer;">📤 Envoyer PC</button>
+        </div>
+      </div>`;
+    document.body.appendChild(modal);
+    document.getElementById("chV16CapClose").onclick = () => modal.remove();
+    document.getElementById("chV16CapSend").onclick = async () => {
+      const btnSend = document.getElementById("chV16CapSend");
+      btnSend.textContent = "⏳ Envoi...";
+      try {
+        const note = (document.getElementById("chV16CapNote").value || "").trim();
+        const cc = document.getElementById("chart-container");
+        const cr = cc ? cc.getBoundingClientRect() : { width: 0, height: 0, top: 0 };
+        const rb = document.getElementById("ch-radar-cockpit-box");
+        const rr = rb ? rb.getBoundingClientRect() : { width: 0, height: 0, top: 0 };
+        const diagGeom = `ChartContainer: ${Math.round(cr.width)}x${Math.round(cr.height)} top=${Math.round(cr.top)} | Cockpit: ${Math.round(rr.width)}x${Math.round(rr.height)} top=${Math.round(rr.top)}`;
+        const errsTxt = (window.__chMobErrors && window.__chMobErrors.length) ? window.__chMobErrors.join("\n") : "Aucune erreur JS enregistree";
+        const logTxt = `Date: ${new Date().toLocaleString("fr-FR")}\nEcran: ${window.innerWidth}x${window.innerHeight} | ${window.innerWidth > window.innerHeight ? "Paysage" : "Portrait"} | ${document.fullscreenElement ? "PleinEcran" : "Normal"}\nNote: ${note}\n${diagGeom}\n\n=== ERREURS JS MOBILE ===\n${errsTxt}`;
+        const baseHf = window.location.hostname.endsWith(".hf.space") ? "" : "https://hf.space";
+        const postRes = await new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open("POST", baseHf + "/gradio_api/call/bvmt_data", true);
+          xhr.setRequestHeader("Content-Type", "application/json");
+          xhr.onload = () => xhr.status >= 200 && xhr.status < 300 ? resolve(xhr.responseText) : reject(new Error("POST " + xhr.status));
+          xhr.onerror = () => reject(new Error("Reseau POST"));
+          xhr.send(JSON.stringify({ data: [JSON.stringify({ cmd: "mobile_capture", image_b64: imgData, note: note, meta: `${window.innerWidth}x${window.innerHeight} | ${window.innerWidth > window.innerHeight ? "Paysage" : "Portrait"} | ${document.fullscreenElement ? "PleinEcran" : "Normal"}`, layout: logTxt })] }));
+        });
+        const j1 = JSON.parse(postRes);
+        if (!j1 || !j1.event_id) throw new Error("Pas d'event_id");
+        const sseTxt = await new Promise((resolve, reject) => {
+          const xhr2 = new XMLHttpRequest();
+          xhr2.open("GET", baseHf + "/gradio_api/call/bvmt_data/" + j1.event_id, true);
+          xhr2.onload = () => resolve(xhr2.responseText || "");
+          xhr2.onerror = () => reject(new Error("Reseau SSE"));
+          xhr2.send();
+        });
+        if (sseTxt.includes("event: error")) throw new Error("SSE ERR: " + sseTxt.slice(0, 120));
+        btnSend.textContent = "✅ Envoyé";
+        setTimeout(() => modal.remove(), 600);
+      } catch (errSend) {
+        const m = errSend && errSend.message ? errSend.message : String(errSend);
+        logMobErr("SEND_CAP_ERR", m);
+        btnSend.textContent = "❌ " + m.slice(0, 22);
+      }
+    };
+  }
+
+  window.addEventListener("orientationchange", () => { initUI_V16(); rafraichirChartMobile(true); });
+  window.addEventListener("resize", () => { initUI_V16(); rafraichirChartMobile(false); });
+
+  // Sonde visuelle mobile en temps reel (en bas a gauche, au-dessus de la barre de statut)
+  setInterval(() => {
+    if (!isMob()) return;
+    let badge = document.getElementById("chMobV28Probe");
+    if (!badge) {
+      badge = document.createElement("div");
+      badge.id = "chMobV28Probe";
+      badge.style.cssText = "position:fixed;left:4px;bottom:2px;z-index:2147483646;background:rgba(15,23,42,0.88);color:#38bdf8;font:bold 9px monospace;padding:2px 6px;border-radius:4px;pointer-events:none;max-width:72vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+      document.body.appendChild(badge);
+    }
+    const cc = document.getElementById("chart-container");
+    const cv = cc ? cc.querySelector("canvas") : null;
+    const rb = document.getElementById("ch-radar-cockpit-box");
+    const lastErr = (window.__chMobErrors && window.__chMobErrors.length) ? " | " + window.__chMobErrors[window.__chMobErrors.length - 1] : "";
+    badge.textContent = `CC:${cc ? cc.offsetWidth + "x" + cc.offsetHeight : "0"} CV:${cv ? cv.width + "x" + cv.height : "0"} RB:${rb ? Math.round(rb.getBoundingClientRect().width) + "x" + Math.round(rb.getBoundingClientRect().height) : "0"}${lastErr}`;
+  }, 600);
+
+  setInterval(synchroniserSelecteurValeur, 1200);
+  document.addEventListener("DOMContentLoaded", () => { initUI_V16(); rafraichirChartMobile(true); });
+  setTimeout(() => { initUI_V16(); rafraichirChartMobile(true); }, 350);
+})();
+</script>
+
+<!-- CH_MOBILE_V16_END -->
+
+
+<script id="ch-dir-hash-watcher">
+(function(){
+  if (window.__chDirHashWatcherInit) return;
+  window.__chDirHashWatcherInit = true;
+  let _lastKnownIdxHash = "";
+  let _busyIdxWatch = false;
+
+  setInterval(async () => {
+    if (_busyIdxWatch) return;
+    _busyIdxWatch = true;
+    try {
+      const r = await fetch('/bvmt_api/index?live=1&t=' + Date.now());
+      if (!r.ok) { _busyIdxWatch = false; return; }
+      const raw = await r.text();
+      let idx = null;
+      if (raw.trim().startsWith('{')) idx = JSON.parse(raw);
+      if (!idx) { _busyIdxWatch = false; return; }
+
+      const newHash = JSON.stringify(idx.hist || []) + "|" + JSON.stringify((idx.live || []).map(f => [f.Name, f.Length, f.Mtime]));
+      if (!_lastKnownIdxHash) {
+        _lastKnownIdxHash = newHash;
+        _busyIdxWatch = false;
+        return;
+      }
+      if (newHash !== _lastKnownIdxHash) {
+        _lastKnownIdxHash = newHash;
+        if (typeof construireSeancesDepuisListe === "function") {
+          const histList = construireSeancesDepuisListe(idx.hist || []);
+          const liveList = construireSeancesDepuisListe((idx.live || []).map(f => ({ ...f, Name: 'Cache_Live/' + String(f.Name || '').replace(/^Cache_Live\//, '') })));
+          liveList.forEach(ls => {
+            ls.est_live = true;
+            const iEx = histList.findIndex(s => s.date_iso === ls.date_iso);
+            if (iEx !== -1) histList[iEx] = ls;
+            else histList.unshift(ls);
+          });
+          histList.sort((a, b) => b.date_iso.localeCompare(a.date_iso));
+          seancesLocales = histList;
+
+          const hz = document.getElementById("selHorizon")?.value || "";
+          if (hz === "MULTI" && typeof window.chargerMultiSeances === "function") {
+            await window.chargerMultiSeances();
+          } else if ((hz === "SEANCE" || hz === "UNIQUE") && seancesLocales.length > 0) {
+            seancesLocales[0]._parsedCache = null;
+            if (typeof chargerDonnees === "function") {
+              await chargerDonnees(seancesLocales[0].date_iso, document.getElementById("selTicker")?.value || "", false);
+            }
+          }
+        }
+      }
+    } catch(_) {}
+    _busyIdxWatch = false;
+  }, 750);
+})();
+</script>
+
+
+<style id="ch-radar-multi-css">
+#ch-multi-live-radar-box {
+  position: fixed; top: 96px; right: 18px; z-index: 98; display: none;
+  flex-direction: column; gap: 5px; padding: 7px 11px 8px 11px; border-radius: 13px;
+  background: rgba(10, 15, 28, 0.94); border: 1.5px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65); backdrop-filter: blur(8px);
+  color: #f8fafc; font-family: Consolas, monospace; cursor: grab; user-select: none; min-width: 315px;
+}
+body.theme-clair #ch-multi-live-radar-box {
+  background: rgba(255, 255, 255, 0.96); border-color: rgba(2, 132, 199, 0.45);
+  color: #0f172a; box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16);
+}
+html.ch-multi-radar-on body #ch-multi-live-radar-box { display: flex !important; visibility: visible !important; opacity: 1 !important; }
+#ch-multi-live-radar-box .mrc-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22); padding-bottom: 4px;
+}
+#mrcModeBtn {
+  height: 20px; padding: 0 7px; border-radius: 999px; border: 1px solid rgba(56, 189, 248, 0.55);
+  background: rgba(2, 132, 199, 0.22); color: #38bdf8; font-size: 10px; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+body.theme-clair #mrcModeBtn { background: rgba(2, 132, 199, 0.12); color: #0369a1; }
+#mrcStatusPill { padding: 1px 6px; border-radius: 999px; font-size: 9.5px; font-weight: 900; letter-spacing: 0.4px; white-space: nowrap; }
+#mrcStatusPill.open { background: rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.5); }
+#mrcStatusPill.closed { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.45); }
+body.theme-clair #mrcStatusPill.closed { color: #dc2626; }
+</style>
+<script id="ch-radar-multi-option">
+(function(){
+  if (window.__chRadarMultiOptInit) return;
+  window.__chRadarMultiOptInit = true;
+  const KEY_ON = "ch_radar_multi_enabled", KEY_MODE = "ch_radar_multi_submode", KEY_POS = "ch_mrc_box_pos";
+  let _busyMrcFetch = false;
+  const isRadarMultiOn = () => { try { return localStorage.getItem(KEY_ON) === "1"; } catch(_) { return false; } };
+  const getSubMode = () => { try { return localStorage.getItem(KEY_MODE) === "VALEUR" ? "VALEUR" : "RADAR"; } catch(_) { return "RADAR"; } };
+
+  function monterCompteurMultiAutonome() {
+    if (document.getElementById("ch-multi-live-radar-box")) return;
+    const box = document.createElement("div");
+    box.id = "ch-multi-live-radar-box";
+    box.title = "Observatoire Marché Live indépendant (Glisser pour déplacer)";
+    box.innerHTML = `
+      <div class="mrc-top">
+        <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+          <span style="width:22px;height:22px;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:#ffffff;border:1.5px solid rgba(56,189,248,0.65);flex-shrink:0;box-shadow:0 0 6px rgba(56,189,248,0.35);">
+            <img id="mrcLogo" alt="" style="width:19px;height:19px;object-fit:contain;display:none;" />
+            <span id="mrcLogoFb" style="font-size:9px;font-weight:900;color:#0f172a;">BV</span>
+          </span>
+          <span id="mrcTicker" style="font-weight:900;font-size:11.5px;letter-spacing:0.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:118px;">---</span>
+        </div>
+        <button type="button" id="mrcModeBtn">📡 Radar Live</button>
+        <span id="mrcStatusPill" class="closed">🔒 MARCHÉ FERMÉ</span>
+        <span id="mrcTime" style="font-size:10.5px;opacity:0.9;font-weight:700;">--:--:--</span>
+      </div>
+      <div class="rc-dials-row" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div class="ch-dial-side" style="flex:1;text-align:center;">
+          <span class="ch-dial-lbl">QTÉ DERN. OP.</span>
+          <span class="ch-dial-val-sub" id="mrcQte">0</span>
+          <span id="mrcQteTag" style="font-size:9px;font-weight:800;display:block;margin-top:1px;">---</span>
+        </div>
+        <div class="ch-dial-center" style="flex:1.2;text-align:center;">
+          <span class="ch-dial-lbl">DERNIER COURS</span>
+          <span class="ch-dial-val-main" id="mrcPrix">0.00 TND</span>
+        </div>
+        <div class="ch-dial-side" style="flex:1;text-align:center;">
+          <span class="ch-dial-lbl">MONTANT OP.</span>
+          <span class="ch-dial-val-sub" id="mrcMnt">0.00 TND</span>
+        </div>
+      </div>`;
+    document.body.appendChild(box);
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY_POS) || "null");
+      if (saved && typeof saved.left === "number") {
+        box.style.left = Math.max(6, Math.min(window.innerWidth - 330, saved.left)) + "px";
+        box.style.top = Math.max(6, Math.min(window.innerHeight - 90, saved.top)) + "px";
+        box.style.right = "auto";
+      }
+    } catch(_) {}
+    let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
+    box.addEventListener("pointerdown", (e) => {
+      if (e.target && e.target.closest("button")) return;
+      dragging = true; box.style.cursor = "grabbing";
+      const r = box.getBoundingClientRect(); sx = e.clientX; sy = e.clientY; sl = r.left; st = r.top;
+      box.style.left = sl + "px"; box.style.top = st + "px"; box.style.right = "auto";
+      try { box.setPointerCapture(e.pointerId); } catch(_) {}
+    });
+    box.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      box.style.left = Math.max(6, Math.min(window.innerWidth - box.offsetWidth - 6, sl + (e.clientX - sx))) + "px";
+      box.style.top = Math.max(6, Math.min(window.innerHeight - box.offsetHeight - 6, st + (e.clientY - sy))) + "px";
+    });
+    const stopDrag = () => {
+      if (!dragging) return; dragging = false; box.style.cursor = "grab";
+      try { localStorage.setItem(KEY_POS, JSON.stringify({ left: parseInt(box.style.left, 10), top: parseInt(box.style.top, 10) })); } catch(_) {}
+    };
+    box.addEventListener("pointerup", stopDrag); box.addEventListener("pointercancel", stopDrag);
+
+    const btnMode = document.getElementById("mrcModeBtn");
+    const syncBtnLabel = () => { btnMode.textContent = (getSubMode() === "VALEUR") ? "🎯 Valeur Live" : "📡 Radar Live"; };
+    syncBtnLabel();
+    btnMode.onclick = (e) => {
+      e.stopPropagation();
+      try { localStorage.setItem(KEY_MODE, (getSubMode() === "RADAR") ? "VALEUR" : "RADAR"); } catch(_) {}
+      syncBtnLabel(); if (typeof window.__mrcRefresh === "function") window.__mrcRefresh(true);
+    };
+  }
+  window.__mrcMonter = monterCompteurMultiAutonome;
+  window.__mrcState = { isRadarMultiOn, getSubMode, KEY_ON };
+})();
+</script>
+
+<script id="ch-radar-multi-logic">
+(function(){
+  if (window.__chRadarMultiLogicInit) return;
+  window.__chRadarMultiLogicInit = true;
+  let _busyMrcFetch = false;
+
+  function injectOptionDansAutres() {
+    const st = window.__mrcState; if (!st) return;
+    const btnAutres = document.getElementById("btnAutresMenu");
+    const panel = btnAutres && btnAutres.parentElement ? btnAutres.parentElement.querySelector(".ch-pop-panel") : null;
+    if (!panel || document.getElementById("chkRadarMultiMode")) return;
+    const row = document.createElement("div"); row.id = "rowRadarMultiMode"; row.className = "ch-pop-row";
+    const isMultiNow = (document.getElementById("selHorizon")?.value === "MULTI");
+    row.style.cssText = `display:${isMultiNow ? "flex" : "none"};align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-top:1px dashed rgba(148,163,184,0.25);margin-top:4px;`;
+    const lbl = document.createElement("label"); lbl.htmlFor = "chkRadarMultiMode";
+    lbl.style.cssText = "display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer;color:inherit;margin:0;";
+    const chk = document.createElement("input"); chk.type = "checkbox"; chk.id = "chkRadarMultiMode"; chk.checked = st.isRadarMultiOn();
+    chk.style.cssText = "accent-color:#00E5FF;cursor:pointer;";
+    const txt = document.createElement("span"); txt.textContent = "📡 Compteur Radar (Multiséances)";
+    lbl.append(chk, txt); row.appendChild(lbl); panel.appendChild(row);
+    chk.addEventListener("change", () => {
+      try { localStorage.setItem(st.KEY_ON, chk.checked ? "1" : "0"); } catch(_) {}
+      synchroniserVisibiliteMulti(); if (chk.checked) rafraichirDonneesCompteurMulti(true);
+    });
+  }
+
+  function synchroniserVisibiliteMulti() {
+    const st = window.__mrcState; if (!st) return;
+    const isMulti = (document.getElementById("selHorizon")?.value === "MULTI");
+    const rowMenu = document.getElementById("rowRadarMultiMode");
+    if (rowMenu) rowMenu.style.display = isMulti ? "flex" : "none";
+    const actif = isMulti && st.isRadarMultiOn();
+    document.documentElement.classList.toggle("ch-multi-radar-on", actif);
+    if (actif && typeof window.__mrcMonter === "function") window.__mrcMonter();
+  }
+
+  async function rafraichirDonneesCompteurMulti(force) {
+    const st = window.__mrcState;
+    if (!st || !document.documentElement.classList.contains("ch-multi-radar-on") || (_busyMrcFetch && !force)) return;
+    _busyMrcFetch = true;
+    try {
+      const nowTn = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Tunis" }));
+      const hhmm = nowTn.getHours() * 100 + nowTn.getMinutes();
+      const isOpen = (nowTn.getDay() >= 1 && nowTn.getDay() <= 5 && hhmm >= 830 && hhmm <= 1415);
+      const pill = document.getElementById("mrcStatusPill");
+      if (pill) { pill.textContent = isOpen ? "🟢 LIVE" : "🔒 MARCHÉ FERMÉ"; pill.className = isOpen ? "open" : "closed"; }
+
+      const subMode = st.getSubMode();
+      const targetTk = (document.getElementById("selTicker")?.value || "").trim().toUpperCase();
+      const sToday = (typeof seancesLocales !== "undefined" && seancesLocales.length > 0) ? seancesLocales[0] : null;
+      let opTrouvee = null;
+      if (sToday && sToday.chemin && typeof parserLignesCsv === "function") {
+        const resp = await fetch("/bvmt_api/files/" + String(sToday.chemin).replace(/^\/+/, "") + "?t=" + Date.now(), { cache: "no-store" });
+        if (resp.ok) {
+          const parsed = parserLignesCsv(await resp.text());
+          if (parsed && Array.isArray(parsed.ops) && parsed.ops.length > 0) {
+            const opsList = (subMode === "VALEUR" && targetTk) ? parsed.ops.filter(o => String(o.ticker || "").trim().toUpperCase() === targetTk) : parsed.ops;
+            if (opsList.length > 0 && typeof trouverDerniereOpChrono === "function") opTrouvee = trouverDerniereOpChrono(opsList);
+          }
+        }
+      }
+      const tkEl = document.getElementById("mrcTicker"), tmEl = document.getElementById("mrcTime"), qtEl = document.getElementById("mrcQte"), tagEl = document.getElementById("mrcQteTag"), pxEl = document.getElementById("mrcPrix"), mnEl = document.getElementById("mrcMnt");
+      const mrcIm = document.getElementById("mrcLogo"), mrcFb = document.getElementById("mrcLogoFb");
+      const majLogoMrc = (nomTk) => {
+        if (!mrcIm || !mrcFb) return;
+        const clean = String(nomTk || "").trim();
+        mrcFb.textContent = clean ? clean.slice(0, 2).toUpperCase() : "BV";
+        if (clean && clean !== "MARCHÉ BVMT" && typeof window.getBvmtLogoUrls === "function") {
+          if (mrcIm.dataset.tk !== clean) {
+            mrcIm.dataset.tk = clean;
+            const u = window.getBvmtLogoUrls(clean);
+            mrcIm.onload = () => { mrcIm.style.display = "inline-block"; mrcFb.style.display = "none"; };
+            mrcIm.onerror = () => { mrcIm.style.display = "none"; mrcFb.style.display = "inline"; };
+            mrcIm.src = u.fallback;
+            const probe = new Image();
+            probe.onload = () => { if (probe.naturalWidth > 16) { mrcIm.src = u.primary; mrcIm.style.display = "inline-block"; mrcFb.style.display = "none"; } };
+            probe.src = u.primary;
+          }
+        } else {
+          mrcIm.style.display = "none"; mrcFb.style.display = "inline";
+        }
+      };
+      if (opTrouvee && opTrouvee.prix > 0) {
+        const n1 = opTrouvee.ticker || targetTk || "---"; if (tkEl) tkEl.textContent = n1; majLogoMrc(n1);
+        if (tmEl) tmEl.textContent = opTrouvee.heure || "--:--:--";
+        if (qtEl) qtEl.textContent = Number(opTrouvee.qte || 0).toLocaleString("fr-FR");
+        if (pxEl) pxEl.textContent = Number(opTrouvee.prix || 0).toFixed(2) + " TND";
+        if (mnEl) mnEl.textContent = (Number(opTrouvee.qte || 0) * Number(opTrouvee.prix || 0)).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TND";
+        if (tagEl) { const sn = String(opTrouvee.sens || "NEUTRE").toUpperCase(); tagEl.textContent = sn; tagEl.style.color = sn.includes("ACH") ? "#10b981" : (sn.includes("VEN") ? "#ef4444" : "#f59e0b"); }
+      } else {
+        const n2 = (subMode === "VALEUR" && targetTk) ? targetTk : "MARCHÉ BVMT"; if (tkEl) tkEl.textContent = n2; majLogoMrc(n2);
+        if (tmEl) tmEl.textContent = "--:--:--"; if (qtEl) qtEl.textContent = "0"; if (pxEl) pxEl.textContent = "0.00 TND"; if (mnEl) mnEl.textContent = "0.00 TND";
+        if (tagEl) { tagEl.textContent = isOpen ? "EN ATTENTE" : "FERMÉ"; tagEl.style.color = "#94a3b8"; }
+      }
+    } catch(_) {}
+    _busyMrcFetch = false;
+  }
+  window.__mrcRefresh = rafraichirDonneesCompteurMulti;
+
+  document.addEventListener("change", (e) => {
+    if (!e || !e.target) return;
+    if (e.target.id === "selHorizon") { synchroniserVisibiliteMulti(); if (e.target.value === "MULTI") rafraichirDonneesCompteurMulti(true); }
+    else if (e.target.id === "selTicker" && window.__mrcState?.getSubMode() === "VALEUR") rafraichirDonneesCompteurMulti(true);
+  });
+  setInterval(() => { injectOptionDansAutres(); synchroniserVisibiliteMulti(); rafraichirDonneesCompteurMulti(false); }, 450);
+})();
+</script>
+<script id="ch-gauge-skins-logic">
+(function(){
+  if (window.__chGaugeSkinsInit) return;
+  window.__chGaugeSkinsInit = true;
+  const KEY = "ch_gauge_skin_selected";
+
+  function appliquerSkin(val) {
+    if (!val || val === "defaut") {
+      document.documentElement.removeAttribute("data-ch-skin");
+    } else {
+      document.documentElement.setAttribute("data-ch-skin", val);
+    }
+  }
+
+  // Appliquer immediatement au chargement
+  try { appliquerSkin(localStorage.getItem(KEY) || "defaut"); } catch(_) {}
+
+  function injecterSelecteurSkinDansAutres() {
+    const btnAutres = document.getElementById("btnAutresMenu");
+    const panel = btnAutres && btnAutres.parentElement ? btnAutres.parentElement.querySelector(".ch-pop-panel") : null;
+    if (!panel || document.getElementById("selGaugeSkinMode")) return;
+
+    const row = document.createElement("div");
+    row.className = "ch-pop-row";
+    row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-top:1px dashed rgba(148,163,184,0.25);margin-top:4px;";
+
+    const lbl = document.createElement("span");
+    lbl.textContent = "🎨 Style Compteurs";
+    lbl.style.cssText = "font-size:12px;font-weight:700;white-space:nowrap;";
+
+    const sel = document.createElement("select");
+    sel.id = "selGaugeSkinMode";
+    sel.style.cssText = "height:24px;padding:0 6px;border-radius:6px;border:1px solid rgba(148,163,184,0.4);background:rgba(15,23,42,0.85);color:#f8fafc;font-size:11.5px;font-weight:700;cursor:pointer;";
+
+    const options = [
+      ["defaut", "✨ Verre (Défaut)"],
+      ["carbone-pro", "💎 Carbone Pro"],
+      ["fibre-carbone", "🏎 Fibre de Carbone"],
+      ["bois-noyer", "🪵 Texture Boisée"],
+      ["terminal-hft", "📟 Terminal HFT"],
+      ["marbre-or", "🏛 Marbre & Or"]
+    ];
+    options.forEach(([v, t]) => sel.add(new Option(t, v)));
+
+    try { sel.value = localStorage.getItem(KEY) || "defaut"; } catch(_) {}
+
+    sel.addEventListener("change", () => {
+      try { localStorage.setItem(KEY, sel.value); } catch(_) {}
+      appliquerSkin(sel.value);
+    });
+
+    row.append(lbl, sel);
+    panel.appendChild(row);
+  }
+
+  setInterval(injecterSelecteurSkinDansAutres, 600);
+})();
+</script>
 </body>
 </html>
