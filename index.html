@@ -24800,6 +24800,55 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
   document.addEventListener("visibilitychange", () => { if (!document.hidden && !es) connectSse(); });
 })();
 </script>
+
+<script id="ch-indexeddb-persistent-calc-cache">
+(function() {
+  if (window.__CH_IDB_CALC_INIT) return;
+  window.__CH_IDB_CALC_INIT = true;
+  const DB_NAME = "CH_WaveCandle_CalcCache_v1";
+  const STORE_NAME = "seances_calculees";
+  let dbPromise = null;
+
+  function openCalcDb() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve) => {
+      try {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (_) { resolve(null); }
+    });
+    return dbPromise;
+  }
+
+  window.__CH_IDB_CALC_CACHE = {
+    async get(key) {
+      const db = await openCalcDb();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const rq = tx.objectStore(STORE_NAME).get(key);
+          rq.onsuccess = () => resolve(rq.result || null);
+          rq.onerror = () => resolve(null);
+        } catch (_) { resolve(null); }
+      });
+    },
+    async set(key, val) {
+      const db = await openCalcDb();
+      if (!db) return;
+      try {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(val, key);
+      } catch (_) {}
+    }
+  };
+})();
+</script>
 </body>
 </html>
 
