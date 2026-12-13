@@ -26,6 +26,43 @@
 })();
 </script>
 <head>
+<script id="ch-github-pages-static-guard">
+(function() {
+  const isGhPages = (window.location.hostname || "").toLowerCase().endsWith("github.io");
+  if (!isGhPages) return;
+  window.__CH_IS_GITHUB_PAGES = true;
+  const origFetch = window.fetch.bind(window);
+  window.fetch = function(input, init) {
+    const urlStr = typeof input === "string" ? input : (input && input.url ? input.url : "");
+    try {
+      const u = new URL(urlStr, window.location.origin);
+      if (u.origin === window.location.origin && (u.pathname.startsWith("/api/") || u.pathname.startsWith("/bvmt_api/"))) {
+        const db = window.__BVMT_OFFLINE_DB || {};
+        const payload = {
+          ok: true,
+          source: "GITHUB_PAGES_STATIC",
+          status: "STATIC_OFFLINE_DB",
+          last_seq_id: 0,
+          compteurs: { actions: 75, secondaire: 235, obligations: 251, indices: 19, all: 580 },
+          valeurs: [],
+          carnet: [],
+          ticks: [],
+          rows: [],
+          bougies: [],
+          hf: [],
+          local: []
+        };
+        return Promise.resolve(new Response(JSON.stringify(payload), {
+          status: 200,
+          headers: { "Content-Type": "application/json; charset=utf-8" }
+        }));
+      }
+    } catch (_) {}
+    return origFetch(input, init);
+  };
+})();
+</script>
+
 <script id="ch-palier1-event-driven-sleep">
 (function() {
   if (window.__CH_PALIER1_VEILLE_INIT) return;
@@ -24701,7 +24738,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
 (function() {
   if (window.__CH_SSE_CLIENT_INIT) return;
   window.__CH_SSE_CLIENT_INIT = true;
-  if (window.location.protocol === "file:") return;
+  if (window.location.protocol === "file:" || (window.location.hostname || "").toLowerCase().endsWith("github.io")) return;
   if (window.__BVMT_OFFLINE_DB && window.location.hostname !== "127.0.0.1" && window.location.hostname !== "localhost") {
     window.__CH_CLOUD_STATELESS_MODE = true;
   }
