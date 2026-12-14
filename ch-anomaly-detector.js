@@ -7,7 +7,7 @@
       const uStr = typeof input === "string" ? input : (input && input.url ? input.url : "");
       try {
         const u = new URL(uStr, window.location.origin);
-        if (u.origin === window.location.origin && (u.pathname.startsWith("/api/") || u.pathname.startsWith("/bvmt_api/"))) {
+        if (u.origin === window.location.origin && (u.pathname.startsWith("/api/") || u.pathname.startsWith("/bvmt_api/") || u.pathname === "/index.json" || u.pathname === "/file=index.json" || u.pathname.startsWith("/Synthese_cloture/"))) {
           return Promise.resolve(new Response(JSON.stringify({
             ok: true, source: "GITHUB_PAGES_STATIC", status: "STATIC_OFFLINE_DB",
             last_seq_id: 0, compteurs: { actions: 75, secondaire: 235, obligations: 251, indices: 19, all: 580 },
@@ -201,4 +201,22 @@
   });
 
   window.__CH_ANOMALY_REPORT = () => ({ version: getVersionId(), anomalies: anomalies.slice() });
+})();
+
+
+/* JOURNAL DEVELOPPEUR : CAPTURE DES ERREURS NATIVES NAVIGATEUR (IMG / SCRIPT / CSS 404) */
+(function(){
+  if (window.__CH_DEV_BROWSER_ERR_HOOK) return;
+  window.__CH_DEV_BROWSER_ERR_HOOK = true;
+  window.addEventListener("error", function(ev) {
+    const t = ev && ev.target;
+    if (t && t !== window && (t.tagName === "IMG" || t.tagName === "SCRIPT" || t.tagName === "LINK")) {
+      const srcUrl = t.src || t.href || "";
+      if (srcUrl && typeof window.__chLogAnomaly === "function") {
+        window.__chLogAnomaly("BROWSER_ASSET_404", `Ressource introuvable (${t.tagName}) : ${srcUrl}`);
+      } else if (srcUrl) {
+        console.warn("[BROWSER_ASSET_404]", t.tagName, srcUrl);
+      }
+    }
+  }, true);
 })();
