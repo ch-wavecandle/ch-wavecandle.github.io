@@ -4701,6 +4701,9 @@ async function chargerDonnees(dateIso = "", ticker = "", strict = false) {
   if (!seancesLocales.length && typeof window.__CH_HYDRATER_SQLITE_NOW === "function") {
     await window.__CH_HYDRATER_SQLITE_NOW();
   }
+  if (!seancesLocales.length && window.__BVMT_OFFLINE_DB && Array.isArray(window.__BVMT_OFFLINE_DB.seances_desc)) {
+    window.__BVMT_OFFLINE_DB.seances_desc.forEach(s => seancesLocales.push({ seance: s.seance, date_iso: s.date_iso, date_fr: s.date_fr, source_sqlite: true }));
+  }
   if (!seancesLocales.length) return;
   let sChoisie = seancesLocales.find(s => s.date_iso === dateIso);
   if (!sChoisie && dateIso && dateIso.includes('/')) {
@@ -4721,6 +4724,36 @@ async function chargerDonnees(dateIso = "", ticker = "", strict = false) {
     }
     if (!txt && sChoisie.handle && typeof sChoisie.handle.getFile === "function") txt = await (await sChoisie.handle.getFile()).text();
     parsed = parserLignesCsv(txt);
+    if ((!parsed || !parsed.ops || parsed.ops.length === 0) && window.__BVMT_OFFLINE_DB && window.__BVMT_OFFLINE_DB.ticks_live) {
+      const opsOffline = [];
+      const tickersSet = new Set();
+      const isoTarget = String(sChoisie.date_iso || '');
+      for (const [tkKey, byDate] of Object.entries(window.__BVMT_OFFLINE_DB.ticks_live)) {
+        const arrT = byDate && byDate[isoTarget];
+        if (!Array.isArray(arrT) || !arrT.length) continue;
+        tickersSet.add(tkKey);
+        for (let idxT = 0; idxT < arrT.length; idxT++) {
+          const rowT = arrT[idxT];
+          const px = Number(rowT[1] || 0);
+          if (px <= 0) continue;
+          opsOffline.push({
+            ticker: tkKey,
+            heure: String(rowT[0] || ''),
+            cours: px,
+            qte: Number(rowT[2] || 1),
+            sens: String(rowT[3] || 'ACHAT').toUpperCase(),
+            nature: String(rowT[4] || ''),
+            qte_seance: Number(rowT[5] || 0),
+            capitaux: Number(rowT[6] || 0),
+            cloture_veille: Number(rowT[7] || 0),
+            ouverture: Number(rowT[8] || 0)
+          });
+        }
+      }
+      if (opsOffline.length > 0) {
+        parsed = { ops: opsOffline, tickers: Array.from(tickersSet).sort() };
+      }
+    }
     if (parsed && parsed.ops && parsed.ops.length > 0 && !_cdIsLive) sChoisie._parsedCache = parsed;
   }
   if (document.getElementById("selHorizon")?.value === "LIVE" && document.getElementById("chkAutoDernier")?.checked && parsed.ops.length > 0) { const opR = trouverDerniereOpChrono(parsed.ops); if (opR && opR.ticker) ticker = opR.ticker.trim(); } let data = construireObjetSeance(sChoisie, parsed.ops, parsed.tickers, ticker);
