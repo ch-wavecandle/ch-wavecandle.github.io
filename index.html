@@ -4837,6 +4837,7 @@ async function chargerDonnees(dateIso = "", ticker = "", strict = false) {
           opsOffline.push({
             ticker: tkKey,
             heure: String(rowT[0] || ''),
+            prix: px,
             cours: px,
             qte: Number(rowT[2] || 1),
             sens: String(rowT[3] || 'ACHAT').toUpperCase(),
