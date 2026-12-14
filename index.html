@@ -82,6 +82,7 @@
         const arrC = Array.isArray(mapC[utC]) ? mapC[utC] : (Array.isArray(mapC["1J"]) ? mapC["1J"] : []);
         return _okJson({ ok: true, source: "OFFLINE_DB", bougies: arrC });
       }
+      if (isGh && /\/DonneesSource\.txt$/i.test(p)) return new Response("", { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8" } });
       if (isGh && (p === "/api/status_flux" || p === "/api/microstructure" || p === "/api/delta" || p === "/bvmt_api/marche_580" || p === "/api/synthese_wal_all")) {
         if (p === "/api/status_flux") return _okJson({ ok: true, actif: false, mode: "OFFLINE_STATIQUE", source: "OFFLINE_DB" });
         if (p === "/api/microstructure") return _okJson({ ok: true, ticker: u.searchParams.get("ticker") || "", carnet: { achat: [], vente: [] }, source: "OFFLINE_DB" });
@@ -425,7 +426,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v02.12-1911" data-prev-version="v02.12-1911" />
+  <meta name="ch-version" content="v02.12-1912" data-prev-version="v02.12-1912" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -439,7 +440,7 @@ html.theme-clair #ch-cockpit-gauge {
 }
 </style>
 <style>
-/* HARMONISATION PROPORTIONNELLE CADRANS RADAR / BALADEUR (v02.12-1911) */
+/* HARMONISATION PROPORTIONNELLE CADRANS RADAR / BALADEUR (v02.12-1912) */
 #ch-radar-cockpit-box .rc-dials-row {
   align-items: stretch !important;
   padding-bottom: 10px !important;
@@ -456,7 +457,7 @@ html.theme-clair #ch-cockpit-gauge {
   display: none !important;
 }
 
-/* POSITION BOUTON BALADEUR A CHEVAL SUR LA BORDURE INFERIEURE (v02.12-1911) */
+/* POSITION BOUTON BALADEUR A CHEVAL SUR LA BORDURE INFERIEURE (v02.12-1912) */
 #ch-cockpit-gauge {
   padding-bottom: 14px !important;
   overflow: visible !important;
@@ -470,7 +471,7 @@ html.theme-clair #ch-cockpit-gauge {
   margin: 0 !important;
 }
 
-/* RENDU COCKPIT ULTRA-REALISTE (VERRE BOMBE, LUNETTE BISEAUTEE, GRADUATIONS & JAUGES LED) - v02.12-1911 */
+/* RENDU COCKPIT ULTRA-REALISTE (VERRE BOMBE, LUNETTE BISEAUTEE, GRADUATIONS & JAUGES LED) - v02.12-1912 */
 #ch-cockpit-gauge, #ch-radar-cockpit-box .rc-dials-row {
   background:
     radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 48%, transparent 72%),
@@ -554,7 +555,7 @@ html.theme-clair #ch-cockpit-gauge {
     inset 0 1px 0 rgba(254, 240, 138, 0.4) !important;
 }
 
-/* BERCEAU INFERIEUR ALIGNE AU PIXEL PRES SANS REMONTÉE DE TRAIT (v02.12-1911) */
+/* BERCEAU INFERIEUR ALIGNE AU PIXEL PRES SANS REMONTÉE DE TRAIT (v02.12-1912) */
 #ch-cockpit-gauge::before {
   content: "" !important;
   position: absolute !important;
@@ -588,7 +589,7 @@ html.theme-clair #ch-cockpit-gauge {
   z-index: 50 !important;
 }
 
-/* CONCEPTION COCKPIT BOISE VERNI & CADRANS IVOIRE EN MODE CLAIR (v02.12-1911) */
+/* CONCEPTION COCKPIT BOISE VERNI & CADRANS IVOIRE EN MODE CLAIR (v02.12-1912) */
 body.theme-clair #ch-cockpit-gauge,
 body.theme-clair #ch-radar-cockpit-box .rc-dials-row {
   background:
@@ -750,7 +751,7 @@ body.theme-clair #ch-radar-cockpit-box .ch-dial-arc {
   opacity: 0.92 !important;
 }
 
-/* FORCE TEXTURE BOISEE SUR LE COMPTEUR AU REPOS EN MODE CLAIR (v02.12-1911) */
+/* FORCE TEXTURE BOISEE SUR LE COMPTEUR AU REPOS EN MODE CLAIR (v02.12-1912) */
 html body.theme-clair #ch-cockpit-gauge {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(92, 58, 24, 0.16) 100%),
@@ -776,7 +777,7 @@ html body.theme-clair #ch-cockpit-gauge::after {
   bottom: -1.5px !important;
 }
 
-/* CONCEPTION COCKPIT BOIS FONCE PRECIEUX (NOYER FUME / ACAJOU VERNI) EN MODE SOMBRE (v02.12-1911) */
+/* CONCEPTION COCKPIT BOIS FONCE PRECIEUX (NOYER FUME / ACAJOU VERNI) EN MODE SOMBRE (v02.12-1912) */
 html body:not(.theme-clair) #ch-cockpit-gauge,
 html body:not(.theme-clair) #ch-radar-cockpit-box .rc-dials-row {
   background:
@@ -3354,7 +3355,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v02.12-1911</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v02.12-1912</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -25231,7 +25232,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
     const u = typeof args[0] === "string" ? args[0] : (args[0]?.url || "");
     try {
       const r = await _fProbe(...args);
-      const _optPoll = /\/(status_flux|microstructure|delta|marche_580|synthese_wal_all)(\?|$)/.test(u);
+      const _optPoll = /\/(status_flux|microstructure|delta|marche_580|synthese_wal_all|DonneesSource\.txt)(\?|$)/i.test(u);
       if (!r.ok && !(r.status === 404 && _optPoll)) pushProbeLog(`HTTP_${r.status}`, u);
       return r;
     } catch (err) {
