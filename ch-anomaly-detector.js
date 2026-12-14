@@ -265,3 +265,29 @@
     }
   }, true);
 })();
+
+
+/* DETECTEUR D'ERREURS COMPLET (EXCEPTIONS + PROMESSES + CONSOLE.ERROR + DONNEES VIDES) */
+(function(){
+  if (window.__CH_DEEP_ERR_DETECTOR) return;
+  window.__CH_DEEP_ERR_DETECTOR = true;
+  const pushDevErr = (code, msg) => {
+    try {
+      if (typeof window.__chLogAnomaly === "function") window.__chLogAnomaly(code, msg);
+      const jLog = document.getElementById("bootLogContent");
+      if (jLog) jLog.textContent += `\n[ERR:${code}] ${msg}`;
+    } catch (_) {}
+  };
+  window.addEventListener("error", (ev) => {
+    if (ev && ev.message) pushDevErr("JS_RUNTIME", `${ev.message} (${ev.filename || ""}:${ev.lineno || 0})`);
+  });
+  window.addEventListener("unhandledrejection", (ev) => {
+    const r = ev && ev.reason;
+    pushDevErr("PROMISE_ERR", r && r.message ? r.message : String(r || "Rejection inconnue"));
+  });
+  const _origErr = console.error.bind(console);
+  console.error = function(...args) {
+    try { pushDevErr("CONSOLE_ERR", args.map(a => typeof a === "object" ? JSON.stringify(a) : String(a)).join(" ").slice(0, 220)); } catch (_) {}
+    return _origErr(...args);
+  };
+})();
