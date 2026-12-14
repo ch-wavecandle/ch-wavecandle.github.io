@@ -1,6 +1,6 @@
 (function(){
-  if (window.__CH_TICKS_SEANCE_SHIM) return;
-  window.__CH_TICKS_SEANCE_SHIM = true;
+  if (window.__CH_TICKS_SEANCE_SHIM_V2) return;
+  window.__CH_TICKS_SEANCE_SHIM_V2 = true;
   const _f0 = window.fetch.bind(window);
   window.fetch = function(input, init) {
     const uStr = typeof input === "string" ? input : (input && input.url ? input.url : "");
@@ -18,6 +18,7 @@
           delta_qte: Number(r[2] || 1),
           statut: String(r[3] || "ACHAT"),
           nature_operation: String(r[4] || ""),
+          marq_vague: String(r[4] || ""),
           qte_seance: Number(r[5] || 0),
           capitaux: Number(r[6] || 0),
           cloture_veille: Number(r[7] || 0),
