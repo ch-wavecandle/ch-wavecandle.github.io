@@ -8,10 +8,12 @@
       try {
         const u = new URL(uStr, window.location.origin);
         if (u.origin === window.location.origin && (u.pathname.startsWith("/api/") || u.pathname.startsWith("/bvmt_api/") || u.pathname === "/index.json" || u.pathname === "/file=index.json" || u.pathname.startsWith("/Synthese_cloture/"))) {
+          const _dbG = window.__BVMT_OFFLINE_DB || {};
+          const _hfG = Array.isArray(_dbG.seances_desc) ? _dbG.seances_desc.map(s => "bourse_historique_reel/bourse_historique_reel_" + String(s.seance || "").replace(/\//g, "") + ".csv") : [];
           return Promise.resolve(new Response(JSON.stringify({
             ok: true, source: "GITHUB_PAGES_STATIC", status: "STATIC_OFFLINE_DB",
             last_seq_id: 0, compteurs: { actions: 75, secondaire: 235, obligations: 251, indices: 19, all: 580 },
-            valeurs: [], carnet: [], ticks: [], rows: [], bougies: [], hf: [], local: []
+            valeurs: [], carnet: [], ticks: [], rows: [], bougies: [], hf: _hfG, local: []
           }), { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" } }));
         }
       } catch (_) {}
