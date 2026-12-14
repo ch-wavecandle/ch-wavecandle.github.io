@@ -4882,6 +4882,7 @@ async function chargerDonnees(dateIso = "", ticker = "", strict = false) {
   if ((_tnAvant0830 && _isDataEmptyToday && globalData && globalData.date_fr && globalData.date_fr !== _tnTodayFr) || (_curInputDate && data && data.date_fr && _curInputDate !== data.date_fr && _isDataEmptyToday)) {
     return;
   }
+  if (window.__CH_IS_GITHUB_PAGES && (!data || !Array.isArray(data.vagues) || data.vagues.length === 0) && window.globalData && Array.isArray(window.globalData.vagues) && window.globalData.vagues.length > 1) return;
   document.getElementById('txtDateSeance').value = data.date_fr;
   if (window.__CH_ACTIVE_ENGINE !== 'prebaked' && typeof chart !== 'undefined' && chart) chart.clear();
   restaurerStatsGlobales();
