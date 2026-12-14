@@ -63,7 +63,7 @@
     const urlStr = typeof input === "string" ? input : (input && input.url ? input.url : "");
     try {
       const u = new URL(urlStr, window.location.origin);
-      if (u.origin === window.location.origin && (u.pathname.startsWith("/api/") || u.pathname.startsWith("/bvmt_api/"))) {
+      if (u.origin === window.location.origin && (u.pathname.startsWith("/api/") || u.pathname.startsWith("/bvmt_api/") || u.pathname === "/index.json" || u.pathname === "/file=index.json" || u.pathname.startsWith("/Synthese_cloture/"))) {
         const db = window.__BVMT_OFFLINE_DB || {};
         const payload = {
           ok: true,
