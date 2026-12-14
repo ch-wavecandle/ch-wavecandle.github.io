@@ -68,6 +68,7 @@
           delta_qte: Number(r[2] || 1),
           statut: String(r[3] || "ACHAT"),
           nature_operation: String(r[4] || ""),
+          marq_vague: String(r[4] || ""),
           qte_seance: Number(r[5] || 0),
           capitaux: Number(r[6] || 0),
           cloture_veille: Number(r[7] || 0),
@@ -4799,7 +4800,7 @@ function construireObjetSeance(seanceObj, ops, tickers, tickerChoisi) {
     if (t.sens === 'ACHAT') { qA += t.qte; vA += t.qte * t.prix; }
     else if (t.sens === 'VENTE') { qV += t.qte; vV += t.qte * t.prix; }
     else { qN += t.qte; vN += t.qte * t.prix; }
-    const estNouvelleVague = (t.marqVague === 'DEBUT') || (vagues.length === 0) || (vagues[vagues.length - 1].sens !== t.sens);
+    const _mq = String(t.marqVague || t.marq_vague || t.nature_operation || '').toUpperCase(); const estNouvelleVague = (_mq === 'DEBUT') || (vagues.length === 0) || (vagues[vagues.length - 1].sens !== t.sens);
     if (!estNouvelleVague) {
       const v = vagues[vagues.length - 1];
       v.heure_fin = t.heure; v.prix_fin = t.prix; v.cumul += t.qte; v.montant += t.qte * t.prix; v.cmp = v.montant / v.cumul;
