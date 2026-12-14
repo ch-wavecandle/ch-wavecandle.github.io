@@ -1,6 +1,6 @@
 (function(){
-  if (window.__CH_TICKS_SEANCE_SHIM_V3) return;
-  window.__CH_TICKS_SEANCE_SHIM_V3 = true;
+  if (window.__CH_TICKS_SEANCE_SHIM_V4) return;
+  window.__CH_TICKS_SEANCE_SHIM_V4 = true;
   const _f0 = window.fetch.bind(window);
   const _okJson = (obj) => new Response(JSON.stringify(obj), {
     status: 200,
@@ -13,7 +13,11 @@
     if (u && u.origin === window.location.origin) {
       const p = u.pathname;
       const isGh = /github\.io$/i.test(window.location.hostname);
+      const isHf = /hf\.space$/i.test(window.location.hostname);
       const _db = window.__BVMT_OFFLINE_DB || {};
+      if ((isGh || isHf) && /\/DonneesSource\.txt$/i.test(p)) {
+        return new Response("", { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+      }
       if (p === "/api/ticks_seance") {
         const valQ = String(u.searchParams.get("valeur") || "").trim().toUpperCase();
         const isoQ = String(u.searchParams.get("seance_iso") || "").trim();
@@ -23,27 +27,26 @@
           statut: String(r[3] || "ACHAT"), nature_operation: String(r[4] || ""), marq_vague: String(r[4] || ""),
           qte_seance: Number(r[5] || 0), capitaux: Number(r[6] || 0), cloture_veille: Number(r[7] || 0), ouverture: Number(r[8] || 0)
         }));
-        return _okJson({ ok: true, source: "OFFLINE_DB", ticks: ticksOut });
+        if (isGh || isHf || ticksOut.length > 0) {
+          return _okJson({ ok: true, source: "OFFLINE_DB", ticks: ticksOut });
+        }
       }
       if (p === "/api/chandeliers_window" && _db.bougies) {
         const valC = String(u.searchParams.get("valeur") || "").trim().toUpperCase();
         const utC = String(u.searchParams.get("ut") || "1J").trim();
         const mapC = _db.bougies[valC] || {};
         const arrC = Array.isArray(mapC[utC]) ? mapC[utC] : (Array.isArray(mapC["1J"]) ? mapC["1J"] : []);
-        return _okJson({ ok: true, source: "OFFLINE_DB", bougies: arrC });
+        if (isGh || isHf || arrC.length > 0) {
+          return _okJson({ ok: true, source: "OFFLINE_DB", bougies: arrC });
+        }
       }
-      if (isGh && (p === "/api/status_flux" || p === "/api/microstructure" || p === "/api/delta" || p === "/bvmt_api/marche_580" || p === "/api/synthese_wal_all")) {
-        if (p === "/api/status_flux") return _okJson({ ok: true, actif: false, mode: "OFFLINE_STATIQUE", source: "OFFLINE_DB" });
+      if ((isGh || isHf) && (p === "/api/status_flux" || p === "/api/microstructure" || p === "/api/delta" || p === "/bvmt_api/marche_580" || p === "/api/synthese_wal_all")) {
+        if (p === "/api/status_flux") return _okJson({ ok: true, actif: true, mode: "CLOUD_HYBRIDE", source: "OFFLINE_DB" });
         if (p === "/api/microstructure") return _okJson({ ok: true, ticker: u.searchParams.get("ticker") || "", carnet: { achat: [], vente: [] }, source: "OFFLINE_DB" });
         if (p === "/api/delta") return _okJson({ ok: true, seq: 0, deltas: [], rows: [], source: "OFFLINE_DB" });
         if (p === "/bvmt_api/marche_580") return _okJson({ ok: true, items: [], rows: [], source: "OFFLINE_DB" });
         if (p === "/api/synthese_wal_all") return _okJson({ ok: true, rows: [], seances: _db.seances_desc || [], source: "OFFLINE_DB" });
       }
-      const resp = await _f0(input, init);
-      if (resp.status === 404 && (p === "/api/status_flux" || p === "/api/microstructure" || p === "/api/delta" || p === "/bvmt_api/marche_580" || p === "/api/synthese_wal_all")) {
-        return _okJson({ ok: true, rows: [], deltas: [], items: [], carnet: { achat: [], vente: [] }, fallback_404: true });
-      }
-      return resp;
     }
     return _f0(input, init);
   };
