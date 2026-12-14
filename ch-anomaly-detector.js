@@ -1,44 +1,50 @@
 (function(){
-  if (window.__CH_TICKS_SEANCE_SHIM_V2) return;
-  window.__CH_TICKS_SEANCE_SHIM_V2 = true;
+  if (window.__CH_TICKS_SEANCE_SHIM_V3) return;
+  window.__CH_TICKS_SEANCE_SHIM_V3 = true;
   const _f0 = window.fetch.bind(window);
-  window.fetch = function(input, init) {
+  const _okJson = (obj) => new Response(JSON.stringify(obj), {
+    status: 200,
+    headers: { "Content-Type": "application/json; charset=utf-8" }
+  });
+  window.fetch = async function(input, init) {
     const uStr = typeof input === "string" ? input : (input && input.url ? input.url : "");
-    try {
-      const u = new URL(uStr, window.location.origin);
-      if (u.origin === window.location.origin && u.pathname === "/api/ticks_seance") {
-        const _dbT = window.__BVMT_OFFLINE_DB || {};
-        const _valQ = String(u.searchParams.get("valeur") || "").trim().toUpperCase();
-        const _isoQ = String(u.searchParams.get("seance_iso") || "").trim();
-        const _arrRaw = (_dbT.ticks_live && _dbT.ticks_live[_valQ] && _dbT.ticks_live[_valQ][_isoQ]) || [];
-        const _ticksOut = _arrRaw.map((r, i) => ({
-          idx: i + 1,
-          heure: String(r[0] || ""),
-          cours: Number(r[1] || 0),
-          delta_qte: Number(r[2] || 1),
-          statut: String(r[3] || "ACHAT"),
-          nature_operation: String(r[4] || ""),
-          marq_vague: String(r[4] || ""),
-          qte_seance: Number(r[5] || 0),
-          capitaux: Number(r[6] || 0),
-          cloture_veille: Number(r[7] || 0),
-          ouverture: Number(r[8] || 0)
+    let u = null;
+    try { u = new URL(uStr, window.location.origin); } catch (_) {}
+    if (u && u.origin === window.location.origin) {
+      const p = u.pathname;
+      const isGh = /github\.io$/i.test(window.location.hostname);
+      const _db = window.__BVMT_OFFLINE_DB || {};
+      if (p === "/api/ticks_seance") {
+        const valQ = String(u.searchParams.get("valeur") || "").trim().toUpperCase();
+        const isoQ = String(u.searchParams.get("seance_iso") || "").trim();
+        const arrRaw = (_db.ticks_live && _db.ticks_live[valQ] && _db.ticks_live[valQ][isoQ]) || [];
+        const ticksOut = arrRaw.map((r, i) => ({
+          idx: i + 1, heure: String(r[0] || ""), cours: Number(r[1] || 0), delta_qte: Number(r[2] || 1),
+          statut: String(r[3] || "ACHAT"), nature_operation: String(r[4] || ""), marq_vague: String(r[4] || ""),
+          qte_seance: Number(r[5] || 0), capitaux: Number(r[6] || 0), cloture_veille: Number(r[7] || 0), ouverture: Number(r[8] || 0)
         }));
-        return Promise.resolve(new Response(JSON.stringify({ ok: true, source: "OFFLINE_DB", ticks: _ticksOut }), {
-          status: 200, headers: { "Content-Type": "application/json; charset=utf-8" }
-        }));
+        return _okJson({ ok: true, source: "OFFLINE_DB", ticks: ticksOut });
       }
-      if (u.origin === window.location.origin && u.pathname === "/api/chandeliers_window" && window.__BVMT_OFFLINE_DB && window.__BVMT_OFFLINE_DB.bougies) {
-        const _dbC = window.__BVMT_OFFLINE_DB;
-        const _valC = String(u.searchParams.get("valeur") || "").trim().toUpperCase();
-        const _utC = String(u.searchParams.get("ut") || "1J").trim();
-        const _mapC = _dbC.bougies[_valC] || {};
-        const _arrC = Array.isArray(_mapC[_utC]) ? _mapC[_utC] : (Array.isArray(_mapC["1J"]) ? _mapC["1J"] : []);
-        return Promise.resolve(new Response(JSON.stringify({ ok: true, source: "OFFLINE_DB", bougies: _arrC }), {
-          status: 200, headers: { "Content-Type": "application/json; charset=utf-8" }
-        }));
+      if (p === "/api/chandeliers_window" && _db.bougies) {
+        const valC = String(u.searchParams.get("valeur") || "").trim().toUpperCase();
+        const utC = String(u.searchParams.get("ut") || "1J").trim();
+        const mapC = _db.bougies[valC] || {};
+        const arrC = Array.isArray(mapC[utC]) ? mapC[utC] : (Array.isArray(mapC["1J"]) ? mapC["1J"] : []);
+        return _okJson({ ok: true, source: "OFFLINE_DB", bougies: arrC });
       }
-    } catch (_) {}
+      if (isGh && (p === "/api/status_flux" || p === "/api/microstructure" || p === "/api/delta" || p === "/bvmt_api/marche_580" || p === "/api/synthese_wal_all")) {
+        if (p === "/api/status_flux") return _okJson({ ok: true, actif: false, mode: "OFFLINE_STATIQUE", source: "OFFLINE_DB" });
+        if (p === "/api/microstructure") return _okJson({ ok: true, ticker: u.searchParams.get("ticker") || "", carnet: { achat: [], vente: [] }, source: "OFFLINE_DB" });
+        if (p === "/api/delta") return _okJson({ ok: true, seq: 0, deltas: [], rows: [], source: "OFFLINE_DB" });
+        if (p === "/bvmt_api/marche_580") return _okJson({ ok: true, items: [], rows: [], source: "OFFLINE_DB" });
+        if (p === "/api/synthese_wal_all") return _okJson({ ok: true, rows: [], seances: _db.seances_desc || [], source: "OFFLINE_DB" });
+      }
+      const resp = await _f0(input, init);
+      if (resp.status === 404 && (p === "/api/status_flux" || p === "/api/microstructure" || p === "/api/delta" || p === "/bvmt_api/marche_580" || p === "/api/synthese_wal_all")) {
+        return _okJson({ ok: true, rows: [], deltas: [], items: [], carnet: { achat: [], vente: [] }, fallback_404: true });
+      }
+      return resp;
+    }
     return _f0(input, init);
   };
 })();
