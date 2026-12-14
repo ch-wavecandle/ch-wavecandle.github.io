@@ -419,7 +419,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v02.12-1904" data-prev-version="v02.12-1904" />
+  <meta name="ch-version" content="v02.12-1905" data-prev-version="v02.12-1905" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -433,7 +433,7 @@ html.theme-clair #ch-cockpit-gauge {
 }
 </style>
 <style>
-/* HARMONISATION PROPORTIONNELLE CADRANS RADAR / BALADEUR (v02.12-1904) */
+/* HARMONISATION PROPORTIONNELLE CADRANS RADAR / BALADEUR (v02.12-1905) */
 #ch-radar-cockpit-box .rc-dials-row {
   align-items: stretch !important;
   padding-bottom: 10px !important;
@@ -450,7 +450,7 @@ html.theme-clair #ch-cockpit-gauge {
   display: none !important;
 }
 
-/* POSITION BOUTON BALADEUR A CHEVAL SUR LA BORDURE INFERIEURE (v02.12-1904) */
+/* POSITION BOUTON BALADEUR A CHEVAL SUR LA BORDURE INFERIEURE (v02.12-1905) */
 #ch-cockpit-gauge {
   padding-bottom: 14px !important;
   overflow: visible !important;
@@ -464,7 +464,7 @@ html.theme-clair #ch-cockpit-gauge {
   margin: 0 !important;
 }
 
-/* RENDU COCKPIT ULTRA-REALISTE (VERRE BOMBE, LUNETTE BISEAUTEE, GRADUATIONS & JAUGES LED) - v02.12-1904 */
+/* RENDU COCKPIT ULTRA-REALISTE (VERRE BOMBE, LUNETTE BISEAUTEE, GRADUATIONS & JAUGES LED) - v02.12-1905 */
 #ch-cockpit-gauge, #ch-radar-cockpit-box .rc-dials-row {
   background:
     radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 48%, transparent 72%),
@@ -548,7 +548,7 @@ html.theme-clair #ch-cockpit-gauge {
     inset 0 1px 0 rgba(254, 240, 138, 0.4) !important;
 }
 
-/* BERCEAU INFERIEUR ALIGNE AU PIXEL PRES SANS REMONTÉE DE TRAIT (v02.12-1904) */
+/* BERCEAU INFERIEUR ALIGNE AU PIXEL PRES SANS REMONTÉE DE TRAIT (v02.12-1905) */
 #ch-cockpit-gauge::before {
   content: "" !important;
   position: absolute !important;
@@ -582,7 +582,7 @@ html.theme-clair #ch-cockpit-gauge {
   z-index: 50 !important;
 }
 
-/* CONCEPTION COCKPIT BOISE VERNI & CADRANS IVOIRE EN MODE CLAIR (v02.12-1904) */
+/* CONCEPTION COCKPIT BOISE VERNI & CADRANS IVOIRE EN MODE CLAIR (v02.12-1905) */
 body.theme-clair #ch-cockpit-gauge,
 body.theme-clair #ch-radar-cockpit-box .rc-dials-row {
   background:
@@ -744,7 +744,7 @@ body.theme-clair #ch-radar-cockpit-box .ch-dial-arc {
   opacity: 0.92 !important;
 }
 
-/* FORCE TEXTURE BOISEE SUR LE COMPTEUR AU REPOS EN MODE CLAIR (v02.12-1904) */
+/* FORCE TEXTURE BOISEE SUR LE COMPTEUR AU REPOS EN MODE CLAIR (v02.12-1905) */
 html body.theme-clair #ch-cockpit-gauge {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(92, 58, 24, 0.16) 100%),
@@ -770,7 +770,7 @@ html body.theme-clair #ch-cockpit-gauge::after {
   bottom: -1.5px !important;
 }
 
-/* CONCEPTION COCKPIT BOIS FONCE PRECIEUX (NOYER FUME / ACAJOU VERNI) EN MODE SOMBRE (v02.12-1904) */
+/* CONCEPTION COCKPIT BOIS FONCE PRECIEUX (NOYER FUME / ACAJOU VERNI) EN MODE SOMBRE (v02.12-1905) */
 html body:not(.theme-clair) #ch-cockpit-gauge,
 html body:not(.theme-clair) #ch-radar-cockpit-box .rc-dials-row {
   background:
@@ -2638,20 +2638,21 @@ window.__getOfflineSeanceCsvText = function(sId) {
 })();
 </script>
 <style id="ch-header-logo-clean-style">
-#headerTickerLogo, #graphTickerLogo, .graph-header-logo, .ticker-logo-box, #lblTickerLogo, img[id*="Logo"][src*="/logos/"] {
+img[src*="logos/"] {
   background: transparent !important;
   background-color: transparent !important;
   border: none !important;
   box-shadow: none !important;
   padding: 0 !important;
   width: auto !important;
-  max-width: 58px !important;
-  height: 28px !important;
+  max-width: 64px !important;
+  height: 26px !important;
   object-fit: contain !important;
   border-radius: 4px !important;
 }
-#headerTickerLogoWrap, .graph-logo-wrapper, .ticker-logo-container {
+div:has(> img[src*="logos/"]), span:has(> img[src*="logos/"]) {
   background: transparent !important;
+  background-color: transparent !important;
   border: none !important;
   box-shadow: none !important;
   padding: 0 !important;
@@ -2659,6 +2660,35 @@ window.__getOfflineSeanceCsvText = function(sId) {
   min-width: 0 !important;
 }
 </style>
+<script id="ch-logo-transparent-bg-script">
+(function(){
+  function stripWhiteBg(img) {
+    if (!img || img.dataset.bgStripped === img.src || !img.complete || !img.naturalWidth) return;
+    try {
+      const c = document.createElement("canvas");
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      const idata = ctx.getImageData(0, 0, c.width, c.height);
+      const d = idata.data;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i] > 238 && d[i+1] > 238 && d[i+2] > 238) d[i+3] = 0;
+      }
+      ctx.putImageData(idata, 0, 0);
+      img.dataset.bgStripped = img.src;
+      img.src = c.toDataURL("image/png");
+    } catch (_) {}
+  }
+  document.addEventListener("load", function(ev) {
+    const el = ev.target;
+    if (el && el.tagName === "IMG" && el.src && el.src.includes("logos/")) stripWhiteBg(el);
+  }, true);
+  setInterval(() => {
+    document.querySelectorAll('img[src*="logos/"]').forEach(stripWhiteBg);
+  }, 800);
+})();
+</script>
 </head>
 <body>
 <style>
@@ -3356,7 +3386,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v02.12-1904</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.45);border-radius:6px;color:#34d399;font-weight:700;font-size:11px;font-family:Consolas,monospace;white-space:nowrap;">🏷️ v02.12-1905</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -19167,6 +19197,14 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
   function basculerSpy(forceState) {
     const spy = trouverBarreSpy();
     if (!spy) return;
+    if (!spy) {
+      spy = document.createElement('div');
+      spy.id = 'spyStationBox';
+      spy.style.cssText = 'position:fixed;bottom:34px;left:12px;width:460px;max-height:190px;background:#0b1220;color:#e2e8f0;border:1px solid #f59e0b;border-radius:8px;z-index:999998;font:11px/1.4 Consolas,monospace;display:none;flex-direction:column;box-shadow:0 8px 24px rgba(0,0,0,.6);overflow:hidden;';
+      spy.innerHTML = '<div style="padding:5px 10px;background:#1e293b;color:#fbbf24;font-weight:700;display:flex;justify-content:space-between;"><span>🕵️ SPY LOCAL — FLUX RÉSEAU & MÉMOIRE</span><span id="spyBadgeStat" style="color:#34d399;">ACTIF</span></div><div id="spyLocalLogBody" style="padding:6px 10px;overflow-y:auto;flex:1;white-space:pre-wrap;">[SPY] Surveillance réseau & cache prête.</div>';
+      document.body.appendChild(spy);
+    }
+    if (spy.parentElement !== document.body) document.body.appendChild(spy);
     const isHidden = spy.style.display === 'none' || window.getComputedStyle(spy).display === 'none';
     const nextShow = typeof forceState === 'boolean' ? forceState : isHidden;
     spy.style.setProperty('display', nextShow ? 'flex' : 'none', 'important');
