@@ -26,6 +26,44 @@
 })();
 </script>
 <head>
+<script id="ch-ticks-seance-offline-shim">
+(function(){
+  if (window.__CH_TICKS_SEANCE_SHIM) return;
+  window.__CH_TICKS_SEANCE_SHIM = true;
+  const _f0 = window.fetch.bind(window);
+  window.fetch = function(input, init) {
+    const uStr = typeof input === "string" ? input : (input && input.url ? input.url : "");
+    try {
+      const u = new URL(uStr, window.location.origin);
+      if (u.origin === window.location.origin && u.pathname === "/api/ticks_seance" && window.__BVMT_OFFLINE_DB && window.__BVMT_OFFLINE_DB.ticks_live) {
+        const _dbT = window.__BVMT_OFFLINE_DB;
+        const _valQ = String(u.searchParams.get("valeur") || "").trim().toUpperCase();
+        const _isoQ = String(u.searchParams.get("seance_iso") || "").trim();
+        const _arrRaw = (_dbT.ticks_live[_valQ] && _dbT.ticks_live[_valQ][_isoQ]) || [];
+        if (_arrRaw.length > 0) {
+          const _ticksOut = _arrRaw.map((r, i) => ({
+            idx: i + 1,
+            heure: String(r[0] || ""),
+            cours: Number(r[1] || 0),
+            delta_qte: Number(r[2] || 1),
+            statut: String(r[3] || "ACHAT"),
+            nature_operation: String(r[4] || ""),
+            qte_seance: Number(r[5] || 0),
+            capitaux: Number(r[6] || 0),
+            cloture_veille: Number(r[7] || 0),
+            ouverture: Number(r[8] || 0)
+          }));
+          return Promise.resolve(new Response(JSON.stringify({ ok: true, source: "OFFLINE_DB", ticks: _ticksOut }), {
+            status: 200, headers: { "Content-Type": "application/json; charset=utf-8" }
+          }));
+        }
+      }
+    } catch (_) {}
+    return _f0(input, init);
+  };
+})();
+</script>
+
 <script id="ch-amorce-offline-db">
 window._amorcerDepuisOfflineDb = function() {
   try {
