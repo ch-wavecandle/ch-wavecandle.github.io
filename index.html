@@ -26,6 +26,20 @@
 })();
 </script>
 <head>
+<script id="ch-logo-anti-loop">
+document.addEventListener("error", function(ev) {
+  const el = ev.target;
+  if (el && el.tagName === "IMG" && el.src && el.src.includes("/logos/")) {
+    el.onerror = null;
+    if (!el.dataset.chTriedFallback) {
+      el.dataset.chTriedFallback = "1";
+    } else {
+      el.removeAttribute("src");
+    }
+  }
+}, true);
+</script>
+
 <script id="ch-github-pages-static-guard">
 (function() {
   const isGhPages = (window.location.hostname || "").toLowerCase().endsWith("github.io");
