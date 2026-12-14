@@ -25155,6 +25155,105 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
 </script>
 
 <script id="ch-direct-offline-db-loader" src="Historique/bvmt_offline_db.js" onload="if(window._amorcerDepuisOfflineDb)window._amorcerDepuisOfflineDb();" onerror="var s=document.createElement('script');s.src='bvmt_offline_db.js';s.onload=window._amorcerDepuisOfflineDb;document.body.appendChild(s);"></script>
+
+<script id="ch-native-live-dev-probe">
+(function() {
+  if (window.__CH_NATIVE_PROBE_INSTALLED) return;
+  window.__CH_NATIVE_PROBE_INSTALLED = true;
+  const probeLogs = [];
+  const pushProbeLog = (tag, msg) => {
+    const ts = new Date().toTimeString().slice(0, 8);
+    probeLogs.push(`[${ts}] [${tag}] ${msg}`);
+    if (probeLogs.length > 100) probeLogs.shift();
+    const el = document.getElementById("chProbeLogs");
+    if (el) { el.textContent = probeLogs.join("\n"); el.scrollTop = el.scrollHeight; }
+  };
+
+  window.addEventListener("error", (e) => {
+    if (e.target && e.target !== window) pushProbeLog("ASSET_404", `${e.target.tagName}: ${e.target.src || e.target.href}`);
+    else if (e.message) pushProbeLog("JS_ERR", `${e.message} (${e.filename || ""}:${e.lineno || 0})`);
+  }, true);
+  window.addEventListener("unhandledrejection", (e) => pushProbeLog("PROMISE", String(e.reason?.message || e.reason)));
+
+  const _fProbe = window.fetch.bind(window);
+  window.fetch = async (...args) => {
+    const u = typeof args[0] === "string" ? args[0] : (args[0]?.url || "");
+    try {
+      const r = await _fProbe(...args);
+      if (!r.ok) pushProbeLog(`HTTP_${r.status}`, u);
+      return r;
+    } catch (err) {
+      pushProbeLog("NET_FAIL", `${u} -> ${err.message}`);
+      throw err;
+    }
+  };
+
+  window.ouvrirSondeDevNavigateur = function() {
+    const prev = document.getElementById("chLiveDevProbe");
+    if (prev) { prev.remove(); return; }
+    const box = document.createElement("div");
+    box.id = "chLiveDevProbe";
+    box.style.cssText = "position:fixed;top:54px;right:12px;width:460px;max-height:72vh;background:#0b1220;color:#e2e8f0;border:1px solid #38bdf8;border-radius:10px;z-index:999999;font:12px/1.45 Consolas,monospace;box-shadow:0 12px 32px rgba(0,0,0,.65);display:flex;flex-direction:column;overflow:hidden;";
+    box.innerHTML = `
+      <div style="padding:8px 10px;background:#0f172a;border-bottom:1px solid #1e293b;display:flex;justify-content:space-between;align-items:center;">
+        <strong style="color:#38bdf8;">🔬 SONDE DIRECTE NAVIGATEUR (CH-WAVECANDLE)</strong>
+        <div>
+          <button id="chProbeCopy" style="background:#0284c7;color:#fff;border:none;border-radius:4px;padding:3px 8px;cursor:pointer;margin-right:4px;">Copier</button>
+          <button id="chProbeClose" style="background:#dc2626;color:#fff;border:none;border-radius:4px;padding:3px 7px;cursor:pointer;">✕</button>
+        </div>
+      </div>
+      <div id="chProbeState" style="padding:8px 10px;background:#111827;border-bottom:1px solid #1e293b;color:#a7f3d0;white-space:pre-wrap;"></div>
+      <div id="chProbeLogs" style="padding:8px 10px;overflow-y:auto;flex:1;white-space:pre-wrap;color:#fca5a5;"></div>
+    `;
+    document.body.appendChild(box);
+    document.getElementById("chProbeClose").onclick = () => { clearInterval(iv); box.remove(); };
+    document.getElementById("chProbeCopy").onclick = () => {
+      const txt = document.getElementById("chProbeState").textContent + "\n---\n" + document.getElementById("chProbeLogs").textContent;
+      navigator.clipboard.writeText(txt);
+      document.getElementById("chProbeCopy").textContent = "Copié !";
+      setTimeout(() => (document.getElementById("chProbeCopy").textContent = "Copier"), 1200);
+    };
+    const refreshState = () => {
+      const db = window.__BVMT_OFFLINE_DB;
+      const gd = window.globalData;
+      const tk = document.getElementById("selTicker")?.value || "?";
+      const dt = document.getElementById("txtDateSeance")?.value || "?";
+      const hz = document.getElementById("selHorizon")?.value || "?";
+      const abTicks = db?.ticks_live?.["AMEN BANK"]?.["2026-12-11"]?.length || 0;
+      const stEl = document.getElementById("chProbeState");
+      if (stEl) {
+        stEl.textContent =
+          `URL: ${location.hostname} | Horizon: ${hz} | Moteur: ${window.__CH_ACTIVE_ENGINE || "std"}\n` +
+          `Sélection: ${tk} @ ${dt}\n` +
+          `__BVMT_OFFLINE_DB: ${db ? "OUI (" + (db.cal_iso?.length || 0) + " séances, AB 11/12=" + abTicks + " ticks)" : "NON CHARGÉ"}\n` +
+          `seancesLocales: ${typeof seancesLocales !== "undefined" ? seancesLocales.length : "N/A"} | globalData.vagues: ${gd?.vagues?.length || 0}`;
+      }
+      const lEl = document.getElementById("chProbeLogs");
+      if (lEl && !lEl.textContent) lEl.textContent = probeLogs.join("\n") || "[OK] Aucune erreur détectée.";
+    };
+    refreshState();
+    const iv = setInterval(refreshState, 800);
+  };
+
+  window.addEventListener("load", () => {
+    setTimeout(() => {
+      const menuAutres = document.querySelector("#menuAutres, .dropdown-autres-content");
+      if (menuAutres && !document.getElementById("btnMenuSondeDev")) {
+        const b = document.createElement("button");
+        b.id = "btnMenuSondeDev";
+        b.type = "button";
+        b.textContent = "🔬 Sonde Directe Navigateur";
+        b.style.cssText = "display:block;width:100%;text-align:left;padding:6px 10px;background:transparent;color:#38bdf8;border:none;cursor:pointer;font-weight:600;";
+        b.onclick = () => window.ouvrirSondeDevNavigateur();
+        menuAutres.appendChild(b);
+      }
+      if (localStorage.getItem("ch_dev_mode") === "1" || new URLSearchParams(location.search).get("dev") === "1") {
+        window.ouvrirSondeDevNavigateur();
+      }
+    }, 1000);
+  });
+})();
+</script>
 </body>
 </html>
 
