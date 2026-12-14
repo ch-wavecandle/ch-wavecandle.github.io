@@ -25217,7 +25217,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
       const txt = document.getElementById("chProbeState").textContent + "\n---\n" + document.getElementById("chProbeLogs").textContent;
       navigator.clipboard.writeText(txt);
       { const _elTxt = document.getElementById("chProbeCopy"); if (_elTxt) _elTxt.textContent = "Copié !"; }
-      setTimeout(() => ({ const _elTxt = document.getElementById("chProbeCopy"); if (_elTxt) _elTxt.textContent = "Copier"), 1200); }
+      setTimeout(() => { const _elTxt = document.getElementById("chProbeCopy"); if (_elTxt) _elTxt.textContent = "Copier"), 1200); }
     };
     const refreshState = () => {
       const db = window.__BVMT_OFFLINE_DB;
