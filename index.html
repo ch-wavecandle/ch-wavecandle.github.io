@@ -2429,7 +2429,7 @@ var __estModeClairStation = window.__estModeClairStation;
 <style id="ch-hide-period-css">body.ch-hide-periods #ch-period-bar { display: none !important; }</style>
 <script>
 if (window.location.protocol === 'file:') {
-  document.write('<script src="Historique/bvmt_offline_db.js" onload="setTimeout(function(){if(window._amorcerDepuisOfflineDb)window._amorcerDepuisOfflineDb();},120)"><\/script>');
+  (function(){var s=document.createElement('script');s.src='Historique/bvmt_offline_db.js';s.onload=function(){setTimeout(function(){if(window._amorcerDepuisOfflineDb)window._amorcerDepuisOfflineDb();},120);};document.head.appendChild(s);})();
 }
 window.__hydraterStandardDepuisSqliteOffline = function() {
   const dbOff = window.__BVMT_OFFLINE_DB;
@@ -2483,7 +2483,7 @@ window.__servirChandeliersOfflineJson = function(url) {
 </script>
 <script id="ch-sqlite-offline-bridge">
 if (window.location.protocol === 'file:') {
-  document.write('<script src="Historique/bvmt_offline_db.js" onload="setTimeout(function(){if(window._amorcerDepuisOfflineDb)window._amorcerDepuisOfflineDb();},120)"><\/script>');
+  (function(){var s=document.createElement('script');s.src='Historique/bvmt_offline_db.js';s.onload=function(){setTimeout(function(){if(window._amorcerDepuisOfflineDb)window._amorcerDepuisOfflineDb();},120);};document.head.appendChild(s);})();
 }
 window.__getOfflineSeanceCsvText = function(sId) {
   const dbOff = window.__BVMT_OFFLINE_DB;
