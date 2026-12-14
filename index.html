@@ -15647,32 +15647,37 @@ window.addEventListener("load", () => {
   window.__CH_RBAC_MODAL_INIT = true;
 
   async function _chargerListeUsersAdmin() {
-    const tb = document.getElementById("ch-adm-tbody");
+    var tb = document.getElementById("ch-adm-tbody");
     if (!tb || !window.__CH_RPC_CALL) return;
     tb.innerHTML = '<tr><td colspan="5" style="padding:10px;color:#94a3b8;">Chargement des comptes...</td></tr>';
-    const r = await window.__CH_RPC_CALL({ cmd: "admin_list_users", token: window.__CH_GET_TOKEN() });
-    if (!r.ok) {
-      tb.innerHTML = `<tr><td colspan="5" style="padding:10px;color:#f87171;">${r.err || "Erreur"}</td></tr>`;
+    var r = await window.__CH_RPC_CALL({ cmd: "admin_list_users", token: window.__CH_GET_TOKEN() });
+    if (!r || !r.ok) {
+      tb.innerHTML = '<tr><td colspan="5" style="padding:10px;color:#f87171;">' + ((r && r.err) || "Erreur") + '</td></tr>';
       return;
     }
-    tb.innerHTML = (r.users || []).map(u => `
-      <tr style="border-bottom:1px solid #1e293b;">
-        <td style="padding:7px 8px;">${u.email}</td>
-        <td style="padding:7px 8px;">${u.nom}</td>
-        <td style="padding:7px 8px;">${u.created_by_admin ? "Spécial (Admin)" : "Inscription E-mail"}</td>
-        <td style="padding:7px 8px;font-weight:700;color:${u.role==='admin'?'#f59e0b':(u.role==='developer'?'#38bdf8':'#94a3b8')};">${u.role.toUpperCase()}</td>
-        <td style="padding:7px 8px;">
-          <select data-em="${u.email}" class="ch-adm-sel-role" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:4px;padding:3px 6px;font-size:11px;">
-            <option value="user" ${u.role==='user'?'selected':''}>Utilisateur</option>
-            <option value="developer" ${u.role==='developer'?'selected':''}>Développeur</option>
-            <option value="admin" ${u.role==='admin'?'selected':''}>Administrateur</option>
-          </select>
-        </td>
-      </tr>`).join("");
-    tb.querySelectorAll(".ch-adm-sel-role").forEach(sel => {
-      sel.onchange = async () => {
-        const res = await window.__CH_RPC_CALL({ cmd: "admin_set_role", token: window.__CH_GET_TOKEN(), email: sel.dataset.em, role: sel.value });
-        const st = document.getElementById("ch-adm-status");
+    var users = r.users || [];
+    var htmlRows = "";
+    for (var i = 0; i < users.length; i++) {
+      var u = users[i];
+      var colR = u.role === "admin" ? "#f59e0b" : (u.role === "developer" ? "#38bdf8" : "#94a3b8");
+      htmlRows += '<tr style="border-bottom:1px solid #1e293b;">' +
+        '<td style="padding:7px 8px;">' + u.email + '</td>' +
+        '<td style="padding:7px 8px;">' + u.nom + '</td>' +
+        '<td style="padding:7px 8px;">' + (u.created_by_admin ? "Spécial (Admin)" : "Inscription E-mail") + '</td>' +
+        '<td style="padding:7px 8px;font-weight:700;color:' + colR + ';">' + String(u.role || "user").toUpperCase() + '</td>' +
+        '<td style="padding:7px 8px;">' +
+          '<select data-em="' + u.email + '" class="ch-adm-sel-role" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:4px;padding:3px 6px;font-size:11px;">' +
+            '<option value="user"' + (u.role === "user" ? " selected" : "") + '>Utilisateur</option>' +
+            '<option value="developer"' + (u.role === "developer" ? " selected" : "") + '>Développeur</option>' +
+            '<option value="admin"' + (u.role === "admin" ? " selected" : "") + '>Administrateur</option>' +
+          '</select>' +
+        '</td></tr>';
+    }
+    tb.innerHTML = htmlRows;
+    tb.querySelectorAll(".ch-adm-sel-role").forEach(function(sel) {
+      sel.onchange = async function() {
+        var res = await window.__CH_RPC_CALL({ cmd: "admin_set_role", token: window.__CH_GET_TOKEN(), email: sel.dataset.em, role: sel.value });
+        var st = document.getElementById("ch-adm-status");
         if (st) { st.style.color = res.ok ? "#34d399" : "#f87171"; st.textContent = res.msg || res.err || ""; }
         _chargerListeUsersAdmin();
       };
@@ -15680,51 +15685,45 @@ window.addEventListener("load", () => {
   }
 
   window.__CH_OUVRIR_ADMIN = async function() {
-    let mod = document.getElementById("ch-modal-admin-rbac");
+    var mod = document.getElementById("ch-modal-admin-rbac");
     if (!mod) {
       mod = document.createElement("div");
       mod.id = "ch-modal-admin-rbac";
       mod.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(2,6,23,0.82);display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;";
-      mod.innerHTML = `
-        <div style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:10px;width:min(760px,95vw);max-height:88vh;overflow:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
-          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:10px;margin-bottom:14px;">
-            <h3 style="margin:0;color:#38bdf8;font-size:16px;">🛡️ Administration des Comptes Spéciaux & Droits (RBAC)</h3>
-            <button id="ch-adm-close" style="background:#334155;color:#fff;border:none;border-radius:5px;padding:4px 10px;cursor:pointer;">Fermer ✕</button>
-          </div>
-          <div style="background:#1e293b;padding:12px;border-radius:8px;margin-bottom:14px;">
-            <div style="font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:8px;">CRÉER UN COMPTE SPÉCIAL (NON ACCESSIBLE PAR INSCRIPTION PUBLIQUE)</div>
-            <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr 0.9fr auto;gap:8px;">
-              <input id="ch-adm-email" placeholder="E-mail" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:5px;padding:6px 8px;font-size:12px;">
-              <input id="ch-adm-nom" placeholder="Nom affiché" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:5px;padding:6px 8px;font-size:12px;">
-              <input id="ch-adm-pass" type="password" placeholder="Mot de passe (>=8 car.)" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:5px;padding:6px 8px;font-size:12px;">
-              <select id="ch-adm-role" style="background:#0f172a;color:#38bdf8;border:1px solid #475569;border-radius:5px;padding:6px;font-size:12px;">
-                <option value="developer">Développeur</option>
-                <option value="admin">Administrateur</option>
-                <option value="user">Utilisateur</option>
-              </select>
-              <button id="ch-adm-create" style="background:#0284c7;color:#fff;border:none;border-radius:5px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">+ Créer</button>
-            </div>
-            <div id="ch-adm-status" style="margin-top:8px;font-size:12px;color:#34d399;"></div>
-          </div>
-          <table style="width:100%;border-collapse:collapse;font-size:12px;">
-            <thead>
-              <tr style="background:#1e293b;color:#94a3b8;text-align:left;">
-                <th style="padding:8px;">E-mail</th>
-                <th style="padding:8px;">Nom</th>
-                <th style="padding:8px;">Origine</th>
-                <th style="padding:8px;">Rôle actif</th>
-                <th style="padding:8px;">Action</th>
-              </tr>
-            </thead>
-            <tbody id="ch-adm-tbody"></tbody>
-          </table>
-        </div>`;
+      mod.innerHTML =
+        '<div style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:10px;width:min(760px,95vw);max-height:88vh;overflow:auto;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,0.6);">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:10px;margin-bottom:14px;">' +
+            '<h3 style="margin:0;color:#38bdf8;font-size:16px;">🛡️ Administration des Comptes Spéciaux & Droits (RBAC)</h3>' +
+            '<button id="ch-adm-close" style="background:#334155;color:#fff;border:none;border-radius:5px;padding:4px 10px;cursor:pointer;">Fermer ✕</button>' +
+          '</div>' +
+          '<div style="background:#1e293b;padding:12px;border-radius:8px;margin-bottom:14px;">' +
+            '<div style="font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:8px;">CRÉER UN COMPTE SPÉCIAL (NON ACCESSIBLE PAR INSCRIPTION PUBLIQUE)</div>' +
+            '<div style="display:grid;grid-template-columns:1.2fr 1fr 1fr 0.9fr auto;gap:8px;">' +
+              '<input id="ch-adm-email" placeholder="E-mail" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:5px;padding:6px 8px;font-size:12px;">' +
+              '<input id="ch-adm-nom" placeholder="Nom affiché" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:5px;padding:6px 8px;font-size:12px;">' +
+              '<input id="ch-adm-pass" type="password" placeholder="Mot de passe (>=8 car.)" style="background:#0f172a;color:#fff;border:1px solid #475569;border-radius:5px;padding:6px 8px;font-size:12px;">' +
+              '<select id="ch-adm-role" style="background:#0f172a;color:#38bdf8;border:1px solid #475569;border-radius:5px;padding:6px;font-size:12px;">' +
+                '<option value="developer">Développeur</option>' +
+                '<option value="admin">Administrateur</option>' +
+                '<option value="user">Utilisateur</option>' +
+              '</select>' +
+              '<button id="ch-adm-create" style="background:#0284c7;color:#fff;border:none;border-radius:5px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">+ Créer</button>' +
+            '</div>' +
+            '<div id="ch-adm-status" style="margin-top:8px;font-size:12px;color:#34d399;"></div>' +
+          '</div>' +
+          '<table style="width:100%;border-collapse:collapse;font-size:12px;">' +
+            '<thead><tr style="background:#1e293b;color:#94a3b8;text-align:left;">' +
+              '<th style="padding:8px;">E-mail</th><th style="padding:8px;">Nom</th><th style="padding:8px;">Origine</th><th style="padding:8px;">Rôle actif</th><th style="padding:8px;">Action</th>' +
+            '</tr></thead>' +
+            '<tbody id="ch-adm-tbody"></tbody>' +
+          '</table>' +
+        '</div>';
       document.body.appendChild(mod);
-      document.getElementById("ch-adm-close").onclick = () => { mod.style.display = "none"; };
-      document.getElementById("ch-adm-create").onclick = async () => {
-        const st = document.getElementById("ch-adm-status");
+      document.getElementById("ch-adm-close").onclick = function() { mod.style.display = "none"; };
+      document.getElementById("ch-adm-create").onclick = async function() {
+        var st = document.getElementById("ch-adm-status");
         st.textContent = "Création en cours...";
-        const r = await window.__CH_RPC_CALL({
+        var r = await window.__CH_RPC_CALL({
           cmd: "admin_create_special_user",
           token: window.__CH_GET_TOKEN(),
           email: document.getElementById("ch-adm-email").value,
