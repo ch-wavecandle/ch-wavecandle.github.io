@@ -24909,6 +24909,43 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
   };
 })();
 </script>
+
+<script id="ch-offline-db-active-waiter">
+(function() {
+  if (window.__CH_POLL_OFFLINE_INIT) return;
+  window.__CH_POLL_OFFLINE_INIT = true;
+  let _triesDb = 0;
+  const _pollOfflineReady = setInterval(() => {
+    _triesDb++;
+    if (_triesDb > 100) { clearInterval(_pollOfflineReady); return; }
+    try {
+      const db = window.__BVMT_OFFLINE_DB;
+      if (db && Array.isArray(db.cal_iso) && db.cal_iso.length > 0 && typeof chargerDonnees === "function") {
+        clearInterval(_pollOfflineReady);
+        if (typeof seancesLocales !== "undefined" && Array.isArray(seancesLocales) && seancesLocales.length === 0 && Array.isArray(db.seances_desc)) {
+          db.seances_desc.forEach(s => seancesLocales.push({ seance: s.seance, date_iso: s.date_iso, date_fr: s.date_fr, source_sqlite: true }));
+        }
+        const gdEmpty = (!window.globalData || !Array.isArray(window.globalData.vagues) || window.globalData.vagues.length <= 1);
+        if (gdEmpty) {
+          const lastIso = db.cal_iso[db.cal_iso.length - 1];
+          const hzEl = document.getElementById("selHorizon");
+          if (hzEl && hzEl.value !== "UNIQUE") {
+            hzEl.value = "UNIQUE";
+            if (typeof hzEl.onchange === "function") hzEl.onchange({ target: hzEl });
+          }
+          const inpDt = document.getElementById("txtDateSeance");
+          if (inpDt && lastIso && lastIso.includes("-")) inpDt.value = lastIso.split("-").reverse().join("/");
+          chargerDonnees(lastIso, "AMEN BANK").then(() => {
+            if (window.__CH_ACTIVE_ENGINE === "prebaked" && window.CH_MAIN_ENGINE) {
+              window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked(true, "5m");
+            }
+          });
+        }
+      }
+    } catch (_) {}
+  }, 150);
+})();
+</script>
 </body>
 </html>
 
