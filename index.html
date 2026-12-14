@@ -22781,6 +22781,15 @@ let _lastBougiesRaw = [];
       if (reqSeq !== window.__CH_PB_REQ_SEQ) return;
 
       let liste = (d && d.ok && Array.isArray(d.bougies)) ? d.bougies : [];
+      if (!liste.length && window.__BVMT_OFFLINE_DB && window.__BVMT_OFFLINE_DB.bougies) {
+        const _bMap = window.__BVMT_OFFLINE_DB.bougies[val.toUpperCase()] || window.__BVMT_OFFLINE_DB.bougies[val] || {};
+        let _bArr = Array.isArray(_bMap[sqlUt]) ? _bMap[sqlUt] : (Array.isArray(_bMap['5m']) ? _bMap['5m'] : (Array.isArray(_bMap['1J']) ? _bMap['1J'] : []));
+        if (targetIso && sqlUt !== '1J') {
+          const _byIso = _bArr.filter(b => String(b.date_iso || b.seance_iso || '') === targetIso);
+          if (_byIso.length) _bArr = _byIso;
+        }
+        liste = _bArr.map(b => Object.assign({}, b, { date_iso: b.date_iso || b.seance_iso || '' }));
+      }
       if ((isUnique || isLive) && !targetIso && liste.length > 0) {
         const lastIso0 = String(liste.at(-1).date_iso || "");
         if (lastIso0) {
