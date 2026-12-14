@@ -49,8 +49,8 @@
 
 <script id="ch-ticks-seance-offline-shim">
 (function(){
-  if (window.__CH_TICKS_SEANCE_SHIM) return;
-  window.__CH_TICKS_SEANCE_SHIM = true;
+  if (window.__CH_TICKS_SEANCE_SHIM_V2) return;
+  window.__CH_TICKS_SEANCE_SHIM_V2 = true;
   const _f0 = window.fetch.bind(window);
   window.fetch = function(input, init) {
     const uStr = typeof input === "string" ? input : (input && input.url ? input.url : "");
