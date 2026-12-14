@@ -27,17 +27,30 @@
 </script>
 <head>
 <script id="ch-logo-anti-loop">
-document.addEventListener("error", function(ev) {
-  const el = ev.target;
-  if (el && el.tagName === "IMG" && el.src && el.src.includes("/logos/")) {
-    el.onerror = null;
-    if (!el.dataset.chTriedFallback) {
-      el.dataset.chTriedFallback = "1";
-    } else {
-      el.removeAttribute("src");
+(function(){
+  const failed = (window.__CH_FAILED_LOGOS = new Set());
+  document.addEventListener("error", function(ev) {
+    const el = ev.target;
+    if (el && el.tagName === "IMG" && el.src && el.src.includes("/logos/")) {
+      try { failed.add(new URL(el.src, window.location.origin).pathname); } catch(_) {}
+      el.onerror = null;
+      el.style.visibility = "hidden";
     }
+  }, true);
+  const desc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+  if (desc && desc.set) {
+    Object.defineProperty(HTMLImageElement.prototype, "src", {
+      set(val) {
+        try {
+          const p = new URL(String(val || ""), window.location.origin).pathname;
+          if (failed.has(p)) return;
+        } catch(_) {}
+        return desc.set.call(this, val);
+      },
+      get() { return desc.get.call(this); }
+    });
   }
-}, true);
+})();
 </script>
 
 <script id="ch-github-pages-static-guard">
