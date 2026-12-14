@@ -24978,6 +24978,16 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
         const gdEmpty = (!window.globalData || !Array.isArray(window.globalData.vagues) || window.globalData.vagues.length <= 1);
         if (gdEmpty) {
           const lastIso = db.cal_iso[db.cal_iso.length - 1];
+          const selTk = document.getElementById("selTicker");
+          if (selTk) {
+            if (!Array.from(selTk.options).some(o => String(o.value || "").toUpperCase() === "AMEN BANK")) {
+              const optAb = document.createElement("option");
+              optAb.value = "AMEN BANK";
+              optAb.textContent = "AMEN BANK";
+              selTk.appendChild(optAb);
+            }
+            selTk.value = "AMEN BANK";
+          }
           const hzEl = document.getElementById("selHorizon");
           if (hzEl && hzEl.value !== "UNIQUE") {
             hzEl.value = "UNIQUE";
