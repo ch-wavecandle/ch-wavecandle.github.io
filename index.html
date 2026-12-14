@@ -63,6 +63,9 @@
     const urlStr = typeof input === "string" ? input : (input && input.url ? input.url : "");
     try {
       const u = new URL(urlStr, window.location.origin);
+      if (u.origin === window.location.origin && u.pathname.toLowerCase().endsWith(".csv")) {
+        return Promise.resolve(new Response("", { status: 200, headers: { "Content-Type": "text/csv; charset=utf-8" } }));
+      }
       if (u.origin === window.location.origin && (u.pathname.startsWith("/api/") || u.pathname.startsWith("/bvmt_api/") || u.pathname === "/index.json" || u.pathname === "/file=index.json" || u.pathname.startsWith("/Synthese_cloture/"))) {
         const db = window.__BVMT_OFFLINE_DB || {};
         const payload = {
