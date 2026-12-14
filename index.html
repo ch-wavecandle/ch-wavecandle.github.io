@@ -26,6 +26,27 @@
 })();
 </script>
 <head>
+<script id="ch-bvmt-offline-db-setter">
+(function(){
+  let _dbVal = window.__BVMT_OFFLINE_DB;
+  Object.defineProperty(window, "__BVMT_OFFLINE_DB", {
+    configurable: true,
+    get() { return _dbVal; },
+    set(v) {
+      _dbVal = v;
+      if (window.__CH_SEANCE_OBJ_CACHE && typeof window.__CH_SEANCE_OBJ_CACHE.clear === "function") {
+        window.__CH_SEANCE_OBJ_CACHE.clear();
+      }
+      setTimeout(function() {
+        if (typeof window._amorcerDepuisOfflineDb === "function") {
+          window._amorcerDepuisOfflineDb();
+        }
+      }, 60);
+    }
+  });
+})();
+</script>
+
 <script id="ch-ticks-seance-offline-shim">
 (function(){
   if (window.__CH_TICKS_SEANCE_SHIM) return;
@@ -73,7 +94,7 @@ window._amorcerDepuisOfflineDb = function() {
       seancesLocales.length = 0;
       db.seances_desc.forEach(s => seancesLocales.push({ seance: s.seance, date_iso: s.date_iso, date_fr: s.date_fr, source_sqlite: true }));
     }
-    if (typeof _cdCache !== "undefined" && _cdCache && typeof _cdCache.clear === "function") _cdCache.clear();
+    if (window.__CH_SEANCE_OBJ_CACHE && typeof window.__CH_SEANCE_OBJ_CACHE.clear === "function") window.__CH_SEANCE_OBJ_CACHE.clear();
     const lastIso = db.cal_iso[db.cal_iso.length - 1];
     const selTk = document.getElementById("selTicker");
     if (selTk) {
@@ -25070,7 +25091,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
             hzEl.value = "UNIQUE";
             if (typeof hzEl.onchange === "function") hzEl.onchange({ target: hzEl });
           }
-          if (typeof _cdCache !== "undefined" && _cdCache && typeof _cdCache.clear === "function") _cdCache.clear();
+          if (window.__CH_SEANCE_OBJ_CACHE && typeof window.__CH_SEANCE_OBJ_CACHE.clear === "function") window.__CH_SEANCE_OBJ_CACHE.clear();
           const inpDt = document.getElementById("txtDateSeance");
           if (inpDt && lastIso && lastIso.includes("-")) inpDt.value = lastIso.split("-").reverse().join("/");
           chargerDonnees(lastIso, "AMEN BANK").then(() => {
