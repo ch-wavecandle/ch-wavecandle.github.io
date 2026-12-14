@@ -95,7 +95,8 @@
 
 <script id="ch-amorce-offline-db">
 window._amorcerDepuisOfflineDb = function() {
-  window.__CH_LOCK_UNIQUE_BOOT = true; setTimeout(function(){ window.__CH_LOCK_UNIQUE_BOOT = false; }, 4500);
+  window.__CH_LOCK_UNIQUE_BOOT = true;
+  setTimeout(function(){ window.__CH_LOCK_UNIQUE_BOOT = false; }, 5000);
   try {
     const db = window.__BVMT_OFFLINE_DB;
     if (!db || !Array.isArray(db.cal_iso) || !db.cal_iso.length) return;
@@ -103,8 +104,8 @@ window._amorcerDepuisOfflineDb = function() {
       seancesLocales.length = 0;
       db.seances_desc.forEach(s => seancesLocales.push({ seance: s.seance, date_iso: s.date_iso, date_fr: s.date_fr, source_sqlite: true }));
     }
-    if (window.__CH_SEANCE_OBJ_CACHE && typeof window.__CH_SEANCE_OBJ_CACHE.clear === "function") window.__CH_SEANCE_OBJ_CACHE.clear();
     const lastIso = db.cal_iso[db.cal_iso.length - 1];
+    const sObj = (typeof seancesLocales !== "undefined" && seancesLocales.find(s => s.date_iso === lastIso)) || { seance: lastIso.split("-").reverse().join("/"), date_iso: lastIso, date_fr: lastIso.split("-").reverse().join("/") };
     const selTk = document.getElementById("selTicker");
     if (selTk) {
       if (!Array.from(selTk.options).some(o => String(o.value || "").toUpperCase() === "AMEN BANK")) {
@@ -116,18 +117,53 @@ window._amorcerDepuisOfflineDb = function() {
       selTk.value = "AMEN BANK";
     }
     const hzEl = document.getElementById("selHorizon");
-    if (hzEl && hzEl.value !== "UNIQUE") {
-      hzEl.value = "UNIQUE";
-      if (typeof hzEl.onchange === "function") hzEl.onchange({ target: hzEl });
-    }
+    if (hzEl && hzEl.value !== "UNIQUE") hzEl.value = "UNIQUE";
     const inpDt = document.getElementById("txtDateSeance");
-    if (inpDt && lastIso && lastIso.includes("-")) inpDt.value = lastIso.split("-").reverse().join("/");
-    if (typeof chargerDonnees === "function") {
-      chargerDonnees(lastIso, "AMEN BANK").then(() => {
-        if (window.__CH_ACTIVE_ENGINE === "prebaked" && window.CH_MAIN_ENGINE) {
-          window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked(true, "5m");
+    if (inpDt && sObj.date_fr) inpDt.value = sObj.date_fr;
+
+    // Construire directement les operations depuis db.ticks_live[tk][lastIso] et tracer immediatement les 25 vagues
+    if (db.ticks_live && typeof construireObjetSeance === "function") {
+      const opsDir = [];
+      const tksDir = [];
+      for (const [tkK, byD] of Object.entries(db.ticks_live)) {
+        const arrR = byD && byD[lastIso];
+        if (!Array.isArray(arrR) || !arrR.length) continue;
+        tksDir.push(tkK);
+        for (let i = 0; i < arrR.length; i++) {
+          const r = arrR[i];
+          const px = Number(r[1] || 0);
+          if (px <= 0) continue;
+          opsDir.push({
+            ticker: tkK,
+            heure: String(r[0] || ""),
+            prix: px,
+            cours: px,
+            qte: Number(r[2] || 1),
+            sens: String(r[3] || "ACHAT").toUpperCase(),
+            marqVague: String(r[4] || "").toUpperCase()
+          });
         }
-      });
+      }
+      if (opsDir.length > 0) {
+        const dataDirect = construireObjetSeance(sObj, opsDir, tksDir.sort(), "AMEN BANK");
+        if (dataDirect && Array.isArray(dataDirect.vagues) && dataDirect.vagues.length > 0) {
+          globalData = dataDirect;
+          window.globalData = dataDirect;
+          if (window.__CH_SEANCE_OBJ_CACHE) {
+            window.__CH_SEANCE_OBJ_CACHE.set(`${lastIso}|AMEN BANK`, dataDirect);
+            window.__CH_SEANCE_OBJ_CACHE.set(`${sObj.date_fr}|AMEN BANK`, dataDirect);
+          }
+          if (typeof appliquerStatsBandeau === "function" && dataDirect.stats) {
+            try { appliquerStatsBandeau(dataDirect.stats); } catch(_) {}
+          }
+          if (window.__CH_ACTIVE_ENGINE === "prebaked" && window.CH_MAIN_ENGINE) {
+            window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked(true, "5m");
+          } else if (typeof dessinerGraphique === "function") {
+            dessinerGraphique(dataDirect);
+          }
+          console.log(`[AMORCE-DIRECTE-OK] ${lastIso} AMEN BANK -> ${dataDirect.vagues.length} vagues / ${dataDirect.stats?.nb_ticks || 0} ticks`);
+        }
+      }
     }
   } catch (e) { console.warn("_amorcerDepuisOfflineDb err:", e); }
 };
