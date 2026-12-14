@@ -26,6 +26,45 @@
 })();
 </script>
 <head>
+<script id="ch-amorce-offline-db">
+window._amorcerDepuisOfflineDb = function() {
+  try {
+    const db = window.__BVMT_OFFLINE_DB;
+    if (!db || !Array.isArray(db.cal_iso) || !db.cal_iso.length) return;
+    if (typeof seancesLocales !== "undefined" && Array.isArray(seancesLocales) && Array.isArray(db.seances_desc)) {
+      seancesLocales.length = 0;
+      db.seances_desc.forEach(s => seancesLocales.push({ seance: s.seance, date_iso: s.date_iso, date_fr: s.date_fr, source_sqlite: true }));
+    }
+    if (typeof _cdCache !== "undefined" && _cdCache && typeof _cdCache.clear === "function") _cdCache.clear();
+    const lastIso = db.cal_iso[db.cal_iso.length - 1];
+    const selTk = document.getElementById("selTicker");
+    if (selTk) {
+      if (!Array.from(selTk.options).some(o => String(o.value || "").toUpperCase() === "AMEN BANK")) {
+        const optAb = document.createElement("option");
+        optAb.value = "AMEN BANK";
+        optAb.textContent = "AMEN BANK";
+        selTk.appendChild(optAb);
+      }
+      selTk.value = "AMEN BANK";
+    }
+    const hzEl = document.getElementById("selHorizon");
+    if (hzEl && hzEl.value !== "UNIQUE") {
+      hzEl.value = "UNIQUE";
+      if (typeof hzEl.onchange === "function") hzEl.onchange({ target: hzEl });
+    }
+    const inpDt = document.getElementById("txtDateSeance");
+    if (inpDt && lastIso && lastIso.includes("-")) inpDt.value = lastIso.split("-").reverse().join("/");
+    if (typeof chargerDonnees === "function") {
+      chargerDonnees(lastIso, "AMEN BANK").then(() => {
+        if (window.__CH_ACTIVE_ENGINE === "prebaked" && window.CH_MAIN_ENGINE) {
+          window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked(true, "5m");
+        }
+      });
+    }
+  } catch (e) { console.warn("_amorcerDepuisOfflineDb err:", e); }
+};
+</script>
+
 <script id="ch-logo-anti-loop">
 (function(){
   const failed = (window.__CH_FAILED_LOGOS = new Set());
@@ -2390,7 +2429,7 @@ var __estModeClairStation = window.__estModeClairStation;
 <style id="ch-hide-period-css">body.ch-hide-periods #ch-period-bar { display: none !important; }</style>
 <script>
 if (window.location.protocol === 'file:') {
-  document.write('<script src="Historique/bvmt_offline_db.js"><\/script>');
+  document.write('<script src="Historique/bvmt_offline_db.js" onload="setTimeout(function(){if(window._amorcerDepuisOfflineDb)window._amorcerDepuisOfflineDb();},120)"><\/script>');
 }
 window.__hydraterStandardDepuisSqliteOffline = function() {
   const dbOff = window.__BVMT_OFFLINE_DB;
@@ -2444,7 +2483,7 @@ window.__servirChandeliersOfflineJson = function(url) {
 </script>
 <script id="ch-sqlite-offline-bridge">
 if (window.location.protocol === 'file:') {
-  document.write('<script src="Historique/bvmt_offline_db.js"><\/script>');
+  document.write('<script src="Historique/bvmt_offline_db.js" onload="setTimeout(function(){if(window._amorcerDepuisOfflineDb)window._amorcerDepuisOfflineDb();},120)"><\/script>');
 }
 window.__getOfflineSeanceCsvText = function(sId) {
   const dbOff = window.__BVMT_OFFLINE_DB;
