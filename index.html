@@ -19203,6 +19203,16 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
       itemS.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); basculerSpy(); }, true);
       if (itemJ && itemJ.parentNode) itemJ.parentNode.insertBefore(itemS, itemJ.nextSibling);
       else menu.appendChild(itemS);
+      if (!document.getElementById('menuItemSondeDirecte')) {
+        const itemP = document.createElement('button');
+        itemP.id = 'menuItemSondeDirecte';
+        itemP.type = 'button';
+        itemP.textContent = '🔬 Sonde Directe Navigateur';
+        itemP.style.cssText = itemS.style.cssText + ';color:#38bdf8;border:1px solid rgba(56,189,248,0.45);';
+        itemP.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); if (typeof window.ouvrirSondeDevNavigateur === 'function') window.ouvrirSondeDevNavigateur(); }, true);
+        if (itemS && itemS.parentNode) itemS.parentNode.insertBefore(itemP, itemS.nextSibling);
+        else menu.appendChild(itemP);
+      }
     }
 
     styliserToutSelonTheme();
