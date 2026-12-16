@@ -16022,6 +16022,13 @@ window.addEventListener("load", () => {
 
     const agr = (typeof infoAgressivite === "function") ? infoAgressivite(st) : { texte: "", couleur: "#80FFAA" };
     if (botDiv) {
+      const volTot = Math.round(Number(st.volume != null ? st.volume : ((Number(st.qte_ach||0)+Number(st.qte_ven||0)+Number(st.qte_neu||0)) || 0)));
+      const tksTot = Math.round(Number(st.nb_ticks != null ? st.nb_ticks : ((Number(st.ticks_ach||0)+Number(st.ticks_ven||0)+Number(st.ticks_neu||0)) || 0)));
+      const subPie = (volTot > 0 || tksTot > 0) ? `Vol : ${volTot.toLocaleString("fr-FR")} • Ticks : ${tksTot.toLocaleString("fr-FR")}\n${agr.texte}` : agr.texte;
+      botDiv.style.whiteSpace = "pre-line";
+      botDiv.style.textAlign = "center";
+      botDiv.style.lineHeight = "1.25";
+      if (!window.__CH_PIE_KPI_LOCK && botDiv.textContent !== subPie) botDiv.textContent = subPie;
       botDiv.style.color = isClair ? (agr.couleur === "#80FFAA" || agr.couleur === "#047857" ? "#047857" : (agr.couleur === "#FF8A8A" || agr.couleur === "#DC2626" ? "#B91C1C" : "#92400E")) : (agr.couleur || "#80FFAA");
       botDiv.style.fontSize = Math.max(9.5, Math.round(11.5 * wScale)) + "px"; botDiv.style.textShadow = isClair ? "none" : "0 1px 3px #000";
     }
@@ -22663,13 +22670,16 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
     if (yManualMin !== null && yManualMax !== null) {
       mn = yManualMin; mx = yManualMax;
     } else if (typeof window.__CH_COMPUTE_BVMT_Y_BOUNDS === "function") {
-      let pMinSrc = (typeof globalData !== "undefined" && globalData && globalData.stats && globalData.stats.plus_bas > 0) ? globalData.stats.plus_bas : mnAuto;
-      let pMaxSrc = (typeof globalData !== "undefined" && globalData && globalData.stats && globalData.stats.plus_haut > 0) ? globalData.stats.plus_haut : mxAuto;
+      let pMinSrc = Infinity, pMaxSrc = -Infinity;
       if (typeof globalData !== "undefined" && globalData && Array.isArray(globalData.vagues) && globalData.vagues.length > 0 && document.getElementById("selHorizon")?.value !== "MULTI") {
         for (const vg of globalData.vagues) {
           if (vg.prix_min > 0 && vg.prix_min < pMinSrc) pMinSrc = vg.prix_min;
           if (vg.prix_max > 0 && vg.prix_max > pMaxSrc) pMaxSrc = vg.prix_max;
         }
+      }
+      if (!isFinite(pMinSrc) || !isFinite(pMaxSrc) || pMaxSrc < pMinSrc) {
+        pMinSrc = (typeof globalData !== "undefined" && globalData && globalData.stats && globalData.stats.plus_bas > 0) ? globalData.stats.plus_bas : mnAuto;
+        pMaxSrc = (typeof globalData !== "undefined" && globalData && globalData.stats && globalData.stats.plus_haut > 0) ? globalData.stats.plus_haut : mxAuto;
       }
       const bY = window.__CH_COMPUTE_BVMT_Y_BOUNDS(pMinSrc, pMaxSrc);
       mn = bY.minY; mx = bY.maxY;
