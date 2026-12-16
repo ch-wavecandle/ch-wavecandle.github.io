@@ -428,7 +428,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v2.75-HF" data-prev-version="v02.12-1918" />
+  <meta name="ch-version" content="v2.76-HF" data-prev-version="v02.12-1918" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3357,7 +3357,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;">🏷 v2.75-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;">🏷 v2.76-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -5510,22 +5510,23 @@ chart.on('datazoom', () => {
 });
 
 chart.on('mouseover', p => {
+  const _sTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
   if (p.data && p.data.vague) {
     const v = p.data.vague;
-    document.getElementById('lblHDebutVague').innerText = v.heure_deb;
-    document.getElementById('lblHFinVague').innerText = v.heure_fin;
-    document.getElementById('kDernier').innerText = v.prix_fin.toFixed(2) + " TND";
-    document.getElementById('kVolume').innerText = v.cumul.toLocaleString('fr-FR');
-    document.getElementById('kTicks').innerText = (v.ticks ? v.ticks.length : 0).toLocaleString('fr-FR');
-    document.getElementById('kCmp').innerText = v.cmp.toFixed(2) + " TND";
+    _sTxt('lblHDebutVague', v.heure_deb || "--:--:--");
+    _sTxt('lblHFinVague', v.heure_fin || "--:--:--");
+    if (typeof v.prix_fin === "number") _sTxt('kDernier', v.prix_fin.toFixed(2) + " TND");
+    if (typeof v.cumul === "number") _sTxt('kVolume', v.cumul.toLocaleString('fr-FR'));
+    _sTxt('kTicks', (v.ticks ? v.ticks.length : 0).toLocaleString('fr-FR'));
+    if (typeof v.cmp === "number") _sTxt('kCmp', v.cmp.toFixed(2) + " TND");
   } else if (p.data && p.data.bougie && !p.data.bougie.vide && p.data.bougie.close !== null) {
     const b = p.data.bougie;
-    document.getElementById('lblHDebutVague').innerText = b.date_full;
-    document.getElementById('lblHFinVague').innerText = b.nb_ticks + " ticks";
-    document.getElementById('kDernier').innerText = b.close.toFixed(2) + " TND";
-    document.getElementById('kVolume').innerText = b.vol_tot.toLocaleString('fr-FR');
-    document.getElementById('kTicks').innerText = (b.nb_ticks || 0).toLocaleString('fr-FR');
-    document.getElementById('kCmp').innerText = b.cmp.toFixed(2) + " TND";
+    _sTxt('lblHDebutVague', b.date_full || b.label || "--:--:--");
+    _sTxt('lblHFinVague', (b.nb_ticks || 0) + " ticks");
+    if (typeof b.close === "number") _sTxt('kDernier', b.close.toFixed(2) + " TND");
+    if (typeof b.vol_tot === "number") _sTxt('kVolume', b.vol_tot.toLocaleString('fr-FR'));
+    _sTxt('kTicks', (b.nb_ticks || 0).toLocaleString('fr-FR'));
+    if (typeof b.cmp === "number") _sTxt('kCmp', b.cmp.toFixed(2) + " TND");
   }
 });
 
