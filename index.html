@@ -128,6 +128,53 @@
       if ((isGh || isHf) && /\/DonneesSource\.txt$/i.test(p)) {
         return new Response("", { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8" } });
       }
+      if (isHf && typeof window.__CH_RPC_CALL === "function") {
+        if (p === "/api/ticks_seance") {
+          const rT = await window.__CH_RPC_CALL({ cmd: "ticks_seance", valeur: u.searchParams.get("valeur") || "AMEN BANK", seance_iso: u.searchParams.get("seance_iso") || "" });
+          if (rT && rT.ok) {
+            const rawArr = rT.ticks || [];
+            const normTicks = rawArr.map((t, i) => Array.isArray(t) ? ({
+              idx: i + 1, heure: String(t[0] || ""), cours: Number(t[1] || 0), delta_qte: Number(t[2] || 0),
+              nature_operation: String(t[3] || "COTATION"), alerte_volatilis: String(t[4] || ""),
+              statut: String(t[5] || "ACHAT"), qte_seance: Number(t[6] || 0)
+            }) : t);
+            window.__CH_LAST_PRECALC = {
+              valeur: rT.valeur,
+              seance_iso: rT.seance_iso,
+              vagues: Array.isArray(rT.vagues_precalc) ? rT.vagues_precalc : [],
+              camembert: rT.camembert_precalc || null
+            };
+            return _okJson({
+              ok: true,
+              source: rT.source || "SQLITE_WAL_PRECALC",
+              valeur: rT.valeur,
+              seance_iso: rT.seance_iso,
+              ticks: normTicks,
+              vagues_precalc: window.__CH_LAST_PRECALC.vagues,
+              camembert_precalc: window.__CH_LAST_PRECALC.camembert
+            });
+          }
+        }
+        if (p === "/api/chandeliers_window") {
+          const rC = await window.__CH_RPC_CALL({ cmd: "chandeliers_window", valeur: u.searchParams.get("valeur") || "AMEN BANK", ut: u.searchParams.get("ut") || "1J", seance_iso: u.searchParams.get("seance_iso") || "", limit: Number(u.searchParams.get("limit") || 1500) });
+          if (rC && rC.ok) return _okJson(rC);
+        }
+        if (p === "/api/synthese_wal_all") {
+          const rS = await window.__CH_RPC_CALL({ cmd: "synthese_wal_all", ticker: u.searchParams.get("ticker") || "" });
+          if (rS && rS.ok) return _okJson(rS);
+        }
+        if (p === "/api/status_flux" || p === "/api/microstructure" || p === "/api/delta" || p === "/bvmt_api/marche_580") {
+          const nowMs = Date.now(), tkSnap = u.searchParams.get("ticker") || "";
+          if (!window.__CH_HF_SNAP || (nowMs - window.__CH_HF_SNAP_TS) > 3000 || (tkSnap && window.__CH_HF_SNAP_TK !== tkSnap)) {
+            window.__CH_HF_SNAP_TS = nowMs; window.__CH_HF_SNAP_TK = tkSnap;
+            window.__CH_HF_SNAP = await window.__CH_RPC_CALL({ cmd: "live_snapshot", ticker: tkSnap });
+          }
+          const snapOut = Object.assign({ ok: true, actif: true, mode: "FULL_SBE", heartbeat_ts: Date.now() / 1000, age_sec: 0.1, items: [], rows: [], deltas: [] }, window.__CH_HF_SNAP || {});
+          snapOut.heartbeat_ts = Date.now() / 1000;
+          snapOut.age_sec = 0.1;
+          return _okJson(snapOut);
+        }
+      }
       if (p === "/api/ticks_seance") {
         const valQ = String(u.searchParams.get("valeur") || "").trim().toUpperCase();
         const isoQ = String(u.searchParams.get("seance_iso") || "").trim();
@@ -488,7 +535,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v2.81-HF" data-prev-version="v02.12-1918" />
+  <meta name="ch-version" content="v2.81-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -502,7 +549,7 @@ html.theme-clair #ch-cockpit-gauge {
 }
 </style>
 <style>
-/* HARMONISATION PROPORTIONNELLE CADRANS RADAR / BALADEUR (v02.12-1918) */
+/* HARMONISATION PROPORTIONNELLE CADRANS RADAR / BALADEUR (v02.12-1948) */
 #ch-radar-cockpit-box .rc-dials-row {
   align-items: stretch !important;
   padding-bottom: 10px !important;
@@ -519,7 +566,7 @@ html.theme-clair #ch-cockpit-gauge {
   display: none !important;
 }
 
-/* POSITION BOUTON BALADEUR A CHEVAL SUR LA BORDURE INFERIEURE (v02.12-1918) */
+/* POSITION BOUTON BALADEUR A CHEVAL SUR LA BORDURE INFERIEURE (v02.12-1948) */
 #ch-cockpit-gauge {
   padding-bottom: 14px !important;
   overflow: visible !important;
@@ -533,7 +580,7 @@ html.theme-clair #ch-cockpit-gauge {
   margin: 0 !important;
 }
 
-/* RENDU COCKPIT ULTRA-REALISTE (VERRE BOMBE, LUNETTE BISEAUTEE, GRADUATIONS & JAUGES LED) - v02.12-1918 */
+/* RENDU COCKPIT ULTRA-REALISTE (VERRE BOMBE, LUNETTE BISEAUTEE, GRADUATIONS & JAUGES LED) - v02.12-1948 */
 #ch-cockpit-gauge, #ch-radar-cockpit-box .rc-dials-row {
   background:
     radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.02) 48%, transparent 72%),
@@ -617,7 +664,7 @@ html.theme-clair #ch-cockpit-gauge {
     inset 0 1px 0 rgba(254, 240, 138, 0.4) !important;
 }
 
-/* BERCEAU INFERIEUR ALIGNE AU PIXEL PRES SANS REMONTÉE DE TRAIT (v02.12-1918) */
+/* BERCEAU INFERIEUR ALIGNE AU PIXEL PRES SANS REMONTÉE DE TRAIT (v02.12-1948) */
 #ch-cockpit-gauge::before {
   content: "" !important;
   position: absolute !important;
@@ -651,7 +698,7 @@ html.theme-clair #ch-cockpit-gauge {
   z-index: 50 !important;
 }
 
-/* CONCEPTION COCKPIT BOISE VERNI & CADRANS IVOIRE EN MODE CLAIR (v02.12-1918) */
+/* CONCEPTION COCKPIT BOISE VERNI & CADRANS IVOIRE EN MODE CLAIR (v02.12-1948) */
 body.theme-clair #ch-cockpit-gauge,
 body.theme-clair #ch-radar-cockpit-box .rc-dials-row {
   background:
@@ -813,7 +860,7 @@ body.theme-clair #ch-radar-cockpit-box .ch-dial-arc {
   opacity: 0.92 !important;
 }
 
-/* FORCE TEXTURE BOISEE SUR LE COMPTEUR AU REPOS EN MODE CLAIR (v02.12-1918) */
+/* FORCE TEXTURE BOISEE SUR LE COMPTEUR AU REPOS EN MODE CLAIR (v02.12-1948) */
 html body.theme-clair #ch-cockpit-gauge {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(92, 58, 24, 0.16) 100%),
@@ -839,7 +886,7 @@ html body.theme-clair #ch-cockpit-gauge::after {
   bottom: -1.5px !important;
 }
 
-/* CONCEPTION COCKPIT BOIS FONCE PRECIEUX (NOYER FUME / ACAJOU VERNI) EN MODE SOMBRE (v02.12-1918) */
+/* CONCEPTION COCKPIT BOIS FONCE PRECIEUX (NOYER FUME / ACAJOU VERNI) EN MODE SOMBRE (v02.12-1948) */
 html body:not(.theme-clair) #ch-cockpit-gauge,
 html body:not(.theme-clair) #ch-radar-cockpit-box .rc-dials-row {
   background:
@@ -2834,6 +2881,8 @@ window.__getOfflineSeanceCsvText = function(sId) {
   let pendingEmail = '';
 
     function tracerDiag(tag, msg) {
+    var stadeInfo = '[STADE:' + String(tag || 'RUNTIME').toUpperCase() + '@' + (window.location.hostname || 'local') + ']';
+    msg = stadeInfo + ' ' + String(msg || '');
     console.error('[' + tag + ']', msg);
     if (typeof window.__logDiag === 'function') {
       window.__logDiag(tag, msg);
@@ -4759,10 +4808,14 @@ function dessinerGraphique(data) {
           lineStyle: { color: 'rgba(148,163,184,0.22)', type: 'dashed', width: 1 },
           label: { show: true, rotate: 0, align: 'right', position: 'insideEndTop', formatter: '{b}', color: 'rgba(148,163,184,0.78)', fontSize: 10, fontFamily: 'Consolas' },
           data: [
-            { xAxis: 32400, name: '09:00 Ouv.', label: { align: 'left', offset: [4, 2] } },
+            { xAxis: 32100, name: '08:55 Pr\u00e9-Ouv.', label: { align: 'left', offset: [4, 2] } },
             { xAxis: 50400, name: '14:00 Pr\u00e9-Cl\u00f4t.', label: { offset: [-4, 2] } },
             { xAxis: 50700, name: '14:05 Fix', label: { offset: [-4, 14] } },
-            { xAxis: 51300, name: '14:15 TAL/Blocs', label: { offset: [-4, 26] } },
+            { xAxis: 51300, name: '14:15 TAL', label: { offset: [-4, 26] } },
+            { xAxis: 51600, name: '14:20 Blocs', label: { offset: [-4, 38] } },
+            { xAxis: 51900, name: '14:25 Fin Blocs', label: { offset: [-4, 50] } },
+            { xAxis: 53100, name: '14:45 Post-Cl\u00f4t.', label: { offset: [-4, 62] } },
+            { xAxis: 54000, name: '15:00 Cl\u00f4t.', label: { offset: [-4, 74] } },
             ...(Number(window.__CH_SEANCE_REF_PRICE || 0) > 0 ? [{ yAxis: Number(window.__CH_SEANCE_REF_PRICE), name: 'R?f Veille', lineStyle: { color: 'rgba(250,204,21,0.38)', type: 'dotted' }, label: { color: '#facc15' } }] : [])
           ]
         }
@@ -15641,6 +15694,7 @@ window.addEventListener("load", () => {
 </head><body style="margin:0;">${guideBodyHtml}
 
 
+
 </body></html>`);
               pop.document.close();
               setTimeout(() => { try { pop.focus(); } catch(_){} }, 500);
@@ -19821,8 +19875,8 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
           cmd: 'sql_explorer',
           token: (typeof window.__CH_GET_TOKEN === 'function') ? window.__CH_GET_TOKEN() : '',
           table: curTable,
-          q: qParam,
-          sql: useSql ? customSql.trim() : '',
+          q: (typeof qParam !== 'undefined' ? qParam : ''),
+          sql: (typeof useSql !== 'undefined' && useSql) ? String((typeof customSql !== 'undefined' ? customSql : (document.querySelector('#modalSqlExplorer textarea, #sqlCustomInput')?.value || ''))).trim() : '',
           limit: 150
         });
       } else {
@@ -19831,7 +19885,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
         d = await r.json();
       }
       const meta = document.getElementById('chSqlMetaBadge');
-      if (!d.ok) { meta.textContent = 'Erreur : ' + (d.error || d.err || 'Inconnue'); return; }
+      if (!d || !d.ok) { meta.textContent = 'Erreur [STADE:SQL_EXPLORER_' + (window.location.hostname.endsWith('hf.space') ? 'HF_RPC' : 'LOCAL_API') + '] : ' + ((d && (d.error || d.err)) ? (d.error || d.err) : ('Payload sans ok=true -> ' + JSON.stringify(d || {}).slice(0, 140))); return; }
 
       const tInfo = TABLE_META[curTable] || { label: curTable, desc: '' };
       const totM = (d.total_matched !== undefined) ? d.total_matched : d.rows.length;
@@ -19936,19 +19990,37 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
     await chargerDonneesSQL('');
   }
 
-  function injecterBoutonViewerDansAutres() {
+  function _trouverPanneauAutresOuvert() {
     const btns = Array.from(document.querySelectorAll('button, .dropdown-toggle, [role="button"]'));
     const btnAutres = btns.find(b => /\bautres\b/i.test((b.textContent || '').trim()));
-    if (!btnAutres) return;
-    const parent = btnAutres.closest('.dropdown, .menu-group, div');
-    const menu = parent ? parent.querySelector('.ch-pop-panel, .dropdown-menu, [role="menu"], ul') : null;
-    if (!menu || document.getElementById('menuItemSqlViewer')) return;
+    const parent = btnAutres ? btnAutres.closest('.dropdown, .menu-group, div') : null;
+    let menu = parent ? parent.querySelector('.ch-pop-panel, .dropdown-menu, [role="menu"], ul') : null;
+    if (!menu) {
+      const cands = Array.from(document.querySelectorAll('div, section, aside')).filter(el => {
+        const t = (el.textContent || '');
+        return (t.includes("PROFIL D'AFFICHAGE") || t.includes("Changer le dossier de cache")) && el.offsetParent !== null && el.clientWidth > 180 && el.clientWidth < 460;
+      });
+      menu = cands.length ? cands[cands.length - 1] : null;
+    }
+    return menu;
+  }
+
+  function injecterBoutonViewerDansAutres() {
+    const role = String(window.__CH_USER_ROLE || localStorage.getItem("ch_user_role") || "user").toLowerCase();
+    const isDevOrAdm = (role.includes("adm") || role.includes("dev"));
+    const existing = document.getElementById('menuItemSqlViewer');
+    if (existing) {
+      existing.style.display = isDevOrAdm ? 'flex' : 'none';
+      return;
+    }
+    const menu = _trouverPanneauAutresOuvert();
+    if (!menu) return;
 
     const item = document.createElement('button');
     item.id = 'menuItemSqlViewer';
     item.type = 'button';
     item.textContent = '\ud83d\uddc4\ufe0f Explorateur Base SQL (bvmt_live.db)';
-    item.style.cssText = 'display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 12px;margin:4px 0;font-size:12px;font-weight:700;border:1px solid rgba(148,163,184,0.35);border-radius:8px;cursor:pointer;';
+    item.style.cssText = 'display:' + (isDevOrAdm ? 'flex' : 'none') + ';align-items:center;gap:8px;width:100%;text-align:left;padding:8px 12px;margin:6px 0;font-size:12px;font-weight:700;background:#0f172a;color:#38bdf8;border:1px solid #38bdf8;border-radius:8px;cursor:pointer;';
     const ouvrir = (ev) => { ev.preventDefault(); ev.stopPropagation(); ouvrirVisualiseurBaseSQL('marche_580'); };
     item.addEventListener('pointerdown', ouvrir, true);
     item.addEventListener('click', ouvrir, true);
@@ -22003,10 +22075,14 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
 
       if (document.getElementById("selHorizon")?.value !== "MULTI") {
         const bvmtMarks = [
-          { sec: 32400, lbl: "09:00 Ouv.", yOff: 12, alignLeft: true },
+          { sec: 32100, lbl: "08:55 Pr\u00e9-Ouv.", yOff: 12, alignLeft: true },
           { sec: 50400, lbl: "14:00 Pr\u00e9-Cl\u00f4t.", yOff: 12 },
           { sec: 50700, lbl: "14:05 Fix", yOff: 24 },
-          { sec: 51300, lbl: "14:15 TAL/Blocs", yOff: 36 }
+          { sec: 51300, lbl: "14:15 TAL", yOff: 36 },
+          { sec: 51600, lbl: "14:20 Blocs", yOff: 48 },
+          { sec: 51900, lbl: "14:25 Fin Blocs", yOff: 60 },
+          { sec: 53100, lbl: "14:45 Post-Cl\u00f4t.", yOff: 72 },
+          { sec: 54000, lbl: "15:00 Cl\u00f4t.", yOff: 84 }
         ];
         pbCtx.save();
         pbCtx.setLineDash([4, 4]);
@@ -22146,6 +22222,16 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
       }
       pbCtx.textAlign = "left";
       pbCtx.restore();
+
+      const _cmSrc = (window.__CH_LAST_PRECALC && window.__CH_LAST_PRECALC.camembert) ? window.__CH_LAST_PRECALC.camembert : ((typeof globalData !== "undefined" && globalData && globalData.stats) ? globalData.stats : null);
+      if (_cmSrc) {
+        const _dtPie = (typeof globalData !== "undefined" && globalData && globalData.date_fr) ? `S\u00e9ance ${globalData.date_fr} (09:00 \u2192 15:00)` : "";
+        window.__CH_PB_VISIBLE_PIE = { st: _cmSrc, title: _dtPie };
+        window.__CH_VISIBLE_PIE_ST = _cmSrc;
+        window.__CH_LAST_PIE_ST = _cmSrc;
+        window.__CH_VISIBLE_PIE_TITLE = _dtPie;
+        if (typeof window.__CH_RENDER_PIE_WIDGET === "function") window.__CH_RENDER_PIE_WIDGET();
+      }
 
       return;
     }
@@ -23283,6 +23369,7 @@ let _lastBougiesRaw = [];
 
   async function basculerMoteurGraphique(mode) {
     window.__CH_ACTIVE_ENGINE = (mode === "prebaked") ? "prebaked" : "echarts";
+    const _qTop = document.getElementById("chTopEngineQuickSel"); if (_qTop) _qTop.value = window.__CH_ACTIVE_ENGINE;
     localStorage.setItem(ENGINE_KEY, window.__CH_ACTIVE_ENGINE);
     const st = ensureMainPreBakedStage();
     const sel = document.getElementById("chSelectGraphEngine");
@@ -25758,6 +25845,259 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
     mod.style.display = "flex";
     _chargerListeUsersAdmin();
   };
+})();
+</script>
+<script id="ch-hf-rbac-and-logos">
+(function(){
+  if (!/hf\.space$/i.test(window.location.hostname)) return;
+  if (window.__CH_HF_RBAC_INIT) return;
+  window.__CH_HF_RBAC_INIT = true;
+  window.__CH_USER_ROLE = localStorage.getItem("ch_user_role") || "user";
+
+  window.__CH_GET_TOKEN = function() {
+    var directT = sessionStorage.getItem("ch_bvmt_auth_token") || localStorage.getItem("ch_bvmt_auth_token") || sessionStorage.getItem("ch_auth_token") || localStorage.getItem("ch_auth_token") || sessionStorage.getItem("bvmt_token") || localStorage.getItem("bvmt_token") || "";
+    if (directT && directT.length >= 16) return directT;
+    for (var i = 0; i < sessionStorage.length; i++) {
+      var k = sessionStorage.key(i) || "";
+      if (/gradio|hf|sentry|telemetry|theme|version/i.test(k)) continue;
+      var v = sessionStorage.getItem(k) || "";
+      if (v.length >= 16 && !v.startsWith("{") && !v.startsWith("[")) return v;
+    }
+    return "";
+  };
+
+  window.__CH_RPC_INFLIGHT = {};
+  window.__CH_RPC_MEM = {};
+  window.__CH_RPC_CALL = function(payload) {
+    var key = JSON.stringify(payload);
+    var cmd = String((payload && payload.cmd) || "");
+    var now = Date.now();
+    var ttl = (cmd === "dates_disponibles") ? 30000 : ((cmd === "live_snapshot" || cmd === "status_flux") ? 2500 : 0);
+    if (ttl > 0 && window.__CH_RPC_MEM[key] && (now - window.__CH_RPC_MEM[key].ts < ttl)) {
+      return Promise.resolve(window.__CH_RPC_MEM[key].data);
+    }
+    if (window.__CH_RPC_INFLIGHT[key]) {
+      return window.__CH_RPC_INFLIGHT[key];
+    }
+    var p = (async function() {
+      try {
+        window.__CH_RPC_EXPLICIT = true;
+        var r1;
+        try {
+          r1 = await fetch("/gradio_api/call/bvmt_data", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ data: [key] })
+          });
+        } finally {
+          window.__CH_RPC_EXPLICIT = false;
+        }
+        if (!r1.ok) return { ok: false, err: "POST " + r1.status };
+        var j1 = await r1.json();
+        if (!j1.event_id) return { ok: false, err: "event_id manquant" };
+        var r2 = await fetch("/gradio_api/call/bvmt_data/" + j1.event_id);
+        if (!r2.ok) return { ok: false, err: "SSE " + r2.status };
+        var t2 = await r2.text();
+        var arr = null;
+        if (t2.trim().startsWith("{") || t2.trim().startsWith("[")) {
+          var directJ = JSON.parse(t2.trim());
+          arr = Array.isArray(directJ) ? directJ : [directJ];
+        } else {
+          var dataLine = t2.split(/\r?\n/).filter(function(l){ return l.indexOf("data:") === 0; }).pop();
+          if (!dataLine) return { ok: false, err: "Réponse brute inattendue: " + t2.slice(0, 120) };
+          arr = JSON.parse(dataLine.replace(/^data:\s*/, ""));
+        }
+        var resObj = arr[0];
+        var _guardParse = 0;
+        while (typeof resObj === "string" && _guardParse < 3) {
+          _guardParse++;
+          try { resObj = JSON.parse(resObj); } catch (_eP) { resObj = { ok: false, err: "[STADE:JSON_PARSE] " + String(_eP) + " | brut=" + resObj.slice(0, 90) }; break; }
+        }
+        if (!resObj || typeof resObj !== "object") {
+          resObj = { ok: false, err: "[STADE:TYPE_REPONSE] Type=" + typeof resObj + " | arr0=" + String(arr[0]).slice(0, 90) };
+        }
+        if (resObj && resObj.ok && resObj.token && (cmd === "login" || cmd === "auth_login" || cmd === "verify_code")) {
+          localStorage.setItem("ch_auth_token", resObj.token);
+          sessionStorage.setItem("ch_auth_token", resObj.token);
+          if (typeof CLE_TK !== "undefined") {
+            try { sessionStorage.setItem(CLE_TK, resObj.token); localStorage.setItem(CLE_TK, resObj.token); } catch(_) {}
+          }
+          var rAuth = String(resObj.role || "admin").toLowerCase();
+          window.__CH_USER_ROLE = rAuth;
+          localStorage.setItem("ch_user_role", rAuth);
+          setTimeout(function(){ if (typeof _syncVisRBAC === "function") _syncVisRBAC(); }, 100);
+        }
+        if (ttl > 0 && resObj && resObj.ok) {
+          window.__CH_RPC_MEM[key] = { ts: Date.now(), data: resObj };
+        }
+        return resObj;
+      } catch (e) {
+        return { ok: false, err: String(e) };
+      } finally {
+        delete window.__CH_RPC_INFLIGHT[key];
+      }
+    })();
+    window.__CH_RPC_INFLIGHT[key] = p;
+    return p;
+  };
+
+  var lCache = {};
+  document.addEventListener("error", async function(ev) {
+    var el = ev.target;
+    if (!el || el.tagName !== "IMG" || !el.src || el.src.indexOf("logos/") === -1 || el.dataset.chLogoDone) return;
+    el.dataset.chLogoDone = "1";
+    var fname = el.src.split("logos/").pop().split("?")[0];
+    if (!fname) return;
+    if (lCache[fname]) { el.src = lCache[fname]; el.style.visibility = "visible"; return; }
+    var res = await window.__CH_RPC_CALL({ cmd: "get_logo", cle: "logos/" + fname });
+    if (res && res.ok && res.data_uri) {
+      lCache[fname] = res.data_uri;
+      el.src = res.data_uri;
+      el.style.visibility = "visible";
+    }
+  }, true);
+
+  async function _verifierRoleDepuisSession() {
+    try {
+      var tk = window.__CH_GET_TOKEN ? window.__CH_GET_TOKEN() : "";
+      if (!tk) return;
+      var r = await window.__CH_RPC_CALL({ cmd: "whoami_role", token: tk });
+      if (r && r.ok && r.role) {
+        window.__CH_USER_ROLE = String(r.role).toLowerCase();
+        localStorage.setItem("ch_user_role", window.__CH_USER_ROLE);
+      }
+      if (r && r.email && String(r.email).toLowerCase() === "chemshaf@yahoo.fr") {
+        window.__CH_USER_ROLE = "admin";
+        localStorage.setItem("ch_user_role", "admin");
+      }
+    } catch (_) {}
+  }
+
+  function _syncVisRBAC() {
+    var allStorage = "";
+    try {
+      for (var i = 0; i < localStorage.length; i++) allStorage += " " + localStorage.getItem(localStorage.key(i));
+      for (var j = 0; j < sessionStorage.length; j++) allStorage += " " + sessionStorage.getItem(sessionStorage.key(j));
+    } catch (_) {}
+    var tkNow = window.__CH_GET_TOKEN ? window.__CH_GET_TOKEN() : "";
+    if (tkNow && tkNow.indexOf("ch1_") === 0) {
+      try {
+        var b64Part = tkNow.split("_").slice(1, -1).join("_").replace(/-/g, "+").replace(/_/g, "/");
+        while (b64Part.length % 4) b64Part += "=";
+        var decEm = atob(b64Part).toLowerCase();
+        allStorage += " " + decEm;
+      } catch (_) {}
+    }
+    if (/chemshaf@yahoo\.fr/i.test(allStorage)) {
+      window.__CH_USER_ROLE = "admin";
+      localStorage.setItem("ch_user_role", "admin");
+    }
+    var role = String(window.__CH_USER_ROLE || localStorage.getItem("ch_user_role") || "user").toLowerCase();
+    var isDevOrAdm = (role.includes("adm") || role.includes("dev"));
+    var isAdm = role.includes("adm");
+    var btnDeco = Array.from(document.querySelectorAll("button")).find(function(b){ return /déconnexion/i.test(b.textContent || ""); });
+    if (btnDeco && isDevOrAdm && !document.getElementById("ch-role-pill-hdr")) {
+      var pill = document.createElement("span");
+      pill.id = "ch-role-pill-hdr";
+      pill.textContent = isAdm ? "👑 Administrateur" : "🛠️ Développeur";
+      pill.style.cssText = "background:" + (isAdm ? "#78350f" : "#0c4a6e") + ";color:" + (isAdm ? "#fbbf24" : "#38bdf8") + ";border:1px solid " + (isAdm ? "#f59e0b" : "#38bdf8") + ";border-radius:6px;padding:3px 8px;font-size:11px;font-weight:800;margin-right:6px;";
+      btnDeco.parentNode.insertBefore(pill, btnDeco);
+    }
+    document.querySelectorAll("button, a, [role='button'], select").forEach(function(el) {
+      var txt = (el.textContent || "").trim(), id = (el.id || "").toLowerCase(), oc = (el.getAttribute("onclick") || "").toLowerCase();
+      if (txt.includes("SQLite") || txt.includes("Explorateur") || txt.includes("Mode Développeur") || txt.includes("Import SQL") || id.includes("wal") || id === "menuitemsqlexportimport" || oc.includes("wal")) {
+        el.style.display = isDevOrAdm ? "" : "none";
+      }
+      if (id === "ch-btn-admin-rbac") el.style.display = isAdm ? "inline-flex" : "none";
+    });
+    if (isAdm && !document.getElementById("ch-btn-admin-rbac")) {
+      var btn = document.createElement("button");
+      btn.id = "ch-btn-admin-rbac";
+      btn.textContent = "🛡️ Droits Admin";
+      btn.style.cssText = "position:fixed;bottom:36px;right:14px;z-index:99998;background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;";
+      btn.onclick = function(){ if (window.__CH_OUVRIR_ADMIN) window.__CH_OUVRIR_ADMIN(); };
+      document.body.appendChild(btn);
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", function() {
+    setInterval(function() {
+      var selD = document.getElementById("selDateLive");
+      if (!selD) return;
+      var d = new Date();
+      var dd = String(d.getDate()).padStart(2, "0"), mm = String(d.getMonth() + 1).padStart(2, "0"), yyyy = d.getFullYear();
+      var todayFr = dd + "/" + mm + "/" + yyyy;
+      var exists = Array.from(selD.options || []).some(function(o){ return o.value === todayFr || (o.textContent || "").indexOf(todayFr) !== -1; });
+      if (!exists && d.getDay() !== 0 && d.getDay() !== 6) {
+        var opt = document.createElement("option");
+        opt.value = todayFr;
+        opt.textContent = todayFr + " (LIVE)";
+        selD.insertBefore(opt, selD.firstChild);
+        if (String(document.getElementById("selModeAffichage")?.value || "").includes("live")) {
+          selD.value = todayFr;
+        }
+      }
+    }, 2000);
+  });
+  // Declenchement automatique du chargement LIVE + recentrage axe Y + sync camembert sur hf.space
+  window.addEventListener("DOMContentLoaded", function() {
+    var _autoLiveTriggered = false;
+    setInterval(function() {
+      var selD = document.getElementById("selDateLive");
+      var mode = String(document.getElementById("selModeAffichage")?.value || "");
+      var curTk = String(document.getElementById("selTicker")?.value || "");
+      var liveKey = curTk + "|" + (selD ? selD.value : "");
+      if (selD && mode.includes("live") && window.__CH_LAST_LIVE_KEY !== liveKey) {
+        var d = new Date();
+        var todayFr = String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear();
+        if (selD.value === todayFr && typeof window.chargerDonnees === "function") {
+          window.__CH_LAST_LIVE_KEY = liveKey;
+          try { window.chargerDonnees(); } catch(_) {}
+        }
+      }
+      if (mode.includes("multi")) return;
+      var gd = window.globalData || {};
+      var tks = Array.isArray(gd.ticks) && gd.ticks.length ? gd.ticks : [];
+      if (!tks.length) return;
+      var qA = 0, mA = 0, tA = 0, qV = 0, mV = 0, tV = 0;
+      tks.forEach(function(t) {
+        var q = Number(t.delta_qte || t.qte || 0), px = Number(t.cours || t.prix || 0);
+        var s = String(t.statut || t.sens || "ACHAT").toUpperCase();
+        if (s === "VENTE") { qV += q; mV += q * px; tV++; }
+        else { qA += q; mA += q * px; tA++; }
+      });
+      var volTot = qA + qV;
+      if (volTot > 0) {
+        var stNew = {
+          qte_ach: qA, cmp_ach: qA > 0 ? mA / qA : 0, ticks_ach: tA,
+          qte_ven: qV, cmp_ven: qV > 0 ? mV / qV : 0, ticks_ven: tV,
+          qte_neu: 0, cmp_neu: 0, ticks_neu: 0, volume: volTot, nb_ticks: tks.length
+        };
+        window.__CH_VISIBLE_PIE_ST = stNew;
+        window.__CH_LAST_PIE_ST = stNew;
+        var dtLive = (selD && selD.value) || gd.date_fr || "";
+        if (dtLive) window.__CH_VISIBLE_PIE_TITLE = dtLive.split(" ")[0];
+        if (typeof window.__CH_RENDER_PIE_WIDGET === "function") window.__CH_RENDER_PIE_WIDGET();
+      }
+    }, 2000);
+  });
+  window.addEventListener("DOMContentLoaded", function() {
+    _syncVisRBAC();
+    setTimeout(async function() {
+      var tk = window.__CH_GET_TOKEN();
+      if (!tk) return;
+      var r = await window.__CH_RPC_CALL({ cmd: "whoami_role", token: tk });
+      if (r && r.ok && r.role) { window.__CH_USER_ROLE = r.role; localStorage.setItem("ch_user_role", r.role); _syncVisRBAC(); }
+    }, 1000);
+    setInterval(async function() {
+      var btnDeco = Array.from(document.querySelectorAll("button")).find(function(b){ return /déconnexion/i.test(b.textContent || ""); });
+      if (btnDeco && String(window.__CH_USER_ROLE || "user") === "user") {
+        await _verifierRoleDepuisSession();
+      }
+      _syncVisRBAC();
+      if (typeof injecterBoutonViewerDansAutres === "function") injecterBoutonViewerDansAutres();
+    }, 1500);
+  });
 })();
 </script>
 </body>
