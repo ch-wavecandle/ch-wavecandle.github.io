@@ -26,6 +26,66 @@
 })();
 </script>
 <head>
+<script id="ch-anti429-shield">
+(function() {
+  if (window.__CH_ANTI429_ACTIVE) return;
+  window.__CH_ANTI429_ACTIVE = true;
+  const _origFetch = window.fetch.bind(window);
+  const _inFlight = new Map();
+  let _cooldownUntil = 0;
+  let _lastBgPollTs = 0;
+
+  function _estHorsSeanceTunis() {
+    try {
+      const nowUtc = new Date();
+      const tn = new Date(nowUtc.getTime() + 3600000);
+      const day = tn.getUTCDay();
+      if (day === 0 || day === 6) return true;
+      const hm = tn.getUTCHours() * 100 + tn.getUTCMinutes();
+      return (hm < 830 || hm > 1505);
+    } catch (e) { return false; }
+  }
+
+  window.fetch = function(input, init) {
+    const urlStr = (typeof input === "string") ? input : (input && input.url ? input.url : "");
+    const isBvmtCall = urlStr.includes("/gradio_api/call/bvmt_data") || urlStr.includes("/api/index");
+    if (!isBvmtCall) return _origFetch(input, init);
+
+    const method = ((init && init.method) || "GET").toUpperCase();
+    const bodyStr = (init && typeof init.body === "string") ? init.body : "";
+    const isBgLive = urlStr.includes("live=1") || bodyStr.includes('"live":1') || bodyStr.includes('"live": 1') || bodyStr.includes('"cmd":"sync_intraday"') || bodyStr.includes('"cmd": "sync_intraday"');
+    const now = Date.now();
+
+    if (isBgLive) {
+      if (now < _cooldownUntil) {
+        return Promise.resolve(new Response(JSON.stringify({ ok: true, cooldown_429: true }), { status: 200, headers: { "Content-Type": "application/json" } }));
+      }
+      const minGap = _estHorsSeanceTunis() ? 20000 : 1200;
+      if (now - _lastBgPollTs < minGap) {
+        return Promise.resolve(new Response(JSON.stringify({ ok: true, throttled_bg: true }), { status: 200, headers: { "Content-Type": "application/json" } }));
+      }
+      _lastBgPollTs = now;
+    }
+
+    const reqKey = method + "|" + urlStr + "|" + bodyStr;
+    if (_inFlight.has(reqKey)) {
+      return _inFlight.get(reqKey).then(r => r.clone());
+    }
+
+    const pReq = _origFetch(input, init).then(resp => {
+      if (resp && resp.status === 429) {
+        _cooldownUntil = Date.now() + 12000;
+      }
+      return resp;
+    }).finally(() => {
+      _inFlight.delete(reqKey);
+    });
+
+    _inFlight.set(reqKey, pReq);
+    return pReq.then(r => r.clone());
+  };
+})();
+</script>
 <script id="ch-bvmt-offline-db-setter">
 (function(){
   let _dbVal = window.__BVMT_OFFLINE_DB;
@@ -428,7 +488,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v2.76-HF" data-prev-version="v02.12-1918" />
+  <meta name="ch-version" content="v2.78-HF" data-prev-version="v02.12-1918" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3357,7 +3417,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;">🏷 v2.76-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;">🏷 v2.78-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
