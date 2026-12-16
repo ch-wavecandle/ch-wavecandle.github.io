@@ -22116,9 +22116,9 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
         const lV = Number(pbEngine.low[k] || oV);
         const cV = Number(pbEngine.close[k] || oV);
         const volV = Math.max(0, Number(pbEngine.vol ? pbEngine.vol[k] : (rawB.volume || 0)));
-        const qaV = Number(rawB.qte_ach || 0);
-        const qvV = Number(rawB.qte_ven || 0);
-        const qnV = Number(rawB.qte_neu || 0);
+        const qaV = Number((pbEngine.qteAch && pbEngine.qteAch[k] > 0) ? pbEngine.qteAch[k] : (rawB.qte_ach || 0));
+        const qvV = Number((pbEngine.qteVen && pbEngine.qteVen[k] > 0) ? pbEngine.qteVen[k] : (rawB.qte_ven || 0));
+        const qnV = Number((pbEngine.qteNeu && pbEngine.qteNeu[k] > 0) ? pbEngine.qteNeu[k] : (rawB.qte_neu || Math.max(0, volV - qaV - qvV)));
         const hasSplit = (qaV + qvV + qnV) > 0;
         const lblS = String(pbEngine.labels[k] || rawB.heure || rawB.date_iso || "");
         arrPb[k] = {
