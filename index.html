@@ -22238,7 +22238,9 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
       const _cmSrc = (window.__CH_LAST_PRECALC && window.__CH_LAST_PRECALC.camembert) ? window.__CH_LAST_PRECALC.camembert : ((typeof globalData !== "undefined" && globalData && globalData.stats) ? globalData.stats : null);
       if (_cmSrc) {
         const _dtPie = (typeof globalData !== "undefined" && globalData && globalData.date_fr) ? `S\u00e9ance ${globalData.date_fr} (09:00 \u2192 15:00)` : "";
-        window.__CH_PB_VISIBLE_PIE = { st: _cmSrc, title: _dtPie };
+        const _volPie = Math.round(Number(_cmSrc.volume != null ? _cmSrc.volume : ((Number(_cmSrc.qte_ach||0)+Number(_cmSrc.qte_ven||0)+Number(_cmSrc.qte_neu||0)) || 0)));
+        const _tksPie = Math.round(Number(_cmSrc.nb_ticks != null ? _cmSrc.nb_ticks : ((Number(_cmSrc.ticks_ach||0)+Number(_cmSrc.ticks_ven||0)+Number(_cmSrc.ticks_neu||0)) || 0)));
+        window.__CH_PB_VISIBLE_PIE = { st: _cmSrc, title: _dtPie, vol: _volPie, ticks: _tksPie };
         window.__CH_VISIBLE_PIE_ST = _cmSrc;
         window.__CH_LAST_PIE_ST = _cmSrc;
         window.__CH_VISIBLE_PIE_TITLE = _dtPie;
