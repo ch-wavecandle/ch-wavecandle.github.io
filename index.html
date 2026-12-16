@@ -488,7 +488,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v2.79-HF" data-prev-version="v02.12-1918" />
+  <meta name="ch-version" content="v2.80-HF" data-prev-version="v02.12-1918" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3417,7 +3417,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;">🏷 v2.79-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;">🏷 v2.80-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -4883,6 +4883,30 @@ function construireObjetSeance(seanceObj, ops, tickers, tickerChoisi) {
     if (modeBloc === 'BLOCS_SEULS') return estBloc;
     return true;
   });
+  const _pc = window.__CH_LAST_PRECALC;
+  const _usePc = (_pc && modeBloc === 'TOUS' && String(_pc.valeur || '').toUpperCase() === tkNorm && String(_pc.seance_iso || '') === String(seanceObj.date_iso || '') && Array.isArray(_pc.vagues) && _pc.vagues.length > 0);
+  if (_usePc) {
+    const vaguesPc = _pc.vagues.map(vp => ({
+      heure_deb: vp.heure_deb, heure_fin: vp.heure_fin, sens: vp.sens,
+      prix_deb: Number(vp.prix_deb || 0), prix_fin: Number(vp.prix_fin || 0),
+      prix_min: Number(vp.prix_bas || vp.prix_fin || 0), prix_max: Number(vp.prix_haut || vp.prix_fin || 0),
+      cumul: Number(vp.cumul || 0), montant: Number(vp.cumul_vol || 0), cmp: Number(vp.cmp || 0),
+      ticks: Array.isArray(vp.ticks) ? vp.ticks.map(t => ({ heure: t.h, qte: Number(t.q || 0), prix: Number(t.px || 0), cumul: Number(t.q || 0) })) : []
+    }));
+    const cm = _pc.camembert || {};
+    const volTotPc = Number(cm.volume || 0), mntTotPc = Number(cm.capitaux || 0);
+    return {
+      date_iso: seanceObj.date_iso, date_fr: seanceObj.date_fr, tickers, ticker: tk,
+      derniere_op_globale: trouverDerniereOpChrono(ops), vagues: vaguesPc, nb_blocs: nbBlocs, vol_blocs: volBlocs, seuil_bloc: seuilBloc,
+      stats: {
+        dernier: ticks.length ? ticks[ticks.length - 1].prix : (vaguesPc.length ? vaguesPc[vaguesPc.length - 1].prix_fin : 0),
+        volume: volTotPc, nb_ticks: Number(cm.nb_ticks || ticks.length), cmp: volTotPc > 0 ? mntTotPc / volTotPc : 0,
+        qte_ach: Number(cm.qte_ach || 0), vol_ach: Number(cm.vol_ach || 0),
+        qte_ven: Number(cm.qte_ven || 0), vol_ven: Number(cm.vol_ven || 0),
+        qte_neu: Number(cm.qte_neu || 0), vol_neu: Number(cm.vol_neu || 0)
+      }
+    };
+  }
   const vagues = [];
   let qA = 0, vA = 0, qV = 0, vV = 0, qN = 0, vN = 0;
   ticks.forEach(t => {
