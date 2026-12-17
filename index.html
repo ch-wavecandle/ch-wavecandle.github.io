@@ -136,7 +136,7 @@ window.forceEtiquettesCheckedOnBoot = function() {
           return origFetch('https://github.io' + _mLg[1], init);
         }
       }
-      if (_uRaw.includes('/api/status_flux') || _uRaw.includes('/api/delta')) {
+      if (_uRaw.includes('/api/status_flux') || _uRaw.includes('/api/delta') || _uRaw.includes('/bvmt_api/')) {
         return new Response(JSON.stringify({ ok: true, flux: 'NOMINAL', deltas: [], items: [], rows: [] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
       }
       if (_uRaw.includes('/api/microstructure')) {
@@ -243,7 +243,7 @@ window.forceEtiquettesCheckedOnBoot = function() {
         const utC = String(u.searchParams.get("ut") || "1J").trim();
         const mapC = _db.bougies[valC] || {};
         const arrC = Array.isArray(mapC[utC]) ? mapC[utC] : (Array.isArray(mapC["1J"]) ? mapC["1J"] : []);
-        if (isGh || isHf || arrC.length > 0) {
+        if (arrC.length > 0) {
           return _okJson({ ok: true, source: "OFFLINE_DB", bougies: arrC });
         }
       }
@@ -585,7 +585,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.06-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.07-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3590,7 +3590,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.06-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.07-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -4865,23 +4865,30 @@ function dessinerGraphique(data) {
         if (xFin - xDeb < 6) xFin = xDeb + 6;
         dernierXFinRendu = xFin;
         const yBaseDeb = ptDeb[1], yBaseFin = ptFin[1];
-        const hauteurMaxPx = Math.max(Math.min(yBaseDeb, yBaseFin) - params.coordSys.y - 18, 45);
+        const hPrixPlot = Math.max(180, Number(params.coordSys?.height || 420));
+        const hauteurMaxPx = Math.max(68, Math.min(145, hPrixPlot * 0.28));
         const sommetsHaut = [], sommetsBas = [], pointsPlancher = [];
 
-        const maxVagueCumul = Math.max(...seriesData.map(it => Number(it.v?.cumul || it.v?.cumul_qte || 1)), 1);
-        const totVagueQte = Math.max(Number(v.cumul || v.cumul_qte || 1), 1);
+        let maxTickQteEc = 1;
+        for (const it of seriesData) {
+          const tListIt = it?.v?.ticks;
+          if (Array.isArray(tListIt)) {
+            for (const tkIt of tListIt) {
+              const qIt = Number(tkIt?.qte || 0);
+              if (qIt > maxTickQteEc) maxTickQteEc = qIt;
+            }
+          }
+        }
         if (v.ticks.length === 1) {
-          const hPx = 24 + (totVagueQte / maxVagueCumul) * Math.max(hauteurMaxPx - 24, 20);
+          const hPx = 24 + ((Number(v.ticks[0]?.qte || v.cumul || 1)) / maxTickQteEc) * Math.max(hauteurMaxPx - 24, 20);
           sommetsHaut.push([xDeb, yBaseDeb - hPx], [xFin, yBaseFin - hPx]);
           sommetsBas.push([xFin, yBaseFin], [xDeb, yBaseDeb]);
           pointsPlancher.push({ x: xDeb, y: yBaseDeb, prix: v.prix_deb }, { x: xFin, y: yBaseFin, prix: v.prix_fin });
         } else {
-          let cumRun = 0;
           v.ticks.forEach((tk, k) => {
-            cumRun += Math.max(0, Number(tk.qte || 0));
             const pxX = xDeb + (k / (v.ticks.length - 1)) * (xFin - xDeb);
             const yTickBase = api.coord([secDepuisHeure(tk.heure), tk.prix])[1];
-            const hPx = 24 + (cumRun / maxVagueCumul) * Math.max(hauteurMaxPx - 24, 20);
+            const hPx = 24 + ((Number(tk.qte || 1)) / maxTickQteEc) * Math.max(hauteurMaxPx - 24, 20);
             sommetsHaut.push([pxX, yTickBase - hPx]);
             sommetsBas.unshift([pxX, yTickBase]);
             pointsPlancher.push({ x: pxX, y: yTickBase, prix: tk.prix });
@@ -16645,7 +16652,7 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     if(!Array.isArray(ops) || ops.length === 0) return null;
     const cible = String(tkCible || "").trim().toUpperCase();
     const filt = cible ? ops.filter(o => String(o && o.ticker || "").trim().toUpperCase() === cible) : ops;
-    const base = filt.length > 0 ? filt : ops;
+    const base = cible ? filt : ops;
     if(typeof trouverDerniereOpChrono === "function") return trouverDerniereOpChrono(base);
     return base[base.length - 1] || null;
   }
@@ -24370,6 +24377,21 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
       }
       const seancesOuvertes = (utSql === '1J') ? Array.from(new Set(rows.map(r => r[0]).filter(Boolean))).sort() : [];
 
+      if (!rows.length) {
+        try {
+          const sqlM = `SELECT seance_iso, bucket_heure, ouverture, plus_haut, plus_bas, cloture, volume, capitaux, nb_ticks, qte_ach, qte_ven, qte_neu FROM chandeliers_multi_ut WHERE UPPER(TRIM(valeur))='${tkEsc}' AND ut='${utSql}' ORDER BY seance_iso ASC, bucket_heure ASC LIMIT 3000`;
+          const rSqM = await fetch(`/api/sql_explorer?sql=${encodeURIComponent(sqlM)}&limit=3000`, { cache: "no-store" });
+          if (rSqM && rSqM.ok) {
+            const dSqM = await rSqM.json();
+            if (dSqM && dSqM.ok && Array.isArray(dSqM.rows) && dSqM.rows.length > 0) {
+              rows = dSqM.rows.map(r => Array.isArray(r) ? r : [
+                r.seance_iso, r.bucket_heure || "14:59", r.ouverture, r.plus_haut, r.plus_bas, r.cloture,
+                r.volume, r.capitaux, r.nb_ticks || 1, r.qte_ach || 0, r.qte_ven || 0, r.qte_neu || 0
+              ]);
+            }
+          }
+        } catch (_) {}
+      }
       if (!rows.length) return;
 
       // Regroupement Semaine / Mois si demande
