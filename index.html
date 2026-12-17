@@ -2892,8 +2892,19 @@ window.__getOfflineSeanceCsvText = function(sId) {
     }
   }
 
+  const __chInflightGradio = new Map();
+  let __chHfBackoffUntil = 0;
   async function appelerGradioApi(apiName, payloadObj) {
-    const r1 = await origFetch((window.location.hostname.endsWith('.hf.space') ? '' : 'https://hafdev-ch-wavecandle.hf.space') + '/gradio_api/call/' + apiName, {
+    const _now = Date.now();
+    if (_now < __chHfBackoffUntil) {
+      throw new Error('HTTP 429 cooldown HF actif');
+    }
+    const _keyG = apiName + '::' + JSON.stringify(payloadObj || {});
+    if (__chInflightGradio.has(_keyG)) {
+      return await __chInflightGradio.get(_keyG);
+    }
+    const _taskG = (async () => {
+      const r1 = await origFetch((window.location.hostname.endsWith('.hf.space') ? '' : 'https://hafdev-ch-wavecandle.hf.space') + '/gradio_api/call/' + apiName, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ data: [JSON.stringify(payloadObj)] })
@@ -2919,8 +2930,20 @@ window.__getOfflineSeanceCsvText = function(sId) {
         return typeof brut === 'string' ? JSON.parse(brut) : brut;
       }
     }
-    tracerDiag('GRADIO_EMPTY', apiName + ' -> Flux SSE vide : ' + txt.slice(0, 160));
-    throw new Error('Réponse Gradio vide sur ' + apiName);
+      tracerDiag('GRADIO_EMPTY', apiName + ' -> Flux SSE vide : ' + txt.slice(0, 160));
+      throw new Error('Réponse Gradio vide sur ' + apiName);
+    })();
+    __chInflightGradio.set(_keyG, _taskG);
+    try {
+      return await _taskG;
+    } catch (eG) {
+      if (String(eG && eG.message || '').includes('429')) {
+        __chHfBackoffUntil = Date.now() + 35000;
+      }
+      throw eG;
+    } finally {
+      __chInflightGradio.delete(_keyG);
+    }
   }
 
   if (window.location.protocol === 'file:') {
