@@ -16014,7 +16014,7 @@ window.addEventListener("load", () => {
     const box = window.__CH_ENSURE_PIE_BOX ? window.__CH_ENSURE_PIE_BOX() : null;
     const host = document.getElementById("chart-container");
     const stObj = window.__CH_GET_PIE_STATE ? window.__CH_GET_PIE_STATE() : null;
-    if(!box || !host || !stObj || typeof window.echarts === "undefined") return;
+    if(!box || !host || !stObj) return;
 
     const selPos = document.getElementById("selPosCamembert")?.value || "AUTO";
     const closedOv = document.getElementById("ch-live-closed-overlay");
@@ -16036,11 +16036,20 @@ window.addEventListener("load", () => {
     canvasDiv.style.width = baseDiam + "px";
     canvasDiv.style.height = baseDiam + "px";
 
-    const txtTitre = (typeof window.__CH_VISIBLE_PIE_TITLE === "string" && window.__CH_VISIBLE_PIE_TITLE) ? window.__CH_VISIBLE_PIE_TITLE : ((typeof globalData !== "undefined" && globalData) ? (globalData.date_deb_fr ? `${globalData.date_deb_fr} → ${globalData.date_fin_fr}` : (globalData.date_fr || "")) : "");
+    let txtTitre = (typeof window.__CH_VISIBLE_PIE_TITLE === "string" && window.__CH_VISIBLE_PIE_TITLE.trim()) ? window.__CH_VISIBLE_PIE_TITLE.trim() : "";
+    if (!txtTitre && typeof globalData !== "undefined" && globalData) {
+      if (globalData.date_deb_fr && globalData.date_fin_fr && globalData.date_deb_fr !== globalData.date_fin_fr) {
+        txtTitre = `${globalData.date_deb_fr} → ${globalData.date_fin_fr}`;
+      } else if (globalData.date_fr) {
+        txtTitre = `Séance ${globalData.date_fr} (09:00 → 15:00)`;
+      }
+    }
     if (topDiv) {
-      if(!window.__CH_PIE_KPI_LOCK && topDiv.textContent !== txtTitre) topDiv.textContent = txtTitre;
+      if (txtTitre && topDiv.textContent !== txtTitre) topDiv.textContent = txtTitre;
+      topDiv.style.display = txtTitre ? "block" : "none";
       topDiv.style.color = isClair ? "#92400E" : "#FFD700"; topDiv.style.textShadow = isClair ? "none" : "0 1px 3px #000";
-      topDiv.style.fontSize = Math.max(9.5, Math.round(11.5 * wScale)) + "px"; topDiv.style.whiteSpace = "pre-line"; topDiv.style.textAlign = "center"; topDiv.style.lineHeight = "1.25";
+      topDiv.style.fontSize = Math.max(10, Math.round(11.5 * wScale)) + "px"; topDiv.style.fontWeight = "700";
+      topDiv.style.whiteSpace = "pre-line"; topDiv.style.textAlign = "center"; topDiv.style.lineHeight = "1.25";
     }
 
     const agr = (typeof infoAgressivite === "function") ? infoAgressivite(st) : { texte: "", couleur: "#80FFAA" };
@@ -16056,21 +16065,39 @@ window.addEventListener("load", () => {
       botDiv.style.fontSize = Math.max(9.5, Math.round(11.5 * wScale)) + "px"; botDiv.style.textShadow = isClair ? "none" : "0 1px 3px #000";
     }
 
-    let sub = stObj.pieSubChart;
-    if(!sub || sub.isDisposed()){ sub = echarts.init(canvasDiv, null, { renderer: "canvas" }); stObj.setSubChart(sub); }
-    else if(stObj.lastDiam !== baseDiam) { stObj.lastDiam = baseDiam; sub.resize({ width: baseDiam, height: baseDiam }); }
-
+    let c2d = canvasDiv.querySelector("canvas.ch-native-pie");
+    if (!c2d) { canvasDiv.innerHTML = ""; c2d = document.createElement("canvas"); c2d.className = "ch-native-pie"; c2d.style.display = "block"; canvasDiv.appendChild(c2d); }
+    const dpr = Math.min(2, window.devicePixelRatio || 1), pxW = Math.round(baseDiam * dpr);
+    if (c2d.width !== pxW || c2d.height !== pxW) { c2d.width = pxW; c2d.height = pxW; }
+    c2d.style.width = baseDiam + "px"; c2d.style.height = baseDiam + "px";
+    const ctx = c2d.getContext("2d"); ctx.save(); ctx.scale(dpr, dpr); ctx.clearRect(0, 0, baseDiam, baseDiam);
     const parts = (typeof genererDataCamembert === "function") ? genererDataCamembert(st) : [];
-    const innerFs = Math.max(8.5, Math.round(10.5 * wScale));
-    sub.setOption({
-      animation: false, backgroundColor: "transparent",
-      series: [{
-        type: "pie", radius: ["0%", "96%"], center: ["50%", "50%"], silent: true,
-        label: { show: true, position: "inside", fontWeight: "bold", fontFamily: "Consolas", fontSize: innerFs,
-          formatter: p => (!p || p.value == null) ? "" : `${Number(p.value).toLocaleString("fr-FR")}${p.data && p.data.cmp > 0 ? "\nCMP:" + Number(p.data.cmp).toFixed(2) : ""}${p.data && p.data.ticks > 0 ? "\n" + Number(p.data.ticks).toLocaleString("fr-FR") + " ticks" : ""}` },
-        labelLine: { show: false }, data: parts
-      }]
-    }, true);
+    const totalVal = parts.reduce((acc, p) => acc + Math.max(0, Number(p.value || 0)), 0);
+    const cx = baseDiam * 0.5, cy = baseDiam * 0.5, rad = baseDiam * 0.47;
+    if (totalVal > 0) {
+      let angStart = -Math.PI * 0.5;
+      const innerFs = Math.max(8.5, Math.round(10.2 * wScale));
+      ctx.font = `bold ${innerFs}px Consolas, monospace`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      for (const p of parts) {
+        const val = Math.max(0, Number(p.value || 0)); if (val <= 0) continue;
+        const slice = (val / totalVal) * Math.PI * 2, angMid = angStart + slice * 0.5;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, rad, angStart, angStart + slice); ctx.closePath();
+        ctx.fillStyle = (p.itemStyle && p.itemStyle.color) ? p.itemStyle.color : (p.name === "ACHAT" ? "rgba(35,85,22,0.92)" : (p.name === "VENTE" ? "rgba(145,12,12,0.92)" : "rgba(95,95,95,0.92)"));
+        ctx.fill(); ctx.strokeStyle = (p.itemStyle && p.itemStyle.borderColor) ? p.itemStyle.borderColor : "#FFD700"; ctx.lineWidth = 1.3; ctx.stroke();
+        if (slice >= 0.32) {
+          const rLbl = slice > Math.PI * 1.3 ? rad * 0.36 : rad * 0.54;
+          const lx = cx + Math.cos(angMid) * rLbl, ly = cy + Math.sin(angMid) * rLbl;
+          const linesLbl = [val.toLocaleString("fr-FR")];
+          if (Number(p.cmp || 0) > 0) linesLbl.push("CMP:" + Number(p.cmp).toFixed(2));
+          if (Number(p.ticks || 0) > 0) linesLbl.push(Number(p.ticks).toLocaleString("fr-FR") + " ticks");
+          ctx.fillStyle = (p.label && p.label.color) ? p.label.color : "#FFFFFF";
+          const lh = innerFs + 1.5, y0 = ly - ((linesLbl.length - 1) * lh) * 0.5;
+          linesLbl.forEach((ln, idxL) => ctx.fillText(ln, lx, y0 + idxL * lh));
+        }
+        angStart += slice;
+      }
+    }
+    ctx.restore();
 
     if(window.__CH_PIE_MANUAL_XY && (selPos === "MANUEL" || selPos === "AUTO")){
       box.style.left = Math.max(4, Math.min(hw - box.offsetWidth - 4, window.__CH_PIE_MANUAL_XY.left)) + "px";
