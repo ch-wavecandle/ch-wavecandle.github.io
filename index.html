@@ -535,7 +535,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v2.94-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v2.96-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3528,7 +3528,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v2.94-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v2.96-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -6428,7 +6428,34 @@ async function demarrageAutomatiqueHttp() {
   } catch (e) { document.getElementById('statusText').style.color = '#FF3B3B'; document.getElementById('statusText').innerText = 'ERREUR AUTO : ' + e.message; }
 }
 initialiserTheme();
-demarrageAutomatiqueHttp();
+demarrageAutomatiqueHttp().then(() => {
+  setTimeout(() => {
+    try {
+      if (window.__CH_ACTIVE_ENGINE !== "prebaked") {
+        const domEc0 = document.getElementById("chart-container");
+        if (domEc0) {
+          domEc0.style.height = "calc(100vh - 112px)";
+          domEc0.style.minHeight = "460px";
+          Array.from(domEc0.children).forEach(ch => {
+            if (ch.id !== "chNativePreBakedStage") {
+              ch.style.visibility = "visible";
+              ch.style.opacity = "1";
+              if (getComputedStyle(ch).display === "none") ch.style.display = "block";
+            }
+          });
+        }
+        if (typeof chart !== "undefined" && chart && !chart.isDisposed()) {
+          chart.resize();
+          if (document.getElementById("selHorizon")?.value === "MULTI" && typeof dessinerChandeliersMulti === "function" && window.globalData && Array.isArray(window.globalData.bougies) && window.globalData.bougies.length > 0) {
+            dessinerChandeliersMulti(window.globalData);
+          } else if (typeof dessinerGraphique === "function" && window.globalData && Array.isArray(window.globalData.vagues) && window.globalData.vagues.length > 0) {
+            dessinerGraphique(window.globalData);
+          }
+        }
+      }
+    } catch (_) {}
+  }, 150);
+});
 
 </script>
 <div id="modalSuperDiag" class="modal-overlay" style="z-index:99999;">
@@ -23259,14 +23286,15 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
         if (typeof window.__CH_RENDER_PIE_WIDGET === "function") window.__CH_RENDER_PIE_WIDGET();
       }
     } else if (Array.isArray(_lastBougiesRaw) && _lastBougiesRaw.length > 0) {
+      const _srcPieArr = (typeof globalData !== "undefined" && globalData && Array.isArray(globalData.bougies) && globalData.bougies.length === _lastBougiesRaw.length) ? globalData.bougies : _lastBougiesRaw;
       const zKey = `${tkName}:${window.__CH_PB_CURRENT_UT || ""}:${pbEngine.n}:${i0}:${i1}`;
       if (window.__CH_PB_LAST_PIE_KEY !== zKey) {
         window.__CH_PB_LAST_PIE_KEY = zKey;
         let qA = 0, mA = 0, tA = 0, qV = 0, mV = 0, tV = 0, qN = 0, mN = 0, tN = 0, totVol = 0, totTicks = 0;
-        const maxIdxB = Math.min(_lastBougiesRaw.length - 1, i1);
+        const maxIdxB = Math.min(_srcPieArr.length - 1, i1);
         const minIdxB = Math.max(0, Math.min(i0, maxIdxB));
         for (let k = minIdxB; k <= maxIdxB; k++) {
-          const b = _lastBougiesRaw[k];
+          const b = _srcPieArr[k];
           if (!b) continue;
           const volB = Number(b.volume || 0);
           const pxB = Number(b.close || b.open || 0);
@@ -25502,7 +25530,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
     setTimeout(connectSse, 1200);
     setTimeout(() => {
       try {
-        if (window.__BVMT_OFFLINE_DB && Array.isArray(window.__BVMT_OFFLINE_DB.cal_iso) && window.__BVMT_OFFLINE_DB.cal_iso.length > 0) {
+        if (document.getElementById("selHorizon")?.value !== "MULTI" && (!window.globalData || !Array.isArray(window.globalData.bougies) || !window.globalData.bougies.length) && window.__BVMT_OFFLINE_DB && Array.isArray(window.__BVMT_OFFLINE_DB.cal_iso) && window.__BVMT_OFFLINE_DB.cal_iso.length > 0) {
           const lastIso = window.__BVMT_OFFLINE_DB.cal_iso[window.__BVMT_OFFLINE_DB.cal_iso.length - 1];
           const hzEl = document.getElementById("selHorizon");
           if (hzEl && hzEl.value !== "UNIQUE") {
@@ -25528,7 +25556,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
               seancesLocales.push({ seance: s.seance, date_iso: s.date_iso, date_fr: s.date_fr, source_sqlite: true });
             });
           }
-          const gdNotReal = (!window.globalData || !Array.isArray(window.globalData.vagues) || window.globalData.vagues.length <= 1);
+          const gdNotReal = (document.getElementById("selHorizon")?.value !== "MULTI") && (!window.globalData || ((!Array.isArray(window.globalData.vagues) || window.globalData.vagues.length <= 1) && (!Array.isArray(window.globalData.bougies) || window.globalData.bougies.length === 0)));
           if (gdNotReal && typeof chargerDonnees === "function") {
             if (typeof arreterModeLive === "function") { try { arreterModeLive(); } catch(_) {} }
             const hzEl = document.getElementById("selHorizon");
