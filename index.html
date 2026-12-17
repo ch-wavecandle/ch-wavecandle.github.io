@@ -535,7 +535,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v2.86-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v2.87-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3489,7 +3489,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;">🏷 v2.86-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;">🏷 v2.87-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -4362,13 +4362,28 @@ function dessinerChandeliersMulti(data) { if (document.getElementById('selHorizo
     tooltip: {
       trigger: 'item', z: 999, backgroundColor: 'rgba(18,18,18,0.96)', borderColor: '#444', textStyle: { color: '#FFF', fontFamily: 'Consolas', fontSize: 12 },
       formatter: p => {
-        const b = p.data.bougie;
+        const b = p && p.data ? p.data.bougie : null;
         if (!b) return '';
+        const fmtDt = (s) => {
+          const str = String(s || '').trim();
+          const m8 = str.match(/^(\d{2})(\d{2})(\d{4})(.*)$/);
+          if (m8) return `${m8[1]}/${m8[2]}/${m8[3]}${m8[4]}`;
+          const mIso = str.match(/^(\d{4})-(\d{2})-(\d{2})(.*)$/);
+          if (mIso) return `${mIso[3]}/${mIso[2]}/${mIso[1]}${mIso[4]}`;
+          return str;
+        };
+        const lblDt = fmtDt(b.date_full || b.label || b.cle || '');
         if (b.vide || b.open === null) {
-          return b.prixRef ? `<b style="color:#999">${b.date_full}</b><br/>Créneau inactif (0 tick) — Cours maintenu : <b>${b.prixRef.toFixed(2)} TND</b>` : '';
+          return b.prixRef ? `<b style="color:#999">${lblDt}</b><br/>Créneau inactif (0 tick) — Cours maintenu : <b>${Number(b.prixRef).toFixed(2)} TND</b>` : '';
         }
-        const _cmpB = Number(b.cmp != null ? b.cmp : (b.close || 0));
-        return `<b style="color:#FFD700">${b.date_full || b.label || ''}</b> (${Number(b.nb_ticks || 0)} ticks)<br/>Ouv: <b>${Number(b.open || 0).toFixed(2)}</b> | Haut: <b>${Number(b.high || 0).toFixed(2)}</b> | Bas: <b>${Number(b.low || 0).toFixed(2)}</b> | Clô: <b>${Number(b.close || 0).toFixed(2)}</b><br/>Volume: <b>${Number(b.vol_tot || 0).toLocaleString('fr-FR')}</b> (CMP: ${_cmpB.toFixed(2)})<br/><span style="color:#80FFAA">Achats: ${Number(b.qte_ach || 0).toLocaleString('fr-FR')}</span> | <span style="color:#FF8A8A">Ventes: ${Number(b.qte_ven || 0).toLocaleString('fr-FR')}</span>`;
+        const qAch = Math.round(Number(b.qte_ach || 0));
+        const qVen = Math.round(Number(b.qte_ven || 0));
+        const vol = Math.round(Number(b.vol_tot ?? b.volume ?? (qAch + qVen)));
+        const tks = Math.max(vol > 0 ? 1 : 0, Math.round(Number(b.nb_ticks ?? b.ticks ?? 0)));
+        const mnt = Number(b.montant_tot ?? b.capitaux ?? 0);
+        const rawCmp = Number(b.cmp || 0);
+        const cmp = (rawCmp > 0 && rawCmp >= Number(b.low || 0) * 0.9 && rawCmp <= Number(b.high || 0) * 1.1) ? rawCmp : ((mnt > 0 && vol > 0) ? (mnt / vol) : Number(b.close || 0));
+        return `<b style="color:#FFD700">${lblDt}</b> (${tks.toLocaleString('fr-FR')} tick${tks > 1 ? 's' : ''})<br/>Ouv: <b>${Number(b.open || 0).toFixed(2)}</b> | Haut: <b>${Number(b.high || 0).toFixed(2)}</b> | Bas: <b>${Number(b.low || 0).toFixed(2)}</b> | Clô: <b>${Number(b.close || 0).toFixed(2)}</b><br/>Volume: <b>${vol.toLocaleString('fr-FR')}</b> (CMP: ${cmp.toFixed(2)})<br/><span style="color:#80FFAA">Achats: ${qAch.toLocaleString('fr-FR')}</span> | <span style="color:#FF8A8A">Ventes: ${qVen.toLocaleString('fr-FR')}</span>`;
       }
     },
     dataZoom: [
@@ -21871,16 +21886,25 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
           if (hit && hit.b) {
             const b = hit.b;
             let htmlTip = "";
-            const lblDate = b.date_full || b.label || b.cle || "";
+            const _fmtDtPb = (s) => {
+              const str = String(s || "").trim();
+              const m8 = str.match(/^(\d{2})(\d{2})(\d{4})(.*)$/);
+              if (m8) return `${m8[1]}/${m8[2]}/${m8[3]}${m8[4]}`;
+              const mIso = str.match(/^(\d{4})-(\d{2})-(\d{2})(.*)$/);
+              if (mIso) return `${mIso[3]}/${mIso[2]}/${mIso[1]}${mIso[4]}`;
+              return str;
+            };
+            const lblDate = _fmtDtPb(b.date_full || b.label || b.cle || "");
             if (b.vide || b.open === null || b.open === undefined) {
               htmlTip = b.prixRef ? `<b style="color:#999">${lblDate}</b><br/>Créneau inactif (0 tick) — Cours maintenu : <b>${Number(b.prixRef).toFixed(2)} TND</b>` : "";
             } else {
-              const qAchN = Number(b.qte_ach || 0), qVenN = Number(b.qte_ven || 0);
-              const volN = Number(b.vol_tot ?? b.volume ?? (qAchN + qVenN));
-              const ticksN = Number(b.nb_ticks ?? b.ticks ?? 0);
+              const qAchN = Math.round(Number(b.qte_ach || 0)), qVenN = Math.round(Number(b.qte_ven || 0));
+              const volN = Math.round(Number(b.vol_tot ?? b.volume ?? (qAchN + qVenN)));
+              const ticksN = Math.max(volN > 0 ? 1 : 0, Math.round(Number(b.nb_ticks ?? b.ticks ?? 0)));
+              const mntN = Number(b.montant_tot ?? b.capitaux ?? 0);
               const rawCmp = Number(b.cmp || 0);
-              const calcCmp = (rawCmp >= Number(b.low) * 0.9 && rawCmp <= Number(b.high) * 1.1) ? rawCmp : ((Number(b.montant_tot || 0) > 0 && volN > 0) ? (Number(b.montant_tot) / volN) : Number(b.close));
-              htmlTip = `<b style="color:#FFD700">${lblDate}</b> (${ticksN} ticks)<br/>Ouv: <b>${Number(b.open).toFixed(2)}</b> | Haut: <b>${Number(b.high).toFixed(2)}</b> | Bas: <b>${Number(b.low).toFixed(2)}</b> | Clô: <b>${Number(b.close).toFixed(2)}</b><br/>Volume: <b>${volN.toLocaleString("fr-FR")}</b> (CMP: ${calcCmp.toFixed(2)})<br/><span style="color:#80FFAA">Achats: ${qAchN.toLocaleString("fr-FR")}</span> | <span style="color:#FF8A8A">Ventes: ${qVenN.toLocaleString("fr-FR")}</span>`;
+              const calcCmp = (rawCmp > 0 && rawCmp >= Number(b.low) * 0.9 && rawCmp <= Number(b.high) * 1.1) ? rawCmp : ((mntN > 0 && volN > 0) ? (mntN / volN) : Number(b.close));
+              htmlTip = `<b style="color:#FFD700">${lblDate}</b> (${ticksN.toLocaleString("fr-FR")} tick${ticksN > 1 ? "s" : ""})<br/>Ouv: <b>${Number(b.open).toFixed(2)}</b> | Haut: <b>${Number(b.high).toFixed(2)}</b> | Bas: <b>${Number(b.low).toFixed(2)}</b> | Clô: <b>${Number(b.close).toFixed(2)}</b><br/>Volume: <b>${volN.toLocaleString("fr-FR")}</b> (CMP: ${calcCmp.toFixed(2)})<br/><span style="color:#80FFAA">Achats: ${qAchN.toLocaleString("fr-FR")}</span> | <span style="color:#FF8A8A">Ventes: ${qVenN.toLocaleString("fr-FR")}</span>`;
             }
             if (htmlTip) {
               pbTip.innerHTML = htmlTip;
