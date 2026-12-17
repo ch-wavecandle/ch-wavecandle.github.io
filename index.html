@@ -22866,17 +22866,12 @@ let _lastBougiesRaw = [];
       const h = String(cellVal(ticksRows[i], 0, "heure") || "09:00:00");
       const px = Number(cellVal(ticksRows[i], 1, "cours") || 0);
       const qte = Math.max(1, Number(cellVal(ticksRows[i], 2, "qte") || 1));
+      const stRaw = String(cellVal(ticksRows[i], 3, "statut") || cellVal(ticksRows[i], 5, "statut") || "NEUTRE").trim().toUpperCase();
+      const sens = stRaw.includes("ACH") ? "ACHAT" : (stRaw.includes("VEN") ? "VENTE" : "NEUTRE");
       if (px <= 0) continue;
-      if (!cur) {
-        cur = { heure_deb: h, heure_fin: h, prix_deb: px, prix_fin: px, prix_max: px, prix_min: px, cumul: qte, montant: px * qte, sens: "ACHAT", ticks: [{ heure: h, prix: px, qte }] };
-        continue;
-      }
-      const dirTick = px > cur.prix_fin ? "ACHAT" : (px < cur.prix_fin ? "VENTE" : cur.sens);
-      if (cur.ticks.length === 1) cur.sens = dirTick;
-      if (dirTick !== cur.sens && px !== cur.prix_fin) {
-        cur.cmp = cur.cumul > 0 ? cur.montant / cur.cumul : cur.prix_fin;
-        vagues.push(cur);
-        cur = { heure_deb: cur.heure_fin, heure_fin: h, prix_deb: cur.prix_fin, prix_fin: px, prix_max: Math.max(cur.prix_fin, px), prix_min: Math.min(cur.prix_fin, px), cumul: qte, montant: px * qte, sens: dirTick, ticks: [{ heure: h, prix: px, qte }] };
+      if (!cur || cur.sens !== sens) {
+        if (cur) { cur.cmp = cur.cumul > 0 ? cur.montant / cur.cumul : cur.prix_fin; vagues.push(cur); }
+        cur = { heure_deb: h, heure_fin: h, prix_deb: px, prix_fin: px, prix_max: px, prix_min: px, cumul: qte, montant: px * qte, sens, ticks: [{ heure: h, prix: px, qte }] };
       } else {
         cur.heure_fin = h; cur.prix_fin = px;
         if (px > cur.prix_max) cur.prix_max = px;
@@ -23286,13 +23281,12 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
       }
       const px = Number(Array.isArray(r) ? r[1] : (r.cours || 0));
       const qte = Math.max(1, Number(Array.isArray(r) ? r[2] : (r.qte || 1)));
+      const stRaw = String(Array.isArray(r) ? (r[3] || r[5] || "NEUTRE") : (r.statut || "NEUTRE")).trim().toUpperCase();
+      const sens = stRaw.includes("ACH") ? "ACHAT" : (stRaw.includes("VEN") ? "VENTE" : "NEUTRE");
       if (px <= 0) continue;
-      if (!cur) { cur = { heure_deb: h, heure_fin: h, prix_deb: px, prix_fin: px, prix_max: px, prix_min: px, cumul: qte, montant: px * qte, sens: "ACHAT", ticks: [{ heure: h, prix: px, qte }] }; continue; }
-      const dir = px > cur.prix_fin ? "ACHAT" : (px < cur.prix_fin ? "VENTE" : cur.sens);
-      if (cur.ticks.length === 1) cur.sens = dir;
-      if (dir !== cur.sens && px !== cur.prix_fin) {
-        cur.cmp = cur.cumul > 0 ? cur.montant / cur.cumul : cur.prix_fin; vagues.push(cur);
-        cur = { heure_deb: cur.heure_fin, heure_fin: h, prix_deb: cur.prix_fin, prix_fin: px, prix_max: Math.max(cur.prix_fin, px), prix_min: Math.min(cur.prix_fin, px), cumul: qte, montant: px * qte, sens: dir, ticks: [{ heure: h, prix: px, qte }] };
+      if (!cur || cur.sens !== sens) {
+        if (cur) { cur.cmp = cur.cumul > 0 ? cur.montant / cur.cumul : cur.prix_fin; vagues.push(cur); }
+        cur = { heure_deb: h, heure_fin: h, prix_deb: px, prix_fin: px, prix_max: px, prix_min: px, cumul: qte, montant: px * qte, sens, ticks: [{ heure: h, prix: px, qte }] };
       } else {
         cur.heure_fin = h; cur.prix_fin = px;
         if (px > cur.prix_max) cur.prix_max = px; if (px < cur.prix_min) cur.prix_min = px;
