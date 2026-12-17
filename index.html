@@ -22253,9 +22253,10 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
 
     document.body.classList.remove("ch-hide-periods");
 
+    const _isMultiSel = (document.getElementById("selHorizon")?.value === "MULTI");
     const vaguesSrc = (typeof window.__CH_GET_VAGUES === "function") ? window.__CH_GET_VAGUES() : ((window.globalData && Array.isArray(window.globalData.vagues)) ? window.globalData.vagues : null);
-    let gdBougies = (window.globalData && Array.isArray(window.globalData.bougies) && window.globalData.bougies.length > 0) ? window.globalData.bougies : null;
-    if ((!gdBougies || !gdBougies.length) && Array.isArray(vaguesSrc) && vaguesSrc.length > 0 && (modeRendu === "CHANDELIERS" || modeRendu === "JAPON")) {
+    let gdBougies = (_isMultiSel && window.globalData && Array.isArray(window.globalData.bougies) && window.globalData.bougies.length > 0) ? window.globalData.bougies : null;
+    if (!_isMultiSel && Array.isArray(vaguesSrc) && vaguesSrc.length > 0 && (modeRendu === "CHANDELIERS" || modeRendu === "JAPON")) {
       const pasMin = Math.max(1, parseInt(document.getElementById("selGranulariteIntra")?.value || "15", 10) || 15);
       const pasSec = pasMin * 60;
       const ordre = [], bMap = {};
@@ -22292,8 +22293,8 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
       });
       if (window.globalData) window.globalData.bougies = gdBougies;
     }
-    // Toujours construire gdBougies directement depuis pbEngine (Float64Array) et _lastBougiesRaw (SQLite WAL), 0 dependance ECharts
-    if (pbEngine && pbEngine.n > 0) {
+    // En mode MULTI, construire gdBougies depuis pbEngine (Float64Array) et _lastBougiesRaw (SQLite WAL), 0 dependance ECharts
+    if (_isMultiSel && pbEngine && pbEngine.n > 0) {
       const nPb = pbEngine.n;
       const arrPb = new Array(nPb);
       for (let k = 0; k < nPb; k++) {
@@ -23104,8 +23105,20 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
       hud.textContent = `\u26a1 PRE-BAKED GPU (${tkName} \u2022 ${window.__CH_PB_CURRENT_UT || "5m"}) | ${pbEngine.labels[idxH]} | O:${pbEngine.open[idxH].toFixed(3)} H:${pbEngine.high[idxH].toFixed(3)} L:${pbEngine.low[idxH].toFixed(3)} C:${pbEngine.close[idxH].toFixed(3)} | AxeY:${yManualMin !== null ? "Manuel" : "Auto"} | ${us} \u00b5s`;
     }
 
-    // Synchroniser le camembert (ratios, CMP, ticks, volumes et plage de dates) sur la fenetre zoomée [i0 .. i1] en mode Pre-Baked GPU
-    if (Array.isArray(_lastBougiesRaw) && _lastBougiesRaw.length > 0) {
+    // Synchroniser le camembert : en Seance unique -> camembert_precalc ; en MULTI -> fenetre zoomée [i0 .. i1]
+    if (document.getElementById("selHorizon")?.value !== "MULTI") {
+      const _cmU = (window.__CH_LAST_PRECALC && window.__CH_LAST_PRECALC.camembert) ? window.__CH_LAST_PRECALC.camembert : ((typeof globalData !== "undefined" && globalData && globalData.stats) ? globalData.stats : null);
+      if (_cmU) {
+        const _dtU = (typeof globalData !== "undefined" && globalData && globalData.date_fr) ? `S\u00e9ance ${globalData.date_fr} (09:00 \u2192 15:00)` : "";
+        const _volU = Math.round(Number(_cmU.volume != null ? _cmU.volume : ((Number(_cmU.qte_ach||0)+Number(_cmU.qte_ven||0)+Number(_cmU.qte_neu||0)) || 0)));
+        const _tksU = Math.round(Number(_cmU.nb_ticks != null ? _cmU.nb_ticks : ((Number(_cmU.ticks_ach||0)+Number(_cmU.ticks_ven||0)+Number(_cmU.ticks_neu||0)) || 0)));
+        window.__CH_PB_VISIBLE_PIE = { st: _cmU, title: _dtU, vol: _volU, ticks: _tksU };
+        window.__CH_VISIBLE_PIE_ST = _cmU;
+        window.__CH_LAST_PIE_ST = _cmU;
+        window.__CH_VISIBLE_PIE_TITLE = _dtU;
+        if (typeof window.__CH_RENDER_PIE_WIDGET === "function") window.__CH_RENDER_PIE_WIDGET();
+      }
+    } else if (Array.isArray(_lastBougiesRaw) && _lastBougiesRaw.length > 0) {
       const zKey = `${tkName}:${window.__CH_PB_CURRENT_UT || ""}:${pbEngine.n}:${i0}:${i1}`;
       if (window.__CH_PB_LAST_PIE_KEY !== zKey) {
         window.__CH_PB_LAST_PIE_KEY = zKey;
