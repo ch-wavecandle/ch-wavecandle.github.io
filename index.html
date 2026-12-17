@@ -535,7 +535,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v2.98-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v2.99-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3528,7 +3528,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v2.98-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v2.99-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -24490,7 +24490,13 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
         }
       } catch (_) {}
       if (typeof appliquerStatsBandeau === "function") {
-        try { const _bDernWal = bougies.length ? bougies[bougies.length - 1] : null; appliquerStatsBandeau({ ...globalData.stats, qte_dern: _bDernWal ? (_bDernWal.qte_dern_op ?? _bDernWal.vol_tot ?? 0) : (globalData.stats.qte_dern || 0), montant_dern: _bDernWal ? (_bDernWal.montant_dern_op ?? _bDernWal.montant_tot ?? 0) : (globalData.stats.montant_dern || 0), h_deb: bougies[0].label, h_fin: bougies[bougies.length - 1].label }); } catch (_) {}
+        try {
+          const _bDernWal = bougies.length ? bougies[bougies.length - 1] : null;
+          const _qD = _bDernWal ? Number(_bDernWal.qte_dern_op ?? _bDernWal.vol_tot ?? 0) : Number(globalData.stats.qte_dern || 0);
+          const _mD = _bDernWal ? Number(_bDernWal.montant_dern_op ?? _bDernWal.montant_tot ?? (_qD * Number(_bDernWal.close || 0))) : Number(globalData.stats.montant_dern || 0);
+          appliquerStatsBandeau._lastSig = "";
+          appliquerStatsBandeau({ ...globalData.stats, qte_dern: _qD, montant_dern: _mD, h_deb: bougies[0].label, h_fin: bougies[bougies.length - 1].label });
+        } catch (_) {}
       }
       const stEl = document.getElementById("statusText");
       if (stEl) stEl.innerText = `Multi-Séances WAL (${debFr} → ${finFr}) • ${tkClean} : ${bougies.length} bougies (${gran})`;
