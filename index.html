@@ -585,7 +585,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.05-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.06-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -2982,6 +2982,9 @@ window.__getOfflineSeanceCsvText = function(sId) {
         const _waitMs = Math.max(0, 650 - (Date.now() - __chLastGradioStartTs));
         if (_waitMs > 0) await new Promise(r => setTimeout(r, _waitMs));
         __chLastGradioStartTs = Date.now();
+        if (payloadObj && payloadObj.cmd === 'get_logo') {
+          return { ok: false, skip_logo_gradio: true };
+        }
         if (Date.now() < __chHfBackoffUntil) {
           return { ok: false, cooldown_429: true, items: [], rows: [], bougies: [], ticks: [], hist: [], live: [] };
         }
@@ -2994,6 +2997,14 @@ window.__getOfflineSeanceCsvText = function(sId) {
       body: JSON.stringify({ data: [JSON.stringify(payloadObj)] })
     });
     if (!r1.ok) {
+      if (r1.status === 429) {
+        const _first429 = (Date.now() >= __chHfBackoffUntil);
+        __chHfBackoffUntil = Date.now() + 90000;
+        if (_first429) {
+          tracerDiag('GRADIO_POST_429', apiName + ' -> Cooldown 90s active (1 seul log)');
+        }
+        return { ok: false, cooldown_429: true, items: [], rows: [], bougies: [], ticks: [], hist: [], live: [] };
+      }
       const errTxt = await r1.text();
       tracerDiag('GRADIO_POST_' + r1.status, apiName + ' -> ' + errTxt.slice(0, 180));
       throw new Error('HTTP ' + r1.status + ' sur ' + apiName);
@@ -3579,7 +3590,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.05-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.06-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
