@@ -128,6 +128,45 @@ window.forceEtiquettesCheckedOnBoot = function() {
     headers: { "Content-Type": "application/json; charset=utf-8" }
   });
   window.fetch = async function(input, init) {
+    const _uRaw = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+    if (window.location.hostname.endsWith('.hf.space') && typeof _uRaw === 'string') {
+      if ((_uRaw.includes('/logos/') && _uRaw.endsWith('.webp')) || _uRaw.includes('.webp?v=')) {
+        const _mLg = _uRaw.match(/\/logos\/([^?]+)/);
+        if (_mLg) {
+          return origFetch('https://github.io' + _mLg[1], init);
+        }
+      }
+      if (_uRaw.includes('/api/status_flux') || _uRaw.includes('/api/delta')) {
+        return new Response(JSON.stringify({ ok: true, flux: 'NOMINAL', deltas: [], items: [], rows: [] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (_uRaw.includes('/api/microstructure')) {
+        const _uM = new URL(_uRaw, window.location.origin);
+        const _tkM = _uM.searchParams.get('ticker') || 'AMEN BANK';
+        const _tAuth = sessionStorage.getItem('ch_bvmt_auth_token') || localStorage.getItem('ch_bvmt_auth_token') || '';
+        const _resM = await appelerGradioApi('bvmt_data', { token: _tAuth, cmd: 'live_snapshot', valeur: _tkM });
+        return new Response(JSON.stringify(_resM || { ok: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (_uRaw.includes('/api/synthese_wal_all')) {
+        const _tAuth = sessionStorage.getItem('ch_bvmt_auth_token') || localStorage.getItem('ch_bvmt_auth_token') || '';
+        const _resS = await appelerGradioApi('bvmt_data', { token: _tAuth, cmd: 'synthese_wal_all' });
+        return new Response(JSON.stringify(_resS || { ok: true, fichiers: {} }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (_uRaw.includes('/bvmt_api/marche_580')) {
+        const _tAuth = sessionStorage.getItem('ch_bvmt_auth_token') || localStorage.getItem('ch_bvmt_auth_token') || '';
+        const _res580 = await appelerGradioApi('bvmt_data', { token: _tAuth, cmd: 'sql_explorer', sql: 'SELECT valeur FROM marche_580 ORDER BY valeur', limit: 600 });
+        const _vals = Array.isArray(_res580 && _res580.rows) ? _res580.rows.map(r => ({ Valeur: Array.isArray(r) ? r[0] : r.valeur })) : [];
+        return new Response(JSON.stringify({ ok: true, valeurs: _vals }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (_uRaw.includes('/api/rpc_data') && init && init.body) {
+        try {
+          const _pRpc = JSON.parse(String(init.body));
+          const _resR = await appelerGradioApi('bvmt_data', _pRpc);
+          return new Response(JSON.stringify(_resR || { ok: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        } catch (_) {
+          return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
+      }
+    }
     const uStr = typeof input === "string" ? input : (input && input.url ? input.url : "");
     let u = null;
     try { u = new URL(uStr, window.location.origin); } catch (_) {}
@@ -546,7 +585,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.03-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.04-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3540,7 +3579,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.03-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.04-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
