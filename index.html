@@ -1,5 +1,16 @@
 <!DOCTYPE html>
 <html lang="fr">
+<script id="ch-global-etiquettes-helper">
+window.forceEtiquettesCheckedOnBoot = function() {
+  try {
+    const chk = document.getElementById("chkEtiquettes") || document.getElementById("chkAfficherEtiquettes");
+    if (chk && !chk.dataset.chInitDone) {
+      chk.dataset.chInitDone = "1";
+      chk.checked = true;
+    }
+  } catch (_) {}
+};
+</script>
 <script id="ch-bvmt-bridge-throttle">
 (function(){
   const origFetch = window.fetch.bind(window);
@@ -535,7 +546,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v2.99-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.00-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -2897,6 +2908,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
   let __chHfBackoffUntil = 0;
   let __chGradioQueueTail = Promise.resolve();
   let __chLastGradioStartTs = 0;
+  window.appelerGradioApi = appelerGradioApi;
   async function appelerGradioApi(apiName, payloadObj) {
     const _now = Date.now();
     const _pObj = payloadObj || {};
@@ -3528,7 +3540,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v2.99-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.00-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -6909,6 +6921,9 @@ window.__CH_CHAT_CORE = {
   rpc: async function(payload) {
     const tk = sessionStorage.getItem("ch_bvmt_auth_token") || localStorage.getItem("ch_bvmt_auth_token") || "";
     const bodyObj = { ...payload, token: tk };
+    if (typeof window.appelerGradioApi === "function") {
+      try { return await window.appelerGradioApi("bvmt_data", bodyObj); } catch (_) { return { status: 429 }; }
+    }
     const r1 = await fetch("/gradio_api/call/bvmt_data", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -8689,14 +8704,6 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
     }
   }
   void 0;
-  function forceEtiquettesCheckedOnBoot(){
-    const chk = Array.from(document.querySelectorAll("input[type='checkbox']")).find(c => /étiquette/i.test((c.parentElement && c.parentElement.textContent) || c.id || ""));
-    if(chk && !chk.__chBootChecked){
-      chk.__chBootChecked = true;
-      chk.checked = true;
-      chk.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-  }
 window.addEventListener("load", () => {
     forceEtiquettesCheckedOnBoot();
     setTimeout(forceEtiquettesCheckedOnBoot, 500); void 0; injectTopBarItems(); setTimeout(() => { void 0; injectTopBarItems(); }, 600); });
@@ -8801,14 +8808,6 @@ window.addEventListener("load", () => {
   function check(){
     injectHelp();
     if(!checked && isLoggedIn()){ checked = true; try { if(!localStorage.getItem(KEY)) setTimeout(() => { step = 0; showStep(); }, 800); } catch(e){} }
-  }
-  function forceEtiquettesCheckedOnBoot(){
-    const chk = Array.from(document.querySelectorAll("input[type='checkbox']")).find(c => /étiquette/i.test((c.parentElement && c.parentElement.textContent) || c.id || ""));
-    if(chk && !chk.__chBootChecked){
-      chk.__chBootChecked = true;
-      chk.checked = true;
-      chk.dispatchEvent(new Event("change", { bubbles: true }));
-    }
   }
 window.addEventListener("load", () => {
     forceEtiquettesCheckedOnBoot();
@@ -9070,14 +9069,6 @@ window.addEventListener("load", () => {
       chatBtn.insertAdjacentElement("afterend", pb);
     }
   }
-  function forceEtiquettesCheckedOnBoot(){
-    const chk = Array.from(document.querySelectorAll("input[type='checkbox']")).find(c => /étiquette/i.test((c.parentElement && c.parentElement.textContent) || c.id || ""));
-    if(chk && !chk.__chBootChecked){
-      chk.__chBootChecked = true;
-      chk.checked = true;
-      chk.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-  }
 window.addEventListener("load", () => {
     forceEtiquettesCheckedOnBoot();
     setTimeout(forceEtiquettesCheckedOnBoot, 500); inject(); setTimeout(inject, 600); });
@@ -9220,14 +9211,6 @@ window.addEventListener("load", () => {
     hookModeSelectHorizonLock();
     applyCanvasCursor();
   }
-  function forceEtiquettesCheckedOnBoot(){
-    const chk = Array.from(document.querySelectorAll("input[type='checkbox']")).find(c => /étiquette/i.test((c.parentElement && c.parentElement.textContent) || c.id || ""));
-    if(chk && !chk.__chBootChecked){
-      chk.__chBootChecked = true;
-      chk.checked = true;
-      chk.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-  }
 window.addEventListener("load", () => {
     forceEtiquettesCheckedOnBoot();
     setTimeout(forceEtiquettesCheckedOnBoot, 500); boot(); setTimeout(boot, 600); });
@@ -9364,14 +9347,6 @@ window.addEventListener("load", () => {
     }
   }
 
-  function forceEtiquettesCheckedOnBoot(){
-    const chk = Array.from(document.querySelectorAll("input[type='checkbox']")).find(c => /étiquette/i.test((c.parentElement && c.parentElement.textContent) || c.id || ""));
-    if(chk && !chk.__chBootChecked){
-      chk.__chBootChecked = true;
-      chk.checked = true;
-      chk.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-  }
 window.addEventListener("load", () => {
     forceEtiquettesCheckedOnBoot();
     setTimeout(forceEtiquettesCheckedOnBoot, 500);
@@ -9604,14 +9579,6 @@ window.addEventListener("load", () => {
     });
   }
 
-  function forceEtiquettesCheckedOnBoot(){
-    const chk = Array.from(document.querySelectorAll("input[type='checkbox']")).find(c => /étiquette/i.test((c.parentElement && c.parentElement.textContent) || c.id || ""));
-    if(chk && !chk.__chBootChecked){
-      chk.__chBootChecked = true;
-      chk.checked = true;
-      chk.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-  }
 window.addEventListener("load", () => {
     forceEtiquettesCheckedOnBoot();
     setTimeout(forceEtiquettesCheckedOnBoot, 500); hookNativeEdit(); setTimeout(hookNativeEdit, 800); });
@@ -9738,14 +9705,6 @@ window.addEventListener("load", () => {
     watchTickerChanges();
   }, 500);
 
-  function forceEtiquettesCheckedOnBoot(){
-    const chk = Array.from(document.querySelectorAll("input[type='checkbox']")).find(c => /étiquette/i.test((c.parentElement && c.parentElement.textContent) || c.id || ""));
-    if(chk && !chk.__chBootChecked){
-      chk.__chBootChecked = true;
-      chk.checked = true;
-      chk.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-  }
 window.addEventListener("load", () => {
     forceEtiquettesCheckedOnBoot();
     setTimeout(forceEtiquettesCheckedOnBoot, 500);
@@ -9857,14 +9816,6 @@ window.addEventListener("load", () => {
     }
   }
 
-  function forceEtiquettesCheckedOnBoot(){
-    const chk = Array.from(document.querySelectorAll("input[type='checkbox']")).find(c => /étiquette/i.test((c.parentElement && c.parentElement.textContent) || c.id || ""));
-    if(chk && !chk.__chBootChecked){
-      chk.__chBootChecked = true;
-      chk.checked = true;
-      chk.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-  }
 window.addEventListener("load", () => {
     forceEtiquettesCheckedOnBoot();
     setTimeout(forceEtiquettesCheckedOnBoot, 500); bindEtiquettesCheckbox(); setTimeout(bindEtiquettesCheckbox, 500); });
@@ -9879,6 +9830,12 @@ window.addEventListener("load", () => {
       .map(v => { try { const p = JSON.parse(v); return p?.token || p; } catch { return v; } })
       .find(v => typeof v === "string" && v.length >= 20 && v.length <= 120 && !v.includes(" "));
     if(!tk) return null;
+    if (typeof window.appelerGradioApi === "function") {
+      try {
+        const parsed = await window.appelerGradioApi("bvmt_data", { token: tk, path: relPath });
+        return (parsed && typeof parsed.text === "string" && parsed.text.length > 50) ? parsed.text : null;
+      } catch (_) { return null; }
+    }
     const r1 = await fetch("/gradio_api/call/bvmt_data", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -9936,14 +9893,6 @@ window.addEventListener("load", () => {
     }, true);
   }
 
-  function forceEtiquettesCheckedOnBoot(){
-    const chk = Array.from(document.querySelectorAll("input[type='checkbox']")).find(c => /étiquette/i.test((c.parentElement && c.parentElement.textContent) || c.id || ""));
-    if(chk && !chk.__chBootChecked){
-      chk.__chBootChecked = true;
-      chk.checked = true;
-      chk.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-  }
 window.addEventListener("load", () => {
     forceEtiquettesCheckedOnBoot();
     setTimeout(forceEtiquettesCheckedOnBoot, 500); hookBtnChargerDate(); setTimeout(hookBtnChargerDate, 700); });
@@ -25649,6 +25598,9 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
   async function _rpcCall(payload) {
     const bodyStr = JSON.stringify(payload);
     if (window.location.hostname.endsWith("hf.space")) {
+      if (typeof window.appelerGradioApi === "function") {
+        try { return await window.appelerGradioApi("bvmt_data", payload); } catch (_) { return { ok: false, err: "Rate limit HF" }; }
+      }
       const r1 = await fetch("/gradio_api/call/bvmt_data", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
