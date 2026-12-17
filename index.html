@@ -535,7 +535,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v2.97-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v2.98-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3528,7 +3528,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v2.97-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v2.98-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -4429,7 +4429,7 @@ function dessinerChandeliersMulti(data) { if (document.getElementById('selHorizo
       Object.assign({ id: 'zoomX_inside', type: 'inside', xAxisIndex: 0, filterMode: 'none', zoomOnMouseWheel: true, moveOnMouseMove: false }, window.__CH_GET_INIT_X_ZOOM(bougies)),
       Object.assign({ id: 'zoomY_inside', type: 'inside', yAxisIndex: 0, filterMode: 'none', zoomOnMouseWheel: 'shift', moveOnMouseMove: true }, window.__CH_GET_INIT_Y_ZOOM(typeof bougies !== 'undefined' ? bougies : null)),
       Object.assign({ id: 'zoomX_slider', type: 'slider', show: true, xAxisIndex: 0, height: 12, bottom: 6, borderColor: '#333', fillerColor: 'rgba(0,229,255,0.15)' }, window.__CH_GET_INIT_X_ZOOM(bougies)),
-      Object.assign({ id: 'zoomY_slider', type: 'slider', show: true, orient: 'vertical', yAxisIndex: 0, top: 42, height: Math.max(260, (document.getElementById('chart-container')?.clientHeight || 520) - 92), right: 4, width: 36, borderColor: '#64748B', fillerColor: 'rgba(56,189,248,0.22)', handleSize: 22, minSpan: 12, backgroundColor: "rgba(148,163,184,0.08)", borderColor: "rgba(100,116,139,0.55)", fillerColor: "rgba(56,189,248,0.18)", handleSize: "100%", handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 }, brushSelect: false, showDetail: false }, window.__CH_GET_INIT_Y_ZOOM(typeof bougies !== 'undefined' ? bougies : null))
+      Object.assign({ id: 'zoomY_slider', type: 'slider', show: true, orient: 'vertical', yAxisIndex: 0, top: 42, height: Math.max(260, (document.getElementById('chart-container')?.clientHeight || 520) - 92), right: 4, width: 36, minSpan: 12, backgroundColor: "rgba(148,163,184,0.08)", borderColor: "rgba(100,116,139,0.55)", fillerColor: "rgba(56,189,248,0.18)", handleSize: "100%", handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 }, brushSelect: false, showDetail: false }, window.__CH_GET_INIT_Y_ZOOM(typeof bougies !== 'undefined' ? bougies : null))
     ],
     xAxis: {
       type: 'category', data: bougies.map(b => b.label),
@@ -4876,7 +4876,7 @@ function dessinerGraphique(data) {
       { id: 'zoomX_inside', type: 'inside', xAxisIndex: 0, filterMode: 'none', zoomOnMouseWheel: true, moveOnMouseMove: false, start: zoomXStart, end: zoomXEnd },
       { id: 'zoomY_inside', type: 'inside', yAxisIndex: 0, filterMode: 'none', zoomOnMouseWheel: 'shift', moveOnMouseMove: true, start: zoomYStart, end: zoomYEnd },
       { id: 'zoomX_slider', type: 'slider', show: true, xAxisIndex: 0, height: 12, bottom: 6, borderColor: '#333', fillerColor: 'rgba(0,229,255,0.15)', start: zoomXStart, end: zoomXEnd },
-      Object.assign({ id: 'zoomY_slider', type: 'slider', show: true, orient: 'vertical', yAxisIndex: 0, top: 42, height: Math.max(260, (document.getElementById('chart-container')?.clientHeight || 520) - 92), right: 4, width: 36, borderColor: '#64748B', fillerColor: 'rgba(56,189,248,0.22)', handleSize: 22, minSpan: 12, backgroundColor: "rgba(148,163,184,0.08)", borderColor: "rgba(100,116,139,0.55)", fillerColor: "rgba(56,189,248,0.18)", handleSize: "100%", handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 }, brushSelect: false, showDetail: false }, window.__CH_GET_INIT_Y_ZOOM(typeof bougies !== 'undefined' ? bougies : null))
+      Object.assign({ id: 'zoomY_slider', type: 'slider', show: true, orient: 'vertical', yAxisIndex: 0, top: 42, height: Math.max(260, (document.getElementById('chart-container')?.clientHeight || 520) - 92), right: 4, width: 36, minSpan: 12, backgroundColor: "rgba(148,163,184,0.08)", borderColor: "rgba(100,116,139,0.55)", fillerColor: "rgba(56,189,248,0.18)", handleSize: "100%", handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 }, brushSelect: false, showDetail: false }, window.__CH_GET_INIT_Y_ZOOM(typeof bougies !== 'undefined' ? bougies : null))
     ],
     xAxis: { type: 'value', min: 31800, max: 54600, splitNumber: 8, minInterval: 60, axisLine: { lineStyle: { color: '#333' } }, splitLine: { lineStyle: { color: '#1E1E1E' } }, axisLabel: { show: true, margin: 8, color: '#999', formatter: val => heureDepuisSec(val).slice(0,5) } },
     yAxis: { type: 'value', position: 'right', min: (window.__CH_COMPUTE_BVMT_Y_BOUNDS ? window.__CH_COMPUTE_BVMT_Y_BOUNDS(prixMin, prixMax).minY : +(prixMin - margeY * 0.3).toFixed(2)), max: (window.__CH_COMPUTE_BVMT_Y_BOUNDS ? window.__CH_COMPUTE_BVMT_Y_BOUNDS(prixMin, prixMax).maxY : +(prixMax + margeY).toFixed(2)), axisLine: { lineStyle: { color: '#333' } }, splitLine: { lineStyle: { color: '#1E1E1E' } }, axisLabel: { color: '#999', formatter: val => val.toFixed(2) } },
@@ -6587,18 +6587,7 @@ window.addEventListener('load', () => {
     try { indexedDB.deleteDatabase("CH_Instant_Boot_DB"); } catch (_) {}
     return;
 
-    if (!snap || !snap.data || !Array.isArray(snap.data.vagues) || snap.data.vagues.length === 0) return;
     try {
-      const inpD = document.getElementById("txtDateSeance");
-      if (inpD && snap.date_fr) inpD.value = snap.date_fr;
-
-      globalData = snap.data;
-      const _bArrM = (typeof bougies !== 'undefined' && Array.isArray(bougies)) ? bougies : (globalData?.bougies || []);
-  const _bDern = _bArrM.length ? _bArrM[_bArrM.length - 1] : null;
-  appliquerStatsBandeau({ ...globalData.stats, qte_dern: _bDern ? (_bDern.qte_dern_op ?? _bDern.vol_tot ?? 0) : (globalData.stats.qte_dern || 0), montant_dern: _bDern ? (_bDern.montant_dern_op ?? _bDern.montant_tot ?? 0) : (globalData.stats.montant_dern || 0), h_deb: globalData.stats.h_deb_derniere, h_fin: globalData.stats.h_fin_derniere });
-      dessinerGraphique(globalData);
-      const stEl = document.getElementById("statusText");
-      if (stEl) stEl.innerText = (snap.status || "Séance locale chargée") + " ";
     } catch (_) {}
   }
 
@@ -8569,10 +8558,6 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
     );
   }
   function isCandleOrCh3D(sel){ return true;
-    if(!sel) return true;
-    const opt = sel.options.item(sel.selectedIndex);
-    const txt = ((opt ? opt.textContent : "") + " " + (sel.value || "")).toLowerCase();
-    return txt.includes("bougie") || txt.includes("chandelier");
   }
   function switchModeAndApply(sel, targetRe, resumeAction){
     const match = Array.from(sel.options).find(o => targetRe.test((o.textContent || "") + " " + (o.value || "")));
@@ -11952,29 +11937,6 @@ window.addEventListener("load", () => {
       try {
         const opt = ch.getOption();
         return;
-        e.preventDefault();
-        e.stopPropagation();
-
-        const dz0 = opt.dataZoom.at(0) || {};
-        const curS = typeof dz0.start === "number" ? dz0.start : 0;
-        const curE = typeof dz0.end === "number" ? dz0.end : 100;
-        const span = Math.max(1, curE - curS);
-        const rect = dom.getBoundingClientRect();
-        const relX = Math.max(0, Math.min(1, (e.clientX - rect.left - 45) / Math.max(1, rect.width - 137)));
-        const anchor = curS + relX * span;
-        const factor = e.deltaY < 0 ? 0.80 : 1.25;
-        const newSpan = Math.max(2, Math.min(100, span * factor));
-        let nextS = anchor - relX * newSpan;
-        let nextE = nextS + newSpan;
-        if (nextS < 0) { nextE = Math.min(100, nextE - nextS); nextS = 0; }
-        if (nextE > 100) { nextS = Math.max(0, nextS - (nextE - 100)); nextE = 100; }
-
-        const batch = [];
-        opt.dataZoom.forEach((dz, idx) => { if(dz && (dz.orient === "vertical" || dz.id === "zoomY_inside" || String(dz.id || "").startsWith("zoomY_slider") || (dz.yAxisIndex !== undefined && (!Array.isArray(dz.xAxisIndex) || dz.xAxisIndex.length === 0) && dz.xAxisIndex !== 0))) return;
-          if (dz && dz.yAxisIndex !== undefined && dz.xAxisIndex === undefined) return;
-          batch.push({ dataZoomIndex: idx, start: nextS, end: nextE });
-        });
-        if (batch.length) ch.dispatchAction({ type: "dataZoom", batch: batch });
       } catch (err) {
         showZPill("⚠️ WHEEL ERR: " + err.message, true);
       }
@@ -11994,18 +11956,6 @@ window.addEventListener("load", () => {
       if (e.target && e.target.closest && (e.target.closest("#chHudTools") || e.target.closest("#chIndPanel") || e.target.closest("button,select,input"))) return;
       const opt = ch.getOption();
       return;
-      const rect = dom.getBoundingClientRect();
-      if (e.clientX < rect.left + 40 || e.clientX > rect.right - 85 || e.clientY < rect.top + 24 || e.clientY > rect.bottom - 28) return;
-      const dz0 = opt.dataZoom.at(0) || {};
-      panStartS = typeof dz0.start === "number" ? dz0.start : 0;
-      panStartE = typeof dz0.end === "number" ? dz0.end : 100;
-      if (panStartE - panStartS >= 99.5) return;
-      panDragging = true;
-      panStartX = e.clientX;
-      panLastX = e.clientX;
-      e.preventDefault();
-      e.stopPropagation();
-      dom.style.cursor = "grabbing";
     }, true);
 
     window.addEventListener("mousemove", function(e) {
@@ -12686,7 +12636,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
 }
 function setImgWithFallback(img, ticker) {
   try {
-    const __MAP_REELS = {"INAAB": "badges_indices/INAAB.svg", "INBCO": "badges_indices/INBCO.svg", "INBMC": "badges_indices/INBMC.svg", "INDAS": "badges_indices/INDAS.svg", "INDBQ": "badges_indices/INDBQ.svg", "INDDI": "badges_indices/INDDI.svg", "INDIN": "badges_indices/INDIN.svg", "INDMB": "badges_indices/INDMB.svg", "INDSC": "badges_indices/INDSC.svg", "INDSF": "badges_indices/INDSF.svg", "INPMP": "badges_indices/INPMP.svg", "INSFI": "badges_indices/INSFI.svg", "PX1": "badges_indices/PX1.svg", "TUNINDEX": "badges_indices/TUNINDEX.svg", "TUNINDEX20": "badges_indices/PX1.svg", "AGROALIMENT BOISSO": "badges_indices/TUNALIM.svg", "INAAB": "badges_indices/INAAB.svg", "AGRO": "badges_indices/TUNALIM.svg", "ASSURANCES": "badges_indices/TUNALIM.svg", "INASS": "badges_indices/TUNALIM.svg", "ASSUR": "badges_indices/TUNALIM.svg", "BANQUES": "badges_indices/TUNALIM.svg", "INBAK": "badges_indices/TUNALIM.svg", "BANQ": "badges_indices/TUNALIM.svg", "BATIM MATE CONSTRU": "badges_indices/TUNBATIM.svg", "INBCO": "badges_indices/INBCO.svg", "BATIM": "badges_indices/TUNBATIM.svg", "BIENS CONSOMMATION": "badges_indices/TUNALIM.svg", "INPBI": "badges_indices/TUNALIM.svg", "BIENS": "badges_indices/TUNALIM.svg", "DISTRIBUTION": "badges_indices/TUNDIST.svg", "INDIS": "badges_indices/TUNDIST.svg", "DIST": "badges_indices/TUNDIST.svg", "INDUSTRIES": "badges_indices/TUNALIM.svg", "INDUS": "badges_indices/TUNALIM.svg", "MATERIAUX DE BASE": "badges_indices/TUNMATB.svg", "INMAC": "badges_indices/TUNMATB.svg", "MAT": "badges_indices/TUNMATB.svg", "PROD MENAGER SOIN": "badges_indices/TUNALIM.svg", "ININD": "badges_indices/TUNALIM.svg", "PROD": "badges_indices/TUNALIM.svg", "SERVICES AUX CONSO": "badges_indices/TUNALIM.svg", "INSER": "badges_indices/TUNALIM.svg", "SERV": "badges_indices/TUNALIM.svg", "SERVICES FINANCIER": "badges_indices/TUNFIN.svg", "INBFI": "badges_indices/TUNFIN.svg", "FIN": "badges_indices/TUNFIN.svg", "STES FINANCIERES": "badges_indices/TUNALIM.svg", "INFIS": "badges_indices/TUNALIM.svg", "STES": "badges_indices/TUNALIM.svg", "TUNINDEX": "badges_indices/TUNINDEX.svg", "PX1": "badges_indices/TUNINDEX.svg", "TUNINDEX20": "badges_indices/TUNINDEX20.svg", "TUN20": "badges_indices/TUNINDEX20.svg", "AMEN BANK": "logos/AB.webp", "AB": "logos/AB.webp", "AIR LIQUIDE TSIE": "logos/AL.webp", "AL": "logos/AL.webp", "ALQ": "logos/AL.webp", "ALKIMIA": "logos/ALKIM.webp", "ALKIM": "logos/ALKIM.webp", "ATTIJARI BANK": "logos/TJARI.webp", "ATTIJARI": "logos/TJARI.webp", "TJARI": "logos/TJARI.webp", "BH BANK": "logos/BH.webp", "BH": "logos/BH.webp", "BH ASSURANCE": "logos/BHASS.webp", "BHASS": "logos/BHASS.webp", "BH LEASING": "logos/BHL.webp", "BHL": "logos/BHL.webp", "BEST LEASE": "logos/BL.webp", "BL": "logos/BL.webp", "BEST": "logos/BL.webp", "BANQUE DE TUNISIE": "logos/BT.webp", "BT": "logos/BT.webp", "BQ": "logos/BT.webp", "BTE (ADP)": "logos/BTE.webp", "BTE": "logos/BTE.webp", "BTA": "logos/BTE.webp", "BTZC": "logos/BTE.webp", "CARTHAGE CEMENT": "logos/CC.webp", "CC": "logos/CC.webp", "CARTHAGE": "logos/CC.webp", "CELLCOM": "logos/CELL.webp", "CELL": "logos/CELL.webp", "DELICE HOLDING": "logos/DH.webp", "DELICE": "logos/DH.webp", "DH": "logos/DH.webp", "EURO-CYCLES": "logos/ECYCL.webp", "EURO": "logos/ECYCL.webp", "ECYCL": "logos/ECYCL.webp", "HANNIBAL LEASE": "logos/HL.webp", "HANNIBAL": "logos/HL.webp", "HL": "logos/HL.webp", "LAND OR": "logos/LNDOR.webp", "LANDOR": "logos/LNDOR.webp", "LAND": "logos/LNDOR.webp", "MAGASIN GENERAL": "logos/MAG.webp", "MAG": "logos/MAG.webp", "MONOPRIX": "logos/MNP.webp", "MONO": "logos/MNP.webp", "MNP": "logos/MNP.webp", "ENNAKL AUTOMOBILES": "logos/NAKL.webp", "NAKL": "logos/NAKL.webp", "ONE TECH HOLDING": "logos/OTH.webp", "OTV": "logos/OTH.webp", "OTH": "logos/OTH.webp", "POULINA GP HOLDING": "logos/PGH.webp", "POULINA": "logos/PGH.webp", "PGH": "logos/PGH.webp", "OFFICEPLAST": "logos/PLAST.webp", "OFFICE": "logos/PLAST.webp", "PLAST": "logos/PLAST.webp", "PLACE. TSIE-SICAF": "logos/PLTU.webp", "PLTU": "logos/PLTU.webp", "SANIMED": "logos/SMD.webp", "SMD": "logos/SMD.webp", "ESSOUKNA": "logos/SOKNA.webp", "SOKNA": "logos/SOKNA.webp", "SOMOCER": "logos/SOMOC.webp", "SOMC": "logos/SOMOC.webp", "SOMOC": "logos/SOMOC.webp", "SOTEMAIL": "logos/SOTEM.webp", "SOTEM": "logos/SOTEM.webp", "SOTETEL": "logos/SOTET.webp", "SOTET": "logos/SOTET.webp", "SOTUMAG": "logos/SOTUMAG.webp", "SOTUVER": "logos/SOTUV.webp", "SOTUV": "logos/SOTUV.webp", "STAR": "logos/STA.webp", "STA": "logos/STA.webp", "STB": "logos/STB.webp", "SOTIPAPIER": "logos/STPAP.webp", "STPAP": "logos/STPAP.webp", "SOTRAPIL": "logos/STPIL.webp", "STPIL": "logos/STPIL.webp", "TUNISAIR": "logos/TAIR.webp", "TAIR": "logos/TAIR.webp", "TAWASOL GP HOLDING": "logos/TGH.webp", "TAWASOL": "logos/TGH.webp", "TGH": "logos/TGH.webp", "TUNINVEST - SICAR": "logos/TINV.webp", "TINV": "logos/TINV.webp", "TUNINVEST-SICAR": "logos/TINV.webp", "TELNET HOLDING": "logos/TLNET.webp", "TLNET": "logos/TLNET.webp", "TUNISIE LEASING & FACTORING": "logos/TLS.webp", "TUNISIE LEASING F": "logos/TLS.webp", "TLF": "logos/TLS.webp", "TLS": "logos/TLS.webp", "TUNIS RE": "logos/TRE.webp", "TRE": "logos/TRE.webp", "SMART TUNISIE": "logos/SMART.webp", "SMRT": "logos/SMART.webp", "SMART": "logos/SMART.webp", "SAH": "logos/SAH.webp", "ASTREE": "logos/AST.webp", "ASS": "logos/AST.webp", "AST": "logos/AST.webp", "ASSUR MAGHREBIA": "logos/ASSMA.webp", "ASSMA": "logos/ASSMA.webp", "CIMENTS DE BIZERTE": "logos/SCB.webp", "SCB": "logos/SCB.webp", "SIMPAR": "logos/SIMPA.webp", "SIMPA": "logos/SIMPA.webp", "SIPHAT": "logos/SIPHA.webp", "SIPHA": "logos/SIPHA.webp", "ATELIER MEUBLE INT": "logos/SAM.webp", "SAM": "logos/SAM.webp", "SITEX": "logos/SITEX.webp", "STE TUN. DU SUCRE": "logos/STE TUN. DU SUCRE.webp", "STS": "logos/STE TUN. DU SUCRE.webp", "AETEC": "logos/AETEC.webp", "AETECH": "logos/AETECH.webp", "AMV": "logos/AMV.webp", "ARTES": "logos/ARTES.webp", "ASSAD": "logos/ASSAD.webp", "ASSU MAGHREBIA VIE": "logos/ASSU MAGHREBIA VIE.webp", "ATB": "logos/ATB.webp", "ATL": "logos/ATL.webp", "ATTIJARI LEASING": "logos/ATTIJARI LEASING.webp", "BIAT": "logos/BIAT.webp", "BNA": "logos/BNA.webp", "CIL": "logos/CIL.webp", "CITY CARS": "logos/CITY CARS.webp", "CITY": "logos/CITY.webp", "ICF": "logos/ICF.webp", "LNDOR": "logos/LNDOR.webp", "MGR": "logos/MGR.webp", "MPBS": "logos/MPBS.webp", "NBL": "logos/NBL.webp", "NEW BODY LINE": "logos/NEW BODY LINE.webp", "PLAC. TSIE-SICAF": "logos/PLAC. TSIE-SICAF.webp", "SFBT": "logos/SFBT.webp", "SIAME": "logos/SIAME.webp", "SITS": "logos/SITS.webp", "SPDIT - SICAF": "logos/SPDIT - SICAF.webp", "SPDIT": "logos/SPDIT.webp", "STIP": "logos/STIP.webp", "TJL": "logos/TJL.webp", "TN0003400058": "logos/TN0003400058.webp", "TPR": "logos/TPR.webp", "UADH": "logos/UADH.webp", "UBCI": "logos/UBCI.webp", "UIB": "logos/UIB.webp", "UMED": "logos/UMED.webp", "UNIMED": "logos/UNIMED.webp", "WIFACK INT BANK": "logos/WIFACK INT BANK.webp", "WIFAK": "logos/WIFAK.webp"};
+    const __MAP_REELS = {"INBMC": "badges_indices/INBMC.svg", "INDAS": "badges_indices/INDAS.svg", "INDBQ": "badges_indices/INDBQ.svg", "INDDI": "badges_indices/INDDI.svg", "INDIN": "badges_indices/INDIN.svg", "INDMB": "badges_indices/INDMB.svg", "INDSC": "badges_indices/INDSC.svg", "INDSF": "badges_indices/INDSF.svg", "INPMP": "badges_indices/INPMP.svg", "INSFI": "badges_indices/INSFI.svg", "AGROALIMENT BOISSO": "badges_indices/TUNALIM.svg", "INAAB": "badges_indices/INAAB.svg", "AGRO": "badges_indices/TUNALIM.svg", "ASSURANCES": "badges_indices/TUNALIM.svg", "INASS": "badges_indices/TUNALIM.svg", "ASSUR": "badges_indices/TUNALIM.svg", "BANQUES": "badges_indices/TUNALIM.svg", "INBAK": "badges_indices/TUNALIM.svg", "BANQ": "badges_indices/TUNALIM.svg", "BATIM MATE CONSTRU": "badges_indices/TUNBATIM.svg", "INBCO": "badges_indices/INBCO.svg", "BATIM": "badges_indices/TUNBATIM.svg", "BIENS CONSOMMATION": "badges_indices/TUNALIM.svg", "INPBI": "badges_indices/TUNALIM.svg", "BIENS": "badges_indices/TUNALIM.svg", "DISTRIBUTION": "badges_indices/TUNDIST.svg", "INDIS": "badges_indices/TUNDIST.svg", "DIST": "badges_indices/TUNDIST.svg", "INDUSTRIES": "badges_indices/TUNALIM.svg", "INDUS": "badges_indices/TUNALIM.svg", "MATERIAUX DE BASE": "badges_indices/TUNMATB.svg", "INMAC": "badges_indices/TUNMATB.svg", "MAT": "badges_indices/TUNMATB.svg", "PROD MENAGER SOIN": "badges_indices/TUNALIM.svg", "ININD": "badges_indices/TUNALIM.svg", "PROD": "badges_indices/TUNALIM.svg", "SERVICES AUX CONSO": "badges_indices/TUNALIM.svg", "INSER": "badges_indices/TUNALIM.svg", "SERV": "badges_indices/TUNALIM.svg", "SERVICES FINANCIER": "badges_indices/TUNFIN.svg", "INBFI": "badges_indices/TUNFIN.svg", "FIN": "badges_indices/TUNFIN.svg", "STES FINANCIERES": "badges_indices/TUNALIM.svg", "INFIS": "badges_indices/TUNALIM.svg", "STES": "badges_indices/TUNALIM.svg", "TUNINDEX": "badges_indices/TUNINDEX.svg", "PX1": "badges_indices/TUNINDEX.svg", "TUNINDEX20": "badges_indices/TUNINDEX20.svg", "TUN20": "badges_indices/TUNINDEX20.svg", "AMEN BANK": "logos/AB.webp", "AB": "logos/AB.webp", "AIR LIQUIDE TSIE": "logos/AL.webp", "AL": "logos/AL.webp", "ALQ": "logos/AL.webp", "ALKIMIA": "logos/ALKIM.webp", "ALKIM": "logos/ALKIM.webp", "ATTIJARI BANK": "logos/TJARI.webp", "ATTIJARI": "logos/TJARI.webp", "TJARI": "logos/TJARI.webp", "BH BANK": "logos/BH.webp", "BH": "logos/BH.webp", "BH ASSURANCE": "logos/BHASS.webp", "BHASS": "logos/BHASS.webp", "BH LEASING": "logos/BHL.webp", "BHL": "logos/BHL.webp", "BEST LEASE": "logos/BL.webp", "BL": "logos/BL.webp", "BEST": "logos/BL.webp", "BANQUE DE TUNISIE": "logos/BT.webp", "BT": "logos/BT.webp", "BQ": "logos/BT.webp", "BTE (ADP)": "logos/BTE.webp", "BTE": "logos/BTE.webp", "BTA": "logos/BTE.webp", "BTZC": "logos/BTE.webp", "CARTHAGE CEMENT": "logos/CC.webp", "CC": "logos/CC.webp", "CARTHAGE": "logos/CC.webp", "CELLCOM": "logos/CELL.webp", "CELL": "logos/CELL.webp", "DELICE HOLDING": "logos/DH.webp", "DELICE": "logos/DH.webp", "DH": "logos/DH.webp", "EURO-CYCLES": "logos/ECYCL.webp", "EURO": "logos/ECYCL.webp", "ECYCL": "logos/ECYCL.webp", "HANNIBAL LEASE": "logos/HL.webp", "HANNIBAL": "logos/HL.webp", "HL": "logos/HL.webp", "LAND OR": "logos/LNDOR.webp", "LANDOR": "logos/LNDOR.webp", "LAND": "logos/LNDOR.webp", "MAGASIN GENERAL": "logos/MAG.webp", "MAG": "logos/MAG.webp", "MONOPRIX": "logos/MNP.webp", "MONO": "logos/MNP.webp", "MNP": "logos/MNP.webp", "ENNAKL AUTOMOBILES": "logos/NAKL.webp", "NAKL": "logos/NAKL.webp", "ONE TECH HOLDING": "logos/OTH.webp", "OTV": "logos/OTH.webp", "OTH": "logos/OTH.webp", "POULINA GP HOLDING": "logos/PGH.webp", "POULINA": "logos/PGH.webp", "PGH": "logos/PGH.webp", "OFFICEPLAST": "logos/PLAST.webp", "OFFICE": "logos/PLAST.webp", "PLAST": "logos/PLAST.webp", "PLACE. TSIE-SICAF": "logos/PLTU.webp", "PLTU": "logos/PLTU.webp", "SANIMED": "logos/SMD.webp", "SMD": "logos/SMD.webp", "ESSOUKNA": "logos/SOKNA.webp", "SOKNA": "logos/SOKNA.webp", "SOMOCER": "logos/SOMOC.webp", "SOMC": "logos/SOMOC.webp", "SOMOC": "logos/SOMOC.webp", "SOTEMAIL": "logos/SOTEM.webp", "SOTEM": "logos/SOTEM.webp", "SOTETEL": "logos/SOTET.webp", "SOTET": "logos/SOTET.webp", "SOTUMAG": "logos/SOTUMAG.webp", "SOTUVER": "logos/SOTUV.webp", "SOTUV": "logos/SOTUV.webp", "STAR": "logos/STA.webp", "STA": "logos/STA.webp", "STB": "logos/STB.webp", "SOTIPAPIER": "logos/STPAP.webp", "STPAP": "logos/STPAP.webp", "SOTRAPIL": "logos/STPIL.webp", "STPIL": "logos/STPIL.webp", "TUNISAIR": "logos/TAIR.webp", "TAIR": "logos/TAIR.webp", "TAWASOL GP HOLDING": "logos/TGH.webp", "TAWASOL": "logos/TGH.webp", "TGH": "logos/TGH.webp", "TUNINVEST - SICAR": "logos/TINV.webp", "TINV": "logos/TINV.webp", "TUNINVEST-SICAR": "logos/TINV.webp", "TELNET HOLDING": "logos/TLNET.webp", "TLNET": "logos/TLNET.webp", "TUNISIE LEASING & FACTORING": "logos/TLS.webp", "TUNISIE LEASING F": "logos/TLS.webp", "TLF": "logos/TLS.webp", "TLS": "logos/TLS.webp", "TUNIS RE": "logos/TRE.webp", "TRE": "logos/TRE.webp", "SMART TUNISIE": "logos/SMART.webp", "SMRT": "logos/SMART.webp", "SMART": "logos/SMART.webp", "SAH": "logos/SAH.webp", "ASTREE": "logos/AST.webp", "ASS": "logos/AST.webp", "AST": "logos/AST.webp", "ASSUR MAGHREBIA": "logos/ASSMA.webp", "ASSMA": "logos/ASSMA.webp", "CIMENTS DE BIZERTE": "logos/SCB.webp", "SCB": "logos/SCB.webp", "SIMPAR": "logos/SIMPA.webp", "SIMPA": "logos/SIMPA.webp", "SIPHAT": "logos/SIPHA.webp", "SIPHA": "logos/SIPHA.webp", "ATELIER MEUBLE INT": "logos/SAM.webp", "SAM": "logos/SAM.webp", "SITEX": "logos/SITEX.webp", "STE TUN. DU SUCRE": "logos/STE TUN. DU SUCRE.webp", "STS": "logos/STE TUN. DU SUCRE.webp", "AETEC": "logos/AETEC.webp", "AETECH": "logos/AETECH.webp", "AMV": "logos/AMV.webp", "ARTES": "logos/ARTES.webp", "ASSAD": "logos/ASSAD.webp", "ASSU MAGHREBIA VIE": "logos/ASSU MAGHREBIA VIE.webp", "ATB": "logos/ATB.webp", "ATL": "logos/ATL.webp", "ATTIJARI LEASING": "logos/ATTIJARI LEASING.webp", "BIAT": "logos/BIAT.webp", "BNA": "logos/BNA.webp", "CIL": "logos/CIL.webp", "CITY CARS": "logos/CITY CARS.webp", "CITY": "logos/CITY.webp", "ICF": "logos/ICF.webp", "LNDOR": "logos/LNDOR.webp", "MGR": "logos/MGR.webp", "MPBS": "logos/MPBS.webp", "NBL": "logos/NBL.webp", "NEW BODY LINE": "logos/NEW BODY LINE.webp", "PLAC. TSIE-SICAF": "logos/PLAC. TSIE-SICAF.webp", "SFBT": "logos/SFBT.webp", "SIAME": "logos/SIAME.webp", "SITS": "logos/SITS.webp", "SPDIT - SICAF": "logos/SPDIT - SICAF.webp", "SPDIT": "logos/SPDIT.webp", "STIP": "logos/STIP.webp", "TJL": "logos/TJL.webp", "TN0003400058": "logos/TN0003400058.webp", "TPR": "logos/TPR.webp", "UADH": "logos/UADH.webp", "UBCI": "logos/UBCI.webp", "UIB": "logos/UIB.webp", "UMED": "logos/UMED.webp", "UNIMED": "logos/UNIMED.webp", "WIFACK INT BANK": "logos/WIFACK INT BANK.webp", "WIFAK": "logos/WIFAK.webp"};
     const __up = String(ticker || '').split('[')[0].toUpperCase().trim();
     let __fn = __MAP_REELS[__up] || null;
     if (!__fn) {
@@ -13205,38 +13155,7 @@ function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if
 (function(){
   // 1. Souder en permanence les 2 titres du Camembert sur le centre reel de series[pieCamembert]
   function syncPieTitlesToCenter(){ return;
-    if(typeof chart === "undefined" || !chart) return;
     try {
-      const opt = chart.getOption() || {};
-      const sList = Array.isArray(opt.series) ? opt.series : [];
-      const pieS = sList.find(s => s && (s.id === "pieCamembert" || s.type === "pie"));
-      if(!pieS || !Array.isArray(pieS.center) || pieS.center.length < 2) return;
-      const isMasque = (document.getElementById("selPosCamembert")?.value === "MASQUE") || (Array.isArray(pieS.radius) && parseFloat(pieS.radius.at(1)) === 0);
-      const w = chart.getWidth(), h = chart.getHeight();
-      if(!(w > 0 && h > 0)) return;
-      const cx = (parseFloat(pieS.center.at(0)) / 100) * w;
-      const cy = (parseFloat(pieS.center.at(1)) / 100) * h;
-      const rayonPx = Math.min(w, h) * 0.11;
-      const yTop = Math.max(6, cy - rayonPx - 20);
-      const yBot = Math.min(h - 22, cy + rayonPx + 8);
-      const gList = Array.isArray(opt.graphic) ? opt.graphic : [];
-      const grp = gList.find(g => g && g.id === "grpAgressivitePie");
-      if(grp && Array.isArray(grp.children)){
-        const tTop = grp.children.find(c => c && c.id === "pieTxtTop");
-        const tBot = grp.children.find(c => c && c.id === "pieTxtBot");
-        if(tTop && tTop.style && (Math.abs((tTop.style.x || 0) - cx) > 1 || Math.abs((tTop.style.y || 0) - yTop) > 1 || Boolean(tTop.invisible) !== isMasque)){
-          chart.setOption({
-            graphic: [{
-              id: "grpAgressivitePie",
-              invisible: isMasque,
-              children: [
-                { id: "pieTxtTop", invisible: isMasque, style: { x: cx, y: yTop } },
-                { id: "pieTxtBot", invisible: isMasque, style: { x: cx, y: yBot } }
-              ]
-            }]
-          });
-        }
-      }
     } catch(e){}
   }
 
@@ -13960,7 +13879,6 @@ window.addEventListener("load", () => {
           if(needTrim) upd.data = trimmedData;
           if(s.type === "line"){
             upd.endLabel = {
-              show: true,
               formatter: cleanName, show: (lastVal !== null && !/([+-]\d|Sup|Inf|Kijun|Senkou)/i.test(cleanName)),
               color: col,
               fontSize: 10,
@@ -14175,128 +14093,6 @@ window.addEventListener("load", () => {
   };
 
   function ensurePieWindowFrame(){ return;
-    const container = document.getElementById("chart-container");
-    if(!container) return;
-
-    let frame = document.getElementById("ch-pie-win-frame");
-    if(!frame){
-      frame = document.createElement("div");
-      frame.id = "ch-pie-win-frame";
-      frame.style.cssText = "position:absolute;z-index:25;pointer-events:auto;cursor:grab;border:1px dashed transparent;border-radius:10px;transition:border-color 0.15s;user-select:none;";
-
-      const handles = [
-        { dir: "n",  css: "top:-4px;left:10px;right:10px;height:8px;cursor:ns-resize;" },
-        { dir: "s",  css: "bottom:-4px;left:10px;right:10px;height:8px;cursor:ns-resize;" },
-        { dir: "e",  css: "right:-4px;top:10px;bottom:10px;width:8px;cursor:ew-resize;" },
-        { dir: "w",  css: "left:-4px;top:10px;bottom:10px;width:8px;cursor:ew-resize;" },
-        { dir: "nw", css: "top:-5px;left:-5px;width:11px;height:11px;cursor:nwse-resize;" },
-        { dir: "ne", css: "top:-5px;right:-5px;width:11px;height:11px;cursor:nesw-resize;" },
-        { dir: "sw", css: "bottom:-5px;left:-5px;width:11px;height:11px;cursor:nesw-resize;" },
-        { dir: "se", css: "bottom:-5px;right:-5px;width:11px;height:11px;cursor:nwse-resize;" }
-      ];
-
-      let mode = "", activeDir = "", startX = 0, startY = 0, startScale = 1.0, centerX = 0, centerY = 0, origLeft = 0, origTop = 0;
-
-      frame.addEventListener("mouseenter", () => { frame.style.borderColor = "rgba(56,189,248,0.65)"; });
-      frame.addEventListener("mouseleave", () => { if(!mode) frame.style.borderColor = "transparent"; });
-
-      // Glisser l'entite complete (Corps + 2 titres ensemble)
-      const beginMove = (cx, cy) => {
-        mode = "move";
-        frame.style.cursor = "grabbing";
-        frame.style.borderColor = "#38bdf8";
-        startX = cx; startY = cy;
-        origLeft = parseFloat(frame.style.left) || 0;
-        origTop = parseFloat(frame.style.top) || 0;
-      };
-      frame.addEventListener("mousedown", e => { if(e.target !== frame) return; e.preventDefault(); e.stopPropagation(); beginMove(e.clientX, e.clientY); });
-      frame.addEventListener("touchstart", e => { if(e.target !== frame || e.touches.length !== 1) return; e.stopPropagation(); const t = e.touches.item(0); beginMove(t.clientX, t.clientY); }, { passive: true });
-
-      for(const h of handles){
-        const el = document.createElement("div");
-        el.dataset.dir = h.dir;
-        el.style.cssText = "position:absolute;pointer-events:auto;" + h.css;
-        const beginResize = (cx, cy) => {
-          mode = "resize";
-          activeDir = h.dir;
-          startX = cx; startY = cy;
-          startScale = Number(window.__CH_PIE_SCALE || 1.0);
-          frame.style.borderColor = "#38bdf8";
-          const r = frame.getBoundingClientRect();
-          centerX = r.left + r.width / 2;
-          centerY = r.top + r.height / 2;
-        };
-        el.addEventListener("mousedown", e => { e.preventDefault(); e.stopPropagation(); beginResize(e.clientX, e.clientY); });
-        el.addEventListener("touchstart", e => { if(e.touches.length === 1){ e.stopPropagation(); const t = e.touches.item(0); beginResize(t.clientX, t.clientY); } }, { passive: true });
-        frame.appendChild(el);
-      }
-
-      const handlePointerMove = (cx, cy) => {
-        if(!mode || typeof chart === "undefined" || !chart) return;
-        const w = chart.getWidth(), h = chart.getHeight();
-        if(!(w > 0 && h > 0)) return;
-
-        if(mode === "move"){
-          const fw = parseFloat(frame.style.width) || 160;
-          const fh = parseFloat(frame.style.height) || 140;
-          const newL = Math.max(4, Math.min(w - fw - 4, origLeft + (cx - startX)));
-          const newT = Math.max(4, Math.min(h - fh - 4, origTop + (cy - startY)));
-          const scale = Number(window.__CH_PIE_SCALE || 1.0);
-          const R = Math.max(26, Math.round(Math.min(w, h) * 0.088 * scale));
-          const topH = R + Math.round(24 * scale);
-          const newCx = newL + fw / 2;
-          const newCy = newT + topH;
-          const pctX = ((newCx / w) * 100).toFixed(2) + "%";
-          const pctY = ((newCy / h) * 100).toFixed(2) + "%";
-          window.__CH_APPLY_PIE_ENTITY([pctX, pctY]);
-        } else if(mode === "resize"){
-          const dx0 = Math.abs(startX - centerX), dy0 = Math.abs(startY - centerY);
-          const dx1 = Math.abs(cx - centerX), dy1 = Math.abs(cy - centerY);
-          let ratio = 1.0;
-          if(activeDir === "e" || activeDir === "w") ratio = dx1 / Math.max(dx0, 14);
-          else if(activeDir === "n" || activeDir === "s") ratio = dy1 / Math.max(dy0, 14);
-          else ratio = Math.max(dx1 / Math.max(dx0, 14), dy1 / Math.max(dy0, 14));
-          window.__CH_PIE_SCALE = Math.max(0.55, Math.min(1.90, +(startScale * ratio).toFixed(3)));
-          window.__CH_APPLY_PIE_ENTITY();
-        }
-      };
-
-      const endPointer = () => {
-        if(mode){
-          mode = "";
-          frame.style.cursor = "grab";
-          frame.style.borderColor = "transparent";
-        }
-      };
-
-      window.addEventListener("mousemove", e => handlePointerMove(e.clientX, e.clientY));
-      window.addEventListener("mouseup", endPointer);
-      window.addEventListener("touchmove", e => { if(mode && e.touches.length === 1){ e.preventDefault(); const t = e.touches.item(0); handlePointerMove(t.clientX, t.clientY); } }, { passive: false });
-      window.addEventListener("touchend", endPointer);
-
-      container.appendChild(frame);
-    }
-
-    if(typeof chart === "undefined" || !chart){ frame.style.display = "none"; return; }
-    const opt = chart.getOption() || {};
-    const pieS = (Array.isArray(opt.series) ? opt.series : []).find(s => s && (s.id === "pieCamembert" || s.type === "pie"));
-    const isMasque = (document.getElementById("selPosCamembert")?.value === "MASQUE") || !pieS || (Array.isArray(pieS.radius) && parseFloat(pieS.radius.at(1)) === 0);
-    if(isMasque || !Array.isArray(pieS.center)){ frame.style.display = "none"; return; }
-
-    const w = chart.getWidth(), h = chart.getHeight();
-    const scale = Number(window.__CH_PIE_SCALE || 1.0);
-    const cx = (parseFloat(pieS.center.at(0)) / 100) * w;
-    const cy = (parseFloat(pieS.center.at(1)) / 100) * h;
-    const R = Math.max(26, Math.round(Math.min(w, h) * 0.088 * scale));
-
-    const halfW = Math.max(R + 18, Math.round(92 * scale));
-    const topH = R + Math.round(24 * scale);
-    const botH = R + Math.round(20 * scale);
-    frame.style.display = "block";
-    frame.style.left = Math.max(2, cx - halfW) + "px";
-    frame.style.top = Math.max(2, cy - topH) + "px";
-    frame.style.width = (halfW * 2) + "px";
-    frame.style.height = (topH + botH) + "px";
   }
 
   setInterval(ensurePieWindowFrame, 100);
@@ -14324,9 +14120,9 @@ window.addEventListener("load", () => {
         ch.setOption({
           dataZoom: [
             { id: "zoomX_inside", type: "inside", xAxisIndex: allX, filterMode: "none", zoomOnMouseWheel: true, moveOnMouseMove: false, moveOnMouseWheel: false },
-            { id: "zoomX_slider", type: "slider", show: true, xAxisIndex: allX, filterMode: "none", left: 45, right: 100, bottom: 6, height: 12, backgroundColor: "rgba(148,163,184,0.08)", borderColor: "rgba(100,116,139,0.55)", fillerColor: "rgba(56,189,248,0.18)", handleSize: "100%", handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 }, brushSelect: false, showDetail: false, backgroundColor: "rgba(148,163,184,0.08)", borderColor: "rgba(100,116,139,0.55)", fillerColor: "rgba(56,189,248,0.18)", handleSize: "100%", handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 }, backgroundColor: "rgba(148,163,184,0.08)", borderColor: "rgba(100,116,139,0.55)", fillerColor: "rgba(56,189,248,0.18)", handleSize: "100%", handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 }, brushSelect: false, showDetail: false },
+            { id: "zoomX_slider", type: "slider", show: true, xAxisIndex: allX, filterMode: "none", left: 45, right: 100, bottom: 6, height: 12, backgroundColor: "rgba(148,163,184,0.08)", borderColor: "rgba(100,116,139,0.55)", fillerColor: "rgba(56,189,248,0.18)", handleSize: "100%", handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 }, brushSelect: false, showDetail: false },
             { id: "zoomY_inside", type: "inside", yAxisIndex: 0, filterMode: "none", zoomOnMouseWheel: "shift", moveOnMouseMove: true, moveOnMouseWheel: false },
-            { id: "zoomY_slider", type: "slider", show: true, orient: "vertical", yAxisIndex: 0, filterMode: "none", right: 44, top: 32, height: vHeight, width: 12, backgroundColor: "rgba(148,163,184,0.08)", borderColor: "rgba(100,116,139,0.55)", fillerColor: "rgba(56,189,248,0.18)", handleSize: "100%", handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 }, brushSelect: false, showDetail: false, backgroundColor: "rgba(148,163,184,0.08)", borderColor: "rgba(100,116,139,0.55)", fillerColor: "rgba(56,189,248,0.18)", handleSize: "100%", handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 }, backgroundColor: "rgba(148,163,184,0.08)", borderColor: "rgba(100,116,139,0.55)", fillerColor: "rgba(56,189,248,0.18)", handleSize: "100%", handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 }, brushSelect: false, showDetail: false }
+            { id: "zoomY_slider", type: "slider", show: true, orient: "vertical", yAxisIndex: 0, filterMode: "none", right: 44, top: 32, height: vHeight, width: 12, backgroundColor: "rgba(148,163,184,0.08)", borderColor: "rgba(100,116,139,0.55)", fillerColor: "rgba(56,189,248,0.18)", handleSize: "100%", handleStyle: { color: "#38bdf8", borderColor: "#e0f2fe", borderWidth: 1 }, brushSelect: false, showDetail: false }
           ]
         });
       }
@@ -15158,25 +14954,6 @@ window.addEventListener("load", () => {
   }
 
   window.proposerSauvegardeRapportPerf = function(){ return;
-    if(document.getElementById("ch-perf-confirm-modal")) return;
-    const isLight = (typeof estThemeClair === "function") ? estThemeClair() : document.body.classList.contains("theme-clair");
-    const box = document.createElement("div");
-    box.id = "ch-perf-confirm-modal";
-    box.style.cssText = `position:fixed;bottom:42px;right:18px;z-index:100001;background:${isLight?"#ffffff":"#0f172a"};color:${isLight?"#0f172a":"#f8fafc"};border:1px solid #38bdf8;border-radius:8px;padding:12px 14px;box-shadow:0 10px 28px rgba(0,0,0,0.5);font-family:Segoe UI,Consolas,sans-serif;font-size:12px;width:320px;`;
-    box.innerHTML = `
-      <div style="font-weight:700;color:#38bdf8;margin-bottom:5px;">💾 Enregistrer le rapport de performance ?</div>
-      <div style="font-size:11px;opacity:0.85;margin-bottom:10px;">Confirmez pour écrire <strong>Resultat perf.txt</strong> directement dans votre répertoire local.</div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;">
-        <button id="ch-perf-cfm-no" type="button" style="background:transparent;color:#94a3b8;border:1px solid #475569;border-radius:5px;padding:4px 10px;cursor:pointer;">Plus tard</button>
-        <button id="ch-perf-cfm-yes" type="button" style="background:#10b981;color:#fff;border:none;border-radius:5px;padding:4px 12px;font-weight:700;cursor:pointer;">✅ Enregistrer</button>
-      </div>
-    `;
-    document.body.appendChild(box);
-    document.getElementById("ch-perf-cfm-no").onclick = () => box.remove();
-    document.getElementById("ch-perf-cfm-yes").onclick = async () => {
-      box.remove();
-      await copyReportToClipboard();
-    };
   };
   async function writePerfReportFile(reportText){
     try {
@@ -19414,49 +19191,6 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
   }
 
   function styliserToutSelonTheme() { return;
-    const clair = document.body.classList.contains("theme-clair") ||
-                  document.documentElement.classList.contains("theme-clair") ||
-                  localStorage.getItem("ch_theme") === "clair";
-    const { btnAutres, menu } = trouverMenuAutres();
-    if (btnAutres) {
-      btnAutres.style.setProperty('background', clair ? '#ffffff' : '#0f172a', 'important');
-      btnAutres.style.setProperty('color', clair ? '#0f172a' : '#e2e8f0', 'important');
-      btnAutres.style.setProperty('border', clair ? '1px solid #cbd5e1' : '1px solid #334155', 'important');
-    }
-    if (menu) {
-      menu.style.setProperty('background', clair ? '#ffffff' : '#0b1120', 'important');
-      menu.style.setProperty('color', clair ? '#0f172a' : '#e2e8f0', 'important');
-      menu.style.setProperty('border', clair ? '1px solid #cbd5e1' : '1px solid #1e293b', 'important');
-      menu.querySelectorAll('button, label, a, div, span, li').forEach(item => {
-        if (item.id === 'menuItemJournalStation' || item.id === 'menuItemSpyStation') {
-          item.style.setProperty('background', clair ? '#f8fafc' : '#1e293b', 'important');
-          item.style.setProperty('color', clair ? '#0f172a' : '#e2e8f0', 'important');
-          item.style.setProperty('border-color', clair ? '#cbd5e1' : '#334155', 'important');
-          return;
-        }
-        item.style.setProperty('color', clair ? '#0f172a' : '#e2e8f0', 'important');
-        if (clair && (item.tagName === 'LABEL' || item.tagName === 'BUTTON')) {
-          item.style.setProperty('background', '#f8fafc', 'important');
-          item.style.setProperty('border-color', '#cbd5e1', 'important');
-        }
-      });
-    }
-    const journal = trouverCadranJournalUniquement();
-    if (journal) {
-      journal.style.setProperty('background', clair ? '#ffffff' : '#0b1120', 'important');
-      journal.style.setProperty('color', clair ? '#0f172a' : '#e2e8f0', 'important');
-      journal.style.setProperty('border', clair ? '1px solid #cbd5e1' : '1px solid #1e293b', 'important');
-      const header = journal.firstElementChild;
-      if (header) {
-        header.style.setProperty('background', clair ? '#f1f5f9' : '#0f172a', 'important');
-        header.style.setProperty('color', clair ? '#0f172a' : '#f8fafc', 'important');
-      }
-    }
-    const spy = trouverBarreSpy();
-    if (spy) {
-      spy.style.setProperty('background', clair ? '#ffffff' : '#0b1120', 'important');
-      spy.style.setProperty('color', clair ? '#0f172a' : '#e2e8f0', 'important');
-    }
   }
 
   function rendreDeplacable(box, handle) {
@@ -23816,8 +23550,6 @@ let _lastBougiesRaw = [];
   return;
 
   // Dessins natifs ancres sur (idxBougie, prix) pour suivre parfaitement le Zoom X, Zoom Y et le Pan
-  window.__CH_PB_DRAWINGS = window.__CH_PB_DRAWINGS || [];
-  let activeDraw = null;
 
   function lireOutilSelectionne() {
     const sel = document.getElementById("selOutilDessin") || Array.from(document.querySelectorAll("select")).find(s =>
@@ -23838,16 +23570,6 @@ let _lastBougiesRaw = [];
     return chk ? !!chk.checked : true;
   }
 
-  window.__CH_PB_M2_HOOKS = {
-    lireOutilSelectionne,
-    lireCouleurDessin,
-    estCamembertActif,
-    getDrawings: () => window.__CH_PB_DRAWINGS,
-    setActiveDraw: (d) => { activeDraw = d; },
-    getActiveDraw: () => activeDraw,
-    pushDrawing: (d) => { if (d) window.__CH_PB_DRAWINGS.push(d); },
-    clearDrawings: () => { window.__CH_PB_DRAWINGS = []; activeDraw = null; }
-  };
 })();
 </script>
 
