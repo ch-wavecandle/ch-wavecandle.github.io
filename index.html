@@ -585,7 +585,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.04-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.05-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3579,7 +3579,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.04-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.05-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -4857,16 +4857,20 @@ function dessinerGraphique(data) {
         const hauteurMaxPx = Math.max(Math.min(yBaseDeb, yBaseFin) - params.coordSys.y - 18, 45);
         const sommetsHaut = [], sommetsBas = [], pointsPlancher = [];
 
+        const maxVagueCumul = Math.max(...seriesData.map(it => Number(it.v?.cumul || it.v?.cumul_qte || 1)), 1);
+        const totVagueQte = Math.max(Number(v.cumul || v.cumul_qte || 1), 1);
         if (v.ticks.length === 1) {
-          const hPx = 24 + (v.ticks[0].qte / maxTickQte) * Math.max(hauteurMaxPx - 24, 20);
+          const hPx = 24 + (totVagueQte / maxVagueCumul) * Math.max(hauteurMaxPx - 24, 20);
           sommetsHaut.push([xDeb, yBaseDeb - hPx], [xFin, yBaseFin - hPx]);
           sommetsBas.push([xFin, yBaseFin], [xDeb, yBaseDeb]);
           pointsPlancher.push({ x: xDeb, y: yBaseDeb, prix: v.prix_deb }, { x: xFin, y: yBaseFin, prix: v.prix_fin });
         } else {
+          let cumRun = 0;
           v.ticks.forEach((tk, k) => {
+            cumRun += Math.max(0, Number(tk.qte || 0));
             const pxX = xDeb + (k / (v.ticks.length - 1)) * (xFin - xDeb);
             const yTickBase = api.coord([secDepuisHeure(tk.heure), tk.prix])[1];
-            const hPx = 24 + (tk.qte / maxTickQte) * Math.max(hauteurMaxPx - 24, 20);
+            const hPx = 24 + (cumRun / maxVagueCumul) * Math.max(hauteurMaxPx - 24, 20);
             sommetsHaut.push([pxX, yTickBase - hPx]);
             sommetsBas.unshift([pxX, yTickBase]);
             pointsPlancher.push({ x: pxX, y: yTickBase, prix: tk.prix });
@@ -24538,9 +24542,9 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
       if (cleanT && lblT.textContent.trim() !== cleanT) lblT.textContent = cleanT;
     }
   }, 400);
-  let lastEngMulti = window.__CH_ACTIVE_ENGINE || "";
+  let lastEngMulti = window.__CH_ACTIVE_ENGINE || "echarts";
   setInterval(() => {
-    const curEng = window.__CH_ACTIVE_ENGINE || "";
+    const curEng = window.__CH_ACTIVE_ENGINE || "echarts";
     const isMulti = (document.getElementById("selHorizon")?.value || "") === "MULTI";
     if (curEng !== lastEngMulti) {
       lastEngMulti = curEng;
@@ -24552,7 +24556,7 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
         }
       }
     }
-  }, 150);
+  }, 250);
   document.addEventListener("change", (e) => {
     if (e.target && (e.target.id === "selHorizon" || e.target.id === "selTicker" || e.target.id === "selGranularite" || e.target.id === "selModeRendu")) {
       if (e.target.id !== "selModeRendu") window.__CH_SAVED_PERIOD_ZOOM = null;
@@ -24864,6 +24868,7 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
   }
 
   function pollOrderFlow() {
+    if (window.location.hostname.endsWith(".hf.space") || window.location.hostname.endsWith(".github.io")) return;
     fetch("/api/status_flux", { cache: "no-store" })
       .then(function(r) { return r.ok ? r.json() : null; })
       .then(function(st) { if (st) renderFluxStatus(st); })
