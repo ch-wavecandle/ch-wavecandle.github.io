@@ -24463,11 +24463,37 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
     const utSql = mapGranToUt();
 
     try {
-      const rCw = await fetch(`/api/chandeliers_window?valeur=${encodeURIComponent(tkClean)}&ut=${encodeURIComponent(utSql)}&limit=3000`, { cache: 'no-store' });
-      const dCw = await rCw.json();
-      let rows = (dCw && dCw.ok && Array.isArray(dCw.bougies))
-        ? dCw.bougies.map(b => [b.date_iso, b.heure || '14:59', b.open, b.high, b.low, b.close, b.volume, b.capitaux, b.nb_ticks || 1, b.qte_ach, b.qte_ven, b.qte_neu])
-        : [];
+      let rows = [];
+      try {
+        const rCw = await fetch(`/api/chandeliers_window?valeur=${encodeURIComponent(tkClean)}&ut=${encodeURIComponent(utSql)}&limit=3000`, { cache: 'no-store' });
+        if (rCw && rCw.ok) {
+          const dCw = await rCw.json();
+          if (dCw && dCw.ok && Array.isArray(dCw.bougies)) {
+            rows = dCw.bougies.map(b => [b.date_iso, b.heure || '14:59', b.open, b.high, b.low, b.close, b.volume, b.capitaux, b.nb_ticks || 1, b.qte_ach, b.qte_ven, b.qte_neu]);
+          }
+        }
+      } catch (_) {}
+
+      if (!rows.length && window.BVMT_OFFLINE_DB) {
+        const odb = window.BVMT_OFFLINE_DB;
+        const bSrc = (odb.bougies && odb.bougies[tkClean]) ? odb.bougies[tkClean] : (Array.isArray(odb.rows) ? odb.rows.filter(r => String((r.valeur || r.ticker || '')).toUpperCase() === tkClean) : []);
+        if (Array.isArray(bSrc) && bSrc.length > 0) {
+          rows = bSrc.map(b => Array.isArray(b) ? b : [
+            b.seance_iso || b.date_iso || '',
+            b.bucket_heure || b.heure || '14:59',
+            Number(b.ouverture ?? b.open ?? b.close ?? 0),
+            Number(b.plus_haut ?? b.high ?? b.close ?? 0),
+            Number(b.plus_bas ?? b.low ?? b.close ?? 0),
+            Number(b.cloture ?? b.close ?? 0),
+            Number(b.volume ?? b.qte_seance ?? 0),
+            Number(b.capitaux ?? 0),
+            Number(b.nb_ticks ?? 1),
+            Number(b.qte_ach ?? 0),
+            Number(b.qte_ven ?? 0),
+            Number(b.qte_neu ?? 0)
+          ]).filter(r => r[0] && r[5] > 0);
+        }
+      }
       const seancesOuvertes = (utSql === '1J') ? Array.from(new Set(rows.map(r => r[0]).filter(Boolean))).sort() : [];
 
       if (!rows.length) return;
