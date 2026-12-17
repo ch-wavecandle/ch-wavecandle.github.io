@@ -535,7 +535,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v2.88-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v2.89-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -2893,13 +2893,30 @@ window.__getOfflineSeanceCsvText = function(sId) {
   }
 
   const __chInflightGradio = new Map();
+  const __chGradioRespCache = new Map();
   let __chHfBackoffUntil = 0;
   async function appelerGradioApi(apiName, payloadObj) {
     const _now = Date.now();
-    if (_now < __chHfBackoffUntil) {
-      throw new Error('HTTP 429 cooldown HF actif');
+    const _pObj = payloadObj || {};
+    if (_pObj.live === 1 || _pObj.live === '1' || _pObj.cmd === 'sync_intraday') {
+      try {
+        const _tn = new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Tunis' }));
+        const _hm = _tn.getHours() * 100 + _tn.getMinutes();
+        const _wd = _tn.getDay();
+        if (_wd === 0 || _wd === 6 || _hm < 830 || _hm > 1505) {
+          return { ok: true, hist: [], live: [], hors_seance: true };
+        }
+      } catch (_) {}
     }
-    const _keyG = apiName + '::' + JSON.stringify(payloadObj || {});
+    const _keyG = apiName + '::' + JSON.stringify(_pObj);
+    const _cachedG = __chGradioRespCache.get(_keyG);
+    if (_cachedG && (_now - _cachedG.ts) < 30000) {
+      return _cachedG.val;
+    }
+    if (_now < __chHfBackoffUntil) {
+      if (_cachedG) return _cachedG.val;
+      return { ok: false, cooldown_429: true, items: [], rows: [], bougies: [], ticks: [], hist: [], live: [] };
+    }
     if (__chInflightGradio.has(_keyG)) {
       return await __chInflightGradio.get(_keyG);
     }
@@ -2927,7 +2944,9 @@ window.__getOfflineSeanceCsvText = function(sId) {
       if (lignes[i].startsWith('data: ')) {
         const arr = JSON.parse(lignes[i].slice(6));
         const brut = Array.isArray(arr) ? arr.shift() : arr;
-        return typeof brut === 'string' ? JSON.parse(brut) : brut;
+        const parsedG = typeof brut === 'string' ? JSON.parse(brut) : brut;
+        __chGradioRespCache.set(_keyG, { ts: Date.now(), val: parsedG });
+        return parsedG;
       }
     }
       tracerDiag('GRADIO_EMPTY', apiName + ' -> Flux SSE vide : ' + txt.slice(0, 160));
@@ -3074,8 +3093,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
       return new Response(null, { status: 204 });
     }
     const isLocalWin = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost');
-    const isSameHfSpace = window.location.hostname.endsWith('.hf.space');
-    if (!isLocalWin && !isSameHfSpace && window.location.protocol !== 'file:' && (url.includes('/api/chandeliers_window') || url.includes('/api/sql_explorer'))) {
+    if (!isLocalWin && window.location.protocol !== 'file:' && (url.includes('/api/chandeliers_window') || url.includes('/api/sql_explorer'))) {
       const tkW = sessionStorage.getItem("ch_bvmt_auth_token") || localStorage.getItem("ch_bvmt_auth_token") || "";
       const uObjW = new URL(url, window.location.origin);
       const isCwW = url.includes('/api/chandeliers_window');
@@ -3085,7 +3103,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
       const resW = await appelerGradioApi('bvmt_data', pW);
       return new Response(JSON.stringify(resW || { ok: false }), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
     }
-    if (!isLocalWin && !isSameHfSpace && (url.includes('/api/index') || url.includes('/api/files/'))) {
+    if (!isLocalWin && (url.includes('/api/index') || url.includes('/api/files/'))) {
       const tk = sessionStorage.getItem("ch_bvmt_auth_token") || localStorage.getItem("ch_bvmt_auth_token") || "";
       if (!tk) {
         tracerDiag('AUTH_MISSING', 'Jeton de session absent pour ' + url);
@@ -3490,7 +3508,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;">🏷 v2.88-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;">🏷 v2.89-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
