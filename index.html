@@ -535,7 +535,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v2.92-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v2.93-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3528,7 +3528,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;">🏷 v2.92-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v2.93-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -16149,7 +16149,7 @@ window.addEventListener("load", () => {
       const innerFs = Math.max(8.5, Math.round(10.2 * wScale));
       ctx.font = `bold ${innerFs}px Consolas, monospace`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       for (const p of parts) {
-        const val = Math.max(0, Number(p.value || 0)); if (val <= 0) continue;
+        const val = Math.round(Math.max(0, Number(p.value || 0))); if (val <= 0) continue;
         const slice = (val / totalVal) * Math.PI * 2, angMid = angStart + slice * 0.5;
         ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, rad, angStart, angStart + slice); ctx.closePath();
         ctx.fillStyle = (p.itemStyle && p.itemStyle.color) ? p.itemStyle.color : (p.name === "ACHAT" ? "rgba(35,85,22,0.92)" : (p.name === "VENTE" ? "rgba(145,12,12,0.92)" : "rgba(95,95,95,0.92)"));
@@ -23197,15 +23197,13 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
       pbCtx.setLineDash([]);
     }
 
-    if (_hzVal === "MULTI" && Array.isArray(_lastBougiesRaw) && _lastBougiesRaw.length > 0) {
+    if (_hzVal === "MULTI" && Array.isArray(_lastBougiesRaw) && _lastBougiesRaw.length > 0 && typeof appliquerStatsBandeau === "function" && typeof globalData !== "undefined" && globalData && globalData.stats) {
       const _bLastPb = _lastBougiesRaw[_lastBougiesRaw.length - 1];
       const _qLastPb = Number(_bLastPb.qte_dern_op ?? _bLastPb.volume ?? _bLastPb.vol_tot ?? 0);
       const _cLastPb = Number(_bLastPb.close ?? _bLastPb.cloture ?? 0);
       const _mLastPb = Number(_bLastPb.montant_dern_op ?? _bLastPb.capitaux ?? _bLastPb.montant_tot ?? (_qLastPb * _cLastPb));
-      const _elQ = document.getElementById("kpi-qte-dern");
-      const _elM = document.getElementById("kpi-mnt-dern");
-      if (_elQ && _qLastPb > 0) _elQ.textContent = Math.round(_qLastPb).toLocaleString("fr-FR");
-      if (_elM && _mLastPb > 0) _elM.textContent = Math.round(_mLastPb).toLocaleString("fr-FR");
+      appliquerStatsBandeau._lastSig = "";
+      appliquerStatsBandeau({ ...globalData.stats, qte_dern: _qLastPb, montant_dern: _mLastPb });
     }
     const us = Math.round((performance.now() - t0) * 1000);
     const hud = document.getElementById("chPbTopInfo");
@@ -24753,6 +24751,11 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
           if (ecInst) {
             ecInst.resize();
             dessinerChandeliersMulti(globalData);
+            setTimeout(() => {
+              if (document.getElementById("selHorizon")?.value === "MULTI" && window.__CH_ACTIVE_ENGINE !== "prebaked" && typeof dessinerChandeliersMulti === "function" && window.globalData) {
+                try { ecInst.resize(); dessinerChandeliersMulti(window.globalData); } catch (_) {}
+              }
+            }, 180);
           }
         } catch (errMulti) { console.error("[CH-MULTI-STD-ERR]", errMulti); }
       }
