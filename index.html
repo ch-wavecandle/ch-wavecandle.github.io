@@ -56,11 +56,11 @@
     const isBgLive = urlStr.includes("live=1") || bodyStr.includes('"live":1') || bodyStr.includes('"live": 1') || bodyStr.includes('"cmd":"sync_intraday"') || bodyStr.includes('"cmd": "sync_intraday"');
     const now = Date.now();
 
+    if (now < _cooldownUntil) {
+      return Promise.resolve(new Response(JSON.stringify({ ok: false, cooldown_429: true, items: [], rows: [], bougies: [], ticks: [] }), { status: 200, headers: { "Content-Type": "application/json" } }));
+    }
     if (isBgLive) {
-      if (now < _cooldownUntil) {
-        return Promise.resolve(new Response(JSON.stringify({ ok: true, cooldown_429: true }), { status: 200, headers: { "Content-Type": "application/json" } }));
-      }
-      const minGap = _estHorsSeanceTunis() ? 20000 : 1200;
+      const minGap = _estHorsSeanceTunis() ? 25000 : 1200;
       if (now - _lastBgPollTs < minGap) {
         return Promise.resolve(new Response(JSON.stringify({ ok: true, throttled_bg: true }), { status: 200, headers: { "Content-Type": "application/json" } }));
       }
@@ -74,7 +74,7 @@
 
     const pReq = _origFetch(input, init).then(resp => {
       if (resp && resp.status === 429) {
-        _cooldownUntil = Date.now() + 12000;
+        _cooldownUntil = Date.now() + 45000;
       }
       return resp;
     }).finally(() => {
@@ -535,7 +535,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v2.83-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v2.84-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3489,7 +3489,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;">🏷 v2.83-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;">🏷 v2.84-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -24474,24 +24474,31 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
         }
       } catch (_) {}
 
-      if (!rows.length && window.BVMT_OFFLINE_DB) {
-        const odb = window.BVMT_OFFLINE_DB;
-        const bSrc = (odb.bougies && odb.bougies[tkClean]) ? odb.bougies[tkClean] : (Array.isArray(odb.rows) ? odb.rows.filter(r => String((r.valeur || r.ticker || '')).toUpperCase() === tkClean) : []);
-        if (Array.isArray(bSrc) && bSrc.length > 0) {
-          rows = bSrc.map(b => Array.isArray(b) ? b : [
-            b.seance_iso || b.date_iso || '',
-            b.bucket_heure || b.heure || '14:59',
-            Number(b.ouverture ?? b.open ?? b.close ?? 0),
-            Number(b.plus_haut ?? b.high ?? b.close ?? 0),
-            Number(b.plus_bas ?? b.low ?? b.close ?? 0),
-            Number(b.cloture ?? b.close ?? 0),
-            Number(b.volume ?? b.qte_seance ?? 0),
-            Number(b.capitaux ?? 0),
-            Number(b.nb_ticks ?? 1),
-            Number(b.qte_ach ?? 0),
-            Number(b.qte_ven ?? 0),
-            Number(b.qte_neu ?? 0)
-          ]).filter(r => r[0] && r[5] > 0);
+      const odb = window.__BVMT_OFFLINE_DB || window.BVMT_OFFLINE_DB;
+      if (!rows.length && odb && odb.ticks_live && odb.ticks_live[tkClean]) {
+        const byDate = odb.ticks_live[tkClean];
+        for (const isoK of Object.keys(byDate).sort()) {
+          const tList = byDate[isoK];
+          if (!Array.isArray(tList) || !tList.length) continue;
+          let oD = 0, hD = -Infinity, lD = Infinity, cD = 0, vD = 0, capD = 0, qaD = 0, qvD = 0, qnD = 0;
+          for (const tk of tList) {
+            const px = Number(Array.isArray(tk) ? tk[2] : (tk.cours ?? tk.prix ?? 0));
+            const dq = Math.max(0, Number(Array.isArray(tk) ? tk[3] : (tk.delta_qte ?? tk.qte ?? 0)));
+            const st = String(Array.isArray(tk) ? tk[4] : (tk.statut ?? '')).toUpperCase();
+            if (px <= 0) continue;
+            if (oD <= 0) oD = px;
+            if (px > hD) hD = px;
+            if (px < lD) lD = px;
+            cD = px;
+            vD += dq;
+            capD += dq * px;
+            if (st === 'ACHAT') qaD += dq;
+            else if (st === 'VENTE') qvD += dq;
+            else qnD += dq;
+          }
+          if (cD > 0) {
+            rows.push([isoK, '14:59', oD, hD, lD, cD, vD, capD, tList.length, qaD, qvD, qnD]);
+          }
         }
       }
       const seancesOuvertes = (utSql === '1J') ? Array.from(new Set(rows.map(r => r[0]).filter(Boolean))).sort() : [];
