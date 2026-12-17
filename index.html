@@ -535,7 +535,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v2.91-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v2.92-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -2895,6 +2895,8 @@ window.__getOfflineSeanceCsvText = function(sId) {
   const __chInflightGradio = new Map();
   const __chGradioRespCache = new Map();
   let __chHfBackoffUntil = 0;
+  let __chGradioQueueTail = Promise.resolve();
+  let __chLastGradioStartTs = 0;
   async function appelerGradioApi(apiName, payloadObj) {
     const _now = Date.now();
     const _pObj = payloadObj || {};
@@ -2921,6 +2923,20 @@ window.__getOfflineSeanceCsvText = function(sId) {
       return await __chInflightGradio.get(_keyG);
     }
     const _taskG = (async () => {
+      const _prevQ = __chGradioQueueTail;
+      let _relQ;
+      __chGradioQueueTail = new Promise(r => { _relQ = r; });
+      await _prevQ;
+      try {
+        const _waitMs = Math.max(0, 650 - (Date.now() - __chLastGradioStartTs));
+        if (_waitMs > 0) await new Promise(r => setTimeout(r, _waitMs));
+        __chLastGradioStartTs = Date.now();
+        if (Date.now() < __chHfBackoffUntil) {
+          return { ok: false, cooldown_429: true, items: [], rows: [], bougies: [], ticks: [], hist: [], live: [] };
+        }
+      } finally {
+        setTimeout(_relQ, 120);
+      }
       const r1 = await origFetch((window.location.hostname.endsWith('.hf.space') ? '' : 'https://hafdev-ch-wavecandle.hf.space') + '/gradio_api/call/' + apiName, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -3512,7 +3528,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;">🏷 v2.91-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;">🏷 v2.92-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -23181,6 +23197,16 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
       pbCtx.setLineDash([]);
     }
 
+    if (_hzVal === "MULTI" && Array.isArray(_lastBougiesRaw) && _lastBougiesRaw.length > 0) {
+      const _bLastPb = _lastBougiesRaw[_lastBougiesRaw.length - 1];
+      const _qLastPb = Number(_bLastPb.qte_dern_op ?? _bLastPb.volume ?? _bLastPb.vol_tot ?? 0);
+      const _cLastPb = Number(_bLastPb.close ?? _bLastPb.cloture ?? 0);
+      const _mLastPb = Number(_bLastPb.montant_dern_op ?? _bLastPb.capitaux ?? _bLastPb.montant_tot ?? (_qLastPb * _cLastPb));
+      const _elQ = document.getElementById("kpi-qte-dern");
+      const _elM = document.getElementById("kpi-mnt-dern");
+      if (_elQ && _qLastPb > 0) _elQ.textContent = Math.round(_qLastPb).toLocaleString("fr-FR");
+      if (_elM && _mLastPb > 0) _elM.textContent = Math.round(_mLastPb).toLocaleString("fr-FR");
+    }
     const us = Math.round((performance.now() - t0) * 1000);
     const hud = document.getElementById("chPbTopInfo");
     const selTk = document.getElementById("selTicker");
