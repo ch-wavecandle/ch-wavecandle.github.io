@@ -535,7 +535,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v2.84-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v2.85-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3489,7 +3489,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;">🏷 v2.84-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;">🏷 v2.85-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -24482,9 +24482,9 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
           if (!Array.isArray(tList) || !tList.length) continue;
           let oD = 0, hD = -Infinity, lD = Infinity, cD = 0, vD = 0, capD = 0, qaD = 0, qvD = 0, qnD = 0;
           for (const tk of tList) {
-            const px = Number(Array.isArray(tk) ? tk[2] : (tk.cours ?? tk.prix ?? 0));
-            const dq = Math.max(0, Number(Array.isArray(tk) ? tk[3] : (tk.delta_qte ?? tk.qte ?? 0)));
-            const st = String(Array.isArray(tk) ? tk[4] : (tk.statut ?? '')).toUpperCase();
+            const px = Number(Array.isArray(tk) ? tk[1] : (tk.cours ?? tk.prix ?? 0));
+            const dq = Math.max(0, Number(Array.isArray(tk) ? tk[2] : (tk.delta_qte ?? tk.qte ?? 0)));
+            const st = String(Array.isArray(tk) ? tk[3] : (tk.statut ?? '')).toUpperCase();
             if (px <= 0) continue;
             if (oD <= 0) oD = px;
             if (px > hD) hD = px;
