@@ -546,7 +546,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.02-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.03-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3540,7 +3540,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.02-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.03-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -6462,6 +6462,17 @@ demarrageAutomatiqueHttp().then(() => {
             dessinerChandeliersMulti(window.globalData);
           } else if (typeof dessinerGraphique === "function" && window.globalData && Array.isArray(window.globalData.vagues) && window.globalData.vagues.length > 0) {
             dessinerGraphique(window.globalData);
+          } else {
+            const _opt0 = chart.getOption();
+            const _sCnt0 = (_opt0 && Array.isArray(_opt0.series)) ? _opt0.series.length : 0;
+            if (_sCnt0 === 0) {
+              const _hz0 = document.getElementById("selHorizon");
+              if (_hz0 && typeof window.chargerMultiSeances === "function") {
+                _hz0.value = "MULTI";
+                if (typeof _hz0.onchange === "function") { try { _hz0.onchange({ target: _hz0 }); } catch (_) {} }
+                window.chargerMultiSeances();
+              }
+            }
           }
         }
       }
@@ -17381,7 +17392,7 @@ body.theme-clair .ch-embedded-scrub-btn.active {
   window.addEventListener("resize", () => { if(typeof window.__CH_MOUNT_SCRUB_UI === "function") window.__CH_MOUNT_SCRUB_UI(); });
 })();
 </script>
-<script src="ch-anomaly-detector.js"></script>
+<!-- <script src="ch-anomaly-detector.js"></script> supprime (integre) -->
 
 <script id="ch-strict-mouse-down-pan-guard-v02_12_1900">
 (function(){
@@ -18619,8 +18630,8 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 });
 </script>
-<script src="ch-sync-3-etages.js"></script>
-<script src="ch-boot-trace.js"></script>
+<!-- <script src="ch-sync-3-etages.js"></script> supprime (integre) -->
+<!-- <script src="ch-boot-trace.js"></script> supprime (integre) -->
 
 <script id="ch-wal-delta-engine">
 (function() {
@@ -25354,7 +25365,17 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
 })();
 </script>
 
-<script id="ch-direct-offline-db-loader" src="Historique/bvmt_offline_db.js" onload="if(window._amorcerDepuisOfflineDb)window._amorcerDepuisOfflineDb();" onerror="var s=document.createElement('script');s.src='bvmt_offline_db.js';s.onload=window._amorcerDepuisOfflineDb;document.body.appendChild(s);"></script>
+<script id="ch-conditional-offline-loader">
+(function(){
+  if (!window.location.hostname.endsWith('.hf.space')) {
+    var s = document.createElement('script');
+    s.src = 'Historique/bvmt_offline_db.js';
+    s.onload = function(){ if (window._amorcerDepuisOfflineDb) window._amorcerDepuisOfflineDb(); };
+    document.head.appendChild(s);
+  }
+})();
+</script>
+<script id="ch-direct-offline-db-loader" data-src="Historique/bvmt_offline_db.js" onload="if(window._amorcerDepuisOfflineDb)window._amorcerDepuisOfflineDb();" onerror="var s=document.createElement('script');s.src='bvmt_offline_db.js';s.onload=window._amorcerDepuisOfflineDb;document.body.appendChild(s);"></script>
 
 <script id="ch-native-live-dev-probe">
 (function() {
