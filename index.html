@@ -535,7 +535,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v2.85-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v2.86-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3489,7 +3489,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;">🏷 v2.85-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;">🏷 v2.86-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -24475,6 +24475,26 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
       } catch (_) {}
 
       const odb = window.__BVMT_OFFLINE_DB || window.BVMT_OFFLINE_DB;
+      if (!rows.length && odb && odb.bougies && odb.bougies[tkClean]) {
+        const bDict = odb.bougies[tkClean];
+        const bArr = (utSql === '1J' || utSql === '1S' || utSql === '1M') ? (bDict['1J'] || []) : (bDict['5m'] || bDict['1J'] || []);
+        if (Array.isArray(bArr) && bArr.length > 0) {
+          rows = bArr.map(b => [
+            b.date_iso || '',
+            b.heure || '14:59',
+            Number(b.open || b.close || 0),
+            Number(b.high || b.close || 0),
+            Number(b.low || b.close || 0),
+            Number(b.close || 0),
+            Number(b.volume || 0),
+            Number(b.capitaux || 0),
+            Number(b.nb_ticks || 1),
+            Number(b.qte_ach || 0),
+            Number(b.qte_ven || 0),
+            Number(b.qte_neu || 0)
+          ]).filter(r => r[0] && r[5] > 0);
+        }
+      }
       if (!rows.length && odb && odb.ticks_live && odb.ticks_live[tkClean]) {
         const byDate = odb.ticks_live[tkClean];
         for (const isoK of Object.keys(byDate).sort()) {
