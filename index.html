@@ -5112,6 +5112,7 @@ function construireObjetSeance(seanceObj, ops, tickers, tickerChoisi) {
     if (modeBloc === 'BLOCS_SEULS') return estBloc;
     return true;
   });
+  try { if (!window.__CH_PURGED_OLD_IDB_V310) { window.__CH_PURGED_OLD_IDB_V310 = true; indexedDB.deleteDatabase("ch_wavecandle_boot_cache"); } } catch (_) {}
   const _pc = window.__CH_LAST_PRECALC;
   const _usePc = (_pc && modeBloc === 'TOUS' && String(_pc.valeur || '').toUpperCase() === tkNorm && String(_pc.seance_iso || '') === String(seanceObj.date_iso || '') && Array.isArray(_pc.vagues) && _pc.vagues.length > 0);
   if (_usePc) {
