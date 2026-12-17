@@ -4367,7 +4367,8 @@ function dessinerChandeliersMulti(data) { if (document.getElementById('selHorizo
         if (b.vide || b.open === null) {
           return b.prixRef ? `<b style="color:#999">${b.date_full}</b><br/>Créneau inactif (0 tick) — Cours maintenu : <b>${b.prixRef.toFixed(2)} TND</b>` : '';
         }
-        return `<b style="color:#FFD700">${b.date_full}</b> (${b.nb_ticks} ticks)<br/>Ouv: <b>${b.open.toFixed(2)}</b> | Haut: <b>${b.high.toFixed(2)}</b> | Bas: <b>${b.low.toFixed(2)}</b> | Clô: <b>${b.close.toFixed(2)}</b><br/>Volume: <b>${b.vol_tot.toLocaleString('fr-FR')}</b> (CMP: ${b.cmp.toFixed(2)})<br/><span style="color:#80FFAA">Achats: ${b.qte_ach.toLocaleString('fr-FR')}</span> | <span style="color:#FF8A8A">Ventes: ${b.qte_ven.toLocaleString('fr-FR')}</span>`;
+        const _cmpB = Number(b.cmp != null ? b.cmp : (b.close || 0));
+        return `<b style="color:#FFD700">${b.date_full || b.label || ''}</b> (${Number(b.nb_ticks || 0)} ticks)<br/>Ouv: <b>${Number(b.open || 0).toFixed(2)}</b> | Haut: <b>${Number(b.high || 0).toFixed(2)}</b> | Bas: <b>${Number(b.low || 0).toFixed(2)}</b> | Clô: <b>${Number(b.close || 0).toFixed(2)}</b><br/>Volume: <b>${Number(b.vol_tot || 0).toLocaleString('fr-FR')}</b> (CMP: ${_cmpB.toFixed(2)})<br/><span style="color:#80FFAA">Achats: ${Number(b.qte_ach || 0).toLocaleString('fr-FR')}</span> | <span style="color:#FF8A8A">Ventes: ${Number(b.qte_ven || 0).toLocaleString('fr-FR')}</span>`;
       }
     },
     dataZoom: [
