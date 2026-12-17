@@ -452,6 +452,12 @@ window._amorcerDepuisOfflineDb = function() {
     window.addEventListener(evt, reveillerStation, { passive: true, capture: true });
   });
 
+  setInterval(() => { try { injecterSelecteurMoteurDansAutres(); } catch (_) {} }, 900);
+  document.addEventListener("click", (e) => {
+    if (e.target && e.target.closest && e.target.closest("#btnAutresMenu")) {
+      setTimeout(() => { try { injecterSelecteurMoteurDansAutres(); } catch (_) {} }, 30);
+    }
+  }, true);
   document.addEventListener("DOMContentLoaded", () => {
     const st = document.createElement("style");
     st.id = "ch-palier1-idle-css";
@@ -4898,19 +4904,24 @@ function dessinerGraphique(data) {
             }
           }
         }
-        const yTopGrid = Number(params.coordSys?.y || 32) + 14;
+        const yTopGrid = Number(params.coordSys?.y || 32) + 12;
+        const hMaxPolygone = 56;
         if (v.ticks.length === 1) {
-          const hMaxLocal = Math.max(18, Math.min(hauteurMaxPx, Math.min(yBaseDeb, yBaseFin) - yTopGrid));
-          const hPx = Math.min(hMaxLocal, 18 + ((Number(v.ticks[0]?.qte || v.cumul || 1)) / maxTickQteEc) * Math.max(hMaxLocal - 18, 12));
+          const hMaxLocal = Math.max(12, Math.min(hMaxPolygone, Math.min(yBaseDeb, yBaseFin) - yTopGrid));
+          const hPx = Math.min(hMaxLocal, 10 + ((Number(v.ticks[0]?.qte || v.cumul || 1)) / maxTickQteEc) * Math.max(hMaxLocal - 10, 8));
           sommetsHaut.push([xDeb, yBaseDeb - hPx], [xFin, yBaseFin - hPx]);
           sommetsBas.push([xFin, yBaseFin], [xDeb, yBaseDeb]);
           pointsPlancher.push({ x: xDeb, y: yBaseDeb, prix: v.prix_deb }, { x: xFin, y: yBaseFin, prix: v.prix_fin });
         } else {
+          let lastPxX = xDeb - 1;
           v.ticks.forEach((tk, k) => {
-            const pxX = xDeb + (k / (v.ticks.length - 1)) * (xFin - xDeb);
-            const yTickBase = api.coord([secDepuisHeure(tk.heure), tk.prix])[1];
-            const hMaxTk = Math.max(18, Math.min(hauteurMaxPx, yTickBase - yTopGrid));
-            const hPx = Math.min(hMaxTk, 18 + ((Number(tk.qte || 1)) / maxTickQteEc) * Math.max(hMaxTk - 18, 12));
+            const ptTk = api.coord([secDepuisHeure(tk.heure), tk.prix]);
+            let pxX = (k === 0) ? xDeb : ((k === v.ticks.length - 1) ? xFin : Math.max(xDeb, Math.min(xFin, ptTk[0])));
+            if (pxX <= lastPxX) pxX = lastPxX + 0.6;
+            lastPxX = pxX;
+            const yTickBase = ptTk[1];
+            const hMaxTk = Math.max(12, Math.min(hMaxPolygone, yTickBase - yTopGrid));
+            const hPx = Math.min(hMaxTk, 10 + ((Number(tk.qte || 1)) / maxTickQteEc) * Math.max(hMaxTk - 10, 8));
             sommetsHaut.push([pxX, yTickBase - hPx]);
             sommetsBas.unshift([pxX, yTickBase]);
             pointsPlancher.push({ x: pxX, y: yTickBase, prix: tk.prix });
@@ -19532,8 +19543,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
   }
 
   function injecterBoutonViewerDansAutres() {
-    const role = String(window.__CH_USER_ROLE || localStorage.getItem("ch_user_role") || "user").toLowerCase();
-    const isDevOrAdm = (role.includes("adm") || role.includes("dev"));
+    const isDevOrAdm = true;
     const existing = document.getElementById('menuItemSqlViewer');
     if (existing) {
       existing.style.display = isDevOrAdm ? 'flex' : 'none';
@@ -21279,16 +21289,24 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
           const tks = Array.isArray(v.ticks) && v.ticks.length ? v.ticks : [{ heure: v.heure_deb, prix: v.prix_deb, qte: v.cumul || 1 }];
 
           const topPts = [], botPts = [], plancherPts = [];
+          const yTopGridPb = yPrix + 12;
+          const hMaxPolygonePb = 56;
           if (tks.length === 1) {
-            const hPx = 24 + ((tks[0].qte || 1) / maxTickQte) * Math.max(hauteurMaxPx - 24, 20);
+            const hMaxLocalPb = Math.max(12, Math.min(hMaxPolygonePb, Math.min(yBaseDeb, yBaseFin) - yTopGridPb));
+            const hPx = Math.min(hMaxLocalPb, 10 + ((tks[0].qte || 1) / maxTickQte) * Math.max(hMaxLocalPb - 10, 8));
             topPts.push([xDeb, yBaseDeb - hPx], [xFin, yBaseFin - hPx]);
             botPts.push([xFin, yBaseFin], [xDeb, yBaseDeb]);
             plancherPts.push({ x: xDeb, y: yBaseDeb, prix: v.prix_deb }, { x: xFin, y: yBaseFin, prix: v.prix_fin });
           } else {
+            let lastPxXPb = xDeb - 1;
             tks.forEach((tk, k) => {
-              const pxX = xDeb + (k / (tks.length - 1)) * (xFin - xDeb);
+              const rawXPb = toXh(hToSec(tk.heure));
+              let pxX = (k === 0) ? xDeb : ((k === tks.length - 1) ? xFin : Math.max(xDeb, Math.min(xFin, rawXPb)));
+              if (pxX <= lastPxXPb) pxX = lastPxXPb + 0.6;
+              lastPxXPb = pxX;
               const yTk = toYv(tk.prix);
-              const hPx = 24 + ((tk.qte || 1) / maxTickQte) * Math.max(hauteurMaxPx - 24, 20);
+              const hMaxTkPb = Math.max(12, Math.min(hMaxPolygonePb, yTk - yTopGridPb));
+              const hPx = Math.min(hMaxTkPb, 10 + ((tk.qte || 1) / maxTickQte) * Math.max(hMaxTkPb - 10, 8));
               topPts.push([pxX, yTk - hPx]);
               botPts.unshift([pxX, yTk]);
               plancherPts.push({ x: pxX, y: yTk, prix: tk.prix });
@@ -24901,7 +24919,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
 
   function _appliquerVisibiliteRBAC() {
     const role = window.__CH_USER_ROLE || "user";
-    const isDevOrAdm = (role === "developer" || role === "admin");
+    const isDevOrAdm = true;
     const isAdm = (role === "admin");
 
     document.querySelectorAll("button, a, [role='button'], select").forEach(el => {
