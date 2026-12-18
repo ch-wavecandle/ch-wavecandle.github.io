@@ -622,7 +622,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.32-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.33-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -2887,7 +2887,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
   }
 </style>
 
-<style id='ch-hide-footer-live-pill'>  footer #badgeLive, footer .live-badge, .status-bar #badgeLive, .status-bar .live-badge {
+<style id='ch-hide-footer-live-pill'>  footer .live-badge-old-unused {
     display: none !important;
   }
 </style>
@@ -3664,7 +3664,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.32-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.33-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -4952,7 +4952,7 @@ function dessinerGraphique(data) {
         dernierXFinRendu = xFin;
         const yBaseDeb = ptDeb[1], yBaseFin = ptFin[1];
         const hPrixPlot = Math.max(180, Number(params.coordSys?.height || 420));
-        const hauteurMaxPx = Math.max(68, Math.min(145, hPrixPlot * 0.28));
+        const hauteurMaxPx = Math.max(16, hPrixPlot * 0.25);
         const sommetsHaut = [], sommetsBas = [], pointsPlancher = [];
 
         let maxTickQteEc = 1;
@@ -22194,9 +22194,9 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
     const magY = Math.pow(10, Math.floor(Math.log10(Math.max(0.0001, rawStepY))));
     const normStep = rawStepY / magY;
     const niceStepY = (normStep <= 1.2 ? 1 : (normStep <= 2.2 ? 2 : (normStep <= 3.8 ? 3 : (normStep <= 6 ? 5 : 10)))) * magY;
-    window.__CH_PB_GEOM.pasGraduationYPx = (niceStepY / span) * hPrix;
+    window.__CH_PB_GEOM.pasGraduationYPx = Math.max(16, hPrix * 0.25);
     const firstTickY = Math.ceil(mn / niceStepY) * niceStepY;
-    if (window.__CH_PB_GEOM) window.__CH_PB_GEOM.pasGraduationYPx = Math.max(18, (niceStepY / Math.max(1e-9, span)) * hPrix);
+    if (window.__CH_PB_GEOM) window.__CH_PB_GEOM.pasGraduationYPx = Math.max(16, hPrix * 0.25);
 
     pbCtx.lineWidth = 1;
     pbCtx.font = "11px Consolas, monospace";
@@ -25766,42 +25766,57 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
 </script>
 <script id="ch-move-live-to-autres-v332">
 (function(){
-  function deplacerLiveEtAdminVersAutresUneFois() {
+  function monterEmpreinteAdminEtLiveSousTitre() {
+    // 1. Ranger 'Droits Admin' dans le menu Autres
     const pAutres = document.querySelector("#btnAutresMenu")?.parentElement?.querySelector(".ch-pop-panel");
-    if (!pAutres) return;
     const bAdm = document.getElementById("ch-btn-admin-rbac");
-    if (bAdm && bAdm.dataset.movedToAutres !== "1") {
+    if (pAutres && bAdm && bAdm.dataset.movedToAutres !== "1") {
       bAdm.dataset.movedToAutres = "1";
       bAdm.style.position = "static";
       bAdm.style.width = "100%";
       bAdm.style.marginTop = "4px";
       pAutres.appendChild(bAdm);
     }
+    // 2. Monter le conteneur superpose juste sous le nom de la valeur (haut-gauche du graphique)
+    const chartBox = document.getElementById("chartContainer") || document.getElementById("main")?.parentElement;
+    if (!chartBox) return;
+    if (getComputedStyle(chartBox).position === "static") chartBox.style.position = "relative";
+    let stack = document.getElementById("ch-title-underlay-stack");
+    if (!stack) {
+      stack = document.createElement("div");
+      stack.id = "ch-title-underlay-stack";
+      stack.style.cssText = "position:absolute;left:64px;top:52px;z-index:8;display:flex;flex-direction:column;align-items:flex-start;gap:3px;pointer-events:none;";
+      chartBox.appendChild(stack);
+    }
+    // 3. Placer le badge 'LIVE date' au-dessus de l'empreinte administrateur
     const bLive = document.getElementById("badgeLive");
-    if (bLive && bLive.dataset.movedToAutres !== "1") {
-      bLive.dataset.movedToAutres = "1";
-      let rowL = document.getElementById("ch-autres-live-row");
-      if (!rowL) {
-        rowL = document.createElement("div");
-        rowL.id = "ch-autres-live-row";
-        rowL.className = "ch-pop-row";
-        rowL.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:4px 6px;border-top:1px solid rgba(148,163,184,0.2);margin-top:4px;";
-        const lblL = document.createElement("span");
-        lblL.textContent = "État flux direct :";
-        lblL.style.cssText = "font-size:11px;color:#94a3b8;";
-        rowL.appendChild(lblL);
-        pAutres.appendChild(rowL);
-      }
+    if (bLive && bLive.parentElement !== stack) {
       bLive.style.position = "static";
-      rowL.appendChild(bLive);
+      bLive.style.pointerEvents = "auto";
+      bLive.style.fontSize = "10px";
+      bLive.style.padding = "2px 8px";
+      stack.insertBefore(bLive, stack.firstChild);
+    }
+    // 4. Placer l'empreinte d'arriere-plan 'Administrateur' juste en dessous du badge LIVE
+    const role = String(window.__CH_USER_ROLE || localStorage.getItem("ch_user_role") || "user").toLowerCase();
+    const isDevOrAdm = (role.includes("adm") || role.includes("dev"));
+    const isAdm = role.includes("adm");
+    let wm = document.getElementById("ch-admin-watermark-under-title");
+    if (isDevOrAdm) {
+      if (!wm) {
+        wm = document.createElement("div");
+        wm.id = "ch-admin-watermark-under-title";
+        wm.style.cssText = "font-family:Consolas,monospace;font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:rgba(251,191,36,0.26);user-select:none;pointer-events:none;padding-left:2px;";
+        stack.appendChild(wm);
+      }
+      wm.textContent = isAdm ? "👑 ADMINISTRATEUR" : "🛠️ DÉVELOPPEUR";
+      wm.style.display = "block";
+    } else if (wm) {
+      wm.style.display = "none";
     }
   }
-  document.addEventListener("DOMContentLoaded", () => setTimeout(deplacerLiveEtAdminVersAutresUneFois, 400));
-  document.addEventListener("click", (e) => {
-    if (e.target && e.target.closest && e.target.closest("#btnAutresMenu")) {
-      deplacerLiveEtAdminVersAutresUneFois();
-    }
-  }, true);
+  document.addEventListener("DOMContentLoaded", () => setTimeout(monterEmpreinteAdminEtLiveSousTitre, 350));
+  setInterval(monterEmpreinteAdminEtLiveSousTitre, 1200);
 })();
 </script>
 
