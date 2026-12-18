@@ -616,7 +616,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.13-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.14-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3625,7 +3625,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.13-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.14-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -17448,6 +17448,7 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     btnAudit.style.cssText = "margin-left:8px;background:#0284C7;color:#fff;border:none;border-radius:4px;padding:2px 8px;font-weight:700;cursor:pointer;";
     badge.appendChild(btnAudit);
 
+    window.lancerAuditStationModal = lancerAuditStationModal;
     async function lancerAuditStationModal(toastMsg) {
       const oldTxt = btnAudit.textContent;
       btnAudit.textContent = "⏳ Audit...";
@@ -18842,8 +18843,10 @@ window.addEventListener("DOMContentLoaded", () => {
     const __rafraichirLogosSelonTheme = () => {
       const isLight = __estModeClairStation();
       document.querySelectorAll('img.ch-tk-logo-img, .ch-lp-item img, #chTopTickerLogo img').forEach(im => {
+        if (im.dataset.chLogoFailed === '1') return;
         const cur = im.getAttribute('src') || '';
         if (!cur.includes('logos/')) return;
+        if (!im.dataset.chErrHooked) { im.dataset.chErrHooked = '1'; im.addEventListener('error', () => { im.dataset.chLogoFailed = '1'; }, { once: true }); }
         const baseClean = cur.split('?')[0];
         const next = isLight ? baseClean.replace(/\.webp$/i, '.jpg') : (baseClean.replace(/\.jpg$/i, '.webp') + '?v=7');
         if (next !== cur) im.src = next;
@@ -19100,7 +19103,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
         journal.style.cssText = 'position:fixed;bottom:34px;right:12px;width:480px;max-height:220px;overflow:auto;background:#0b1220;color:#e2e8f0;border:1px solid #38bdf8;border-radius:8px;padding:8px 10px;font:11px/1.4 monospace;z-index:99992;box-shadow:0 8px 24px rgba(0,0,0,.45);';
         journal.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;color:#38bdf8;font-weight:700;"><span id="bootLogDrag" style="cursor:grab;user-select:none;">⋮⋮ 📋 JOURNAL DÉMARRAGE & CONSTRUCTION</span><span style="display:inline-flex;gap:6px;align-items:center;"><button type="button" onclick="navigator.clipboard?.writeText(document.getElementById(\'bootLogContent\')?.textContent||\'\')" style="background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;border-radius:4px;padding:1px 6px;cursor:pointer;font-size:10px;">📋 Copier</button><button type="button" onclick="this.closest(\'#bootLog\').style.display=\'none\'" style="background:none;border:none;color:#f87171;cursor:pointer;font-weight:700;">✕</button></span></div><pre id="bootLogContent" style="margin:0;white-space:pre-wrap;"></pre>';
         document.body.appendChild(journal);
-        if (typeof activerDeplacementBoite === 'function') activerDeplacementBoite(journal, document.getElementById('bootLogDrag'));
+        if (typeof rendreDeplacable === 'function') rendreDeplacable(journal, document.getElementById('bootLogDrag'));
       }
       const pre = document.getElementById('bootLogContent');
       if (pre && Array.isArray(window.__CH_CONSTRUCTION_LOGS) && window.__CH_CONSTRUCTION_LOGS.length) {
@@ -19176,7 +19179,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
           itemA.type = 'button';
           itemA.textContent = '🔍 Audit & Contrôle (Rapport)';
           itemA.style.cssText = 'display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 12px;margin:2px 0;border:none;border-radius:6px;background:transparent;color:inherit;cursor:pointer;font-size:12px;';
-          itemA.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); document.getElementById('btnRunDevAudit')?.click(); }, true);
+          itemA.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); if (typeof window.lancerAuditStationModal === 'function') window.lancerAuditStationModal(); else document.getElementById('btnRunDevAudit')?.click(); }, true);
           itemG.parentNode.insertBefore(itemA, itemG.nextSibling);
         }
       }
