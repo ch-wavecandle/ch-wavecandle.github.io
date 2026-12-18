@@ -1223,7 +1223,7 @@ window.CH_DisqueLocal = (function() {
     if (navigator.storage && navigator.storage.persist) {
       try { await navigator.storage.persist(); } catch (_) { window.__CH_GUARD("HTML:L1220", _); }
     }
-    if (!opfsRoot && navigator.storage && navigator.storage.getDirectory) {
+    if (!opfsRoot && window.location.protocol !== "file:" && navigator.storage && navigator.storage.getDirectory) {
       try {
         opfsRoot = await navigator.storage.getDirectory();
         try {
