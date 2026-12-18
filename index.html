@@ -18,7 +18,7 @@ window.__CH_GUARD = function(pos, err) {
   try {
     const jLog = document.getElementById("bootLogContent") || document.querySelector("#bootLog pre, .boot-log-body");
     if (jLog) jLog.textContent += "\n" + msg;
-  } catch (_eLog) {}
+  } catch (_eLog) { window.__CH_GUARD("HTML:CATCH", _eLog); }
 };
 window.__chResolveDefaultTicker = function(list) {
   const arr = Array.isArray(list) ? list.map(x => String(x || "").split("[")[0].trim().toUpperCase()).filter(Boolean) : [];
@@ -616,7 +616,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.17-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.18-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3625,7 +3625,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.17-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.18-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -17295,7 +17295,7 @@ body.theme-clair .ch-embedded-scrub-btn.active {
       if (typeof window.__chLogAnomaly === "function") window.__chLogAnomaly(code, msg);
       const jLog = document.getElementById("bootLogContent");
       if (jLog) jLog.textContent += `\n[ERR:${code}] ${msg}`;
-    } catch (_) {}
+    } catch (_) { window.__CH_GUARD("HTML:CATCH", _); }
   };
   window.addEventListener("error", (ev) => {
     if (ev && ev.message) pushDevErr("JS_RUNTIME", `${ev.message} (${ev.filename || ""}:${ev.lineno || 0})`);
@@ -17306,7 +17306,7 @@ body.theme-clair .ch-embedded-scrub-btn.active {
   });
   const _origErr = console.error.bind(console);
   console.error = function(...args) {
-    try { pushDevErr("CONSOLE_ERR", args.map(a => typeof a === "object" ? JSON.stringify(a) : String(a)).join(" ").slice(0, 220)); } catch (_) {}
+    try { pushDevErr("CONSOLE_ERR", args.map(a => typeof a === "object" ? JSON.stringify(a) : String(a)).join(" ").slice(0, 220)); } catch (_) { window.__CH_GUARD("HTML:CATCH", _); }
     return _origErr(...args);
   };
 
@@ -19181,7 +19181,24 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
           itemA.type = 'button';
           itemA.textContent = '🔍 Audit & Contrôle (Rapport)';
           itemA.style.cssText = 'display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 12px;margin:2px 0;border:none;border-radius:6px;background:transparent;color:inherit;cursor:pointer;font-size:12px;';
-          itemA.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); if (typeof window.lancerAuditStationModal === 'function') window.lancerAuditStationModal(); else document.getElementById('btnRunDevAudit')?.click(); }, true);
+          itemA.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); (function(){
+  const m = document.getElementById('modalSuperDiag');
+  if (m) {
+    const sum = document.getElementById('diagSummary');
+    const out = document.getElementById('diagOutput');
+    const gLogs = window.__CH_CONSTRUCTION_LOGS || [];
+    const aLogs = (window.__CH_ANOMALY_REPORT && window.__CH_ANOMALY_REPORT().anomalies) || [];
+    if (sum) sum.textContent = `Station v3.18-HF | Moteur: ${window.__CH_ACTIVE_ENGINE} | Ticker: ${document.getElementById('selTicker')?.value || '-'} | Date: ${document.getElementById('txtDateSeance')?.value || '-'} | Erreurs Guard: ${gLogs.length} | Anomalies: ${aLogs.length}`;
+    if (out) out.textContent = (gLogs.length || aLogs.length) ? [...gLogs.map(x=>x.msg), ...aLogs.map(a=>`[${a.type}] ${a.detail}`)].join('\n') : '✅ 0 erreur capturée — Station 100 % nominale.';
+    m.classList.add('open'); m.style.display = 'flex';
+    const bClose = document.getElementById('btnDiagFermer');
+    if (bClose) bClose.onclick = () => { m.classList.remove('open'); m.style.display = 'none'; };
+    const bCopy = document.getElementById('btnDiagCopier');
+    if (bCopy && out) bCopy.onclick = () => navigator.clipboard?.writeText(out.textContent || '');
+    const bClear = document.getElementById('btnDiagVider');
+    if (bClear && out) bClear.onclick = () => { if (window.__CH_CONSTRUCTION_LOGS) window.__CH_CONSTRUCTION_LOGS.length = 0; out.textContent = 'Journal vidé.'; };
+  }
+})() }, true);
           itemG.parentNode.insertBefore(itemA, itemG.nextSibling);
         }
       }
@@ -21538,18 +21555,24 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
             botPts.push([xFin, yBaseFin], [xDeb, yBaseDeb]);
             plancherPts.push({ x: xDeb, y: yBaseDeb, prix: v.prix_deb }, { x: xFin, y: yBaseFin, prix: v.prix_fin });
           } else {
+            const xs = [];
             let lastPxXPb = xDeb - 1;
             tks.forEach((tk, k) => {
               const rawXPb = toXh(hToSec(tk.heure));
               let pxX = (k === 0) ? xDeb : ((k === tks.length - 1) ? xFin : Math.max(xDeb, Math.min(xFin, rawXPb)));
               if (pxX <= lastPxXPb) pxX = lastPxXPb + 0.6;
               lastPxXPb = pxX;
+              xs.push(pxX);
+            });
+            tks.forEach((tk, k) => {
+              const pxX = xs[k];
+              const endX = (k < tks.length - 1) ? xs[k + 1] : xFin;
               const yTk = toYv(tk.prix);
               const hMaxTkPb = Math.max(12, Math.min(hMaxPolygonePb, yTk - yTopGridPb));
               const hPx = Math.min(hMaxTkPb, 10 + ((tk.qte || 1) / maxTickQte) * Math.max(hMaxTkPb - 10, 8));
-              topPts.push([pxX, yTk - hPx]);
-              botPts.unshift([pxX, yTk]);
-              plancherPts.push({ x: pxX, y: yTk, prix: tk.prix });
+              topPts.push([pxX, yTk - hPx], [endX, yTk - hPx]);
+              botPts.unshift([pxX, yTk], [endX, yTk]);
+              plancherPts.push({ x: pxX, y: yTk, prix: tk.prix }, { x: endX, y: yTk, prix: tk.prix });
             });
           }
 
