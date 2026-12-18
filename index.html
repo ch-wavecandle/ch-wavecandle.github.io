@@ -207,7 +207,7 @@ window.forceEtiquettesCheckedOnBoot = function() {
       }
       if (isHf && typeof window.__CH_RPC_CALL === "function") {
         if (p === "/api/ticks_seance") {
-          const rT = await window.__CH_RPC_CALL({ cmd: "ticks_seance", valeur: u.searchParams.get("valeur") || "AMEN BANK", seance_iso: u.searchParams.get("seance_iso") || "" });
+          const rT = await window.__CH_RPC_CALL({ cmd: "ticks_seance", valeur: u.searchParams.get("valeur") || window.__chResolveDefaultTicker(), seance_iso: u.searchParams.get("seance_iso") || "" });
           if (rT && rT.ok) {
             const rawArr = rT.ticks || [];
             const normTicks = rawArr.map((t, i) => Array.isArray(t) ? ({
@@ -233,7 +233,7 @@ window.forceEtiquettesCheckedOnBoot = function() {
           }
         }
         if (p === "/api/chandeliers_window") {
-          const rC = await window.__CH_RPC_CALL({ cmd: "chandeliers_window", valeur: u.searchParams.get("valeur") || "AMEN BANK", ut: u.searchParams.get("ut") || "1J", seance_iso: u.searchParams.get("seance_iso") || "", limit: Number(u.searchParams.get("limit") || 1500) });
+          const rC = await window.__CH_RPC_CALL({ cmd: "chandeliers_window", valeur: u.searchParams.get("valeur") || window.__chResolveDefaultTicker(), ut: u.searchParams.get("ut") || "1J", seance_iso: u.searchParams.get("seance_iso") || "", limit: Number(u.searchParams.get("limit") || 1500) });
           if (rC && rC.ok) return _okJson(rC);
         }
         if (p === "/api/synthese_wal_all") {
@@ -616,7 +616,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.11-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.12-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -1223,7 +1223,7 @@ window.CH_DisqueLocal = (function() {
         try {
           const fh = await opfsRoot.getFileHandle("_manifest.json");
           LOCAL_MANIFEST = JSON.parse(await (await fh.getFile()).text()) || {};
-        } catch (_) { window.__CH_GUARD("HTML:L1228", _); }
+        } catch (_) { if (_ && _.name !== "NotFoundError") window.__CH_GUARD("HTML:L1228", _); }
       } catch (_) { window.__CH_GUARD("HTML:L1229", _); }
     }
     if (!Object.keys(LOCAL_MANIFEST).length) {
@@ -1287,7 +1287,7 @@ window.CH_DisqueLocal = (function() {
           }
           hits++; majBadge(); return txt;
         }
-      } catch (_) { window.__CH_GUARD("HTML:L1292", _); }
+      } catch (_) { if (_ && _.name !== "NotFoundError") window.__CH_GUARD("HTML:L1292", _); }
     }
     return null;
   }
@@ -3625,7 +3625,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.11-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.12-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -17084,7 +17084,63 @@ body.theme-clair .ch-embedded-scrub-btn.active {
   window.addEventListener("resize", () => { if(typeof window.__CH_MOUNT_SCRUB_UI === "function") window.__CH_MOUNT_SCRUB_UI(); });
 })();
 </script>
-<!-- <script src="ch-anomaly-detector.js"></script> supprime (integre) -->
+<script id="ch-boom-loop-detector">
+(function() {
+  if (window.__CH_BOOM_DETECTOR_LOADED) return;
+  window.__CH_BOOM_DETECTOR_LOADED = true;
+  if (window.__CH_DEV_BROWSER_ERR_HOOK) return;
+  window.__CH_DEV_BROWSER_ERR_HOOK = true;
+  window.addEventListener("error", function(ev) {
+    const t = ev && ev.target;
+    if (t && t !== window && (t.tagName === "IMG" || t.tagName === "SCRIPT" || t.tagName === "LINK")) {
+      const srcUrl = t.src || t.href || "";
+      if (srcUrl && typeof window.__chLogAnomaly === "function") {
+        window.__chLogAnomaly("BROWSER_ASSET_404", `Ressource introuvable (${t.tagName}) : ${srcUrl}`);
+      } else if (srcUrl) {
+        console.warn("[BROWSER_ASSET_404]", t.tagName, srcUrl);
+      }
+    }
+  }, true);
+})();
+
+
+/* DETECTEUR D'ERREURS COMPLET (EXCEPTIONS + PROMESSES + CONSOLE.ERROR + DONNEES VIDES) */
+(function(){
+  if (window.__CH_DEEP_ERR_DETECTOR) return;
+  window.__CH_DEEP_ERR_DETECTOR = true;
+  const pushDevErr = (code, msg) => {
+    try {
+      if (typeof window.__chLogAnomaly === "function") window.__chLogAnomaly(code, msg);
+      const jLog = document.getElementById("bootLogContent");
+      if (jLog) jLog.textContent += `\n[ERR:${code}] ${msg}`;
+    } catch (_) {}
+  };
+  window.addEventListener("error", (ev) => {
+    if (ev && ev.message) pushDevErr("JS_RUNTIME", `${ev.message} (${ev.filename || ""}:${ev.lineno || 0})`);
+  });
+  window.addEventListener("unhandledrejection", (ev) => {
+    const r = ev && ev.reason;
+    pushDevErr("PROMISE_ERR", r && r.message ? r.message : String(r || "Rejection inconnue"));
+  });
+  const _origErr = console.error.bind(console);
+  console.error = function(...args) {
+    try { pushDevErr("CONSOLE_ERR", args.map(a => typeof a === "object" ? JSON.stringify(a) : String(a)).join(" ").slice(0, 220)); } catch (_) {}
+    return _origErr(...args);
+  };
+
+  window.basculerGuardBoom = function(forceState) {
+    const hud = document.getElementById("ch-anomaly-hud");
+    const pill = document.getElementById("ch-anomaly-pill");
+    if (!hud) return;
+    const isHidden = (hud.style.display === "none");
+    const nextShow = (typeof forceState === "boolean") ? forceState : isHidden;
+    hud.style.display = nextShow ? "block" : "none";
+    if (pill) pill.style.display = nextShow ? "none" : "inline-flex";
+    const btn = document.getElementById("menuItemGuardBoom");
+    if (btn) btn.textContent = nextShow ? "🛡️ Masquer Détecteur Boucles / Boom JS" : "🛡️ Afficher Détecteur Boucles / Boom JS";
+  };
+})();
+</script>
 
 <script id="ch-strict-mouse-down-pan-guard-v02_12_1900">
 (function(){
@@ -18922,6 +18978,17 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
       itemS.style.cssText = 'display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 12px;margin:4px 0;font-size:12px;font-weight:700;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;';
       itemS.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); basculerSpy(); }, true);
       if (itemJ && itemJ.parentNode) itemJ.parentNode.insertBefore(itemS, itemJ.nextSibling);
+      if (!document.getElementById('menuItemGuardBoom')) {
+        const hudG = document.getElementById('ch-anomaly-hud');
+        const isGVis = hudG ? (window.getComputedStyle(hudG).display !== 'none') : true;
+        const itemG = document.createElement('button');
+        itemG.id = 'menuItemGuardBoom';
+        itemG.type = 'button';
+        itemG.textContent = isGVis ? '🛡️ Masquer Détecteur Boucles / Boom JS' : '🛡️ Afficher Détecteur Boucles / Boom JS';
+        itemG.style.cssText = 'display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 12px;margin:2px 0;border:none;border-radius:6px;background:transparent;color:inherit;cursor:pointer;font-size:12px;';
+        itemG.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); if (typeof window.basculerGuardBoom === 'function') window.basculerGuardBoom(); }, true);
+        itemS.parentNode.insertBefore(itemG, itemS.nextSibling);
+      }
       else menu.appendChild(itemS);
       if (!document.getElementById('menuItemSondeDirecte')) {
         const itemP = document.createElement('button');
@@ -22440,6 +22507,23 @@ let _lastBougiesRaw = [];
           const lastIso = dLast.bougies.at(-1).date_iso;
           liste = dLast.bougies.filter(b => b.date_iso === lastIso);
         }
+      if ((isUnique || isLive) && liste.length > 0) {
+        const _isoPc = String(liste.at(-1).date_iso || targetIso || "").slice(0, 10);
+        if (_isoPc) {
+          try {
+            const _rPc = await fetch(`/api/ticks_seance?valeur=${encodeURIComponent(val)}&seance_iso=${encodeURIComponent(_isoPc)}`, { cache: "no-store" });
+            const _dPc = await _rPc.json();
+            if (_dPc && _dPc.ok && Array.isArray(_dPc.vagues_precalc) && _dPc.vagues_precalc.length > 0) {
+              window.__CH_LAST_PRECALC = {
+                valeur: _dPc.valeur || val,
+                seance_iso: _dPc.seance_iso || _isoPc,
+                vagues: _dPc.vagues_precalc,
+                camembert: _dPc.camembert_precalc || null
+              };
+            }
+          } catch (_ePc) { window.__CH_GUARD("HTML:L22510", _ePc); }
+        }
+      }
       } else if (false && !liste.length && isUnique && targetIso) {
         // Ouvrir modalDateAbsente si aucune transaction ce jour-la
         const rAll = await fetch(`/api/chandeliers_window?valeur=${encodeURIComponent(val)}&ut=1J&limit=300`, { cache: "no-store" });
@@ -24445,7 +24529,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
         }
       });
       es.onerror = () => {
-        try { es.close(); } catch (_) { window.__CH_GUARD("HTML:L24509", _); }
+        try { if (es && typeof es.close === "function") es.close(); } catch (_) { window.__CH_GUARD("HTML:L24509", _); }
         es = null;
         setTimeout(connectSse, retryMs);
         retryMs = Math.min(20000, Math.round(retryMs * 1.6));
