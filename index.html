@@ -622,7 +622,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.22-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.23-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3631,7 +3631,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.22-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.23-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -4933,7 +4933,7 @@ function dessinerGraphique(data) {
           }
         }
         const yTopGrid = Number(params.coordSys?.y || 32) + 12;
-        const hMaxPolygone = 56;
+        const hMaxPolygone = (window.__CH_PB_GEOM && window.__CH_PB_GEOM.pasGraduationYPx > 0) ? window.__CH_PB_GEOM.pasGraduationYPx : (hPrixPlot / 5.2);
         if (v.ticks.length === 1) {
           const hMaxLocal = Math.max(12, Math.min(hMaxPolygone, Math.min(yBaseDeb, yBaseFin) - yTopGrid));
           const hPx = Math.min(hMaxLocal, 10 + ((Number(v.ticks[0]?.qte || v.cumul || 1)) / maxTickQteEc) * Math.max(hMaxLocal - 10, 8));
@@ -4953,8 +4953,8 @@ function dessinerGraphique(data) {
           v.ticks.forEach((tk, k) => {
             const { pxX, yTickBase } = xsEc[k];
             const endX = (k < v.ticks.length - 1) ? xsEc[k + 1].pxX : xFin;
-            const hMaxTk = Math.max(12, Math.min(hMaxPolygone, yTickBase - yTopGrid));
-            const hPx = Math.min(hMaxTk, 10 + ((Number(tk.qte || 1)) / maxTickQteEc) * Math.max(hMaxTk - 10, 8));
+            const hMaxTk = Math.max(4, Math.min(hMaxPolygone, yTickBase - yTopGrid));
+            const hPx = Math.max(2, Math.min(hMaxTk, ((Number(tk.qte || 0)) / Math.max(1, maxTickQteEc)) * hMaxPolygone));
             sommetsHaut.push([pxX, yTickBase - hPx], [endX, yTickBase - hPx]);
             sommetsBas.unshift([endX, yTickBase], [pxX, yTickBase]);
             pointsPlancher.push({ x: pxX, y: yTickBase, prix: tk.prix }, { x: endX, y: yTickBase, prix: tk.prix });
@@ -21541,10 +21541,10 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
 
           const topPts = [], botPts = [], plancherPts = [];
           const yTopGridPb = yPrix + 12;
-          const hMaxPolygonePb = 56;
+          const hMaxPolygonePb = (window.__CH_PB_GEOM && window.__CH_PB_GEOM.pasGraduationYPx > 0) ? window.__CH_PB_GEOM.pasGraduationYPx : (hPrix / 5.2);
           if (tks.length === 1) {
-            const hMaxLocalPb = Math.max(12, Math.min(hMaxPolygonePb, Math.min(yBaseDeb, yBaseFin) - yTopGridPb));
-            const hPx = Math.min(hMaxLocalPb, 10 + ((tks[0].qte || 1) / maxTickQte) * Math.max(hMaxLocalPb - 10, 8));
+            const hMaxLocalPb = Math.max(4, Math.min(hMaxPolygonePb, Math.min(yBaseDeb, yBaseFin) - yTopGridPb));
+            const hPx = Math.max(2, Math.min(hMaxLocalPb, ((Number(tks[0].qte || 0)) / Math.max(1, maxTickQte)) * hMaxPolygonePb));
             topPts.push([xDeb, yBaseDeb - hPx], [xFin, yBaseFin - hPx]);
             botPts.push([xFin, yBaseFin], [xDeb, yBaseDeb]);
             plancherPts.push({ x: xDeb, y: yBaseDeb, prix: v.prix_deb }, { x: xFin, y: yBaseFin, prix: v.prix_fin });
@@ -21562,8 +21562,8 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
               const pxX = xs[k];
               const endX = (k < tks.length - 1) ? xs[k + 1] : xFin;
               const yTk = toYv(tk.prix);
-              const hMaxTkPb = Math.max(12, Math.min(hMaxPolygonePb, yTk - yTopGridPb));
-              const hPx = Math.min(hMaxTkPb, 10 + ((tk.qte || 1) / maxTickQte) * Math.max(hMaxTkPb - 10, 8));
+              const hMaxTkPb = Math.max(4, Math.min(hMaxPolygonePb, yTk - yTopGridPb));
+              const hPx = Math.max(2, Math.min(hMaxTkPb, ((Number(tk.qte || 0)) / Math.max(1, maxTickQte)) * hMaxPolygonePb));
               topPts.push([pxX, yTk - hPx], [endX, yTk - hPx]);
               botPts.unshift([endX, yTk], [pxX, yTk]);
               plancherPts.push({ x: pxX, y: yTk, prix: tk.prix }, { x: endX, y: yTk, prix: tk.prix });
@@ -22092,6 +22092,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
     const normStep = rawStepY / magY;
     const niceStepY = (normStep <= 1.2 ? 1 : (normStep <= 2.2 ? 2 : (normStep <= 3.8 ? 3 : (normStep <= 6 ? 5 : 10)))) * magY;
     const firstTickY = Math.ceil(mn / niceStepY) * niceStepY;
+    if (window.__CH_PB_GEOM) window.__CH_PB_GEOM.pasGraduationYPx = Math.max(18, (niceStepY / Math.max(1e-9, span)) * hPrix);
 
     pbCtx.lineWidth = 1;
     pbCtx.font = "11px Consolas, monospace";
