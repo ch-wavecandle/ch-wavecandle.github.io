@@ -616,7 +616,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.18-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.19-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3625,7 +3625,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.18-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.19-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -6608,7 +6608,7 @@ demarrageAutomatiqueHttp().then(() => {
 </div>
 <script>
 (function monterBadgeDiag() {
-  const bar = document.querySelector('.statusbar');
+  const bar = document.querySelector('.statusbar') || document.body;
   if (!bar || document.getElementById('badgeSuperDiag')) return;
   const badge = document.createElement('span');
   badge.id = 'badgeSuperDiag';
@@ -19181,24 +19181,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
           itemA.type = 'button';
           itemA.textContent = '🔍 Audit & Contrôle (Rapport)';
           itemA.style.cssText = 'display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 12px;margin:2px 0;border:none;border-radius:6px;background:transparent;color:inherit;cursor:pointer;font-size:12px;';
-          itemA.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); (function(){
-  const m = document.getElementById('modalSuperDiag');
-  if (m) {
-    const sum = document.getElementById('diagSummary');
-    const out = document.getElementById('diagOutput');
-    const gLogs = window.__CH_CONSTRUCTION_LOGS || [];
-    const aLogs = (window.__CH_ANOMALY_REPORT && window.__CH_ANOMALY_REPORT().anomalies) || [];
-    if (sum) sum.textContent = `Station v3.18-HF | Moteur: ${window.__CH_ACTIVE_ENGINE} | Ticker: ${document.getElementById('selTicker')?.value || '-'} | Date: ${document.getElementById('txtDateSeance')?.value || '-'} | Erreurs Guard: ${gLogs.length} | Anomalies: ${aLogs.length}`;
-    if (out) out.textContent = (gLogs.length || aLogs.length) ? [...gLogs.map(x=>x.msg), ...aLogs.map(a=>`[${a.type}] ${a.detail}`)].join('\n') : '✅ 0 erreur capturée — Station 100 % nominale.';
-    m.classList.add('open'); m.style.display = 'flex';
-    const bClose = document.getElementById('btnDiagFermer');
-    if (bClose) bClose.onclick = () => { m.classList.remove('open'); m.style.display = 'none'; };
-    const bCopy = document.getElementById('btnDiagCopier');
-    if (bCopy && out) bCopy.onclick = () => navigator.clipboard?.writeText(out.textContent || '');
-    const bClear = document.getElementById('btnDiagVider');
-    if (bClear && out) bClear.onclick = () => { if (window.__CH_CONSTRUCTION_LOGS) window.__CH_CONSTRUCTION_LOGS.length = 0; out.textContent = 'Journal vidé.'; };
-  }
-})() }, true);
+          itemA.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); if (typeof window.lancerAuditStationModal === 'function') { window.lancerAuditStationModal(''); } else { const m = document.getElementById('modalSuperDiag'); if (m) { m.classList.add('open'); m.style.display = 'flex'; } } }, true);
           itemG.parentNode.insertBefore(itemA, itemG.nextSibling);
         }
       }
