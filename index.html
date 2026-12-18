@@ -616,7 +616,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.14-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.15-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -2736,7 +2736,7 @@ var __estModeClairStation = window.__estModeClairStation;
 <style id="ch-hide-period-css">body.ch-hide-periods #ch-period-bar { display: none !important; }</style>
 <script>
 if (window.location.protocol === 'file:' || /hf\.space$/i.test(window.location.hostname)) {
-  (function(){var s=document.createElement('script');s.src='Historique/bvmt_offline_db.js';s.onload=function(){setTimeout(function(){if(window._amorcerDepuisOfflineDb)window._amorcerDepuisOfflineDb();},120);};document.head.appendChild(s);})();
+  (function(){if(window.__CH_OFFLINE_DB_LOADER_LOCK)return;window.__CH_OFFLINE_DB_LOADER_LOCK=true;var s=document.createElement('script');s.src='Historique/bvmt_offline_db.js';s.onload=function(){setTimeout(function(){if(window._amorcerDepuisOfflineDb)window._amorcerDepuisOfflineDb();},120);};document.head.appendChild(s);})();
 }
 window.__hydraterStandardDepuisSqliteOffline = function() {
   const dbOff = window.__BVMT_OFFLINE_DB;
@@ -2790,7 +2790,7 @@ window.__servirChandeliersOfflineJson = function(url) {
 </script>
 <script id="ch-sqlite-offline-bridge">
 if (window.location.protocol === 'file:') {
-  (function(){var s=document.createElement('script');s.src='Historique/bvmt_offline_db.js';s.onload=function(){setTimeout(function(){if(window._amorcerDepuisOfflineDb)window._amorcerDepuisOfflineDb();},120);};document.head.appendChild(s);})();
+  (function(){if(window.__CH_OFFLINE_DB_LOADER_LOCK)return;window.__CH_OFFLINE_DB_LOADER_LOCK=true;var s=document.createElement('script');s.src='Historique/bvmt_offline_db.js';s.onload=function(){setTimeout(function(){if(window._amorcerDepuisOfflineDb)window._amorcerDepuisOfflineDb();},120);};document.head.appendChild(s);})();
 }
 window.__getOfflineSeanceCsvText = function(sId) {
   const dbOff = window.__BVMT_OFFLINE_DB;
@@ -3625,7 +3625,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.14-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.15-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -12595,7 +12595,7 @@ function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if
       row.className = "ch-lp-item" + (up === cur ? " active" : "");
       const im = document.createElement("img");
       im.className = "ch-tk-logo-img";
-      if (v.logo) {
+      if (v.logo && !window.location.hostname.endsWith(".hf.space")) {
         im.src = "/" + String(v.logo).replace(/^\/+/, "");
         im.onerror = function() { setImgWithFallback(im, up); };
       } else {
@@ -12629,7 +12629,7 @@ function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if
     return;
   } const q = (filter || "").trim().toUpperCase(), cur = (sel.value || "").trim().toUpperCase(); const frag = document.createDocumentFragment(); Array.from(sel.options).forEach(opt => { const val = opt.value.trim().toUpperCase(); if(q && !val.includes(q)) return; const row = document.createElement("div"); row.className = "ch-lp-item" + (val === cur ? " active" : ""); const im = document.createElement("img"); im.className = "ch-tk-logo-img"; setImgWithFallback(im, val); const sp = document.createElement("span"); sp.textContent = opt.textContent || val; row.appendChild(im); row.appendChild(sp); row.onclick = () => { sel.value = opt.value; window.__CH_MOB_SHEET_SELECTING = true; sel.dispatchEvent(new Event("change", { bubbles: true })); setTimeout(() => { window.__CH_MOB_SHEET_SELECTING = false; }, 80); drop.style.display = "none"; syncTickerLogos(); }; frag.appendChild(row); }); listBox.replaceChildren(frag); } topLogo.onclick = (e) => { e.stopPropagation(); if (window.CH_WAL_ENGINE) window.CH_WAL_ENGINE.peuplerSelecteursValeurs(); if(drop.style.display === "flex"){ drop.style.display = "none"; return; } const r = topLogo.getBoundingClientRect(); drop.style.left = Math.max(8, r.left) + "px"; drop.style.top = (r.bottom + 6) + "px"; drop.style.display = "flex"; inp.value = ""; renderItems(""); setTimeout(() => inp.focus(), 30); }; inp.oninput = () => renderItems(inp.value); drop.onclick = (e) => e.stopPropagation(); document.addEventListener("click", () => { drop.style.display = "none"; }); }
   function bootLogos(){ syncTickerLogos(); initVisualLogoDropdown(); const sel = document.getElementById("selTicker"); if(sel && !sel.dataset.logoHooked){ sel.dataset.logoHooked = "1"; sel.addEventListener("change", syncTickerLogos); } }
-  bootLogos(); window.addEventListener("load", bootLogos); setInterval(bootLogos, 700);
+  bootLogos(); window.addEventListener("load", bootLogos);
 })();</script>
 <script id="ch-yaxis-hover-zoom">
 (function(){
@@ -19124,10 +19124,11 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
       spy = document.createElement('div');
       spy.id = 'spyStationBox';
       spy.style.cssText = 'position:fixed;bottom:34px;left:12px;width:460px;max-height:190px;background:#0b1220;color:#e2e8f0;border:1px solid #f59e0b;border-radius:8px;z-index:999998;font:11px/1.4 Consolas,monospace;display:none;flex-direction:column;box-shadow:0 8px 24px rgba(0,0,0,.6);overflow:hidden;';
-      spy.innerHTML = '<div style="padding:5px 10px;background:#1e293b;color:#fbbf24;font-weight:700;display:flex;justify-content:space-between;"><span>🕵️ SPY LOCAL — FLUX RÉSEAU & MÉMOIRE</span><span id="spyBadgeStat" style="color:#34d399;">ACTIF</span></div><div id="spyLocalLogBody" style="padding:6px 10px;overflow-y:auto;flex:1;white-space:pre-wrap;">[SPY] Surveillance réseau & cache prête.</div>';
+      spy.innerHTML = '<div style="padding:5px 10px;background:#1e293b;color:#fbbf24;font-weight:700;display:flex;justify-content:space-between;"><span>🕵️ SPY AUDIT & CONTRÔLE — FLUX RÉSEAU & MÉMOIRE</span><span id="spyBadgeStat" style="color:#34d399;">ACTIF</span></div><div id="spyLocalLogBody" style="padding:6px 10px;overflow-y:auto;flex:1;white-space:pre-wrap;">[SPY] Surveillance réseau & cache prête.</div>';
       document.body.appendChild(spy);
     }
     if (spy.parentElement !== document.body) document.body.appendChild(spy);
+    if (typeof rendreDeplacable === 'function' && !spy.dataset.chDragOk) { spy.dataset.chDragOk = '1'; rendreDeplacable(spy, spy.firstElementChild || spy); }
     const isHidden = spy.style.display === 'none' || window.getComputedStyle(spy).display === 'none';
     const nextShow = typeof forceState === 'boolean' ? forceState : isHidden;
     spy.style.setProperty('display', nextShow ? 'flex' : 'none', 'important');
