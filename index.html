@@ -616,7 +616,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.10-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.11-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3625,7 +3625,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.10-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.11-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -18855,8 +18855,20 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
   }
 
   function basculerJournal(forceState) {
-    const journal = trouverCadranJournalUniquement();
-    if (!journal) return;
+    let journal = trouverCadranJournalUniquement();
+    if (!journal) {
+      journal = document.getElementById('bootLog') || document.createElement('div');
+      if (!journal.id) {
+        journal.id = 'bootLog';
+        journal.style.cssText = 'position:fixed;bottom:34px;right:12px;width:480px;max-height:220px;overflow:auto;background:#0b1220;color:#e2e8f0;border:1px solid #38bdf8;border-radius:8px;padding:8px 10px;font:11px/1.4 monospace;z-index:99992;box-shadow:0 8px 24px rgba(0,0,0,.45);';
+        journal.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;color:#38bdf8;font-weight:700;"><span>📋 JOURNAL DÉMARRAGE & CONSTRUCTION</span><button type="button" onclick="this.parentElement.parentElement.style.display=\'none\'" style="background:none;border:none;color:#f87171;cursor:pointer;font-weight:700;">✕</button></div><pre id="bootLogContent" style="margin:0;white-space:pre-wrap;"></pre>';
+        document.body.appendChild(journal);
+      }
+      const pre = document.getElementById('bootLogContent');
+      if (pre && Array.isArray(window.__CH_CONSTRUCTION_LOGS) && window.__CH_CONSTRUCTION_LOGS.length) {
+        pre.textContent = window.__CH_CONSTRUCTION_LOGS.map(x => x.msg).join('\n');
+      }
+    }
     const isHidden = journal.style.display === 'none' || window.getComputedStyle(journal).display === 'none';
     const nextShow = typeof forceState === 'boolean' ? forceState : isHidden;
     journal.style.setProperty('display', nextShow ? 'block' : 'none', 'important');
@@ -18866,8 +18878,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
   }
 
   function basculerSpy(forceState) {
-    const spy = trouverBarreSpy();
-    if (!spy) return;
+    let spy = trouverBarreSpy();
     if (!spy) {
       spy = document.createElement('div');
       spy.id = 'spyStationBox';
@@ -18880,7 +18891,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
     const nextShow = typeof forceState === 'boolean' ? forceState : isHidden;
     spy.style.setProperty('display', nextShow ? 'flex' : 'none', 'important');
     const itemBtn = document.getElementById('menuItemSpyStation');
-    if (itemBtn) itemBtn.textContent = nextShow ? '\ud83d\udd75\ufe0f Masquer Spy Local' : '\ud83d\udd75\ufe0f Afficher Spy Local';
+    if (itemBtn) itemBtn.textContent = nextShow ? '\ud83d\udd75\ufe0f Masquer Spy Audit & Contrôle' : '\ud83d\udd75\ufe0f Afficher Spy Audit & Contrôle';
     if (nextShow) styliserToutSelonTheme();
   }
 
@@ -18891,7 +18902,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
     let itemJ = document.getElementById('menuItemJournalStation');
     if (!itemJ) {
       const journal = trouverCadranJournalUniquement();
-      const isVis = journal ? (window.getComputedStyle(journal).display !== 'none') : true;
+      const isVis = journal ? (window.getComputedStyle(journal).display !== 'none') : false;
       itemJ = document.createElement('button');
       itemJ.id = 'menuItemJournalStation';
       itemJ.type = 'button';
@@ -18903,11 +18914,11 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
 
     if (!document.getElementById('menuItemSpyStation')) {
       const spy = trouverBarreSpy();
-      const isSpyVis = spy ? (window.getComputedStyle(spy).display !== 'none') : true;
+      const isSpyVis = spy ? (window.getComputedStyle(spy).display !== 'none') : false;
       const itemS = document.createElement('button');
       itemS.id = 'menuItemSpyStation';
       itemS.type = 'button';
-      itemS.textContent = isSpyVis ? '\ud83d\udd75\ufe0f Masquer Spy Local' : '\ud83d\udd75\ufe0f Afficher Spy Local';
+      itemS.textContent = isSpyVis ? '\ud83d\udd75\ufe0f Masquer Spy Audit & Contrôle' : '\ud83d\udd75\ufe0f Afficher Spy Audit & Contrôle';
       itemS.style.cssText = 'display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 12px;margin:4px 0;font-size:12px;font-weight:700;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;';
       itemS.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); basculerSpy(); }, true);
       if (itemJ && itemJ.parentNode) itemJ.parentNode.insertBefore(itemS, itemJ.nextSibling);
@@ -19745,7 +19756,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
       if (row) row.classList.add("ch-dev-only");
     }
 
-    // 3. Enfants directs du body (Journal Demarrage, Guard, Spy Local, Enregistreur)
+    // 3. Enfants directs du body (Journal Demarrage, Guard, Spy Audit & Contrôle, Enregistreur)
     const rxBoite = /d.tecteur\s*&\s*mesure|journal\s+d.marrage|spy\s+local\s+actif|enregistreur\s+auto|guard\s*\[v/i;
     Array.from(document.body.children).forEach(el => {
       if (el.id === "chSqlViewerModal" || el.id === "chWalExportModal") return;
@@ -22579,7 +22590,7 @@ let _lastBougiesRaw = [];
           const dtTxt = (document.getElementById("txtDateSeance")?.value || "").trim();
           const m = dtTxt.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
           const dtArg = m ? `${m[3]}-${m[2]}-${m[1]}` : dtTxt;
-          const tk = document.getElementById("selTicker")?.value || "AMEN BANK";
+          const tk = document.getElementById("selTicker")?.value || window.__chResolveDefaultTicker();
           await window.chargerDonnees(dtArg, tk, false);
         }
       } catch (err) { console.warn("[CH-STD-RESTORE]", err); }
@@ -23029,7 +23040,7 @@ let _lastBougiesRaw = [];
       const btnChg = document.getElementById("btnChargerDate");
       if (btnChg) btnChg.click();
     } else if (typeof window.chargerDonnees === "function") {
-      const tk = document.getElementById("selTicker")?.value || "AMEN BANK";
+      const tk = document.getElementById("selTicker")?.value || window.__chResolveDefaultTicker();
       await window.chargerDonnees(dateIso, tk, false);
     }
   }, true);
@@ -23140,7 +23151,7 @@ let _lastBougiesRaw = [];
       const dtTxt = (document.getElementById("txtDateSeance")?.value || "").trim();
       const m = dtTxt.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
       const targetIso = m ? `${m[3]}-${m[2]}-${m[1]}` : seancesLocales[0].date_iso;
-      const tk = document.getElementById("selTicker")?.value || "AMEN BANK";
+      const tk = document.getElementById("selTicker")?.value || window.__chResolveDefaultTicker();
       await window.chargerDonnees(targetIso, tk, !!m);
     }
   }
@@ -24713,7 +24724,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
     if (!hdr) return;
     hdr.style.cursor = "move";
     hdr.style.userSelect = "none";
-    hdr.title = "Glisser pour déplacer le ruban Spy Local";
+    hdr.title = "Glisser pour déplacer le ruban Spy Audit & Contrôle";
 
     // Restaurer position sauvegardee si disponible
     try {
@@ -24797,7 +24808,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
     const nextShow = (typeof forceShow === "boolean") ? forceShow : curHidden;
     spy.style.setProperty("display", nextShow ? "flex" : "none", "important");
     const btn = document.getElementById("menuItemSpyStation");
-    if (btn) btn.textContent = nextShow ? "🕵️ Masquer Spy Local" : "🕵️ Afficher Spy Local";
+    if (btn) btn.textContent = nextShow ? "🕵️ Masquer Spy Audit & Contrôle" : "🕵️ Afficher Spy Audit & Contrôle";
   };
 
   window.addEventListener("load", () => {
