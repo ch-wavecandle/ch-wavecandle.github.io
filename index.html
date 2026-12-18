@@ -206,6 +206,12 @@ window.forceEtiquettesCheckedOnBoot = function() {
         return new Response("", { status: 200, headers: { "Content-Type": "text/plain; charset=utf-8" } });
       }
       if (isHf && typeof window.__CH_RPC_CALL === "function") {
+        if (p === "/api/dev_audit" || p === "/api/dev_repair") {
+          let bodyObj = {};
+          try { if (init && init.body) bodyObj = JSON.parse(init.body); } catch (_) {}
+          const rDev = await window.__CH_RPC_CALL(Object.assign({ cmd: p === "/api/dev_repair" ? "dev_repair" : "dev_audit" }, bodyObj));
+          if (rDev) return _okJson(rDev);
+        }
         if (p === "/api/ticks_seance") {
           const rT = await window.__CH_RPC_CALL({ cmd: "ticks_seance", valeur: u.searchParams.get("valeur") || window.__chResolveDefaultTicker(), seance_iso: u.searchParams.get("seance_iso") || "" });
           if (rT && rT.ok) {
@@ -616,7 +622,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.20-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.21-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3625,7 +3631,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.20-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.21-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -4935,18 +4941,23 @@ function dessinerGraphique(data) {
           sommetsBas.push([xFin, yBaseFin], [xDeb, yBaseDeb]);
           pointsPlancher.push({ x: xDeb, y: yBaseDeb, prix: v.prix_deb }, { x: xFin, y: yBaseFin, prix: v.prix_fin });
         } else {
+          const xsEc = [];
           let lastPxX = xDeb - 1;
           v.ticks.forEach((tk, k) => {
             const ptTk = api.coord([secDepuisHeure(tk.heure), tk.prix]);
             let pxX = (k === 0) ? xDeb : ((k === v.ticks.length - 1) ? xFin : Math.max(xDeb, Math.min(xFin, ptTk[0])));
             if (pxX <= lastPxX) pxX = lastPxX + 0.6;
             lastPxX = pxX;
-            const yTickBase = ptTk[1];
+            xsEc.push({ pxX, yTickBase: ptTk[1] });
+          });
+          v.ticks.forEach((tk, k) => {
+            const { pxX, yTickBase } = xsEc[k];
+            const endX = (k < v.ticks.length - 1) ? xsEc[k + 1].pxX : xFin;
             const hMaxTk = Math.max(12, Math.min(hMaxPolygone, yTickBase - yTopGrid));
             const hPx = Math.min(hMaxTk, 10 + ((Number(tk.qte || 1)) / maxTickQteEc) * Math.max(hMaxTk - 10, 8));
-            sommetsHaut.push([pxX, yTickBase - hPx]);
-            sommetsBas.unshift([pxX, yTickBase]);
-            pointsPlancher.push({ x: pxX, y: yTickBase, prix: tk.prix });
+            sommetsHaut.push([pxX, yTickBase - hPx], [endX, yTickBase - hPx]);
+            sommetsBas.unshift([endX, yTickBase], [pxX, yTickBase]);
+            pointsPlancher.push({ x: pxX, y: yTickBase, prix: tk.prix }, { x: endX, y: yTickBase, prix: tk.prix });
           });
         }
         const estAch = v.sens === 'ACHAT';
@@ -19725,7 +19736,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
           const colName = rawCols[keepIdx[cIdx]] || '';
           if (colName === 'valeur' || colName === 'ticker') {
             const k = String(val || '').trim().toUpperCase();
-            return `<td style="padding:6px 10px;border-bottom:1px solid ${bd};white-space:nowrap;font-weight:700;"><div style="display:flex;align-items:center;gap:7px;"><img src="/logos/${encodeURIComponent(k)}.png" onerror="this.onerror=null;this.src='/logos/${encodeURIComponent(k)}.webp';this.style.opacity='0.85';" style="width:18px;height:18px;border-radius:4px;object-fit:contain;" /><span>${val ?? ''}</span></div></td>`;
+            return `<td style="padding:6px 10px;border-bottom:1px solid ${bd};white-space:nowrap;font-weight:700;"><div style="display:flex;align-items:center;gap:7px;"><img src="${window.location.hostname.endsWith('.hf.space')?'':'/logos/'${encodeURIComponent(k)}.png" onerror="this.onerror=null;this.src='/logos/${encodeURIComponent(k)}.webp';this.style.opacity='0.85';" style="width:18px;height:18px;border-radius:4px;object-fit:contain;" /><span>${val ?? ''}</span></div></td>`;
           }
           if (colName === 'variation') {
             const vn = Number(val || 0);
