@@ -622,7 +622,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.30-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.31-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3631,7 +3631,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.30-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.31-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -5044,6 +5044,13 @@ function dessinerGraphique(data) {
             { xAxis: 51900, name: '14:25 Fin Blocs', label: { offset: [-4, 50] } },
             { xAxis: 53100, name: '14:45 Post-Cl\u00f4t.', label: { offset: [-4, 62] } },
             { xAxis: 54000, name: '15:00 Cl\u00f4t.', label: { offset: [-4, 74] } },
+            ...(typeof window.__CH_COMPUTE_BVMT_Y_BOUNDS === 'function' && Number(window.__CH_SEANCE_REF_PRICE || 0) > 0 ? (() => {
+              const _bEc = window.__CH_COMPUTE_BVMT_Y_BOUNDS(prixMin, prixMax);
+              return _bEc && _bEc.seuilDynHaut ? [
+                { yAxis: _bEc.seuilDynHaut, name: 'Dyn+ ' + _bEc.seuilDynHaut.toFixed(2), lineStyle: { color: '#d97706', type: 'dashed' }, label: { backgroundColor: '#d97706', color: '#fff', padding: 3, borderRadius: 2 } },
+                { yAxis: _bEc.seuilDynBas, name: 'Dyn- ' + _bEc.seuilDynBas.toFixed(2), lineStyle: { color: '#0284c7', type: 'dashed' }, label: { backgroundColor: '#0284c7', color: '#fff', padding: 3, borderRadius: 2 } }
+              ] : [];
+            })() : []),
             ...(Number(window.__CH_SEANCE_REF_PRICE || 0) > 0 ? [{ yAxis: Number(window.__CH_SEANCE_REF_PRICE), name: 'R?f Veille', lineStyle: { color: 'rgba(250,204,21,0.38)', type: 'dotted' }, label: { color: '#facc15' } }] : [])
           ]
         }
@@ -16390,9 +16397,16 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     try {
       const tkL = String(document.getElementById("selTicker")?.value || "").split("[")[0].trim();
       if (!tkL) return;
-      const rTk = await fetch('/api/ticks_seance?valeur=' + encodeURIComponent(tkL) + '&live=1&t=' + Date.now(), { cache: 'no-store' });
-      if (!rTk.ok) return;
-      const dTk = await rTk.json();
+      if (window.location.protocol === 'file:') return;
+      let dTk = null;
+      if (window.location.hostname.endsWith('github.io') && typeof window.__CH_RPC_CALL === 'function') {
+        dTk = await window.__CH_RPC_CALL({ cmd: 'ticks_seance', valeur: tkL, live: 1 });
+      } else {
+        const rTk = await fetch('/api/ticks_seance?valeur=' + encodeURIComponent(tkL) + '&live=1&t=' + Date.now(), { cache: 'no-store' });
+        if (!rTk.ok) return;
+        dTk = await rTk.json();
+      }
+      if (!dTk) return;
       const rowsL = dTk.rows || dTk.ops || dTk.ticks || [];
       const lastR = rowsL[rowsL.length - 1];
       const sigL = `${tkL}|${rowsL.length}|${lastR ? (Array.isArray(lastR) ? `${lastR[0]}@${lastR[1]}` : `${lastR.heure}@${lastR.prix}`) : ''}`;
@@ -22156,6 +22170,43 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
         pbCtx.fillText(vTick.toFixed(3), W - padR + 7, y + 4);
       }
     }
+    if (typeof window.__CH_COMPUTE_BVMT_Y_BOUNDS === "function") {
+      const _bLbl = window.__CH_COMPUTE_BVMT_Y_BOUNDS(mn, mx);
+      if (_bLbl && _bLbl.seuilHaut > 0 && _bLbl.seuilBas > 0) {
+        const _drawYBadge = (val, yPx, bgCol, txtCol, prefix) => {
+          const yC = Math.max(yPrix + 8, Math.min(yPrix + hPrix - 8, yPx));
+          const lbl = `${prefix}${Number(val).toFixed(2)}`;
+          pbCtx.save();
+          pbCtx.font = "bold 9.5px Consolas, monospace";
+          const bw = Math.max(46, pbCtx.measureText(lbl).width + 8);
+          pbCtx.fillStyle = bgCol;
+          pbCtx.fillRect(W - padR + 2, yC - 7, bw, 14);
+          pbCtx.fillStyle = txtCol;
+          pbCtx.fillText(lbl, W - padR + 6, yC + 3);
+          pbCtx.restore();
+        };
+        // Sommet verte (Statique Haut) & Base rouge (Statique Bas)
+        _drawYBadge(_bLbl.seuilHaut, yPrix + 8, "#059669", "#ffffff", "▲");
+        _drawYBadge(_bLbl.seuilBas, yPrix + hPrix - 8, "#dc2626", "#ffffff", "▼");
+        // Deux etiquettes seuils dynamiques entre les deux
+        if (_bLbl.seuilDynHaut > 0 && _bLbl.seuilDynBas > 0) {
+          const yDynH = yPrix + ((mx - _bLbl.seuilDynHaut) / span) * hPrix;
+          const yDynB = yPrix + ((mx - _bLbl.seuilDynBas) / span) * hPrix;
+          pbCtx.save();
+          pbCtx.setLineDash([4, 4]);
+          pbCtx.strokeStyle = "rgba(245, 158, 11, 0.55)";
+          if (yDynH >= yPrix && yDynH <= yPrix + hPrix) {
+            pbCtx.beginPath(); pbCtx.moveTo(padL, yDynH); pbCtx.lineTo(W - padR, yDynH); pbCtx.stroke();
+            _drawYBadge(_bLbl.seuilDynHaut, yDynH, "#d97706", "#ffffff", "D+");
+          }
+          if (yDynB >= yPrix && yDynB <= yPrix + hPrix) {
+            pbCtx.beginPath(); pbCtx.moveTo(padL, yDynB); pbCtx.lineTo(W - padR, yDynB); pbCtx.stroke();
+            _drawYBadge(_bLbl.seuilDynBas, yDynB, "#0284c7", "#ffffff", "D-");
+          }
+          pbCtx.restore();
+        }
+      }
+    }
 
     // En-tete titre identique au mode Standard (ECharts) en haut a gauche
     const _tkTitre = (typeof globalData !== "undefined" && globalData && globalData.ticker)
@@ -23563,36 +23614,47 @@ let _lastBougiesRaw = [];
 // Version: v2026.12.10-WAL-LIVE-RADAR
 window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
   const hVal = document.getElementById("selHorizon")?.value || "UNIQUE";
-  const spanReal = Math.max(0.02, pMax - pMin);
-  const mrgStd = Math.max(spanReal * 0.28, pMax * 0.0045);
+  const _vgArr = (window.__CH_LAST_PRECALC && Array.isArray(window.__CH_LAST_PRECALC.vagues) && window.__CH_LAST_PRECALC.vagues.length > 0)
+    ? window.__CH_LAST_PRECALC.vagues
+    : ((typeof globalData !== "undefined" && globalData && Array.isArray(globalData.vagues)) ? globalData.vagues : []);
+  const premiereVagueFinie = (_vgArr.length >= 2) || (_vgArr.length === 1 && hVal !== "LIVE");
+  const spanReal = Math.max(0.02, (isFinite(pMax) && isFinite(pMin) && pMax >= pMin) ? (pMax - pMin) : 0.02);
+  const mrg20 = Math.max(0.02, spanReal * 0.20);
   if (hVal === "MULTI") {
-    const _m20Fallback = Math.max(0.02, spanReal * 0.20); return { minY: +(pMin - _m20Fallback).toFixed(2), maxY: +(pMax + _m20Fallback).toFixed(2), isRegEvent: false, refP: 0 };
+    return { minY: +(pMin - mrg20).toFixed(2), maxY: +(pMax + mrg20).toFixed(2), isRegEvent: false, refP: 0 };
   }
   let refP = Number(window.__CH_SEANCE_REF_PRICE || 0);
   if (refP <= 0 && typeof globalData !== "undefined" && globalData) {
     refP = Number(globalData.stats?.cloture_veille || globalData.cours_ref || globalData.ouverture || 0);
   }
   if (refP <= 0) {
-    const _m20Fallback = Math.max(0.02, spanReal * 0.20); return { minY: +(pMin - _m20Fallback).toFixed(2), maxY: +(pMax + _m20Fallback).toFixed(2), isRegEvent: false, refP: 0 };
+    return { minY: +(pMin - mrg20).toFixed(2), maxY: +(pMax + mrg20).toFixed(2), isRegEvent: false, refP: 0 };
   }
   const grpId = Number(window.__CH_SEANCE_GROUPE_ID || 11);
-  let pctMax = 0.0609;
-  if (grpId === 21 || grpId === 41) pctMax = 0.10;
-  else if (grpId === 32) pctMax = (pMin < refP * 0.85 || pMax > refP * 1.15) ? 2.50 : 0.15;
-  const seuilBas = +(refP * (1 - pctMax)).toFixed(2);
-  const seuilHaut = +(refP * (1 + pctMax)).toFixed(2);
-  const isRegEvent = (pMin < refP * (1 - pctMax - 0.001)) || (pMax > refP * (1 + pctMax + 0.001));
+  let pctStat = 0.0609, pctDyn = 0.03;
+  if (grpId === 21 || grpId === 41) { pctStat = 0.10; pctDyn = 0.05; }
+  else if (grpId === 32) { pctStat = (pMin < refP * 0.85 || pMax > refP * 1.15) ? 2.50 : 0.15; pctDyn = 0.075; }
+  const seuilBas = +(refP * (1 - pctStat)).toFixed(2);
+  const seuilHaut = +(refP * (1 + pctStat)).toFixed(2);
+  const seuilDynBas = +(refP * (1 - pctDyn)).toFixed(2);
+  const seuilDynHaut = +(refP * (1 + pctDyn)).toFixed(2);
+  const isRegEvent = (pMin < refP * (1 - pctStat - 0.001)) || (pMax > refP * (1 + pctStat + 0.001));
   if (isRegEvent) {
     return {
-      minY: +(Math.min(pMin, seuilBas) - mrgStd * 0.35).toFixed(2),
-      maxY: +(Math.max(pMax, seuilHaut) + mrgStd * 0.5).toFixed(2),
-      isRegEvent: true, refP, seuilBas, seuilHaut
+      minY: +(Math.min(pMin, seuilBas) - mrg20).toFixed(2),
+      maxY: +(Math.max(pMax, seuilHaut) + mrg20).toFixed(2),
+      isRegEvent: true, refP, seuilBas, seuilHaut, seuilDynBas, seuilDynHaut
     };
   }
-  // Cadrage intelligent : proportionnel a l'activite reelle de la seance mais strictement borne par les limites reglementaires BVMT (+/-6.09%)
-  const smartMin = Math.max(seuilBas, +(pMin - mrgStd * 0.45).toFixed(2));
-  const smartMax = Math.min(seuilHaut, +(pMax + mrgStd * 0.85).toFixed(2));
-  return { minY: smartMin, maxY: smartMax, isRegEvent: false, refP, seuilBas, seuilHaut };
+  if (!premiereVagueFinie || !isFinite(pMin) || !isFinite(pMax) || pMin <= 0 || pMax <= 0) {
+    return { minY: seuilBas, maxY: seuilHaut, isRegEvent: false, refP, seuilBas, seuilHaut, seuilDynBas, seuilDynHaut };
+  }
+  // Des que la 1ere vague est finie : Plus Haut / Plus Bas + 20%, avec minimum strict = seuils dynamiques
+  const rawMin = Math.min(seuilDynBas, +(pMin - mrg20).toFixed(2));
+  const rawMax = Math.max(seuilDynHaut, +(pMax + mrg20).toFixed(2));
+  const smartMin = Math.max(seuilBas, rawMin);
+  const smartMax = Math.min(seuilHaut, rawMax);
+  return { minY: smartMin, maxY: smartMax, isRegEvent: false, refP, seuilBas, seuilHaut, seuilDynBas, seuilDynHaut };
 };
 </script>
 <script id="ch-live-preouverture-guard">
