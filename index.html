@@ -622,7 +622,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.33-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.34-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3664,7 +3664,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.33-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.34-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -4952,7 +4952,11 @@ function dessinerGraphique(data) {
         dernierXFinRendu = xFin;
         const yBaseDeb = ptDeb[1], yBaseFin = ptFin[1];
         const hPrixPlot = Math.max(180, Number(params.coordSys?.height || 420));
-        const hauteurMaxPx = Math.max(16, hPrixPlot * 0.25);
+        const _optDzY = (typeof chart !== 'undefined' && chart && typeof chart.getOption === 'function') ? chart.getOption() : null;
+        const _dzYObj = (_optDzY && Array.isArray(_optDzY.dataZoom)) ? _optDzY.dataZoom.find(z => z && (z.yAxisIndex === 0 || z.id === 'zoomY_inside')) : null;
+        const _zoomPctY = (_dzYObj && typeof _dzYObj.start === 'number' && typeof _dzYObj.end === 'number') ? Math.max(5, _dzYObj.end - _dzYObj.start) : 100;
+        const _zoomYRatioEc = Math.max(0.25, Math.min(8.0, 100 / _zoomPctY));
+        const hauteurMaxPx = Math.max(12, Math.min(hPrixPlot * 0.85, hPrixPlot * 0.25 * _zoomYRatioEc));
         const sommetsHaut = [], sommetsBas = [], pointsPlancher = [];
 
         let maxTickQteEc = 1;
@@ -4979,26 +4983,32 @@ function dessinerGraphique(data) {
         const _niceStEc = (_nrmEc <= 1.2 ? 1 : (_nrmEc <= 2.2 ? 2 : (_nrmEc <= 3.5 ? 2.5 : (_nrmEc <= 6 ? 5 : 10)))) * _magEc;
         const _pBaseEc = isFinite(_pMinEc) ? _pMinEc : Number(v.prix_deb || 1);
         const _ySpanEc = Math.abs(api.coord([0, _pBaseEc + _niceStEc])[1] - api.coord([0, _pBaseEc])[1]);
-        const hMaxPolygone = (_ySpanEc > 15 && _ySpanEc < _ecSpanPx * 0.45) ? _ySpanEc : (_ecSpanPx / 4.5);
+        const hMaxPolygone = hauteurMaxPx;
         if (v.ticks.length === 1) {
           const qSingle = Number(v.ticks[0]?.qte ?? v.ticks[0]?.q ?? v.cumul ?? 0);
           const hPx = Math.max(2, (qSingle / Math.max(1, maxTickQteEc)) * hMaxPolygone);
-          sommetsHaut.push([xDeb, yBaseDeb - hPx], [xFin, yBaseFin - hPx]);
-          sommetsBas.push([xFin, yBaseFin], [xDeb, yBaseDeb]);
-          pointsPlancher.push({ x: xDeb, y: yBaseDeb, prix: v.prix_deb }, { x: xFin, y: yBaseFin, prix: v.prix_fin });
+          const xEnd1Ec = xDeb + 6;
+          sommetsHaut.push([xDeb, yBaseDeb - hPx], [xEnd1Ec, yBaseFin - hPx]);
+          sommetsBas.push([xEnd1Ec, yBaseFin], [xDeb, yBaseDeb]);
+          pointsPlancher.push({ x: xDeb, y: yBaseDeb, prix: v.prix_deb }, { x: xEnd1Ec, y: yBaseFin, prix: v.prix_fin });
         } else {
           let lastPxX = xDeb - 1;
           v.ticks.forEach((tk, k) => {
             const ptTk = api.coord([secDepuisHeure(tk.heure || tk.h), Number(tk.prix ?? tk.px ?? 0)]);
-            let pxX = (k === 0) ? xDeb : ((k === v.ticks.length - 1) ? xFin : Math.max(xDeb, Math.min(xFin, ptTk[0])));
-            if (pxX <= lastPxX) pxX = Math.min(xFin, lastPxX + 0.5);
-            lastPxX = pxX;
+            let pxX = (k === 0) ? xDeb : Math.max(xDeb, Math.min(xFin, ptTk[0]));
             const yTickBase = ptTk[1];
             const qTk = Number(tk.qte ?? tk.q ?? 0);
             const hPx = Math.max(2, (qTk / Math.max(1, maxTickQteEc)) * hMaxPolygone);
-            sommetsHaut.push([pxX, yTickBase - hPx]);
-            sommetsBas.unshift([pxX, yTickBase]);
-            pointsPlancher.push({ x: pxX, y: yTickBase, prix: Number(tk.prix ?? tk.px ?? 0) });
+            if (pxX <= lastPxX && sommetsHaut.length > 0) {
+              sommetsHaut[sommetsHaut.length - 1][1] = Math.min(sommetsHaut[sommetsHaut.length - 1][1], yTickBase - hPx);
+              sommetsBas[0][1] = yTickBase;
+              pointsPlancher[pointsPlancher.length - 1] = { x: lastPxX, y: yTickBase, prix: Number(tk.prix ?? tk.px ?? 0) };
+            } else {
+              lastPxX = pxX;
+              sommetsHaut.push([pxX, yTickBase - hPx]);
+              sommetsBas.unshift([pxX, yTickBase]);
+              pointsPlancher.push({ x: pxX, y: yTickBase, prix: Number(tk.prix ?? tk.px ?? 0) });
+            }
           });
         }
         const estAch = v.sens === 'ACHAT';
@@ -21455,7 +21465,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
         vaguesAll = globalData.vagues;
         _pbVCache.set(_vKey, vaguesAll);
       } else {
-        vaguesAll = _pbVCache.get(_vKey) || null;
+        vaguesAll = (window.globalData && Array.isArray(window.globalData.vagues) && window.globalData.vagues.length > 0) ? window.globalData.vagues : (_pbVCache.get(_vKey) || null);
       }
       if (!vaguesAll && !window.__CH_PB_VAGUES_FETCHING && _tkV) {
         window.__CH_PB_VAGUES_FETCHING = _vKey;
@@ -21639,26 +21649,37 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
 
           const topPts = [], botPts = [], plancherPts = [];
           const yTopGridPb = yPrix + 12;
-          const hMaxPolygonePb = (window.__CH_PB_GEOM && window.__CH_PB_GEOM.pasGraduationYPx > 0) ? window.__CH_PB_GEOM.pasGraduationYPx : (hPrix / 5.2);
+          const _zoomYRatioPb = (window.__CH_PB_GEOM && window.__CH_PB_GEOM.autoSpan > 0 && window.__CH_PB_GEOM.span > 0)
+            ? Math.max(0.25, Math.min(8.0, window.__CH_PB_GEOM.autoSpan / window.__CH_PB_GEOM.span))
+            : 1.0;
+          const hMaxPolygonePb = (window.__CH_PB_GEOM && window.__CH_PB_GEOM.hPrix > 0)
+            ? Math.max(12, Math.min(window.__CH_PB_GEOM.hPrix * 0.85, window.__CH_PB_GEOM.hPrix * 0.25 * _zoomYRatioPb))
+            : 90;
           if (tks.length === 1) {
             const qSinglePb = Number(tks[0]?.qte ?? tks[0]?.q ?? v.cumul ?? 0);
             const hPx = Math.max(2, (qSinglePb / Math.max(1, maxTickQte)) * hMaxPolygonePb);
-            topPts.push([xDeb, yBaseDeb - hPx], [xFin, yBaseFin - hPx]);
-            botPts.push([xFin, yBaseFin], [xDeb, yBaseDeb]);
-            plancherPts.push({ x: xDeb, y: yBaseDeb, prix: v.prix_deb }, { x: xFin, y: yBaseFin, prix: v.prix_fin });
+            const xEnd1 = xDeb + 6;
+            topPts.push([xDeb, yBaseDeb - hPx], [xEnd1, yBaseFin - hPx]);
+            botPts.push([xEnd1, yBaseFin], [xDeb, yBaseDeb]);
+            plancherPts.push({ x: xDeb, y: yBaseDeb, prix: v.prix_deb }, { x: xEnd1, y: yBaseFin, prix: v.prix_fin });
           } else {
             let lastPxXPb = xDeb - 1;
             tks.forEach((tk, k) => {
-              const rawXPb = toXh(hToSec(tk.heure || tk.h));
-              let pxX = (k === 0) ? xDeb : ((k === tks.length - 1) ? xFin : Math.max(xDeb, Math.min(xFin, rawXPb)));
-              if (pxX <= lastPxXPb) pxX = Math.min(xFin, lastPxXPb + 0.5);
-              lastPxXPb = pxX;
+              const rawXPb = toXh(typeof secDepuisHeure === 'function' ? secDepuisHeure(tk.heure || tk.h) : hToSec(tk.heure || tk.h));
+              let pxX = (k === 0) ? xDeb : Math.max(xDeb, Math.min(xFin, rawXPb));
               const yTk = toYv(Number(tk.prix ?? tk.px ?? 0));
               const qTk = Number(tk.qte ?? tk.q ?? 0);
               const hPx = Math.max(2, (qTk / Math.max(1, maxTickQte)) * hMaxPolygonePb);
-              topPts.push([pxX, yTk - hPx]);
-              botPts.unshift([pxX, yTk]);
-              plancherPts.push({ x: pxX, y: yTk, prix: Number(tk.prix ?? tk.px ?? 0) });
+              if (pxX <= lastPxXPb && topPts.length > 0) {
+                topPts[topPts.length - 1][1] = Math.min(topPts[topPts.length - 1][1], yTk - hPx);
+                botPts[0][1] = yTk;
+                plancherPts[plancherPts.length - 1] = { x: lastPxXPb, y: yTk, prix: Number(tk.prix ?? tk.px ?? 0) };
+              } else {
+                lastPxXPb = pxX;
+                topPts.push([pxX, yTk - hPx]);
+                botPts.unshift([pxX, yTk]);
+                plancherPts.push({ x: pxX, y: yTk, prix: Number(tk.prix ?? tk.px ?? 0) });
+              }
             });
           }
 
@@ -22242,8 +22263,8 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
         _drawThresholdLineAndBadge(_bLbl.seuilHaut, "#10b981", "▲", true);
         _drawThresholdLineAndBadge(_bLbl.seuilBas, "#ef4444", "▼", true);
         // Seuils dynamiques : trait tirete + badge incorpore a l'axe Y
-        if (_bLbl.seuilDynHaut > 0) _drawThresholdLineAndBadge(_bLbl.seuilDynHaut, "#22c55e", "D+", false);
-        if (_bLbl.seuilDynBas > 0) _drawThresholdLineAndBadge(_bLbl.seuilDynBas, "#f97316", "D-", false);
+        if (_bLbl.seuilDynHaut > 0 && _bLbl.seuilDynHaut >= mn && _bLbl.seuilDynHaut <= mx) _drawThresholdLineAndBadge(_bLbl.seuilDynHaut, "#22c55e", "D+", false);
+        if (_bLbl.seuilDynBas > 0 && _bLbl.seuilDynBas >= mn && _bLbl.seuilDynBas <= mx) _drawThresholdLineAndBadge(_bLbl.seuilDynBas, "#f97316", "D-", false);
       }
     }
 
@@ -23708,11 +23729,9 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
   if (!premiereVagueFinie || !isFinite(pMin) || !isFinite(pMax) || pMin <= 0 || pMax <= 0) {
     return { minY: seuilBas, maxY: seuilHaut, isRegEvent: false, refP, seuilBas, seuilHaut, seuilDynBas, seuilDynHaut };
   }
-  // Des que la 1ere vague est finie : Plus Haut / Plus Bas + 20%, avec minimum strict = seuils dynamiques
-  const rawMin = Math.min(seuilDynBas, +(pMin - mrg20).toFixed(2));
-  const rawMax = Math.max(seuilDynHaut, +(pMax + mrg20).toFixed(2));
-  const smartMin = Math.max(seuilBas, rawMin);
-  const smartMax = Math.min(seuilHaut, rawMax);
+  // Dès que la 1ère vague est finie : cadrage exact sur Plus Haut / Plus Bas majorés de 20 %, borné par les seuils statiques
+  const smartMin = Math.max(seuilBas, +(pMin - mrg20).toFixed(2));
+  const smartMax = Math.min(seuilHaut, +(pMax + mrg20).toFixed(2));
   return { minY: smartMin, maxY: smartMax, isRegEvent: false, refP, seuilBas, seuilHaut, seuilDynBas, seuilDynHaut };
 };
 </script>
@@ -25817,6 +25836,77 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
   }
   document.addEventListener("DOMContentLoaded", () => setTimeout(monterEmpreinteAdminEtLiveSousTitre, 350));
   setInterval(monterEmpreinteAdminEtLiveSousTitre, 1200);
+})();
+</script>
+
+
+<style id="ch-pb-market-banner-css">
+  @keyframes chPulseBeacon {
+    0%, 100% { transform: scale(1); opacity: 0.95; box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+    50% { transform: scale(1.18); opacity: 1; box-shadow: 0 0 0 8px rgba(244, 63, 94, 0); }
+  }
+  @keyframes chFadeSlideIn {
+    from { opacity: 0; transform: translate(-50%, -46%) scale(0.97); }
+    to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  }
+  #ch-pb-market-status-card {
+    position: absolute; left: 50%; top: 54%; transform: translate(-50%, -50%);
+    z-index: 14; pointer-events: none;
+    background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(8px);
+    border: 1px solid rgba(56, 189, 248, 0.32); border-radius: 14px;
+    padding: 16px 26px; text-align: center; color: #e2e8f0;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    animation: chFadeSlideIn 0.45s ease-out;
+    max-width: 440px;
+  }
+  #ch-pb-market-status-card .ch-ms-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(244, 63, 94, 0.45);
+    color: #fda4af; font-size: 10.5px; font-weight: 800; letter-spacing: 0.8px;
+    padding: 3px 11px; border-radius: 999px; margin-bottom: 8px;
+  }
+  #ch-pb-market-status-card .ch-ms-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #f43f5e;
+    animation: chPulseBeacon 2s infinite;
+  }
+</style>
+<script id="ch-pb-market-status-js">
+(function(){
+  function majCarteEtatMarchePreBaked() {
+    const pbWrap = document.getElementById("pbWrap") || document.getElementById("chartContainer");
+    if (!pbWrap) return;
+    if (getComputedStyle(pbWrap).position === "static") pbWrap.style.position = "relative";
+    const hz = document.getElementById("selHorizon")?.value || "";
+    const nowT = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Tunis" }));
+    const day = nowT.getDay();
+    const mins = nowT.getHours() * 60 + nowT.getMinutes();
+    const isWeekend = (day === 0 || day === 6);
+    const isClosed = isWeekend || mins < (8 * 60 + 30) || mins >= (15 * 60);
+    const vgArr = (window.__CH_LAST_PRECALC && Array.isArray(window.__CH_LAST_PRECALC.vagues)) ? window.__CH_LAST_PRECALC.vagues : [];
+    const showCard = (hz === "LIVE") && (isClosed || vgArr.length === 0);
+
+    let card = document.getElementById("ch-pb-market-status-card");
+    if (!showCard) {
+      if (card) card.style.display = "none";
+      return;
+    }
+    if (!card) {
+      card = document.createElement("div");
+      card.id = "ch-pb-market-status-card";
+      pbWrap.appendChild(card);
+    }
+    const titrePhase = isClosed ? "MARCHÉ FERMÉ • SÉANCE CLÔTURÉE" : "EN ATTENTE DU PREMIER TICK";
+    const sousTitre = isClosed
+      ? "Prochaine ouverture BVMT à <b>08:30</b> • Continu <b>09:00 – 14:20</b> • Clôture <b>14:25</b> (TAL <b>14:30</b>)"
+      : "Flux temps réel actif (rafraîchissement <b>250 ms</b>) • Surveillance du carnet d'ordres BVMT";
+    card.innerHTML =
+      '<div class="ch-ms-pill"><span class="ch-ms-dot"></span>' + titrePhase + '</div>' +
+      '<div style="font-size:14.5px;font-weight:800;color:#f8fafc;margin-bottom:5px;letter-spacing:0.3px;">Bourse des Valeurs Mobilières de Tunis</div>' +
+      '<div style="font-size:11.5px;color:#94a3b8;line-height:1.45;">' + sousTitre + '</div>';
+    card.style.display = "block";
+  }
+  setInterval(majCarteEtatMarchePreBaked, 1000);
+  document.addEventListener("DOMContentLoaded", () => setTimeout(majCarteEtatMarchePreBaked, 400));
 })();
 </script>
 
