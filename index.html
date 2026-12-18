@@ -616,7 +616,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.12-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.13-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3625,7 +3625,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.12-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.13-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -13975,6 +13975,7 @@ window.addEventListener("load", () => {
     const fontTop = `bold ${Math.max(8.5, Math.round(11 * scale))}px Consolas`;
     const fontBot = `bold ${Math.max(9, Math.round(11.5 * scale))}px Consolas`;
     const innerFontSize = Math.max(8, Math.round(10.5 * scale));
+    if (window.__CH_ACTIVE_ENGINE === "prebaked") return;
 
     chart.setOption({
       series: [{
@@ -17088,6 +17089,186 @@ body.theme-clair .ch-embedded-scrub-btn.active {
 (function() {
   if (window.__CH_BOOM_DETECTOR_LOADED) return;
   window.__CH_BOOM_DETECTOR_LOADED = true;
+  function getVersionId(){
+    const meta = document.querySelector('meta[name="ch-version"]');
+    if (meta && meta.content) return meta.content.trim();
+    if (window.__CH_VERSION_ID) return String(window.__CH_VERSION_ID).trim();
+    const titleMatch = document.title.match(/v[\d.]+(?:-[a-zA-Z0-9_]+)?/i);
+    return titleMatch ? titleMatch[0] : "v-untagged";
+  }
+
+  const anomalies = [];
+  const seenKeys = new Set();
+  const mutRates = new Map();
+
+  function record(type, detail){
+    const key = type + "|" + detail;
+    if (seenKeys.has(key)) return;
+    seenKeys.add(key);
+    const ver = getVersionId();
+    const entry = `[${new Date().toLocaleTimeString()}] [${ver}] [${type}] ${detail}`;
+    anomalies.push(entry);
+    if (anomalies.length > 50) anomalies.shift();
+    console.warn("🚨 ANOMALIE :", entry);
+    updateHud();
+  }
+
+  window.addEventListener("error", e => {
+    const src = e.target && (e.target.src || e.target.href);
+    if (src) {
+      record("RESSOURCE_404", src.length > 140 ? src.slice(0, 120) + "..." : src);
+    } else {
+      const rawFn = (e.filename || "").split("/").pop();
+      const fn = (!rawFn || rawFn.startsWith("data:") || rawFn.length > 60) ? "bundle/inline" : rawFn;
+      record("JS_ERROR", `${e.message} (${fn}:L${e.lineno}:C${e.colno})`);
+    }
+  }, true);
+
+  window.addEventListener("unhandledrejection", e => {
+    record("PROMISE_ERR", String(e.reason?.message || e.reason));
+  });
+
+  // 2. Détection de mutations DOM en boucle (>=60x/sec hors streaming normal)
+  const ignoredIds = new Set([
+    "ch-anomaly-hud", "ch-anomaly-pill", "ch-radar-cockpit-box",
+    "ch-hud-tools", "chCacheBadge", "statusText", "selTicker", "chFloatingPencil"
+  ]);
+  const obs = new MutationObserver(muts => {
+    const now = Date.now();
+    muts.forEach(m => {
+      const el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+      if (!el || ignoredIds.has(el.id) || el.closest("#ch-anomaly-hud") || el.closest("#chart-container")) return;
+      const cls = (el.className||"").toString().trim().split(/\s+/).slice(0, 2).join(".");
+      const sig = `${el.tagName}#${el.id || "-"}${cls ? "." + cls : ""} (${m.type}:${m.attributeName||"text"})`;
+      const arr = mutRates.get(sig) || [];
+      arr.push(now);
+      while (arr.length && now - arr[0] > 1000) arr.shift();
+      mutRates.set(sig, arr);
+      if (arr.length === 60 && !window.__CH_UI_WIDGET_ACTIVE) {
+        record("BOUCLE_DOM", `${sig} >=60x/sec`);
+      }
+    });
+  });
+
+  // 3. Détection de détachement des composants HUD critiques
+  const criticalIds = ["ch-radar-cockpit-box", "rcTicker", "ch-cockpit-gauge", "ch-hud-tools"];
+  const wasVisible = new Set();
+
+  setInterval(() => {
+    criticalIds.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el || !el.isConnected) {
+        if (wasVisible.has(id)) {
+          wasVisible.delete(id);
+          record("DETACHEMENT_DOM", `#${id} a été supprimé du DOM`);
+        }
+        return;
+      }
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      if (r.width > 0 && r.height > 0 && cs.display !== "none" && cs.visibility !== "hidden") {
+        wasVisible.add(id);
+      }
+    });
+  }, 250);
+
+  function updateHud(){
+    const c = document.getElementById("ch-anom-cnt");
+    const pc = document.getElementById("ch-pill-cnt");
+    const l = document.getElementById("ch-anom-last");
+    const v = document.getElementById("ch-anom-ver");
+    if (v) v.textContent = getVersionId();
+    if (c) c.textContent = anomalies.length;
+    if (pc) pc.textContent = anomalies.length;
+    if (l && anomalies.length) l.textContent = anomalies[anomalies.length - 1];
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    obs.observe(document.body, { attributes: true, childList: true, subtree: true, characterData: true });
+    const ver = getVersionId();
+
+    const savedPos = JSON.parse(localStorage.getItem("ch_guard_pos") || "null");
+    const hud = document.createElement("div");
+    hud.id = "ch-anomaly-hud";
+    hud.style.cssText = "position:fixed;z-index:99999;background:rgba(15,23,42,0.94);color:#e2e8f0;border:1px solid rgba(56,189,248,0.75);border-radius:8px;padding:5px 9px;font:11px Consolas,monospace;max-width:340px;box-shadow:0 4px 16px rgba(0,0,0,0.6);user-select:none;";
+    if (savedPos && typeof savedPos.left === "number" && typeof savedPos.top === "number") {
+      hud.style.left = Math.max(4, Math.min(window.innerWidth - 220, savedPos.left)) + "px";
+      hud.style.top = Math.max(4, Math.min(window.innerHeight - 60, savedPos.top)) + "px";
+    } else {
+      hud.style.top = "52px";
+      hud.style.right = "74px";
+    }
+
+    hud.innerHTML = `
+      <div id="ch-guard-drag" style="display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:grab;">
+        <span>⋮⋮ 🛡️ <b>Guard</b> [<span id="ch-anom-ver" style="color:#a7f3d0;">${ver}</span>] : <span id="ch-anom-cnt" style="color:#38bdf8;font-weight:bold;">0</span></span>
+        <span style="display:inline-flex;align-items:center;gap:4px;">
+          <button id="ch-anom-copy" type="button" title="Copier le rapport" style="background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;border-radius:4px;padding:1px 6px;cursor:pointer;font-size:10px;">Copier</button>
+          <button id="ch-anom-close" type="button" title="Réduire / Fermer" style="background:transparent;color:#94a3b8;border:none;cursor:pointer;font-size:13px;line-height:1;padding:0 2px;">✕</button>
+        </span>
+      </div>
+      <div id="ch-anom-last" style="color:#94a3b8;font-size:10px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">RAS (${ver})</div>
+    `;
+    document.body.appendChild(hud);
+
+    const pill = document.createElement("button");
+    pill.id = "ch-anomaly-pill";
+    pill.type = "button";
+    pill.title = "Rouvrir Guard (" + ver + ")";
+    pill.style.cssText = "display:none;position:fixed;top:52px;right:74px;z-index:99999;background:rgba(15,23,42,0.92);color:#38bdf8;border:1px solid rgba(56,189,248,0.7);border-radius:999px;padding:3px 9px;font:11px Consolas,monospace;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,0.5);";
+    pill.innerHTML = `🛡️ <span id="ch-pill-cnt">0</span>`;
+    document.body.appendChild(pill);
+
+    const dragHandle = document.getElementById("ch-guard-drag");
+    let dragging = false, sx = 0, sy = 0, ol = 0, ot = 0;
+    dragHandle.addEventListener("mousedown", e => {
+      if (e.target && e.target.closest("button")) return;
+      e.preventDefault();
+      dragging = true;
+      dragHandle.style.cursor = "grabbing";
+      const r = hud.getBoundingClientRect();
+      ol = r.left; ot = r.top; sx = e.clientX; sy = e.clientY;
+      hud.style.right = "auto";
+      hud.style.left = ol + "px";
+      hud.style.top = ot + "px";
+    });
+    window.addEventListener("mousemove", e => {
+      if (!dragging) return;
+      const nl = Math.max(4, Math.min(window.innerWidth - hud.offsetWidth - 4, ol + (e.clientX - sx)));
+      const nt = Math.max(4, Math.min(window.innerHeight - hud.offsetHeight - 4, ot + (e.clientY - sy)));
+      hud.style.left = nl + "px";
+      hud.style.top = nt + "px";
+    });
+    window.addEventListener("mouseup", () => {
+      if (!dragging) return;
+      dragging = false;
+      dragHandle.style.cursor = "grab";
+      const r = hud.getBoundingClientRect();
+      localStorage.setItem("ch_guard_pos", JSON.stringify({ left: Math.round(r.left), top: Math.round(r.top) }));
+    });
+
+    document.getElementById("ch-anom-copy").onclick = () => {
+      const header = `=== RAPPORT GUARD (${getVersionId()}) ===\n`;
+      navigator.clipboard.writeText(header + (anomalies.join("\n") || "Aucune anomalie détectée."));
+      document.getElementById("ch-anom-copy").textContent = "Copié ✓";
+      setTimeout(() => { document.getElementById("ch-anom-copy").textContent = "Copier"; }, 1200);
+    };
+    document.getElementById("ch-anom-close").onclick = () => {
+      hud.style.display = "none";
+      pill.style.display = "inline-flex";
+    };
+    pill.onclick = () => {
+      pill.style.display = "none";
+      hud.style.display = "block";
+    };
+  });
+
+  window.__CH_ANOMALY_REPORT = () => ({ version: getVersionId(), anomalies: anomalies.slice() });
+})();
+
+
+/* JOURNAL DEVELOPPEUR : CAPTURE DES ERREURS NATIVES NAVIGATEUR (IMG / SCRIPT / CSS 404) */
+(function(){
   if (window.__CH_DEV_BROWSER_ERR_HOOK) return;
   window.__CH_DEV_BROWSER_ERR_HOOK = true;
   window.addEventListener("error", function(ev) {
@@ -18917,8 +19098,9 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
       if (!journal.id) {
         journal.id = 'bootLog';
         journal.style.cssText = 'position:fixed;bottom:34px;right:12px;width:480px;max-height:220px;overflow:auto;background:#0b1220;color:#e2e8f0;border:1px solid #38bdf8;border-radius:8px;padding:8px 10px;font:11px/1.4 monospace;z-index:99992;box-shadow:0 8px 24px rgba(0,0,0,.45);';
-        journal.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;color:#38bdf8;font-weight:700;"><span>📋 JOURNAL DÉMARRAGE & CONSTRUCTION</span><button type="button" onclick="this.parentElement.parentElement.style.display=\'none\'" style="background:none;border:none;color:#f87171;cursor:pointer;font-weight:700;">✕</button></div><pre id="bootLogContent" style="margin:0;white-space:pre-wrap;"></pre>';
+        journal.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;color:#38bdf8;font-weight:700;"><span id="bootLogDrag" style="cursor:grab;user-select:none;">⋮⋮ 📋 JOURNAL DÉMARRAGE & CONSTRUCTION</span><span style="display:inline-flex;gap:6px;align-items:center;"><button type="button" onclick="navigator.clipboard?.writeText(document.getElementById(\'bootLogContent\')?.textContent||\'\')" style="background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;border-radius:4px;padding:1px 6px;cursor:pointer;font-size:10px;">📋 Copier</button><button type="button" onclick="this.closest(\'#bootLog\').style.display=\'none\'" style="background:none;border:none;color:#f87171;cursor:pointer;font-weight:700;">✕</button></span></div><pre id="bootLogContent" style="margin:0;white-space:pre-wrap;"></pre>';
         document.body.appendChild(journal);
+        if (typeof activerDeplacementBoite === 'function') activerDeplacementBoite(journal, document.getElementById('bootLogDrag'));
       }
       const pre = document.getElementById('bootLogContent');
       if (pre && Array.isArray(window.__CH_CONSTRUCTION_LOGS) && window.__CH_CONSTRUCTION_LOGS.length) {
@@ -18988,6 +19170,15 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
         itemG.style.cssText = 'display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 12px;margin:2px 0;border:none;border-radius:6px;background:transparent;color:inherit;cursor:pointer;font-size:12px;';
         itemG.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); if (typeof window.basculerGuardBoom === 'function') window.basculerGuardBoom(); }, true);
         itemS.parentNode.insertBefore(itemG, itemS.nextSibling);
+        if (!document.getElementById('menuItemAuditRapport')) {
+          const itemA = document.createElement('button');
+          itemA.id = 'menuItemAuditRapport';
+          itemA.type = 'button';
+          itemA.textContent = '🔍 Audit & Contrôle (Rapport)';
+          itemA.style.cssText = 'display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 12px;margin:2px 0;border:none;border-radius:6px;background:transparent;color:inherit;cursor:pointer;font-size:12px;';
+          itemA.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); document.getElementById('btnRunDevAudit')?.click(); }, true);
+          itemG.parentNode.insertBefore(itemA, itemG.nextSibling);
+        }
       }
       else menu.appendChild(itemS);
       if (!document.getElementById('menuItemSondeDirecte')) {
