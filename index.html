@@ -622,7 +622,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.31-HF" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.32-HF" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -2858,6 +2858,39 @@ window.__getOfflineSeanceCsvText = function(sId) {
   padding: 0 !important;
 }
 </style>
+
+<style id="ch-footer-static-lock-v332">
+  footer, .status-bar, #statusBar {
+    font-variant-numeric: tabular-nums !important;
+  }
+  #statusText {
+    display: inline-block !important;
+    min-width: 340px !important;
+    max-width: 420px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  #lblHorlogeMarche {
+    display: inline-block !important;
+    min-width: 195px !important;
+    white-space: nowrap !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  #sqlBadge, [id*="sqlBadge"], [id*="SqlBadge"] {
+    display: inline-flex !important;
+    min-width: 118px !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+</style>
+
+<style id='ch-hide-footer-live-pill'>  footer #badgeLive, footer .live-badge, .status-bar #badgeLive, .status-bar .live-badge {
+    display: none !important;
+  }
+</style>
 </head>
 <body>
 <style>
@@ -3631,7 +3664,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.31-HF</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.32-HF</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -4440,8 +4473,8 @@ function calculerStatsMultiPlage() {
   if (!globalData || !globalData.bougies || !globalData.bougies.length) return null;
   const opt = chart.getOption();
   let idxMin = 0, idxMax = globalData.bougies.length - 1;
-  if (opt && opt.dataZoom && opt.dataZoom.length > 0) {
-    const dz = opt.dataZoom[0];
+  if (opt && (opt && opt.dataZoom) && (opt && opt.dataZoom).length > 0) {
+    const dz = (opt && opt.dataZoom)[0];
     if (typeof dz.startValue === 'number') idxMin = Math.max(0, Math.floor(dz.startValue));
     if (typeof dz.endValue === 'number') idxMax = Math.min(globalData.bougies.length - 1, Math.ceil(dz.endValue));
   }
@@ -4477,8 +4510,8 @@ function restaurerStatsGlobales() {
   }
   const opt = chart.getOption();
   let secMin = 32400, secMax = 54000;
-  if (opt && opt.dataZoom && opt.dataZoom.length > 0) {
-    const dz = opt.dataZoom[0];
+  if (opt && (opt && opt.dataZoom) && (opt && opt.dataZoom).length > 0) {
+    const dz = (opt && opt.dataZoom)[0];
     if (typeof dz.startValue === 'number') secMin = dz.startValue;
     if (typeof dz.endValue === 'number') secMax = dz.endValue;
   }
@@ -5044,11 +5077,15 @@ function dessinerGraphique(data) {
             { xAxis: 51900, name: '14:25 Fin Blocs', label: { offset: [-4, 50] } },
             { xAxis: 53100, name: '14:45 Post-Cl\u00f4t.', label: { offset: [-4, 62] } },
             { xAxis: 54000, name: '15:00 Cl\u00f4t.', label: { offset: [-4, 74] } },
-            ...(typeof window.__CH_COMPUTE_BVMT_Y_BOUNDS === 'function' && Number(window.__CH_SEANCE_REF_PRICE || 0) > 0 ? (() => {
+            ...(typeof window.__CH_COMPUTE_BVMT_Y_BOUNDS === 'function' ? (() => {
               const _bEc = window.__CH_COMPUTE_BVMT_Y_BOUNDS(prixMin, prixMax);
-              return _bEc && _bEc.seuilDynHaut ? [
-                { yAxis: _bEc.seuilDynHaut, name: 'Dyn+ ' + _bEc.seuilDynHaut.toFixed(2), lineStyle: { color: '#d97706', type: 'dashed' }, label: { backgroundColor: '#d97706', color: '#fff', padding: 3, borderRadius: 2 } },
-                { yAxis: _bEc.seuilDynBas, name: 'Dyn- ' + _bEc.seuilDynBas.toFixed(2), lineStyle: { color: '#0284c7', type: 'dashed' }, label: { backgroundColor: '#0284c7', color: '#fff', padding: 3, borderRadius: 2 } }
+              return _bEc && _bEc.seuilHaut ? [
+                { yAxis: _bEc.seuilHaut, name: 'Stat+ ' + _bEc.seuilHaut.toFixed(2), lineStyle: { color: '#10b981', type: 'solid', width: 1.5 }, label: { backgroundColor: '#10b981', color: '#fff', padding: 3, borderRadius: 2 } },
+                { yAxis: _bEc.seuilBas, name: 'Stat- ' + _bEc.seuilBas.toFixed(2), lineStyle: { color: '#ef4444', type: 'solid', width: 1.5 }, label: { backgroundColor: '#ef4444', color: '#fff', padding: 3, borderRadius: 2 } },
+                ...(_bEc.seuilDynHaut ? [
+                  { yAxis: _bEc.seuilDynHaut, name: 'Dyn+ ' + _bEc.seuilDynHaut.toFixed(2), lineStyle: { color: '#16a34a', type: 'dashed' }, label: { backgroundColor: '#16a34a', color: '#fff', padding: 3, borderRadius: 2 } },
+                  { yAxis: _bEc.seuilDynBas, name: 'Dyn- ' + _bEc.seuilDynBas.toFixed(2), lineStyle: { color: '#f97316', type: 'dashed' }, label: { backgroundColor: '#f97316', color: '#fff', padding: 3, borderRadius: 2 } }
+                ] : [])
               ] : [];
             })() : []),
             ...(Number(window.__CH_SEANCE_REF_PRICE || 0) > 0 ? [{ yAxis: Number(window.__CH_SEANCE_REF_PRICE), name: 'R?f Veille', lineStyle: { color: 'rgba(250,204,21,0.38)', type: 'dotted' }, label: { color: '#facc15' } }] : [])
@@ -5058,6 +5095,37 @@ function dessinerGraphique(data) {
     ])
   , graphic: []
   }, true);
+  try {
+    const _bAx = (typeof window.__CH_COMPUTE_BVMT_Y_BOUNDS === 'function') ? window.__CH_COMPUTE_BVMT_Y_BOUNDS(prixMin, prixMax) : null;
+    if (_bAx && _bAx.seuilHaut > 0 && _bAx.seuilBas > 0 && typeof chart !== 'undefined' && chart) {
+      const _cH = chart.getHeight();
+      const _gTop = 42, _gH = Math.max(80, _cH - 84);
+      const _ySpan = Math.max(0.01, Number(_bAx.maxY) - Number(_bAx.minY));
+      const _toYPx = (val) => _gTop + ((Number(_bAx.maxY) - Number(val)) / _ySpan) * _gH;
+      const _mkBadge = (yPx, txtLbl, fillCol) => ({
+        type: 'group', right: 4, top: Math.max(26, Math.min(_cH - 42, Math.round(yPx - 7))), z: 22,
+        children: [
+          { type: 'rect', shape: { width: 58, height: 15, r: 3 }, style: { fill: fillCol, stroke: 'rgba(15,23,42,0.55)', lineWidth: 0.8 } },
+          { type: 'text', style: { text: txtLbl, fill: '#ffffff', font: 'bold 9.5px Consolas, monospace', x: 5, y: 3 } }
+        ]
+      });
+      const _ySH = _toYPx(_bAx.seuilHaut);
+      const _ySB = _toYPx(_bAx.seuilBas);
+      const _gPills = [
+        _mkBadge(_ySH, '▲' + _bAx.seuilHaut.toFixed(2), '#10b981'),
+        _mkBadge(_ySB, '▼' + _bAx.seuilBas.toFixed(2), '#ef4444')
+      ];
+      if (_bAx.seuilDynHaut > 0) {
+        const _yDH = _toYPx(_bAx.seuilDynHaut);
+        _gPills.push(_mkBadge(Math.max(46, _yDH), 'D+' + _bAx.seuilDynHaut.toFixed(2), '#22c55e'));
+      }
+      if (_bAx.seuilDynBas > 0) {
+        const _yDB = _toYPx(_bAx.seuilDynBas);
+        _gPills.push(_mkBadge(Math.min(_cH - 62, _yDB), 'D-' + _bAx.seuilDynBas.toFixed(2), '#f97316'));
+      }
+      chart.setOption({ graphic: _gPills }, false);
+    }
+  } catch (_eAx) {}
   try {
     const _optDbg = chart.getOption();
     const _domDbg = document.getElementById('chart-container');
@@ -5841,7 +5909,7 @@ document.getElementById('btnDossierRacine').onclick = async () => {
 chart.on('datazoom', () => {
   if (!globalData) return;
   const opt = chart.getOption();
-  if (!opt || !opt.dataZoom || !opt.dataZoom.length) return;
+  if (!opt || !(opt && opt.dataZoom) || !(opt && opt.dataZoom).length) return;
 
   const hMode = document.getElementById('selHorizon').value;
   const rMode = document.getElementById('selModeRendu') ? document.getElementById('selModeRendu').value : 'VAGUES';
@@ -5865,7 +5933,7 @@ chart.on('datazoom', () => {
     return;
   }
 
-  const dz = opt.dataZoom[0];
+  const dz = (opt && opt.dataZoom)[0];
   const sMin = dz.startValue ?? 32400, sMax = dz.endValue ?? 54000;
   const st = calculerStatsPlage(sMin, sMax);
   if (!st) return;
@@ -6189,7 +6257,7 @@ function syncDrawZoomLock() {
   const actif = estEditionOuSelectionDessin();
   try {
     const opt = chart.getOption();
-    const dz = Array.isArray(opt && opt.dataZoom) ? opt.dataZoom : [];
+    const dz = Array.isArray(opt && (opt && opt.dataZoom)) ? (opt && opt.dataZoom) : [];
     const zx = dz.find(d => d && d.id === 'zoomX_inside');
     const zy = dz.find(d => d && d.id === 'zoomY_inside');
     if ((zx && !!zx.disabled !== actif) || (zy && !!zy.disabled !== actif)) {
@@ -6905,7 +6973,7 @@ window.addEventListener('load', () => {
     </linearGradient>
     <linearGradient id="chWaveFill" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#10B981" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#059669" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0.06"/>
     </linearGradient>
   </defs>
   <rect x="2" y="2" width="60" height="60" rx="13" fill="#0A0A0A" stroke="url(#chGoldGrad)" stroke-width="2.5"/>
@@ -8681,7 +8749,7 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
 
 <script id="ch-img-lightbox-fix">(function(){document.addEventListener("click",function(e){const img=e.target&&e.target.closest&&e.target.closest(".ch-msg-img, [id*=chat i] img:not(.ch-emoji), [class*=chat i] img:not(.ch-emoji)");if(!img||!img.src||img.closest(".ch-doc-thumb-card"))return;e.preventDefault();e.stopImmediatePropagation();let lb=document.getElementById("chCustomImgModal"),lbImg=document.getElementById("chCustomImgModalImg");if(!lb){lb=document.createElement("div");lb.id="chCustomImgModal";lb.style.cssText="display:none;position:fixed;inset:0;width:100vw;height:100vh;background:rgba(2,6,23,0.92);z-index:100095;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;cursor:zoom-out;";lbImg=document.createElement("img");lbImg.id="chCustomImgModalImg";lbImg.style.cssText="max-width:92vw;max-height:88vh;width:auto;height:auto;object-fit:contain;border-radius:8px;box-shadow:0 12px 45px rgba(0,0,0,0.8);background:#0B1120;cursor:default;";const btn=document.createElement("button");btn.textContent="✕ Fermer";btn.style.cssText="position:fixed;top:18px;right:24px;background:#EF4444;color:#fff;border:none;border-radius:6px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;z-index:100096;box-shadow:0 4px 12px rgba(0,0,0,0.4);";btn.onclick=()=>lb.style.display="none";lb.onclick=(ev)=>{if(ev.target===lb)lb.style.display="none";};document.addEventListener("keydown",(ev)=>{if(ev.key==="Escape")lb.style.display="none";});lb.appendChild(lbImg);lb.appendChild(btn);document.body.appendChild(lb);}lbImg.src=img.src;lb.style.display="flex";},true);})();</script>
 
-<script id="ch-slim-datazoom">(function(){const isMob=()=>window.innerWidth <= 760&&(window.innerHeight<=560||window.innerWidth<=768);const fitAll=()=>{if(!isMob())return;const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;let barH=18;document.querySelectorAll("div,footer,section").forEach(el=>{const t=(el.innerText||"").trim();if(t.includes("Diagnostic")&&t.includes("CH-WAVECANDLE")&&el.offsetHeight>12&&el.offsetHeight<90){el.style.cssText+=";position:fixed!important;left:0!important;right:0!important;bottom:0!important;height:18px!important;min-height:18px!important;max-height:18px!important;padding:0 8px!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;overflow:hidden!important;z-index:50!important;";el.querySelectorAll("div,span").forEach(c=>{c.style.whiteSpace="nowrap";c.style.fontSize="8.8px";c.style.lineHeight="17px";});barH=18;}});document.querySelectorAll("[_echarts_instance_]:not(#ch-pie-w-canvas)").forEach(el=>{el.style.setProperty("position","fixed","important");el.style.setProperty("top","0","important");el.style.setProperty("left","0","important");el.style.setProperty("width","100vw","important");el.style.setProperty("height",(vh-barH)+"px","important");el.style.setProperty("max-height",(vh-barH)+"px","important");el.style.setProperty("margin","0","important");el.style.setProperty("padding","0","important");});};const smartLayout=function(opt){if(!opt||typeof opt!=="object")return;const mob=isMob();const dzW=mob?6:13,dzH=mob?6:13;if(opt.dataZoom){const list=Array.isArray(opt.dataZoom)?opt.dataZoom:[opt.dataZoom];list.forEach(dz=>{if(!dz||typeof dz!=="object"||dz.type==="inside")return;const isVert=dz.orient==="vertical"||(dz.yAxisIndex!==undefined&&dz.xAxisIndex===undefined);if(isVert){const hasSub=Array.isArray(opt.grid)&&opt.grid.filter(x=>x&&x.show!==false).length>1;dz.width=mob?18:36;dz.right=8;dz.top=32;dz.height=hasSub?"40%":Math.max(260,(document.getElementById('chart-container')?.clientHeight||520)-92);delete dz.bottom;dz.handleSize=mob?16:22;}else{dz.height=12;dz.bottom=6;dz.showDetail=false;dz.handleSize=mob?"65%":"90%";}});}if(opt.grid){const grids=Array.isArray(opt.grid)?opt.grid:[opt.grid];const first=grids[0];if(first&&typeof first==="object"){first.top=mob?24:24;first.left=mob?16:48;}const last=grids[grids.length-1];if(last&&typeof last==="object"){last.bottom=mob?(dzH+34):62;last.right=grids.length>1?100:(mob?(dzW+36):50);}}if(opt.xAxis){(Array.isArray(opt.xAxis)?opt.xAxis:[opt.xAxis]).forEach(x=>{if(x&&x.axisLabel){x.axisLabel.fontSize=mob?8.5:11;x.axisLabel.margin=mob?2:6;}});}if(opt.yAxis){(Array.isArray(opt.yAxis)?opt.yAxis:[opt.yAxis]).forEach(y=>{if(y&&y.axisLabel){y.axisLabel.fontSize=mob?8.5:11;y.axisLabel.margin=mob?2:6;}});}};const patchInst=function(inst){if(!inst||inst.__chSlimDZ||typeof inst.setOption!=="function")return inst;inst.__chSlimDZ=true;const orig=inst.setOption.bind(inst);inst.setOption=function(opt,notMerge,lazyUpdate){try{const hValLive=document.getElementById("selHorizon")?.value||"";if(hValLive==="LIVE"&&opt&&typeof opt==="object"){opt.animation=false;opt.animationDurationUpdate=0;}smartLayout(opt);if(opt&&Array.isArray(opt.series)){opt.series.forEach(s=>{if(s&&typeof s==="object"){s.large=false;s.progressive=0;s.progressiveThreshold=100000;if((s.id==="pieCamembert"||s.type==="pie")&&inst.getDom&&inst.getDom()?.id==="chart-container"){s.radius=new Array(0,0);s.label={show:false};s.data=new Array();}}});}}catch (e) { window.__CH_GUARD("HTML:L8666", e); }return orig(opt,notMerge,lazyUpdate);};try{fitAll();inst.resize({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))});}catch (e) { window.__CH_GUARD("HTML:L8666", e); }return inst;};const hook=function(){if(!window.echarts||window.echarts.__chHooked)return;window.echarts.__chHooked=true;const origInit=window.echarts.init.bind(window.echarts);window.echarts.init=function(dom,theme,opts){fitAll();const o=Object.assign({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))},opts||{});return patchInst(origInit(dom,theme,o));};document.querySelectorAll("[_echarts_instance_]:not(#ch-pie-w-canvas)").forEach(el=>{try{patchInst(window.echarts.getInstanceByDom(el));}catch (e) { window.__CH_GUARD("HTML:L8666", e); }});};const onResize=()=>{fitAll();document.querySelectorAll("[_echarts_instance_]:not(#ch-pie-w-canvas)").forEach(el=>{try{const ins=window.echarts.getInstanceByDom(el);if(ins)ins.resize({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))});}catch (e) { window.__CH_GUARD("HTML:L8666", e); }});};hook();window.addEventListener("load",()=>{fitAll();hook();onResize();});window.addEventListener("resize",onResize);if(window.visualViewport)window.visualViewport.addEventListener("resize",onResize);setTimeout(onResize,400);})();</script>
+<script id="ch-slim-datazoom">(function(){const isMob=()=>window.innerWidth <= 760&&(window.innerHeight<=560||window.innerWidth<=768);const fitAll=()=>{if(!isMob())return;const vh=window.visualViewport?window.visualViewport.height:window.innerHeight;let barH=18;document.querySelectorAll("div,footer,section").forEach(el=>{const t=(el.innerText||"").trim();if(t.includes("Diagnostic")&&t.includes("CH-WAVECANDLE")&&el.offsetHeight>12&&el.offsetHeight<90){el.style.cssText+=";position:fixed!important;left:0!important;right:0!important;bottom:0!important;height:18px!important;min-height:18px!important;max-height:18px!important;padding:0 8px!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:nowrap!important;overflow:hidden!important;z-index:50!important;";el.querySelectorAll("div,span").forEach(c=>{c.style.whiteSpace="nowrap";c.style.fontSize="8.8px";c.style.lineHeight="17px";});barH=18;}});document.querySelectorAll("[_echarts_instance_]:not(#ch-pie-w-canvas)").forEach(el=>{el.style.setProperty("position","fixed","important");el.style.setProperty("top","0","important");el.style.setProperty("left","0","important");el.style.setProperty("width","100vw","important");el.style.setProperty("height",(vh-barH)+"px","important");el.style.setProperty("max-height",(vh-barH)+"px","important");el.style.setProperty("margin","0","important");el.style.setProperty("padding","0","important");});};const smartLayout=function(opt){if(!opt||typeof opt!=="object")return;const mob=isMob();const dzW=mob?6:13,dzH=mob?6:13;if((opt && opt.dataZoom)){const list=Array.isArray((opt && opt.dataZoom))?(opt && opt.dataZoom):[(opt && opt.dataZoom)];list.forEach(dz=>{if(!dz||typeof dz!=="object"||dz.type==="inside")return;const isVert=dz.orient==="vertical"||(dz.yAxisIndex!==undefined&&dz.xAxisIndex===undefined);if(isVert){const hasSub=Array.isArray(opt.grid)&&opt.grid.filter(x=>x&&x.show!==false).length>1;dz.width=mob?18:36;dz.right=8;dz.top=32;dz.height=hasSub?"40%":Math.max(260,(document.getElementById('chart-container')?.clientHeight||520)-92);delete dz.bottom;dz.handleSize=mob?16:22;}else{dz.height=12;dz.bottom=6;dz.showDetail=false;dz.handleSize=mob?"65%":"90%";}});}if(opt.grid){const grids=Array.isArray(opt.grid)?opt.grid:[opt.grid];const first=grids[0];if(first&&typeof first==="object"){first.top=mob?24:24;first.left=mob?16:48;}const last=grids[grids.length-1];if(last&&typeof last==="object"){last.bottom=mob?(dzH+34):62;last.right=grids.length>1?100:(mob?(dzW+36):50);}}if(opt.xAxis){(Array.isArray(opt.xAxis)?opt.xAxis:[opt.xAxis]).forEach(x=>{if(x&&x.axisLabel){x.axisLabel.fontSize=mob?8.5:11;x.axisLabel.margin=mob?2:6;}});}if(opt.yAxis){(Array.isArray(opt.yAxis)?opt.yAxis:[opt.yAxis]).forEach(y=>{if(y&&y.axisLabel){y.axisLabel.fontSize=mob?8.5:11;y.axisLabel.margin=mob?2:6;}});}};const patchInst=function(inst){if(!inst||inst.__chSlimDZ||typeof inst.setOption!=="function")return inst;inst.__chSlimDZ=true;const orig=inst.setOption.bind(inst);inst.setOption=function(opt,notMerge,lazyUpdate){try{const hValLive=document.getElementById("selHorizon")?.value||"";if(hValLive==="LIVE"&&opt&&typeof opt==="object"){opt.animation=false;opt.animationDurationUpdate=0;}smartLayout(opt);if(opt&&Array.isArray(opt.series)){opt.series.forEach(s=>{if(s&&typeof s==="object"){s.large=false;s.progressive=0;s.progressiveThreshold=100000;if((s.id==="pieCamembert"||s.type==="pie")&&inst.getDom&&inst.getDom()?.id==="chart-container"){s.radius=new Array(0,0);s.label={show:false};s.data=new Array();}}});}}catch (e) { window.__CH_GUARD("HTML:L8666", e); }return orig(opt,notMerge,lazyUpdate);};try{fitAll();inst.resize({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))});}catch (e) { window.__CH_GUARD("HTML:L8666", e); }return inst;};const hook=function(){if(!window.echarts||window.echarts.__chHooked)return;window.echarts.__chHooked=true;const origInit=window.echarts.init.bind(window.echarts);window.echarts.init=function(dom,theme,opts){fitAll();const o=Object.assign({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))},opts||{});return patchInst(origInit(dom,theme,o));};document.querySelectorAll("[_echarts_instance_]:not(#ch-pie-w-canvas)").forEach(el=>{try{patchInst(window.echarts.getInstanceByDom(el));}catch (e) { window.__CH_GUARD("HTML:L8666", e); }});};const onResize=()=>{fitAll();document.querySelectorAll("[_echarts_instance_]:not(#ch-pie-w-canvas)").forEach(el=>{try{const ins=window.echarts.getInstanceByDom(el);if(ins)ins.resize({devicePixelRatio:(window.__CH_HW_PROFILE?window.__CH_HW_PROFILE.dprCap:Math.min(Math.max(window.devicePixelRatio||1,1),1.5))});}catch (e) { window.__CH_GUARD("HTML:L8666", e); }});};hook();window.addEventListener("load",()=>{fitAll();hook();onResize();});window.addEventListener("resize",onResize);if(window.visualViewport)window.visualViewport.addEventListener("resize",onResize);setTimeout(onResize,400);})();</script>
 
 <script id="ch-mob-toolbar-js">
 (function(){
@@ -11902,7 +11970,7 @@ window.addEventListener("load", () => {
         panRaf = 0;
         if (!panDragging) return;
         const opt = ch.getOption();
-        if (!opt || !Array.isArray(opt.dataZoom)) return;
+        if (!opt || !Array.isArray((opt && opt.dataZoom))) return;
         const rect = dom.getBoundingClientRect();
         const plotW = Math.max(100, rect.width - 137);
         const span = panStartE - panStartS;
@@ -11912,7 +11980,7 @@ window.addEventListener("load", () => {
         if (nextS < 0) { nextE -= nextS; nextS = 0; }
         if (nextE > 100) { nextS -= (nextE - 100); nextE = 100; }
         const batch = [];
-        opt.dataZoom.forEach((dz, idx) => { if(dz && (dz.orient === "vertical" || dz.id === "zoomY_inside" || String(dz.id || "").startsWith("zoomY_slider") || (dz.yAxisIndex !== undefined && (!Array.isArray(dz.xAxisIndex) || dz.xAxisIndex.length === 0) && dz.xAxisIndex !== 0))) return;
+        (opt && opt.dataZoom).forEach((dz, idx) => { if(dz && (dz.orient === "vertical" || dz.id === "zoomY_inside" || String(dz.id || "").startsWith("zoomY_slider") || (dz.yAxisIndex !== undefined && (!Array.isArray(dz.xAxisIndex) || dz.xAxisIndex.length === 0) && dz.xAxisIndex !== 0))) return;
           if (dz && dz.yAxisIndex !== undefined && dz.xAxisIndex === undefined) return;
           batch.push({ dataZoomIndex: idx, start: nextS, end: nextE });
         });
@@ -11932,7 +12000,7 @@ window.addEventListener("load", () => {
       try {
         const opt = ch.getOption();
         if (!opt || !Array.isArray(opt.grid) || opt.grid.length <= 1) return;
-        const dz0 = (opt.dataZoom && opt.dataZoom.at(0)) || {};
+        const dz0 = ((opt && opt.dataZoom) && (opt && opt.dataZoom).at(0)) || {};
         const s = typeof dz0.start === "number" ? dz0.start : 0;
         const e = typeof dz0.end === "number" ? dz0.end : 100;
         const x0 = Array.isArray(opt.xAxis) ? opt.xAxis.at(0) : opt.xAxis;
@@ -12538,12 +12606,12 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
     "SOMOCER":["somocer.com","#7C2D12"],"ASSAD":["assad.com.tn","#DC2626"],"ESSOUKNA":["essoukna.com.tn","#0F766E"],"TPR":["tpr.com.tn","#1D4ED8"],
     "ARTES":["artes.tn","#CA8A04"],"TUNIS RE":["tunisre.com.tn","#1E3A8A"],"CARTHAGE CEMENT":["carthagecement.com.tn","#475569"],"ENNAKL AUTOMOBILES":["ennakl.com","#0F172A"],
     "LAND OR":["landor.com.tn","#D97706"],"ONE TECH HOLDING":["one-tech.com","#0284C7"],"NEW BODY LINE":["newbodyline.com.tn","#DB2777"],"CITY CARS":["citycars.tn","#B91C1C"],
-    "EURO-CYCLES":["euro-cycles.com","#2563EB"],"CELLCOM":["cellcom.tn","#059669"],"SAH":["sah.tn","#0284C7"],"MPBS":["mpbs.com.tn","#92400E"],
+    "EURO-CYCLES":["euro-cycles.com","#2563EB"],"CELLCOM":["cellcom.tn","#10b981"],"SAH":["sah.tn","#0284C7"],"MPBS":["mpbs.com.tn","#92400E"],
     "SOTIPAPIER":["sotipapier.com.tn","#15803D"],"TAWASOL GP HOLDING":["tawasolgroup.com","#1D4ED8"],"DELICE HOLDING":["delice.tn","#0284C7"],"UADH":["uadh.com.tn","#1E293B"],
     "UNIMED":["unimed.com.tn","#0D9488"],"ATELIER MEUBLE INT":["interieurs.com.tn","#78350F"],"BTE (ADP)":["bte.com.tn","#1E3A8A"],"SPDIT - SICAF":["sfbt.com.tn","#0369A1"],
     "AIR LIQUIDE TSIE":["airliquide.com","#0284C7"],"PLAC. TSIE-SICAF":["bvmt.com.tn","#334155"],"ASTREE":["astree.com.tn","#1E40AF"],"ALKIMIA":["alkimia.com.tn","#0F766E"],
     "TUNINVEST-SICAR":["africinvest.com","#1E3A8A"],"STAR":["star.com.tn","#15803D"],"MAGASIN GENERAL":["mg.tn","#EA580C"],"BH ASSURANCE":["bh-assurance.com","#B91C1C"],
-    "SIPHAT":["siphat.com.tn","#059669"],"BH LEASING":["bhleasing.tn","#991B1B"],"SITS":["sits.com.tn","#0F766E"],"WIFACK INT BANK":["wifakbank.com","#B45309"],
+    "SIPHAT":["siphat.com.tn","#10b981"],"BH LEASING":["bhleasing.tn","#991B1B"],"SITS":["sits.com.tn","#0F766E"],"WIFACK INT BANK":["wifakbank.com","#B45309"],
     "CIMENTS DE BIZERTE":["lescimentsdebizerte.ind.tn","#475569"],"BEST LEASE":["bestlease.com.tn","#15803D"],"SOTEMAIL":["sotemail.com","#7C2D12"],"OFFICEPLAST":["officeplast.com","#2563EB"],
     "SANIMED":["sanimed.com.tn","#0284C7"],"SITEX":["sitex.com.tn","#1E3A8A"],"BNA ASSURANCES":["bnaassurances.com.tn","#166534"],"STE TUN. DU SUCRE":["bvmt.com.tn","#0369A1"],
     "STIP":["stip.com.tn","#1E293B"],"HANNIBAL LEASE":["hanniballease.com.tn","#B91C1C"],"ATTIJARI BANK":["attijaribank.com.tn","#D97706"],"TELNET HOLDING":["telnetholding.com","#0284C7"],
@@ -12669,7 +12737,7 @@ function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if
     function isOverYAxis(clientX){ const r = box.getBoundingClientRect(); return clientX >= (r.right - 95) && clientX <= r.right; } function isOverYSliderHandle(clientX){ return false; }
     function getYZoomRange(){
       if(typeof chart === "undefined" || !chart) return new Array(0, 100);
-      const opt = chart.getOption(), dzList = (opt && opt.dataZoom) || [];
+      const opt = chart.getOption(), dzList = (opt && (opt && opt.dataZoom)) || [];
       const dzY = dzList.find(d => d.id === "zoomY_inside" || d.id === "zoomY_slider" || (Array.isArray(d.yAxisIndex) && d.yAxisIndex.includes(0)) || d.yAxisIndex === 0);
       if(!dzY) return new Array(0, 100);
       return new Array(typeof dzY.start === "number" ? dzY.start : 0, typeof dzY.end === "number" ? dzY.end : 100);
@@ -12677,7 +12745,7 @@ function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if
     function applyYZoom(newStart, newEnd){
       if(typeof chart === "undefined" || !chart) return;
       const s = Math.max(0, Math.min(98, newStart)), e = Math.min(100, Math.max(s + 2, newEnd));
-      const opt = chart.getOption(), dzList = (opt && opt.dataZoom) || [];
+      const opt = chart.getOption(), dzList = (opt && (opt && opt.dataZoom)) || [];
       dzList.forEach(d => {
         const isY = d.id === "zoomY_inside" || d.id === "zoomY_slider" || (Array.isArray(d.yAxisIndex) && d.yAxisIndex.includes(0)) || d.yAxisIndex === 0;
         if(isY && d.id){ const ya = opt && Array.isArray(opt.yAxis) ? opt.yAxis.at(0) : null; const minB = (ya && typeof ya.min === "number") ? ya.min : 0.01; const maxB = (ya && typeof ya.max === "number") ? ya.max : 100; const safeS = (maxB > minB && minB < 0.01) ? Math.max(s, ((0.01 - minB) / (maxB - minB)) * 100) : s; chart.dispatchAction({ type: "dataZoom", dataZoomId: d.id, start: safeS, end: Math.max(safeS + 2, e) }); }
@@ -12749,7 +12817,7 @@ function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if
       const opt = chart.getOption();
       if(!opt || !Array.isArray(opt.yAxis) || !opt.yAxis.at(0)) return;
       const y0 = opt.yAxis.at(0);
-      const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
+      const dzList = (opt && Array.isArray((opt && opt.dataZoom))) ? (opt && opt.dataZoom) : [];
       const dzY = dzList.find(d => d && (d.id === "zoomY_slider" || d.id === "zoomY_inside"));
 
       let nextMin = typeof y0.min === "number" ? y0.min : null;
@@ -12805,7 +12873,7 @@ function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if
   function recordUserZoom(){ if(window.__CH_RESTORING_Y) return;
     if(typeof chart === "undefined" || !chart || typeof globalData === "undefined" || !globalData) return;
     const opt = chart.getOption();
-    const dzList = (opt && Array.isArray(opt.dataZoom)) ? opt.dataZoom : [];
+    const dzList = (opt && Array.isArray((opt && opt.dataZoom))) ? (opt && opt.dataZoom) : [];
     const dzX = dzList.find(d => d && (d.id === "zoomX_slider" || d.id === "zoomX_inside" || d.xAxisIndex === 0));
     const dzY = dzList.find(d => d && ((d.id && d.id.startsWith("zoomY_slider")) || d.id === "zoomY_inside" || d.yAxisIndex === 0));
 
@@ -13237,7 +13305,7 @@ function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if
         yMinStr = typeof ya.min === "number" ? ya.min.toFixed(3) : String(ya.min ?? "auto");
         yMaxStr = typeof ya.max === "number" ? ya.max.toFixed(3) : String(ya.max ?? "auto");
       }
-      const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
+      const dzList = Array.isArray((opt && opt.dataZoom)) ? (opt && opt.dataZoom) : [];
       const dzY = dzList.find(d => d && ((d.id && d.id.startsWith("zoomY_slider")) || d.yAxisIndex === 0));
       const dzX = dzList.find(d => d && (d.id === "zoomX_slider" || d.xAxisIndex === 0));
       if(dzY) dzYStr = `${(dzY.start ?? 0).toFixed(1)}% → ${(dzY.end ?? 100).toFixed(1)}% (${dzY.id || "Y"})`;
@@ -13357,7 +13425,7 @@ function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if
     const initials = tickerName.split(/\s+/).map(w => w || "").join("").slice(0, 3) || tickerName.slice(0, 3);
     const logoHtml = clonedMediaHtml
       ? `<div style="width:30px;height:30px;border-radius:7px;background:#ffffff;border:1px solid rgba(148,163,184,0.35);display:flex;align-items:center;justify-content:center;padding:2px;flex-shrink:0;overflow:hidden;">${clonedMediaHtml}</div>`
-      : `<div style="width:30px;height:30px;border-radius:7px;background:${isClair ? "#e0f2fe" : "rgba(56,189,248,0.18)"};color:${isClair ? "#0284c7" : "#38bdf8"};font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${initials}</div>`;
+      : `<div style="width:30px;height:30px;border-radius:7px;background:${isClair ? "#e0f2fe" : "rgba(56,189,248,0.18)"};color:${isClair ? "#f97316" : "#38bdf8"};font-weight:800;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${initials}</div>`;
     wm.style.cssText = `
       position:absolute;
       left:${leftPx}px;
@@ -13380,7 +13448,7 @@ function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if
       ${logoHtml}
       <div style="display:flex;flex-direction:column;gap:1px;">
         <div style="font-family:Inter,system-ui,sans-serif;font-size:15px;font-weight:800;letter-spacing:0.6px;color:${isClair ? "#0f172a" : "#f1f5f9"};line-height:1.15;">${tickerName}</div>
-        <div style="font-family:Consolas,monospace;font-size:10.5px;font-weight:600;color:${isClair ? "#0284c7" : "#38bdf8"};">${subLabel} • BVMT</div>
+        <div style="font-family:Consolas,monospace;font-size:10.5px;font-weight:600;color:${isClair ? "#f97316" : "#38bdf8"};">${subLabel} • BVMT</div>
       </div>
     `;
   }
@@ -14039,7 +14107,7 @@ window.addEventListener("load", () => {
     if(!ch) return;
     try {
       const opt = ch.getOption() || {};
-      const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
+      const dzList = Array.isArray((opt && opt.dataZoom)) ? (opt && opt.dataZoom) : [];
       const xAxes = Array.isArray(opt.xAxis) ? opt.xAxis : (opt.xAxis ? [opt.xAxis] : []);
       const allX = xAxes.length > 0 ? xAxes.map((_, i) => i) : new Array(0);
       const hasSubGrids = Array.isArray(opt.grid) && opt.grid.filter(g => g && g.show !== false).length > 1;
@@ -14085,7 +14153,7 @@ window.addEventListener("load", () => {
         const cInst = (typeof chart !== "undefined" && chart) ? chart : echarts.getInstanceByDom(container);
         if(!cInst) return;
         const opt = cInst.getOption() || {};
-        const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
+        const dzList = Array.isArray((opt && opt.dataZoom)) ? (opt && opt.dataZoom) : [];
         if(typeof estEditionOuSelectionDessin === "function" && estEditionOuSelectionDessin()) return;
         const dzX = dzList.find(d => d && (d.id === "zoomX_inside" || d.id === "zoomX_slider"));
         if(!dzX) return;
@@ -14240,7 +14308,7 @@ window.addEventListener("load", () => {
     const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts && dom ? echarts.getInstanceByDom(dom) : null);
     if(!ch) return;
     const opt = ch.getOption() || {};
-    const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
+    const dzList = Array.isArray((opt && opt.dataZoom)) ? (opt && opt.dataZoom) : [];
     const hasSub = Array.isArray(opt.grid) && opt.grid.filter(g => g && g.show !== false).length > 1;
     const vH = hasSub ? "42%" : "76%";
 
@@ -14309,7 +14377,7 @@ window.addEventListener("load", () => {
     ch.on("datazoom", function(){
       if(locking) return;
       const opt = ch.getOption() || {};
-      const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
+      const dzList = Array.isArray((opt && opt.dataZoom)) ? (opt && opt.dataZoom) : [];
       const xAxes = Array.isArray(opt.xAxis) ? opt.xAxis : (opt.xAxis ? [opt.xAxis] : []);
       if(xAxes.length <= 1) return;
 
@@ -14353,7 +14421,7 @@ window.addEventListener("load", () => {
       const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts ? echarts.getInstanceByDom(container) : null);
       if(!ch) return;
       const opt = ch.getOption() || {};
-      const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
+      const dzList = Array.isArray((opt && opt.dataZoom)) ? (opt && opt.dataZoom) : [];
       if(!dzList.length) return;
 
       e.preventDefault();
@@ -14417,7 +14485,7 @@ window.addEventListener("load", () => {
       const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts ? echarts.getInstanceByDom(container) : null);
       if(!ch) return;
       const opt = ch.getOption() || {};
-      const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
+      const dzList = Array.isArray((opt && opt.dataZoom)) ? (opt && opt.dataZoom) : [];
       const grids = Array.isArray(opt.grid) ? opt.grid.filter(g => g && g.show !== false) : [];
       isSingleGrid = (grids.length <= 1);
 
@@ -14444,7 +14512,7 @@ window.addEventListener("load", () => {
       const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts ? echarts.getInstanceByDom(container) : null);
       if(!ch) return;
       const opt = ch.getOption() || {};
-      const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
+      const dzList = Array.isArray((opt && opt.dataZoom)) ? (opt && opt.dataZoom) : [];
       const batchAll = [];
 
       // Pan horizontal X en grille simple (en multigrille L9473 s'en occupe deja)
@@ -14499,7 +14567,7 @@ window.addEventListener("load", () => {
     const ch = (typeof chart !== "undefined" && chart) ? chart : (window.echarts && dom ? echarts.getInstanceByDom(dom) : null);
     if(!ch) return;
     const opt = ch.getOption() || {};
-    const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
+    const dzList = Array.isArray((opt && opt.dataZoom)) ? (opt && opt.dataZoom) : [];
     if(!dzList.length) return;
     const batch = dzList.map((_, idx) => ({ dataZoomIndex: idx, start: 0, end: 100, startValue: null, endValue: null }));
     ch.dispatchAction({ type: "dataZoom", batch: batch });
@@ -15402,6 +15470,7 @@ window.addEventListener("load", () => {
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }</style><meta charset="utf-8"><title>Guide GPU — ${appName}</title>
 </head><body style="margin:0;">${guideBodyHtml}
 
+
 </body></html>`);
               pop.document.close();
               setTimeout(() => { try { pop.focus(); } catch (_) { window.__CH_GUARD("HTML:L15392", _); } }, 500);
@@ -15708,7 +15777,7 @@ window.addEventListener("load", () => {
     if(typeof chart !== "undefined" && chart && typeof chart.getOption === "function"){
       try {
         const opt = chart.getOption();
-        const dzList = Array.isArray(opt.dataZoom) ? opt.dataZoom : [];
+        const dzList = Array.isArray((opt && opt.dataZoom)) ? (opt && opt.dataZoom) : [];
         const dz = dzList.find(d => d && (d.id === "zoomX_slider" || d.id === "zoomX_inside" || d.xAxisIndex === 0)) || dzList.at(0);
         if(dz){
           if(typeof dz.start === "number") dzStartPct = Math.max(0, Math.min(100, dz.start));
@@ -16390,33 +16459,6 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     finally { window.__CH_POLL_UNIQ_BUSY = false; }
   }
   setInterval(pollLiveOpPourUnique, 250);
-  setInterval(async () => {
-    const hzL = document.getElementById("selHorizon")?.value || "";
-    if (hzL !== "LIVE" || window.__CH_FAST_LIVE_BUSY) return;
-    window.__CH_FAST_LIVE_BUSY = true;
-    try {
-      const tkL = String(document.getElementById("selTicker")?.value || "").split("[")[0].trim();
-      if (!tkL) return;
-      if (window.location.protocol === 'file:') return;
-      let dTk = null;
-      if (window.location.hostname.endsWith('github.io') && typeof window.__CH_RPC_CALL === 'function') {
-        dTk = await window.__CH_RPC_CALL({ cmd: 'ticks_seance', valeur: tkL, live: 1 });
-      } else {
-        const rTk = await fetch('/api/ticks_seance?valeur=' + encodeURIComponent(tkL) + '&live=1&t=' + Date.now(), { cache: 'no-store' });
-        if (!rTk.ok) return;
-        dTk = await rTk.json();
-      }
-      if (!dTk) return;
-      const rowsL = dTk.rows || dTk.ops || dTk.ticks || [];
-      const lastR = rowsL[rowsL.length - 1];
-      const sigL = `${tkL}|${rowsL.length}|${lastR ? (Array.isArray(lastR) ? `${lastR[0]}@${lastR[1]}` : `${lastR.heure}@${lastR.prix}`) : ''}`;
-      if (sigL !== window.__CH_LAST_LIVE_SIG) {
-        window.__CH_LAST_LIVE_SIG = sigL;
-        if (typeof chargerDonnees === "function") await chargerDonnees(true);
-      }
-    } catch (_) {}
-    finally { window.__CH_FAST_LIVE_BUSY = false; }
-  }, 250);
 
 
   function syncCockpitGauge(){
@@ -20376,7 +20418,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
       chart.on("dataZoom", async () => {
         try {
           const opt = chart.getOption();
-          const dz = (opt && opt.dataZoom && opt.dataZoom[0]) ? opt.dataZoom[0] : null;
+          const dz = (opt && (opt && opt.dataZoom) && (opt && opt.dataZoom)[0]) ? (opt && opt.dataZoom)[0] : null;
           if (!dz || typeof dz.start !== "number" || dz.start > 5) return;
           const selTk = document.getElementById("selTicker");
           const val = selTk ? String(selTk.value || "").split("[")[0].trim() : "";
@@ -22173,38 +22215,35 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
     if (typeof window.__CH_COMPUTE_BVMT_Y_BOUNDS === "function") {
       const _bLbl = window.__CH_COMPUTE_BVMT_Y_BOUNDS(mn, mx);
       if (_bLbl && _bLbl.seuilHaut > 0 && _bLbl.seuilBas > 0) {
-        const _drawYBadge = (val, yPx, bgCol, txtCol, prefix) => {
-          const yC = Math.max(yPrix + 8, Math.min(yPrix + hPrix - 8, yPx));
-          const lbl = `${prefix}${Number(val).toFixed(2)}`;
+        const _drawThresholdLineAndBadge = (val, bgCol, prefix, isSolid) => {
+          const yRaw = yPrix + ((mx - Number(val)) / span) * hPrix;
+          const yC = Math.max(yPrix + 8, Math.min(yPrix + hPrix - 8, yRaw));
           pbCtx.save();
+          if (yRaw >= yPrix - 1 && yRaw <= yPrix + hPrix + 1) {
+            pbCtx.setLineDash(isSolid ? [] : [5, 4]);
+            pbCtx.lineWidth = isSolid ? 1.5 : 1.1;
+            pbCtx.strokeStyle = bgCol;
+            pbCtx.beginPath();
+            pbCtx.moveTo(padL, Math.round(yRaw) + 0.5);
+            pbCtx.lineTo(W - padR, Math.round(yRaw) + 0.5);
+            pbCtx.stroke();
+          }
+          pbCtx.setLineDash([]);
+          const lbl = `${prefix}${Number(val).toFixed(2)}`;
           pbCtx.font = "bold 9.5px Consolas, monospace";
-          const bw = Math.max(46, pbCtx.measureText(lbl).width + 8);
+          const bw = Math.max(52, pbCtx.measureText(lbl).width + 8);
           pbCtx.fillStyle = bgCol;
           pbCtx.fillRect(W - padR + 2, yC - 7, bw, 14);
-          pbCtx.fillStyle = txtCol;
+          pbCtx.fillStyle = "#ffffff";
           pbCtx.fillText(lbl, W - padR + 6, yC + 3);
           pbCtx.restore();
         };
-        // Sommet verte (Statique Haut) & Base rouge (Statique Bas)
-        _drawYBadge(_bLbl.seuilHaut, yPrix + 8, "#059669", "#ffffff", "▲");
-        _drawYBadge(_bLbl.seuilBas, yPrix + hPrix - 8, "#dc2626", "#ffffff", "▼");
-        // Deux etiquettes seuils dynamiques entre les deux
-        if (_bLbl.seuilDynHaut > 0 && _bLbl.seuilDynBas > 0) {
-          const yDynH = yPrix + ((mx - _bLbl.seuilDynHaut) / span) * hPrix;
-          const yDynB = yPrix + ((mx - _bLbl.seuilDynBas) / span) * hPrix;
-          pbCtx.save();
-          pbCtx.setLineDash([4, 4]);
-          pbCtx.strokeStyle = "rgba(245, 158, 11, 0.55)";
-          if (yDynH >= yPrix && yDynH <= yPrix + hPrix) {
-            pbCtx.beginPath(); pbCtx.moveTo(padL, yDynH); pbCtx.lineTo(W - padR, yDynH); pbCtx.stroke();
-            _drawYBadge(_bLbl.seuilDynHaut, yDynH, "#d97706", "#ffffff", "D+");
-          }
-          if (yDynB >= yPrix && yDynB <= yPrix + hPrix) {
-            pbCtx.beginPath(); pbCtx.moveTo(padL, yDynB); pbCtx.lineTo(W - padR, yDynB); pbCtx.stroke();
-            _drawYBadge(_bLbl.seuilDynBas, yDynB, "#0284c7", "#ffffff", "D-");
-          }
-          pbCtx.restore();
-        }
+        // Seuils statiques : trait continu plein + badge incorpore a l'axe Y
+        _drawThresholdLineAndBadge(_bLbl.seuilHaut, "#10b981", "▲", true);
+        _drawThresholdLineAndBadge(_bLbl.seuilBas, "#ef4444", "▼", true);
+        // Seuils dynamiques : trait tirete + badge incorpore a l'axe Y
+        if (_bLbl.seuilDynHaut > 0) _drawThresholdLineAndBadge(_bLbl.seuilDynHaut, "#22c55e", "D+", false);
+        if (_bLbl.seuilDynBas > 0) _drawThresholdLineAndBadge(_bLbl.seuilDynBas, "#f97316", "D-", false);
       }
     }
 
@@ -23628,6 +23667,26 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
     refP = Number(globalData.stats?.cloture_veille || globalData.cours_ref || globalData.ouverture || 0);
   }
   if (refP <= 0) {
+    for (const _elK of document.querySelectorAll("[id^='kpi'], .kpi-val, .cockpit-val, .cockpit-price")) {
+      const _mPx = String(_elK.textContent || "").replace(/\s+/g, "").replace(",", ".").match(/(\d+\.\d+)TND/i);
+      if (_mPx && Number(_mPx[1]) > 0) { refP = Number(_mPx[1]); break; }
+    }
+  }
+  if (refP <= 0 && window.__BVMT_OFFLINE_DB && window.__BVMT_OFFLINE_DB.by_ticker) {
+    const _tkCur = String(document.getElementById("selTicker")?.value || "").split("[")[0].trim().toUpperCase();
+    const _byTk = window.__BVMT_OFFLINE_DB.by_ticker;
+    const _arrOff = _byTk[_tkCur] || Object.values(_byTk).find(a => Array.isArray(a) && a[0] && String(a[0].valeur || "").toUpperCase() === _tkCur);
+    if (Array.isArray(_arrOff) && _arrOff.length > 0) {
+      refP = Number(_arrOff[_arrOff.length - 1].cloture || _arrOff[_arrOff.length - 1].dernier || 0);
+    }
+  }
+  if (refP <= 0 && typeof globalData !== "undefined" && globalData && Array.isArray(globalData.vagues) && globalData.vagues.length > 0) {
+    refP = Number(globalData.vagues[0].prix_deb || globalData.vagues[0].prix_ouverture || 0);
+  }
+  if (refP <= 0 && isFinite(pMin) && pMin > 0) {
+    refP = Number(pMin);
+  }
+  if (refP <= 0) {
     return { minY: +(pMin - mrg20).toFixed(2), maxY: +(pMax + mrg20).toFixed(2), isRegEvent: false, refP: 0 };
   }
   const grpId = Number(window.__CH_SEANCE_GROUPE_ID || 11);
@@ -23801,6 +23860,8 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
       if (typeof window.__CH_SET_VAGUES === "function") window.__CH_SET_VAGUES(frJour, vaguesLive);
       if (document.getElementById("selHorizon")?.value === "MULTI") return;
       if (_objWal) {
+        _objWal.stats = _objWal.stats || { min: 0, max: 0, plus_bas: 0, plus_haut: 0 };
+        window.__CH_LAST_PRECALC = null;
         globalData = _objWal;
         window.globalData = _objWal;
         if (typeof restaurerStatsGlobales === "function") { try { restaurerStatsGlobales(); } catch (_) { window.__CH_GUARD("HTML:L23448", _); } }
@@ -25323,9 +25384,10 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
       const btn = document.createElement("button");
       btn.id = "ch-btn-admin-rbac";
       btn.textContent = "🛡️ Droits Admin";
-      btn.style.cssText = "position:fixed;bottom:36px;right:14px;z-index:99998;background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.4);";
+      btn.style.cssText = "width:100%;text-align:left;background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;margin-top:4px;";
       btn.onclick = () => { if (window.__CH_OUVRIR_ADMIN) window.__CH_OUVRIR_ADMIN(); };
-      document.body.appendChild(btn);
+      const pAutres = document.querySelector("#btnAutresMenu")?.parentElement?.querySelector(".ch-pop-panel");
+      if (pAutres) { pAutres.appendChild(btn); } else { document.body.appendChild(btn); }
     }
   }
 
@@ -25619,14 +25681,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
       }
       if (id === "ch-btn-admin-rbac") el.style.display = isAdm ? "inline-flex" : "none";
     });
-    if (isAdm && !document.getElementById("ch-btn-admin-rbac")) {
-      var btn = document.createElement("button");
-      btn.id = "ch-btn-admin-rbac";
-      btn.textContent = "🛡️ Droits Admin";
-      btn.style.cssText = "position:fixed;bottom:36px;right:14px;z-index:99998;background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;border-radius:6px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;";
-      btn.onclick = function(){ if (window.__CH_OUVRIR_ADMIN) window.__CH_OUVRIR_ADMIN(); };
-      document.body.appendChild(btn);
-    }
+    // Doublon ch-btn-admin-rbac supprime (gere dans Autres)
   }
 
   window.addEventListener("DOMContentLoaded", function() {
@@ -25709,6 +25764,47 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
   });
 })();
 </script>
+<script id="ch-move-live-to-autres-v332">
+(function(){
+  function deplacerLiveEtAdminVersAutresUneFois() {
+    const pAutres = document.querySelector("#btnAutresMenu")?.parentElement?.querySelector(".ch-pop-panel");
+    if (!pAutres) return;
+    const bAdm = document.getElementById("ch-btn-admin-rbac");
+    if (bAdm && bAdm.dataset.movedToAutres !== "1") {
+      bAdm.dataset.movedToAutres = "1";
+      bAdm.style.position = "static";
+      bAdm.style.width = "100%";
+      bAdm.style.marginTop = "4px";
+      pAutres.appendChild(bAdm);
+    }
+    const bLive = document.getElementById("badgeLive");
+    if (bLive && bLive.dataset.movedToAutres !== "1") {
+      bLive.dataset.movedToAutres = "1";
+      let rowL = document.getElementById("ch-autres-live-row");
+      if (!rowL) {
+        rowL = document.createElement("div");
+        rowL.id = "ch-autres-live-row";
+        rowL.className = "ch-pop-row";
+        rowL.style.cssText = "display:flex;align-items:center;justify-content:space-between;padding:4px 6px;border-top:1px solid rgba(148,163,184,0.2);margin-top:4px;";
+        const lblL = document.createElement("span");
+        lblL.textContent = "État flux direct :";
+        lblL.style.cssText = "font-size:11px;color:#94a3b8;";
+        rowL.appendChild(lblL);
+        pAutres.appendChild(rowL);
+      }
+      bLive.style.position = "static";
+      rowL.appendChild(bLive);
+    }
+  }
+  document.addEventListener("DOMContentLoaded", () => setTimeout(deplacerLiveEtAdminVersAutresUneFois, 400));
+  document.addEventListener("click", (e) => {
+    if (e.target && e.target.closest && e.target.closest("#btnAutresMenu")) {
+      deplacerLiveEtAdminVersAutresUneFois();
+    }
+  }, true);
+})();
+</script>
+
 </body>
 </html>
 
