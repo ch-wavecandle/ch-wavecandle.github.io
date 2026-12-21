@@ -25886,7 +25886,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
     var el = ev.target;
     if (!el || el.tagName !== "IMG" || !el.src || el.src.indexOf("logos/") === -1 || el.dataset.chLogoDone) return;
     el.dataset.chLogoDone = "1";
-    var fname = el.src.split("logos/").pop().split("?")[0];
+    var fname = decodeURIComponent(el.src.split("logos/").pop().split("?")[0] || "");
     if (!fname) return;
     if (lCache[fname]) { el.src = lCache[fname]; el.style.visibility = "visible"; return; }
     var res = await window.__CH_RPC_CALL({ cmd: "get_logo", cle: "logos/" + fname });
