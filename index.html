@@ -12609,7 +12609,22 @@ function setImgWithFallback(img, ticker) {
       if (_cUri[__fn]) { img.src = _cUri[__fn]; img.style.display = 'inline-block'; img.style.visibility = 'visible'; return; }
       if (typeof window.__CH_RPC_CALL === 'function') {
         window.__CH_RPC_CALL({ cmd: 'get_logo', cle: __fn }).then(function(r) {
-          if (r && r.ok && r.data_uri) { _cUri[__fn] = r.data_uri; img.src = r.data_uri; img.style.display = 'inline-block'; img.style.visibility = 'visible'; }
+          if (r && r.ok && r.data_uri) {
+            const _tmpI = new Image();
+            _tmpI.onload = function() {
+              try {
+                const _cv = document.createElement('canvas'); _cv.width = _tmpI.naturalWidth || 48; _cv.height = _tmpI.naturalHeight || 48;
+                const _cx = _cv.getContext('2d'); _cx.drawImage(_tmpI, 0, 0);
+                const _id = _cx.getImageData(0, 0, _cv.width, _cv.height), _d = _id.data;
+                for (let _p = 0; _p < _d.length; _p += 4) { if (_d[_p] > 238 && _d[_p+1] > 238 && _d[_p+2] > 238) _d[_p+3] = 0; }
+                _cx.putImageData(_id, 0, 0);
+                const _cleanUri = _cv.toDataURL('image/png');
+                _cUri[__fn] = _cleanUri; img.src = _cleanUri;
+              } catch (_) { _cUri[__fn] = r.data_uri; img.src = r.data_uri; }
+              img.style.display = 'inline-block'; img.style.visibility = 'visible'; img.style.background = 'transparent';
+            };
+            _tmpI.src = r.data_uri;
+          }
         });
       }
       return;
@@ -22564,6 +22579,15 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
     if (typeof window.__CH_COMPUTE_BVMT_Y_BOUNDS === "function") {
       const _bLbl = window.__CH_COMPUTE_BVMT_Y_BOUNDS(mn, mx);
       if (_bLbl && _bLbl.seuilHaut > 0 && _bLbl.seuilBas > 0) {
+        if (yManualMin === null && yManualMax === null && document.getElementById("selHorizon")?.value !== "MULTI") {
+          const _dh = Number(_bLbl.seuilDynHaut || 0), _db = Number(_bLbl.seuilDynBas || 0);
+          const _visDyn = (_dh > 0 && _dh >= mn && _dh <= mx) || (_db > 0 && _db >= mn && _db <= mx);
+          if (!_visDyn && _dh > 0 && _db > 0) {
+            if (Math.abs(_dh - mx) <= Math.abs(mn - _db)) { mx = Math.min(_bLbl.seuilHaut, +(_dh + Math.max(0.02, (_dh - mn) * 0.05)).toFixed(3)); }
+            else { mn = Math.max(_bLbl.seuilBas, +(_db - Math.max(0.02, (mx - _db) * 0.05)).toFixed(3)); }
+            span = Math.max(0.001, mx - mn);
+          }
+        }
         const _usedYBadges = [];
         const _drawThresholdLineAndBadge = (val, bgCol, prefix, isSolid) => {
           if (!(Number(val) > 0)) return;
