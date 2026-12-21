@@ -12539,7 +12539,7 @@ window.addEventListener("load", () => {
 .ch-tk-logo-img { width: 22px; height: 22px; border-radius: 5px; object-fit: contain; background: transparent; border: none; padding: 0px; vertical-align: middle; flex: 0 0 auto; box-shadow: 0 1px 3px rgba(0,0,0,0.18); }
 #chTopTickerLogo { width: 24px; height: 24px; margin-right: 4px; cursor: pointer; }
 #chChartTickerBanner { display: inline-flex !important; align-items: center !important; gap: 8px !important; }
-#chChartTickerBanner .ch-tk-logo-img { width: 24px; height: 24px; border-radius: 6px; }
+#chChartTickerBanner .ch-tk-logo-img { width: 24px; height: 24px; border-radius: 6px; background: transparent !important; mix-blend-mode: lighten; }
 #chLogoPickerDrop { display: none; position: fixed; z-index: 10080; width: 310px; max-height: 410px; background: #0F172A; color: #F1F5F9; border: 1px solid #38BDF8; border-radius: 10px; box-shadow: 0 16px 40px rgba(2,6,23,0.65); overflow: hidden; flex-direction: column; }
 body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border-color: #0284C7; box-shadow: 0 14px 36px rgba(15,23,42,0.22); }
 #chLogoPickerSearch { width: 100%; box-sizing: border-box; padding: 8px 10px; border: none; border-bottom: 1px solid rgba(148,163,184,0.25); background: transparent; color: inherit; font-size: 12.5px; outline: none; }
@@ -22523,7 +22523,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
         pMinSrc = (typeof globalData !== "undefined" && globalData && globalData.stats && globalData.stats.plus_bas > 0) ? globalData.stats.plus_bas : mnAuto;
         pMaxSrc = (typeof globalData !== "undefined" && globalData && globalData.stats && globalData.stats.plus_haut > 0) ? globalData.stats.plus_haut : mxAuto;
       }
-      const _vSrcTop = (typeof globalData !== "undefined" && globalData && Array.isArray(globalData.vagues) && globalData.vagues.length > 0 && (!_curTkY || String(globalData.ticker || "").toUpperCase().includes(_curTkY)))
+      const _vSrcTop = (typeof globalData !== "undefined" && globalData && Array.isArray(globalData.vagues) && globalData.vagues.length > 0 && (!_curTkY || String(globalData.ticker || "").split("[")[0].trim().toUpperCase() === _curTkY))
         ? globalData.vagues
         : _vListY;
       if (Array.isArray(_vSrcTop) && _vSrcTop.length > 0) {
@@ -24158,7 +24158,7 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
 
       const valCherchee = (selTk ? String(selTk.value || "") : "AMEN BANK").split("[")[0].trim().toUpperCase() || "AMEN BANK";
       const valEsc = valCherchee.replace(/'/g, "''");
-      const sqlTk = `SELECT heure, cours, COALESCE(NULLIF(delta_qte, 0), 1), qte_seance, capitaux, cloture_veille, ouverture, raw_line, statut, nature_operation FROM ticks_live WHERE (UPPER(valeur)='${valEsc}' OR UPPER(valeur) LIKE '${valEsc}%') AND seance_iso='${isoJour}' AND cours > 0 ORDER BY idx ASC`;
+      const sqlTk = `SELECT heure, cours, COALESCE(NULLIF(delta_qte, 0), 1), qte_seance, capitaux, cloture_veille, ouverture, raw_line, statut, nature_operation FROM ticks_live WHERE (UPPER(valeur)='${valEsc}' OR UPPER(valeur) LIKE '${valEsc} [%') AND seance_iso='${isoJour}' AND cours > 0 ORDER BY idx ASC`;
       const rTk = await fetch(`/api/sql_explorer?sql=${encodeURIComponent(sqlTk)}&limit=5000`);
       const dTk = await rTk.json();
       const rawRowsWal = (dTk && dTk.ok && Array.isArray(dTk.rows)) ? dTk.rows : [];
