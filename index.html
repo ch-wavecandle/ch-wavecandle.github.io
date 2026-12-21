@@ -775,7 +775,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.54-HF · 16:15" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.55-HF · 16:15" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -1750,7 +1750,35 @@ window.fetch = async function(...args) {
   .modal-box h3 { color: #FFD700; margin-bottom: 10px; font-size: 15px; }
   .modal-box p { color: #DDD; font-size: 13px; margin-bottom: 18px; line-height: 1.5; }
   .modal-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-  body.theme-clair { background: #F4F6F9; color: #1E293B; }
+  body.theme-clair #ch-wobi-mini-box,
+body.theme-clair #ch-btn-toggle-ribbon,
+body.theme-clair #chPalier1SleepBadge {
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(100, 116, 139, 0.42) !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08) !important;
+}
+body.theme-clair #ch-wobi-mini-box span,
+body.theme-clair #ch-wobi-val-txt {
+  color: #0f172a !important;
+}
+body.theme-clair #ch-microprice-txt {
+  color: #0369a1 !important;
+  font-weight: 700 !important;
+}
+body.theme-clair #ch-last-alert-pill {
+  color: #b45309 !important;
+  font-weight: 700 !important;
+}
+body.theme-clair #ch-ribbon-chevron {
+  color: #1e293b !important;
+  font-weight: 600 !important;
+}
+body.theme-clair #chPalier1SleepBadge {
+  color: #047857 !important;
+  font-weight: 700 !important;
+}
+body.theme-clair { background: #F4F6F9; color: #1E293B; }
   body.theme-clair .topbar { background: #FFFFFF; border-bottom-color: #CBD5E1; }
   body.theme-clair select, body.theme-clair input[type="text"].date-input { background: #F8FAFC; color: #0F172A; border-color: #CBD5E1; }
   body.theme-clair .btn-action { background: #F1F5F9; color: #0369A1; border-color: #0284C7; }
@@ -3929,7 +3957,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.54-HF · 16:15</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.55-HF · 16:15</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -21248,7 +21276,8 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
       if (window.getComputedStyle(host).position === "static") host.style.position = "relative";
       pbWrap = document.createElement("div");
       pbWrap.id = "chNativePreBakedStage";
-      pbWrap.style.cssText = "position:absolute;inset:0;z-index:38;display:none;overflow:hidden;pointer-events:auto;background:#0A0A0A;";
+      const _isClairInit = document.body.classList.contains("theme-clair") || localStorage.getItem("ch_theme") === "clair";
+      pbWrap.style.cssText = `position:absolute;inset:0;z-index:38;display:none;overflow:hidden;pointer-events:auto;background:${_isClairInit ? "#ffffff" : "#0A0A0A"};`;
       pbWrap.innerHTML = `
         <div id="chPbTopInfo" style="position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:5;padding:4px 10px;border-radius:7px;background:rgba(9,15,29,0.88);border:1px solid rgba(56,189,248,0.42);color:#38bdf8;font-size:11.5px;font-weight:700;pointer-events:none;"></div>
         <div id="chPbHoverTooltip" style="position:fixed;z-index:999;display:none;pointer-events:none;padding:8px 10px;border-radius:6px;background:rgba(18,18,18,0.96);border:1px solid #444;color:#FFF;font:12px/1.45 Consolas,monospace;box-shadow:0 6px 20px rgba(0,0,0,0.55);white-space:nowrap;"></div>
@@ -21659,11 +21688,12 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
             const _openN = Number(b.open ?? b.prixRef ?? 0);
             const _closeN = Number(b.close ?? b.prixRef ?? 0);
             const _estHausseC = _closeN >= _openN;
-            const _colBordC = (b.vide || b.open === null || b.open === undefined)
+            const _colTitreC = (b.vide || b.open === null || b.open === undefined)
               ? (isClairC ? "#64748b" : "#94a3b8")
               : (_estHausseC ? (isClairC ? "#047857" : "#00FF66") : (isClairC ? "#b91c1c" : "#FF3B3B"));
+            const _dateClean = String(b.seance || lblDate || "").replace(/\s+14:59$/, "").trim();
             if (b.vide || b.open === null || b.open === undefined) {
-              htmlTip = b.prixRef ? `<div style="border-left:3px solid ${_colBordC};padding-left:8px;line-height:1.45;font-size:11.5px;"><b style="color:${isClairC ? "#475569" : "#cbd5e1"}">📅 ${lblDate}</b><br/>Créneau inactif (0 tick) — Cours maintenu : <b>${Number(b.prixRef).toFixed(2)} TND</b></div>` : "";
+              htmlTip = b.prixRef ? `<div style="border-left:3px solid ${_colTitreC};padding-left:8px;line-height:1.45;"><b style="color:${isClairC ? "#475569" : "#cbd5e1"}">📅 ${_dateClean}</b><br/>Créneau inactif (0 tick) — Cours maintenu : <b>${Number(b.prixRef).toFixed(2)} TND</b></div>` : "";
             } else {
               const qAchN = Math.round(Number(b.qte_ach || 0)), qVenN = Math.round(Number(b.qte_ven || 0));
               const volN = Math.round(Number(b.vol_tot ?? b.volume ?? (qAchN + qVenN)));
@@ -21672,18 +21702,24 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
               const rawMnt = Number(b.montant_tot ?? b.capitaux ?? 0);
               const calcCmp = (rawCmp > 0 && rawCmp >= Number(b.low) * 0.9 && rawCmp <= Number(b.high) * 1.1) ? rawCmp : ((rawMnt > 0 && volN > 0) ? (rawMnt / volN) : _closeN);
               const mntN = rawMnt > 0 ? rawMnt : (volN * calcCmp);
+              const moyTkB = Math.round(volN / Math.max(1, ticksN));
               const varB = _closeN - _openN;
               const varPctB = _openN > 0 ? ((varB / _openN) * 100) : 0;
               const signB = varB > 0 ? "+" : "";
-              const colDateH = isClairC ? "#b45309" : "#fbbf24";
+              const colTicksH = isClairC ? "#b45309" : "#fbbf24";
               const colAchH = isClairC ? "#047857" : "#00FF66";
               const colVenH = isClairC ? "#b91c1c" : "#FF3B3B";
-              const colVarH = varB >= 0 ? colAchH : colVenH;
-              htmlTip = `<div style="border-left:3px solid ${_colBordC};padding-left:8px;line-height:1.45;font-size:11.5px;">` +
-                `<div style="display:flex;justify-content:space-between;gap:12px;"><b style="color:${colDateH};font-size:12px;">📅 ${lblDate}</b><span style="color:${colDateH};font-weight:700;">${ticksN.toLocaleString("fr-FR")} tick${ticksN > 1 ? "s" : ""}</span></div>` +
-                `💰 Ouv: <b>${_openN.toFixed(2)}</b> • Haut: <b>${Number(b.high).toFixed(2)}</b> • Bas: <b>${Number(b.low).toFixed(2)}</b> • Clô: <b>${_closeN.toFixed(2)}</b> <span style="color:${colVarH};font-weight:700;">(${signB}${varB.toFixed(2)} | ${signB}${varPctB.toFixed(2)}%)</span><br/>` +
-                `📊 Vol: <b>${volN.toLocaleString("fr-FR")}</b> • Cap: <b>${mntN.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DT</b> • CMP: <b>${calcCmp.toFixed(3)}</b><br/>` +
-                `⚡ <span style="color:${colAchH};font-weight:700;">Achats: ${qAchN.toLocaleString("fr-FR")}</span> | <span style="color:${colVenH};font-weight:700;">Ventes: ${qVenN.toLocaleString("fr-FR")}</span></div>`;
+              const colVarH = varB >= 0 ? (isClairC ? "#047857" : "#80FFAA") : (isClairC ? "#b91c1c" : "#FF8A8A");
+              const splitTxt = (qAchN + qVenN) > 0
+                ? `<span style="color:${colAchH};font-weight:700;">Achats : ${qAchN.toLocaleString("fr-FR")}</span> • <span style="color:${colVenH};font-weight:700;">Ventes : ${qVenN.toLocaleString("fr-FR")}</span>`
+                : `Moy/tick : <b>${moyTkB.toLocaleString("fr-FR")}</b> titres • <span style="opacity:0.85;">Synthèse clôture</span>`;
+              htmlTip = `<div style="border-left:3px solid ${_colTitreC};padding-left:8px;line-height:1.45;">` +
+                `<div style="display:flex;justify-content:space-between;gap:12px;"><b style="color:${_colTitreC};font-size:11.5px;">🕯 BOUGIE ${_estHausseC ? "HAUSSIÈRE" : "BAISSIÈRE"}</b><span style="color:${colTicksH};font-weight:700;">${ticksN.toLocaleString("fr-FR")} tick${ticksN > 1 ? "s" : ""}</span></div>` +
+                `📅 Séance : <b>${_dateClean}</b><br/>` +
+                `💰 Cours : <b>${_openN.toFixed(2)}</b> → <b>${_closeN.toFixed(2)} TND</b> <span style="color:${colVarH};">(${signB}${varB.toFixed(2)} | ${signB}${varPctB.toFixed(2)}%)</span><br/>` +
+                `📈 Haut / Bas : <b>${Number(b.high).toFixed(2)}</b> / <b>${Number(b.low).toFixed(2)}</b> • CMP : <b>${calcCmp.toFixed(3)}</b><br/>` +
+                `📊 Cumul : <b>${volN.toLocaleString("fr-FR")}</b> titres • <b>${mntN.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DT</b><br/>` +
+                `⚡ ${splitTxt}</div>`;
             }
             if (htmlTip) {
               pbTip.style.setProperty("background", isClairC ? "rgba(255, 255, 255, 0.24)" : "rgba(15, 23, 42, 0.24)", "important");
@@ -22340,10 +22376,17 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
         const qvV = Number((pbEngine.qteVen && pbEngine.qteVen[k] > 0) ? pbEngine.qteVen[k] : (rawB.qte_ven || 0));
         const qnV = Number((pbEngine.qteNeu && pbEngine.qteNeu[k] > 0) ? pbEngine.qteNeu[k] : (rawB.qte_neu || Math.max(0, volV - qaV - qvV)));
         const hasSplit = (qaV + qvV + qnV) > 0;
-        const lblS = String(pbEngine.labels[k] || rawB.heure || rawB.date_iso || "");
+        const isoRaw = String(rawB.date_iso || rawB.seance_iso || "").slice(0, 10);
+        const dateFrB = isoRaw.length === 10 ? `${isoRaw.slice(8,10)}/${isoRaw.slice(5,7)}/${isoRaw.slice(0,4)}` : String(rawB.seance || "");
+        const lblS = dateFrB || String(pbEngine.labels[k] || rawB.heure || "");
+        const ntRaw = Math.max(volV > 0 ? 1 : 0, Math.round(Number(rawB.nb_ticks ?? rawB.ticks ?? ((Number(rawB.ticks_ach || 0) + Number(rawB.ticks_ven || 0) + Number(rawB.ticks_neu || 0)) || 0))));
+        const capRaw = Number(rawB.capitaux ?? rawB.montant_tot ?? 0);
+        const cmpRaw = Number(rawB.cmp || 0) > 0 ? Number(rawB.cmp) : ((capRaw > 0 && volV > 0) ? (capRaw / volV) : cV);
         arrPb[k] = {
           cle: lblS,
           label: lblS,
+          date_iso: isoRaw,
+          seance: dateFrB,
           vide: (volV <= 0 && oV === cV && hV === lV),
           prixRef: cV,
           open: oV,
@@ -22351,9 +22394,14 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
           low: lV,
           close: cV,
           vol_tot: volV,
-          qte_ach: hasSplit ? qaV : (cV > oV ? volV : 0),
-          qte_ven: hasSplit ? qvV : (cV < oV ? volV : 0),
-          qte_neu: hasSplit ? qnV : (cV === oV ? volV : 0)
+          nb_ticks: ntRaw,
+          capitaux: capRaw,
+          montant_tot: capRaw,
+          cmp: cmpRaw,
+          has_split: (qaV + qvV) > 0,
+          qte_ach: qaV,
+          qte_ven: qvV,
+          qte_neu: qnV
         };
       }
       gdBougies = arrPb;
@@ -23575,6 +23623,8 @@ let _lastBougiesRaw = [];
 
     if (window.__CH_ACTIVE_ENGINE === "prebaked") {
       if (st) {
+        const _isClairSw = document.body.classList.contains("theme-clair") || localStorage.getItem("ch_theme") === "clair";
+        st.style.background = _isClairSw ? "#ffffff" : "#0A0A0A";
         st.style.display = "block";
         st.style.pointerEvents = "auto";
         const ccPb = document.getElementById("chart-container");
