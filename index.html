@@ -775,7 +775,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.53-HF · 16:15" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.54-HF · 16:15" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3929,7 +3929,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.53-HF · 16:15</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.54-HF · 16:15</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -21656,28 +21656,43 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
             const _hmMatch = _rawLblC.match(/\b(\d{2}:\d{2})\b/);
             const _hmTxt = (_hmMatch && _hmMatch[1] !== "00:00" && _hmMatch[1] !== "14:59") ? ` ${_hmMatch[1]}` : "";
             const lblDate = _frFromIso ? `${_frFromIso}${_hmTxt}` : _rawLblC;
+            const _openN = Number(b.open ?? b.prixRef ?? 0);
+            const _closeN = Number(b.close ?? b.prixRef ?? 0);
+            const _estHausseC = _closeN >= _openN;
+            const _colBordC = (b.vide || b.open === null || b.open === undefined)
+              ? (isClairC ? "#64748b" : "#94a3b8")
+              : (_estHausseC ? (isClairC ? "#047857" : "#00FF66") : (isClairC ? "#b91c1c" : "#FF3B3B"));
             if (b.vide || b.open === null || b.open === undefined) {
-              htmlTip = b.prixRef ? `<b style="color:${isClairC ? "#475569" : "#cbd5e1"}">${lblDate}</b><br/>Créneau inactif (0 tick) — Cours maintenu : <b>${Number(b.prixRef).toFixed(2)} TND</b>` : "";
+              htmlTip = b.prixRef ? `<div style="border-left:3px solid ${_colBordC};padding-left:8px;line-height:1.45;font-size:11.5px;"><b style="color:${isClairC ? "#475569" : "#cbd5e1"}">📅 ${lblDate}</b><br/>Créneau inactif (0 tick) — Cours maintenu : <b>${Number(b.prixRef).toFixed(2)} TND</b></div>` : "";
             } else {
               const qAchN = Math.round(Number(b.qte_ach || 0)), qVenN = Math.round(Number(b.qte_ven || 0));
               const volN = Math.round(Number(b.vol_tot ?? b.volume ?? (qAchN + qVenN)));
               const ticksN = Math.max(volN > 0 ? 1 : 0, Math.round(Number(b.nb_ticks ?? b.ticks ?? 0)));
-              const mntN = Number(b.montant_tot ?? b.capitaux ?? 0);
               const rawCmp = Number(b.cmp || 0);
-              const calcCmp = (rawCmp > 0 && rawCmp >= Number(b.low) * 0.9 && rawCmp <= Number(b.high) * 1.1) ? rawCmp : ((mntN > 0 && volN > 0) ? (mntN / volN) : Number(b.close));
+              const rawMnt = Number(b.montant_tot ?? b.capitaux ?? 0);
+              const calcCmp = (rawCmp > 0 && rawCmp >= Number(b.low) * 0.9 && rawCmp <= Number(b.high) * 1.1) ? rawCmp : ((rawMnt > 0 && volN > 0) ? (rawMnt / volN) : _closeN);
+              const mntN = rawMnt > 0 ? rawMnt : (volN * calcCmp);
+              const varB = _closeN - _openN;
+              const varPctB = _openN > 0 ? ((varB / _openN) * 100) : 0;
+              const signB = varB > 0 ? "+" : "";
               const colDateH = isClairC ? "#b45309" : "#fbbf24";
-              const colAchH = isClairC ? "#047857" : "#4ade80";
-              const colVenH = isClairC ? "#b91c1c" : "#f87171";
-              htmlTip = `<div style="line-height:1.45;font-size:11.5px;"><b style="color:${colDateH};font-size:12px;">📅 ${lblDate}</b> <span style="opacity:0.85;">(${ticksN.toLocaleString("fr-FR")} tick${ticksN > 1 ? "s" : ""})</span><br/>Ouv: <b>${Number(b.open).toFixed(2)}</b> | Haut: <b>${Number(b.high).toFixed(2)}</b> | Bas: <b>${Number(b.low).toFixed(2)}</b> | Clô: <b>${Number(b.close).toFixed(2)}</b><br/>Volume: <b>${volN.toLocaleString("fr-FR")}</b> • CMP: <b>${calcCmp.toFixed(2)}</b><br/><span style="color:${colAchH};font-weight:700;">Achats: ${qAchN.toLocaleString("fr-FR")}</span> | <span style="color:${colVenH};font-weight:700;">Ventes: ${qVenN.toLocaleString("fr-FR")}</span></div>`;
+              const colAchH = isClairC ? "#047857" : "#00FF66";
+              const colVenH = isClairC ? "#b91c1c" : "#FF3B3B";
+              const colVarH = varB >= 0 ? colAchH : colVenH;
+              htmlTip = `<div style="border-left:3px solid ${_colBordC};padding-left:8px;line-height:1.45;font-size:11.5px;">` +
+                `<div style="display:flex;justify-content:space-between;gap:12px;"><b style="color:${colDateH};font-size:12px;">📅 ${lblDate}</b><span style="color:${colDateH};font-weight:700;">${ticksN.toLocaleString("fr-FR")} tick${ticksN > 1 ? "s" : ""}</span></div>` +
+                `💰 Ouv: <b>${_openN.toFixed(2)}</b> • Haut: <b>${Number(b.high).toFixed(2)}</b> • Bas: <b>${Number(b.low).toFixed(2)}</b> • Clô: <b>${_closeN.toFixed(2)}</b> <span style="color:${colVarH};font-weight:700;">(${signB}${varPctB.toFixed(2)}%)</span><br/>` +
+                `📊 Vol: <b>${volN.toLocaleString("fr-FR")}</b> • Cap: <b>${mntN.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DT</b> • CMP: <b>${calcCmp.toFixed(3)}</b><br/>` +
+                `⚡ <span style="color:${colAchH};font-weight:700;">Achats: ${qAchN.toLocaleString("fr-FR")}</span> | <span style="color:${colVenH};font-weight:700;">Ventes: ${qVenN.toLocaleString("fr-FR")}</span></div>`;
             }
             if (htmlTip) {
-              pbTip.style.setProperty("background", isClairC ? "rgba(255, 255, 255, 0.94)" : "rgba(15, 23, 42, 0.92)", "important");
-              pbTip.style.setProperty("backdrop-filter", "blur(8px)", "important");
-              pbTip.style.setProperty("-webkit-backdrop-filter", "blur(8px)", "important");
+              pbTip.style.setProperty("background", isClairC ? "rgba(255, 255, 255, 0.22)" : "rgba(15, 23, 42, 0.22)", "important");
+              pbTip.style.setProperty("backdrop-filter", "blur(6px) saturate(130%)", "important");
+              pbTip.style.setProperty("-webkit-backdrop-filter", "blur(6px) saturate(130%)", "important");
               pbTip.style.setProperty("color", isClairC ? "#0f172a" : "#f8fafc", "important");
-              pbTip.style.setProperty("text-shadow", "none", "important");
-              pbTip.style.setProperty("border", isClairC ? "1px solid rgba(100, 116, 139, 0.45)" : "1px solid rgba(56, 189, 248, 0.40)", "important");
-              pbTip.style.setProperty("box-shadow", isClairC ? "0 8px 24px rgba(15, 23, 42, 0.14)" : "0 10px 28px rgba(0, 0, 0, 0.65)", "important");
+              pbTip.style.setProperty("text-shadow", isClairC ? "0 0 6px rgba(255, 255, 255, 0.95), 0 1px 1px rgba(255, 255, 255, 0.9)" : "0 0 6px rgba(0, 0, 0, 0.95), 0 1px 2px rgba(0, 0, 0, 0.95)", "important");
+              pbTip.style.setProperty("border", isClairC ? "1px solid rgba(100, 116, 139, 0.35)" : "1px solid rgba(148, 163, 184, 0.22)", "important");
+              pbTip.style.setProperty("box-shadow", isClairC ? "0 6px 18px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.65)" : "0 8px 22px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.10)", "important");
               pbTip.innerHTML = htmlTip;
               pbTip.style.display = "block";
               const tw = pbTip.offsetWidth || 260, th = pbTip.offsetHeight || 86;
@@ -22477,22 +22492,22 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
         const tailleFleche = Math.min(Math.max(wCorps * 0.14, 5), 13);
         const demiBase = tailleFleche * 0.72;
         if (b.close > b.open) {
-          const fy = yHigh - 2; pbCtx.fillStyle = "#00FF66";
+          const fy = yHigh - 2; pbCtx.fillStyle = clair ? "#047857" : "#00FF66";
           pbCtx.beginPath(); pbCtx.moveTo(cx, fy - tailleFleche); pbCtx.lineTo(cx - demiBase, fy + 1); pbCtx.lineTo(cx + demiBase, fy + 1); pbCtx.closePath(); pbCtx.fill();
         } else if (b.close < b.open) {
-          const fy = yLow + 2; pbCtx.fillStyle = "#FF3B3B";
+          const fy = yLow + 2; pbCtx.fillStyle = clair ? "#b91c1c" : "#FF3B3B";
           pbCtx.beginPath(); pbCtx.moveTo(cx, fy + tailleFleche); pbCtx.lineTo(cx - demiBase, fy - 1); pbCtx.lineTo(cx + demiBase, fy - 1); pbCtx.closePath(); pbCtx.fill();
         }
 
         const _userShowLblCreuse = (window.__CH_SHOW_LABELS !== false) && (localStorage.getItem("ch_show_labels") !== "0");
         if (_userShowLblCreuse) {
-        pbCtx.fillStyle = clair ? "#1E293B" : "#BBB";
+        pbCtx.fillStyle = clair ? "#0f172a" : "#BBB";
         pbCtx.font = "bold 10px Consolas,monospace";
         pbCtx.fillText(Math.round(b.vol_tot).toLocaleString("fr-FR"), cx, Math.max(yPrix + 10, yHigh - tailleFleche - 9));
 
         const pctAch = Math.round(((b.qte_ach || 0) / tot) * 100), pctVen = Math.round(((b.qte_ven || 0) / tot) * 100);
         const pctTxt = (b.qte_ven || 0) > (b.qte_ach || 0) ? `${pctVen}%` : `${pctAch}%`;
-        pbCtx.fillStyle = (b.qte_ven || 0) > (b.qte_ach || 0) ? "#FF8A8A" : "#80FFAA";
+        pbCtx.fillStyle = (b.qte_ven || 0) > (b.qte_ach || 0) ? (clair ? "#b91c1c" : "#FF8A8A") : (clair ? "#047857" : "#80FFAA");
         const decBas = b.close < b.open ? (tailleFleche + 10) : 10;
         pbCtx.fillText(pctTxt, cx, Math.min(yPrix + hPrix - 4, yLow + decBas));
         }
@@ -22529,8 +22544,8 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
         const hCorps = Math.max(Math.abs(yClose - yOpen), 4);
 
         const isUp = pbEngine.close[i] > pbEngine.open[i], isDn = pbEngine.close[i] < pbEngine.open[i];
-        const colMeche = isUp ? "#00FF66" : (isDn ? "#FF3B3B" : "#FFD700");
-        const fillCorps = isUp ? "#2E7D32" : (isDn ? "#C62828" : "#757575");
+        const colMeche = isUp ? (clair ? "#047857" : "#00FF66") : (isDn ? (clair ? "#b91c1c" : "#FF3B3B") : (clair ? "#b45309" : "#FFD700"));
+        const fillCorps = isUp ? (clair ? "#059669" : "#2E7D32") : (isDn ? (clair ? "#dc2626" : "#C62828") : (clair ? "#64748b" : "#757575"));
 
         pbCtx.strokeStyle = colMeche; pbCtx.lineWidth = 2;
         pbCtx.beginPath(); pbCtx.moveTo(cx, yHigh); pbCtx.lineTo(cx, yLow); pbCtx.stroke();
@@ -22541,15 +22556,15 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
         const tailleFleche = Math.min(Math.max(wCorps * 0.22, 4.5), 11);
         const demiBase = tailleFleche * 0.72;
         if (isUp) {
-          const fy = yHigh - 2; pbCtx.fillStyle = "#00FF66";
+          const fy = yHigh - 2; pbCtx.fillStyle = clair ? "#047857" : "#00FF66";
           pbCtx.beginPath(); pbCtx.moveTo(cx, fy - tailleFleche); pbCtx.lineTo(cx - demiBase, fy + 1); pbCtx.lineTo(cx + demiBase, fy + 1); pbCtx.closePath(); pbCtx.fill();
         } else if (isDn) {
-          const fy = yLow + 2; pbCtx.fillStyle = "#FF3B3B";
+          const fy = yLow + 2; pbCtx.fillStyle = clair ? "#b91c1c" : "#FF3B3B";
           pbCtx.beginPath(); pbCtx.moveTo(cx, fy + tailleFleche); pbCtx.lineTo(cx - demiBase, fy - 1); pbCtx.lineTo(cx + demiBase, fy - 1); pbCtx.closePath(); pbCtx.fill();
         }
 
         if (showLabels && pbEngine.vol[i] > 0) {
-          pbCtx.fillStyle = isUp ? "#80FFAA" : (isDn ? "#FF8A8A" : "#DDD");
+          pbCtx.fillStyle = isUp ? (clair ? "#047857" : "#80FFAA") : (isDn ? (clair ? "#b91c1c" : "#FF8A8A") : (clair ? "#0f172a" : "#DDD"));
           pbCtx.fillText(Math.round(v).toLocaleString("fr-FR"), cx, Math.max(yPrix + 12, yHigh - tailleFleche - 6));
           const decBas = isDn ? (tailleFleche + 11) : 11;
           const txtPx = pbEngine.open[i] === pbEngine.close[i] ? fmtPx(pbEngine.close[i]) : `${fmtPx(pbEngine.open[i])}\u2192${fmtPx(pbEngine.close[i])}`;
