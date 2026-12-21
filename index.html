@@ -420,13 +420,26 @@ window._amorcerDepuisOfflineDb = function() {
 <script id="ch-logo-anti-loop">
 (function(){
   const failed = (window.__CH_FAILED_LOGOS = new Set());
-  document.addEventListener("error", function(ev) {
+  const cacheUri = (window.__CH_LOGO_DATA_CACHE = window.__CH_LOGO_DATA_CACHE || {});
+  document.addEventListener("error", async function(ev) {
     const el = ev.target;
-    if (el && el.tagName === "IMG" && el.src && el.src.includes("/logos/")) {
-      try { failed.add(new URL(el.src, window.location.origin).pathname); } catch (_) { window.__CH_GUARD("HTML:L372", _); }
-      el.onerror = null;
-      el.style.visibility = "hidden";
+    if (!el || el.tagName !== "IMG" || !el.src || !el.src.includes("logos/") || el.dataset.chLogoTried) return;
+    el.dataset.chLogoTried = "1";
+    const rawFn = decodeURIComponent(el.src.split("logos/").pop().split("?")[0] || "");
+    if (!rawFn) { el.style.visibility = "hidden"; return; }
+    if (cacheUri[rawFn]) { el.src = cacheUri[rawFn]; el.style.visibility = "visible"; return; }
+    if (typeof window.__CH_RPC_CALL === "function") {
+      const res = await window.__CH_RPC_CALL({ cmd: "get_logo", cle: "logos/" + rawFn });
+      if (res && res.ok && res.data_uri) {
+        cacheUri[rawFn] = res.data_uri;
+        el.src = res.data_uri;
+        el.style.visibility = "visible";
+        return;
+      }
     }
+    try { failed.add(new URL(el.src, window.location.origin).pathname); } catch (_) { window.__CH_GUARD("HTML:L372", _); }
+    el.onerror = null;
+    el.style.visibility = "hidden";
   }, true);
   if (window.location.protocol === "file:") {
     const _origSetAttr = Element.prototype.setAttribute;
@@ -22523,9 +22536,17 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
     if (typeof window.__CH_COMPUTE_BVMT_Y_BOUNDS === "function") {
       const _bLbl = window.__CH_COMPUTE_BVMT_Y_BOUNDS(mn, mx);
       if (_bLbl && _bLbl.seuilHaut > 0 && _bLbl.seuilBas > 0) {
+        const _usedYBadges = [];
         const _drawThresholdLineAndBadge = (val, bgCol, prefix, isSolid) => {
+          if (!(Number(val) > 0)) return;
           const yRaw = yPrix + ((mx - Number(val)) / span) * hPrix;
-          const yC = Math.max(yPrix + 8, Math.min(yPrix + hPrix - 8, yRaw));
+          let yC = Math.max(yPrix + 8, Math.min(yPrix + hPrix - 8, yRaw));
+          for (const prevY of _usedYBadges) {
+            if (Math.abs(yC - prevY) < 15) {
+              yC = (yC <= yPrix + hPrix * 0.5) ? Math.min(yPrix + hPrix - 8, prevY + 15) : Math.max(yPrix + 8, prevY - 15);
+            }
+          }
+          _usedYBadges.push(yC);
           pbCtx.save();
           if (yRaw >= yPrix - 1 && yRaw <= yPrix + hPrix + 1) {
             pbCtx.setLineDash(isSolid ? [] : [5, 4]);
@@ -22539,19 +22560,17 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
           pbCtx.setLineDash([]);
           const lbl = `${prefix}${Number(val).toFixed(2)}`;
           pbCtx.font = "bold 9.5px Consolas, monospace";
-          const bw = Math.max(52, pbCtx.measureText(lbl).width + 8);
+          const bw = Math.max(54, pbCtx.measureText(lbl).width + 8);
           pbCtx.fillStyle = bgCol;
           pbCtx.fillRect(W - padR + 2, yC - 7, bw, 14);
           pbCtx.fillStyle = "#ffffff";
           pbCtx.fillText(lbl, W - padR + 6, yC + 3);
           pbCtx.restore();
         };
-        // Seuils statiques : trait continu plein + badge incorpore a l'axe Y
-        _drawThresholdLineAndBadge(_bLbl.seuilHaut, "#10b981", "▲", true);
-        _drawThresholdLineAndBadge(_bLbl.seuilBas, "#ef4444", "▼", true);
-        // Seuils dynamiques : trait tirete + badge incorpore a l'axe Y
-        if (_bLbl.seuilDynHaut > 0 && _bLbl.seuilDynHaut >= mn && _bLbl.seuilDynHaut <= mx) _drawThresholdLineAndBadge(_bLbl.seuilDynHaut, "#22c55e", "D+", false);
-        if (_bLbl.seuilDynBas > 0 && _bLbl.seuilDynBas >= mn && _bLbl.seuilDynBas <= mx) _drawThresholdLineAndBadge(_bLbl.seuilDynBas, "#f97316", "D-", false);
+        _drawThresholdLineAndBadge(_bLbl.seuilHaut, "#10b981", "SH ", true);
+        _drawThresholdLineAndBadge(_bLbl.seuilDynHaut, "#22c55e", "DH ", false);
+        _drawThresholdLineAndBadge(_bLbl.seuilDynBas, "#f97316", "DB ", false);
+        _drawThresholdLineAndBadge(_bLbl.seuilBas, "#ef4444", "SB ", true);
       }
     }
 
@@ -23949,6 +23968,9 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
     if (Array.isArray(_arrOff) && _arrOff.length > 0) {
       refP = Number(_arrOff[_arrOff.length - 1].cloture || _arrOff[_arrOff.length - 1].dernier || 0);
     }
+  }
+  if (refP <= 0 && typeof globalData !== "undefined" && globalData && globalData.stats && Number(globalData.stats.cloture_veille || 0) > 0) {
+    refP = Number(globalData.stats.cloture_veille);
   }
   if (refP <= 0 && typeof globalData !== "undefined" && globalData && Array.isArray(globalData.vagues) && globalData.vagues.length > 0) {
     refP = Number(globalData.vagues[0].prix_deb || globalData.vagues[0].prix_ouverture || 0);
