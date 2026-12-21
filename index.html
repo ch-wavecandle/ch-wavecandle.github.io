@@ -12616,7 +12616,7 @@ function setImgWithFallback(img, ticker) {
                 const _cv = document.createElement('canvas'); _cv.width = _tmpI.naturalWidth || 48; _cv.height = _tmpI.naturalHeight || 48;
                 const _cx = _cv.getContext('2d'); _cx.drawImage(_tmpI, 0, 0);
                 const _id = _cx.getImageData(0, 0, _cv.width, _cv.height), _d = _id.data;
-                for (let _p = 0; _p < _d.length; _p += 4) { if (_d[_p] > 238 && _d[_p+1] > 238 && _d[_p+2] > 238) _d[_p+3] = 0; }
+                for (let _p = 0; _p < _d.length; _p += 4) { if (_d[_p] > 215 && _d[_p+1] > 215 && _d[_p+2] > 215) _d[_p+3] = 0; }
                 _cx.putImageData(_id, 0, 0);
                 const _cleanUri = _cv.toDataURL('image/png');
                 _cUri[__fn] = _cleanUri; img.src = _cleanUri;
@@ -21693,7 +21693,8 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
         vaguesAll = globalData.vagues;
         _pbVCache.set(_vKey, vaguesAll);
       } else {
-        vaguesAll = (window.globalData && Array.isArray(window.globalData.vagues) && window.globalData.vagues.length > 0) ? window.globalData.vagues : (_pbVCache.get(_vKey) || null);
+        const _gdSameTk = (window.globalData && String(window.globalData.ticker || "").split("[")[0].trim().toUpperCase() === _tkV && (!_isoV || window.globalData.date_iso === _isoV || window.globalData.date_fr === _dtV));
+        vaguesAll = (_gdSameTk && Array.isArray(window.globalData.vagues) && window.globalData.vagues.length > 0) ? window.globalData.vagues : (_pbVCache.get(_vKey) || null);
       }
       if (!vaguesAll && !window.__CH_PB_VAGUES_FETCHING && _tkV) {
         window.__CH_PB_VAGUES_FETCHING = _vKey;
