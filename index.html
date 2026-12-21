@@ -18577,7 +18577,7 @@ body.theme-clair #mrcStatusPill.closed { color: #dc2626; }
       try {
         const isoMrc = (sToday && sToday.date_iso) ? sToday.date_iso : new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Tunis" });
         const escTkM = targetTk.replace(/'/g, "''");
-        const whereTkM = (subMode === "VALEUR" && escTkM) ? ` AND (UPPER(valeur)='${escTkM}' OR UPPER(valeur) LIKE '${escTkM}%')` : "";
+        const whereTkM = (subMode === "VALEUR" && escTkM) ? ` AND (UPPER(valeur)='${escTkM}' OR UPPER(valeur) LIKE '${escTkM} [%')` : "";
         const sqlMrc = `SELECT valeur, heure, cours, COALESCE(NULLIF(delta_qte, 0), 1), raw_line FROM ticks_live WHERE seance_iso='${isoMrc}' AND cours > 0${whereTkM} ORDER BY idx DESC LIMIT 1`;
         const rMrc = await fetch("/api/sql_explorer?sql=" + encodeURIComponent(sqlMrc) + "&limit=1", { cache: "no-store" });
         if (rMrc.ok) {
@@ -23653,7 +23653,7 @@ let _lastBougiesRaw = [];
     const mIsin = rawTk.match(/\[([A-Z0-9]{10,12})\]/i);
     const isin = mIsin ? mIsin[1].toUpperCase() : "";
     const valEsc = val.replace(/'/g, "''").toUpperCase();
-    const condVal = isin ? `(UPPER(valeur)='${valEsc}' OR UPPER(valeur)='${isin}' OR UPPER(valeur) LIKE '${valEsc}%')` : `(UPPER(valeur)='${valEsc}' OR UPPER(valeur) LIKE '${valEsc}%')`;
+    const condVal = isin ? `(UPPER(valeur)='${valEsc}' OR UPPER(valeur)='${isin}' OR UPPER(valeur) LIKE '${valEsc} [%')` : `(UPPER(valeur)='${valEsc}' OR UPPER(valeur) LIKE '${valEsc} [%')`;
 
     const tRows = await execSqlWal(
       `SELECT heure, cours, COALESCE(delta_qte, qte_seance, 1) AS qte, cloture_veille, ouverture, statut, nature_operation FROM ticks_live WHERE ${condVal} AND seance_iso='${isoSel}' AND cours > 0 ORDER BY idx ASC`,
@@ -24033,9 +24033,19 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
   if (!premiereVagueFinie || !isFinite(pMin) || !isFinite(pMax) || pMin <= 0 || pMax <= 0) {
     return { minY: seuilBas, maxY: seuilHaut, isRegEvent: false, refP, seuilBas, seuilHaut, seuilDynBas, seuilDynHaut };
   }
-  // Dès que la 1ère vague est finie : cadrage exact sur Plus Haut / Plus Bas majorés de 20 %, borné par les seuils statiques
-  const smartMin = Math.max(seuilBas, +(pMin - mrg20).toFixed(2));
-  const smartMax = Math.min(seuilHaut, +(pMax + mrg20).toFixed(2));
+  // Cadrage Plus Haut / Plus Bas majoré de 20 %, en garantissant qu'au moins l'un des deux seuils dynamiques (DH ou DB) soit visible à l'écran
+  let smartMin = Math.max(seuilBas, +(pMin - mrg20).toFixed(2));
+  let smartMax = Math.min(seuilHaut, +(pMax + mrg20).toFixed(2));
+  const hasDynVis = (seuilDynHaut >= smartMin && seuilDynHaut <= smartMax) || (seuilDynBas >= smartMin && seuilDynBas <= smartMax);
+  if (!hasDynVis && seuilDynHaut > 0 && seuilDynBas > 0) {
+    const distH = Math.abs(seuilDynHaut - pMax);
+    const distB = Math.abs(pMin - seuilDynBas);
+    if (distH <= distB) {
+      smartMax = Math.min(seuilHaut, +(seuilDynHaut + Math.max(0.02, (seuilDynHaut - smartMin) * 0.06)).toFixed(2));
+    } else {
+      smartMin = Math.max(seuilBas, +(seuilDynBas - Math.max(0.02, (smartMax - seuilDynBas) * 0.06)).toFixed(2));
+    }
+  }
   return { minY: smartMin, maxY: smartMax, isRegEvent: false, refP, seuilBas, seuilHaut, seuilDynBas, seuilDynHaut };
 };
 </script>
