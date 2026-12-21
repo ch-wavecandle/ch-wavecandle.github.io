@@ -434,6 +434,45 @@ window._amorcerDepuisOfflineDb = function() {
   }
 })();
 </script>
+<script id="ch-hf-logo-zero-404">
+(function(){
+  if (!window.location.hostname.endsWith(".hf.space")) return;
+  const cache = (window.__CH_LOGO_DATA_CACHE = window.__CH_LOGO_DATA_CACHE || {});
+  const pending = new Map();
+  function resolveViaRpc(img, rawUrl) {
+    const fn = decodeURIComponent(String(rawUrl).split("logos/").pop().split("?")[0] || "");
+    if (!fn) return;
+    if (cache[fn]) { img.setAttribute("src", cache[fn]); img.style.display = "inline-block"; img.style.visibility = "visible"; return; }
+    let p = pending.get(fn);
+    if (!p && typeof window.__CH_RPC_CALL === "function") {
+      p = window.__CH_RPC_CALL({ cmd: "get_logo", cle: "logos/" + fn }).then(r => {
+        if (r && r.ok && r.data_uri) cache[fn] = r.data_uri;
+        return cache[fn] || "";
+      }).finally(() => pending.delete(fn));
+      pending.set(fn, p);
+    }
+    if (p) p.then(uri => { if (uri) { img.setAttribute("src", uri); img.style.display = "inline-block"; img.style.visibility = "visible"; } });
+  }
+  const origSetAttr = Element.prototype.setAttribute;
+  Element.prototype.setAttribute = function(k, v) {
+    if (this.tagName === "IMG" && String(k).toLowerCase() === "src" && typeof v === "string" && /(^|\/)logos\//.test(v) && !v.startsWith("data:")) {
+      resolveViaRpc(this, v);
+      return;
+    }
+    return origSetAttr.call(this, k, v);
+  };
+  const desc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
+  if (desc && desc.set) {
+    Object.defineProperty(HTMLImageElement.prototype, "src", {
+      get: function() { return desc.get.call(this); },
+      set: function(v) {
+        if (typeof v === "string" && /(^|\/)logos\//.test(v) && !v.startsWith("data:")) { resolveViaRpc(this, v); return; }
+        desc.set.call(this, v);
+      }
+    });
+  }
+})();
+</script>
 <script id="ch-logo-anti-loop">
 (function(){
   const failed = (window.__CH_FAILED_LOGOS = new Set());
