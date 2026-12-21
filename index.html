@@ -440,8 +440,11 @@ window._amorcerDepuisOfflineDb = function() {
   const cache = (window.__CH_LOGO_DATA_CACHE = window.__CH_LOGO_DATA_CACHE || {});
   const pending = new Map();
   function resolveViaRpc(img, rawUrl) {
-    const fn = decodeURIComponent(String(rawUrl).split("logos/").pop().split("?")[0] || "");
-    if (!fn) return;
+    let fn = "";
+    try { fn = decodeURIComponent(String(rawUrl).split("logos/").pop().split("?")[0] || ""); } catch (_) { fn = String(rawUrl).split("logos/").pop().split("?")[0] || ""; }
+    if (!fn || img.dataset.chResolvedFn === fn) return;
+    img.dataset.chResolvedFn = fn;
+    if (/[%]|DA\d|DS\d|\bAP5\b|\bIF5\b|\bP5\b/i.test(fn)) { img.style.display = "none"; return; }
     if (cache[fn]) { img.setAttribute("src", cache[fn]); img.style.display = "inline-block"; img.style.visibility = "visible"; return; }
     let p = pending.get(fn);
     if (!p && typeof window.__CH_RPC_CALL === "function") {
