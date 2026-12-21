@@ -64,20 +64,6 @@ window.forceEtiquettesCheckedOnBoot = function() {
 })();
 </script>
 <head>
-<script id="ch-construction-silent-reporter">
-window.__CH_REPORT_SILENT = function(tag, err) {
-  try {
-    const isConst = !!(window.__CH_CONSTRUCTION_MODE || window.__CH_IS_ADMIN || localStorage.getItem("ch_mode_construction") === "1");
-    if (!isConst) return;
-    const eObj = (err instanceof Error) ? err : new Error(String(err || "Erreur silencieuse"));
-    console.error("[CONSTRUCTION-SILENT:" + tag + "]", eObj);
-    if (typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT:" + tag, eObj);
-  } catch (_eRep) {
-    console.error("[CONSTRUCTION-SILENT-FATAL]", _eRep);
-  }
-};
-</script>
-
 <script id="ch-anti429-shield">
 (function() {
   if (window.__CH_ANTI429_ACTIVE) return;
@@ -95,7 +81,7 @@ window.__CH_REPORT_SILENT = function(tag, err) {
       if (day === 0 || day === 6) return true;
       const hm = tn.getUTCHours() * 100 + tn.getUTCMinutes();
       return (hm < 830 || hm > 1505);
-    } catch (e) { return false; }
+    } catch (e) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", e);  return false; }
   }
 
   window.fetch = function(input, init) {
@@ -222,7 +208,7 @@ window.__CH_REPORT_SILENT = function(tag, err) {
       if (isHf && typeof window.__CH_RPC_CALL === "function") {
         if (p === "/api/dev_audit" || p === "/api/dev_repair") {
           let bodyObj = {};
-          try { if (init && init.body) bodyObj = JSON.parse(init.body); } catch (_) { if ((window.__CH_CONSTRUCTION_MODE || window.__CH_IS_ADMIN) && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); }
+          try { if (init && init.body) bodyObj = JSON.parse(init.body); } catch (_) { if ((window.__CH_MODE_STATION === "CONSTRUCTION") && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); }
           const rDev = await window.__CH_RPC_CALL(Object.assign({ cmd: p === "/api/dev_repair" ? "dev_repair" : "dev_audit" }, bodyObj));
           if (rDev) return _okJson(rDev);
         }
@@ -379,7 +365,7 @@ window._amorcerDepuisOfflineDb = function() {
         }
       }
     }
-  } catch (e) { console.warn("_amorcerDepuisOfflineDb err:", e); }
+  } catch (e) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", e);  console.warn("_amorcerDepuisOfflineDb err:", e); }
 };
 </script>
 
@@ -455,7 +441,7 @@ window._amorcerDepuisOfflineDb = function() {
   const pending = new Map();
   function resolveViaRpc(img, rawUrl) {
     let fn = "";
-    try { fn = decodeURIComponent(String(rawUrl).split("logos/").pop().split("?")[0] || ""); } catch (_) { fn = String(rawUrl).split("logos/").pop().split("?")[0] || ""; }
+    try { fn = decodeURIComponent(String(rawUrl).split("logos/").pop().split("?")[0] || ""); } catch (_) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", _);  fn = String(rawUrl).split("logos/").pop().split("?")[0] || ""; }
     if (!fn || img.dataset.chResolvedFn === fn) return;
     img.dataset.chResolvedFn = fn;
     if (/[%]|DA\d|DS\d|\bAP5\b|\bIF5\b|\bP5\b/i.test(fn)) { img.style.display = "none"; return; }
@@ -757,7 +743,7 @@ window._amorcerDepuisOfflineDb = function() {
       if (day === 0 || day === 6) return true;
       const hms = (parts[1] || "00:00:00").replace(/:/g, "");
       return (hms < "082500" || hms > "151000");
-    } catch (e) {
+    } catch (e) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", e); 
       return false;
     }
   }
@@ -789,7 +775,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.63-HF · 16:15" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.65-HF · 16:15" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -1359,7 +1345,7 @@ window.CH_DisqueLocal = (function() {
           r.onerror = () => resolve(null);
         };
         req.onerror = () => resolve(null);
-      } catch (_) { resolve(null); }
+      } catch (_) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", _);  resolve(null); }
     });
   }
 
@@ -1382,7 +1368,7 @@ window.CH_DisqueLocal = (function() {
           r.onerror = () => resolve(null);
         };
         req.onerror = () => resolve(null);
-      } catch (_) { resolve(null); }
+      } catch (_) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", _);  resolve(null); }
     });
   }
 
@@ -1563,9 +1549,9 @@ window.CH_DisqueLocal = (function() {
 
         let hHist = hRoot;
         if (hRoot.name !== "Historique") {
-          try { hHist = await hRoot.getDirectoryHandle("Historique"); } catch (_) { if ((window.__CH_CONSTRUCTION_MODE || window.__CH_IS_ADMIN) && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); }
+          try { hHist = await hRoot.getDirectoryHandle("Historique"); } catch (_) { if ((window.__CH_MODE_STATION === "CONSTRUCTION") && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); }
         }
-        try { hHist = await hHist.getDirectoryHandle("bourse_historique_reel"); } catch (_) { if ((window.__CH_CONSTRUCTION_MODE || window.__CH_IS_ADMIN) && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); }
+        try { hHist = await hHist.getDirectoryHandle("bourse_historique_reel"); } catch (_) { if ((window.__CH_MODE_STATION === "CONSTRUCTION") && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); }
         if (typeof dirHandleHist !== "undefined") dirHandleHist = hHist;
 
         const seances = [];
@@ -1695,7 +1681,7 @@ window.CH_DisqueLocal = (function() {
       const el = document.getElementById("chCacheBadge");
       if (el) el.textContent = "\u26a1 Base SQLite WAL : " + entries.length + " s\u00e9ances en m\u00e9moire (" + data.query_ms + " ms | 0 CSV disque)";
       return true;
-    } catch (_) {
+    } catch (_) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", _); 
       return false;
     }
   }
@@ -2609,7 +2595,7 @@ window.__CH_GET_INIT_Y_ZOOM = function(bougies){
         const s0 = m && m.getSeriesByIndex ? m.getSeriesByIndex(0) : null;
         if(!s0 || !s0.coordinateSystem) return new Array(NaN, NaN);
         return origFrom.apply(chart, arguments);
-      } catch(e){ return new Array(NaN, NaN); }
+      } catch (e) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", e);  return new Array(NaN, NaN); }
     };
     chart.convertToPixel = function(finder, val){
       try {
@@ -2621,7 +2607,7 @@ window.__CH_GET_INIT_Y_ZOOM = function(bougies){
         const s0 = m && m.getSeriesByIndex ? m.getSeriesByIndex(0) : null;
         if(!s0 || !s0.coordinateSystem) return new Array(NaN, NaN);
         return origTo.apply(chart, arguments);
-      } catch(e){ return new Array(NaN, NaN); }
+      } catch (e) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", e);  return new Array(NaN, NaN); }
     };
   }
   wrapChartCoordMethods();
@@ -3971,7 +3957,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.63-HF · 16:15</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.65-HF · 16:15</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -5136,7 +5122,7 @@ function dessinerChandeliersIntraday(data, pasMinutes) { const rp = String(pasMi
 
 function dessinerGraphique(data) {
   if (!data || !data.vagues || !data.vagues.length) {
-    try { if (window.CH_MAIN_ENGINE && typeof window.CH_MAIN_ENGINE.viderStagePreBaked === 'function') window.CH_MAIN_ENGINE.viderStagePreBaked(); } catch (_) { if ((window.__CH_CONSTRUCTION_MODE || window.__CH_IS_ADMIN) && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); }
+    try { if (window.CH_MAIN_ENGINE && typeof window.CH_MAIN_ENGINE.viderStagePreBaked === 'function') window.CH_MAIN_ENGINE.viderStagePreBaked(); } catch (_) { if ((window.__CH_MODE_STATION === "CONSTRUCTION") && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); }
     return;
   }
   window.__CH_ACTIVE_ENGINE = "prebaked";
@@ -5144,7 +5130,7 @@ function dessinerGraphique(data) {
     window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked(true);
   }
   if (typeof window.__CH_RENDER_PIE_WIDGET === 'function') {
-    try { window.__CH_RENDER_PIE_WIDGET(); } catch (_) { if ((window.__CH_CONSTRUCTION_MODE || window.__CH_IS_ADMIN) && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); }
+    try { window.__CH_RENDER_PIE_WIDGET(); } catch (_) { if ((window.__CH_MODE_STATION === "CONSTRUCTION") && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); }
   }
 }
 
@@ -5362,7 +5348,7 @@ async function chargerDonnees(dateIso = "", ticker = "", strict = false) {
         if (rFresh.ok) txt = await rFresh.text();
       } catch (_) { window.__CH_GUARD("HTML:L5248", _); }
     }
-    if (!txt && !sChoisie.source_sqlite && sChoisie.handle && typeof sChoisie.handle.getFile === "function") { try { txt = await (await sChoisie.handle.getFile()).text(); } catch (_) { if ((window.__CH_CONSTRUCTION_MODE || window.__CH_IS_ADMIN) && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); } }
+    if (!txt && !sChoisie.source_sqlite && sChoisie.handle && typeof sChoisie.handle.getFile === "function") { try { txt = await (await sChoisie.handle.getFile()).text(); } catch (_) { if ((window.__CH_MODE_STATION === "CONSTRUCTION") && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); } }
     parsed = parserLignesCsv(txt);
     if ((!parsed || !parsed.ops || parsed.ops.length === 0) && window.__BVMT_OFFLINE_DB && window.__BVMT_OFFLINE_DB.ticks_live) {
       const opsOffline = [];
@@ -5576,7 +5562,7 @@ async function chargerDonnees(dateIso = "", ticker = "", strict = false) {
           if (typeof _dernierPieSt !== "undefined") _dernierPieSt = Object.assign({}, data.stats);
         }
       }
-    } catch (eCw) { console.warn('[CH-STD-CW-BRIDGE]', eCw); }
+    } catch (eCw) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", eCw);  console.warn('[CH-STD-CW-BRIDGE]', eCw); }
   }
   globalData = data; window.globalData = data;
   const selT = document.getElementById('selTicker');
@@ -5942,8 +5928,8 @@ document.getElementById('btnDossierRacine').onclick = async () => {
       rootHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
     }
     let histHandle = null;
-    try { histHandle = await rootHandle.getDirectoryHandle('Historique'); } catch (_) { histHandle = rootHandle; }
-    try { dirHandleHist = await histHandle.getDirectoryHandle('bourse_historique_reel'); } catch (_) { dirHandleHist = histHandle; }
+    try { histHandle = await rootHandle.getDirectoryHandle('Historique'); } catch (_) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", _);  histHandle = rootHandle; }
+    try { dirHandleHist = await histHandle.getDirectoryHandle('bourse_historique_reel'); } catch (_) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", _);  dirHandleHist = histHandle; }
     try { if (typeof idbHandle === 'function' && (histHandle || rootHandle)) await idbHandle('set', histHandle || rootHandle); } catch (_) { window.__CH_GUARD("HTML:L5792", _); }
     seancesLocales = [];
     for await (const entry of dirHandleHist.values()) {
@@ -5953,7 +5939,7 @@ document.getElementById('btnDossierRacine').onclick = async () => {
       }
     }
     seancesLocales.sort((a, b) => b.date_iso.localeCompare(a.date_iso));
-    try { dirHandleLive = await rootHandle.getDirectoryHandle('Cache_Live'); } catch (e) { dirHandleLive = null; }
+    try { dirHandleLive = await rootHandle.getDirectoryHandle('Cache_Live'); } catch (e) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", e);  dirHandleLive = null; }
     ['btnDossierRacine','btnAutoSetup'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
     if (seancesLocales.length > 0) {
       const _sH = document.getElementById('selHorizon');
@@ -6491,7 +6477,7 @@ document.getElementById('btnAutoSetup').onclick = async () => {
     `$sc.TargetPath='wscript.exe';$sc.Arguments='"'+(Join-Path $d 'Lancer_Silent.vbs')+'"';$sc.WorkingDirectory=$d;$sc.IconLocation='shell32.dll,21';$sc.Save();` +
     `Start-Process 'wscript.exe' -ArgumentList ('"'+(Join-Path $d 'Lancer_Silent.vbs')+'"');Write-Host 'Installation terminee !' -ForegroundColor Green`;
 
-  try { await navigator.clipboard.writeText(psCmd); } catch (e) {
+  try { await navigator.clipboard.writeText(psCmd); } catch (e) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", e); 
     const ta = document.createElement('textarea'); ta.value = psCmd; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
   }
   const modalP = document.querySelector('#modalAutoSetup p');
@@ -6714,7 +6700,7 @@ async function demarrageAutomatiqueHttp() {
       const _savedH = ((typeof idx !== 'undefined' && idx && Array.isArray(idx.live) && idx.live.length > 0) ? 'LIVE' : 'UNIQUE'); const _sH = document.getElementById('selHorizon'); if (_sH) _sH.value = _savedH; const _sRep = document.getElementById('selReplayDate'); if (_sRep) _sRep.value = ''; if (_savedH === 'MULTI') { chargerMultiSeances(); return; } if (_savedH === 'LIVE' && typeof demarrerModeLive === 'function') { demarrerModeLive(); return; }
       chargerDonnees(seancesLocales.at(0).date_iso, "", false);
     }
-  } catch (e) { document.getElementById('statusText').style.color = '#FF3B3B'; document.getElementById('statusText').innerText = 'ERREUR AUTO : ' + e.message; }
+  } catch (e) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", e);  document.getElementById('statusText').style.color = '#FF3B3B'; document.getElementById('statusText').innerText = 'ERREUR AUTO : ' + e.message; }
 }
 initialiserTheme();
 demarrageAutomatiqueHttp().then(() => {
@@ -6862,7 +6848,7 @@ window.addEventListener('load', () => {
           r.onerror = () => resolve(null);
         };
         req.onerror = () => resolve(null);
-      } catch (_) { resolve(null); }
+      } catch (_) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", _);  resolve(null); }
     });
   }
 
@@ -8362,7 +8348,7 @@ document.addEventListener("change", (e) => {
           op.onerror = () => resolve(null);
         };
         req.onerror = () => resolve(null);
-      } catch (_) { resolve(null); }
+      } catch (_) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", _);  resolve(null); }
     });
   }
   window.__CH_GET_CHAT_MEDIA_PERSIST = async function(core, mediaId, forceReload = false) {
@@ -8532,7 +8518,7 @@ document.addEventListener("change", (e) => {
                       pImg.alt = "Aperçu page 1 PDF";
                       pWrap.appendChild(pImg);
                     });
-                  }).catch(() => {});
+                  }).catch((_eProm) => {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:PROMISE", _eProm); });
                 };
                 if (window.pdfjsLib) {
                   rendreViaPdfJs();
@@ -8797,7 +8783,7 @@ window.__chOuvrirDocumentForum = async function(dataUrl, fileName, preloadedRows
       body.innerHTML = "";
       body.appendChild(tbl);
     }
-  } catch (err) {
+  } catch (err) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", err); 
     body.innerHTML = "<div style='padding:24px;color:#F87171;'>Aperçu indisponible. Utilisez le bouton Télécharger en haut à droite.</div>";
   }
 };
@@ -9188,7 +9174,7 @@ window.addEventListener("load", () => {
     }
   }
   async function rpc(p){ return (window.core && typeof window.core.rpc === "function") ? await window.core.rpc(p) : null; }
-  function getLocal(){ try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); } catch(e){ return new Array(); } }
+  function getLocal(){ try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); } catch (e) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", e);  return new Array(); } }
   function setLocal(l){ try { localStorage.setItem(LOCAL_KEY, JSON.stringify(l)); } catch (e) { window.__CH_GUARD("HTML:L9036", e); } }
 
   async function loadPresets(){
@@ -10121,14 +10107,14 @@ window.addEventListener("load", () => {
 (function(){
   async function fetchFreshCsvViaRpc(relPath){
     const tk = Object.values(localStorage).concat(Object.values(sessionStorage))
-      .map(v => { try { const p = JSON.parse(v); return p?.token || p; } catch { return v; } })
+      .map(v => { try { const p = JSON.parse(v); return p?.token || p; } catch (_eCatch) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", _eCatch);  return v; } })
       .find(v => typeof v === "string" && v.length >= 20 && v.length <= 120 && !v.includes(" "));
     if(!tk) return null;
     if (typeof window.appelerGradioApi === "function") {
       try {
         const parsed = await window.appelerGradioApi("bvmt_data", { token: tk, path: relPath });
         return (parsed && typeof parsed.text === "string" && parsed.text.length > 50) ? parsed.text : null;
-      } catch (_) { return null; }
+      } catch (_) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", _);  return null; }
     }
     const r1 = await fetch("/gradio_api/call/bvmt_data", {
       method: "POST",
@@ -12040,7 +12026,7 @@ window.addEventListener("load", () => {
       try {
         const opt = ch.getOption();
         return;
-      } catch (err) {
+      } catch (err) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", err); 
         showZPill("⚠️ WHEEL ERR: " + err.message, true);
       }
     }, { passive: false, capture: true });
@@ -12122,7 +12108,7 @@ window.addEventListener("load", () => {
           }
           /* Zoom OK */
         }
-      } catch (err) {
+      } catch (err) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", err); 
         showZPill("⚠️ SYNC X0 ERR: " + err.message, true);
       }
     });
@@ -12721,7 +12707,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
     "ASSUR MAGHREBIA":["maghrebia.com.tn","#1E3A8A"],"BIAT":["biat.com.tn","#1E40AF"],"SMART TUNISIE":["smart.com.tn","#0284C7"],"STA":["sta.com.tn","#DC2626"],
     "ASSU MAGHREBIA VIE":["maghrebia.com.tn","#0369A1"]
   };
-  function makeHdBadgePng(tk, color){ try { const c = document.createElement("canvas"); c.width = 64; c.height = 64; const g = c.getContext("2d"); g.fillStyle = color || "#0284C7"; g.beginPath(); g.roundRect(0, 0, 64, 64, 14); g.fill(); const ini = (tk || "BV").replace(/[^A-Z0-9 ]/gi, "").trim().split(/\s+/).map(w => w.at(0)).join("").slice(0, 3).toUpperCase() || "BV"; g.fillStyle = "#FFFFFF"; g.font = "900 22px Segoe UI, Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ini, 32, 34); return c.toDataURL("image/png"); } catch(e) { return ""; } }
+  function makeHdBadgePng(tk, color){ try { const c = document.createElement("canvas"); c.width = 64; c.height = 64; const g = c.getContext("2d"); g.fillStyle = color || "#0284C7"; g.beginPath(); g.roundRect(0, 0, 64, 64, 14); g.fill(); const ini = (tk || "BV").replace(/[^A-Z0-9 ]/gi, "").trim().split(/\s+/).map(w => w.at(0)).join("").slice(0, 3).toUpperCase() || "BV"; g.fillStyle = "#FFFFFF"; g.font = "900 22px Segoe UI, Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ini, 32, 34); return c.toDataURL("image/png"); } catch (e) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", e);  return ""; } }
   function getBvmtLogoUrls(ticker){ const key = String(ticker || "").trim().toUpperCase(); const entry = BVMT_DOMAINS[key] || ["bvmt.com.tn", "#0284C7"]; const dom = entry.at(0), col = entry.at(1); return { primary: ["https:/", "www.google.com", "s2", "favicons?domain=" + encodeURIComponent(dom) + "&sz=128"].join("/"), fallback: makeHdBadgePng(key, col) }; }
   window.__CH_BAD_FAV = window.__CH_BAD_FAV || new Set(); function __estModeClairStation() {
   try {
@@ -12769,7 +12755,7 @@ function setImgWithFallback(img, ticker) {
                 _cx.putImageData(_id, 0, 0);
                 const _cleanUri = _cv.toDataURL('image/png');
                 _cUri[__fn] = _cleanUri; img.src = _cleanUri;
-              } catch (_) { _cUri[__fn] = r.data_uri; img.src = r.data_uri; }
+              } catch (_) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", _);  _cUri[__fn] = r.data_uri; img.src = r.data_uri; }
               img.style.display = 'inline-block'; img.style.visibility = 'visible'; img.style.background = 'transparent';
             };
             _tmpI.src = r.data_uri;
@@ -13109,7 +13095,7 @@ function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if
         try { chart.dispatchAction({ type: "dataZoom", dataZoomId: zId, start: sy, end: ey, startValue: null, endValue: null }); } catch (e) { window.__CH_GUARD("HTML:L12896", e); }
       });
       setTimeout(() => { window.__CH_RESTORING_Y = false; }, 180);
-    } catch(e){ window.__CH_RESTORING_Y = false; }
+    } catch (e) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", e);  window.__CH_RESTORING_Y = false; }
   };
 
   function hookContinuousZoom(){
@@ -13232,7 +13218,7 @@ function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if
       });
       window.__CH_HAS_TODAY_REEL_LIVE = hasToday;
       return hasToday;
-    } catch (_) {
+    } catch (_) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", _); 
       return window.__CH_HAS_TODAY_REEL_LIVE;
     }
   }
@@ -13320,7 +13306,7 @@ function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if
         try { chart.dispatchAction({ type: "dataZoom", dataZoomId: xId, start: sx, end: ex, startValue: null, endValue: null }); } catch (e) { window.__CH_GUARD("HTML:L13109", e); }
       });
       setTimeout(() => { window.__CH_RESTORING_Y = false; }, 120);
-    } catch(e){ window.__CH_RESTORING_Y = false; }
+    } catch (e) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", e);  window.__CH_RESTORING_Y = false; }
   };
 
   setInterval(syncPieTitlesToCenter, 220);
@@ -13617,7 +13603,7 @@ function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if
           try { chart.dispatchAction({ type: "dataZoom", dataZoomId: zId, start: 0, end: 100, startValue: null, endValue: null }); } catch (e) { window.__CH_GUARD("HTML:L13406", e); }
         });
         setTimeout(() => { window.__CH_RESTORING_Y = false; }, 160);
-      } catch(e){ window.__CH_RESTORING_Y = false; }
+      } catch (e) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", e);  window.__CH_RESTORING_Y = false; }
     }
   }
 
@@ -14875,7 +14861,7 @@ window.addEventListener("load", () => {
 
     try {
       if(dir.queryPermission && (await dir.queryPermission({ mode: "readwrite" })) !== "granted") return;
-    } catch(_){ return; }
+    } catch (_) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", _);  return; }
 
     // 1. Recuperer l'index serveur complet
     try {
@@ -14905,7 +14891,7 @@ window.addEventListener("load", () => {
         const fh = await subDir.getFileHandle(parts.at(1), { create: false });
         const f = await fh.getFile();
         if(!f || f.size <= 10) missing.push(relPath);
-      } catch(_){
+      } catch (_) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", _); 
         missing.push(relPath);
       }
     }
@@ -14956,7 +14942,7 @@ window.addEventListener("load", () => {
   let baseline = null, lastAutoLogTime = 0;
 
   function loadHistory(){
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch(_){ return []; }
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch (_) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", _);  return []; }
   }
   let __chPerfAutoSaveT = null;
   function saveHistory(arr){
@@ -15121,7 +15107,7 @@ window.addEventListener("load", () => {
     const header = "Heure | Action | Contexte (Valeur/Période/Indicateurs/Dessins/Camembert) | FPS | Render(ms) | Max(ms) | CamPos(ms) | Appels/s | DOM | RAM(Mo)";
     const lines = finalRows.map(r => `${r.ts} | ${r.action} | ${r.ctx} | ${r.fps} | ${r.lastRenderMs} | ${r.maxRenderMs} | ${r.pieCalcMs ?? 0} | ${r.setOptPerSec} | ${r.domNodes} | ${r.memMb ?? "N/A"}`);
     const report = [header, ...lines].join("\r\n");
-    if(navigator.clipboard) navigator.clipboard.writeText(report).catch(()=>{});
+    if(navigator.clipboard) navigator.clipboard.writeText(report).catch((_eProm) => {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:PROMISE", _eProm); });
     const savedWhere = await writePerfReportFile(report);
     const st = document.getElementById("ch-perf-copy-msg");
     if(st){
@@ -15436,7 +15422,7 @@ window.addEventListener("load", () => {
     if(winBtn){
       winBtn.onclick = () => {
         try { window.location.href = "ms-settings:display-advancedgraphics"; } catch (_) { window.__CH_GUARD("HTML:L15226", _); }
-        if(navigator.clipboard) navigator.clipboard.writeText("ms-settings:display-advancedgraphics").catch(()=>{});
+        if(navigator.clipboard) navigator.clipboard.writeText("ms-settings:display-advancedgraphics").catch((_eProm) => {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:PROMISE", _eProm); });
         winBtn.textContent = "✅ Ouverture (ms-settings:display-advancedgraphics copié)";
         setTimeout(() => { winBtn.textContent = "⚡ Paramètres Graphiques Windows"; }, 4000);
       };
@@ -15445,7 +15431,7 @@ window.addEventListener("load", () => {
     const andBtn = document.getElementById("ch-copy-android-gpu-btn");
     if(andBtn){
       andBtn.onclick = () => {
-        if(navigator.clipboard) navigator.clipboard.writeText("chrome://flags/#ignore-gpu-blocklist").catch(()=>{});
+        if(navigator.clipboard) navigator.clipboard.writeText("chrome://flags/#ignore-gpu-blocklist").catch((_eProm) => {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:PROMISE", _eProm); });
         andBtn.textContent = "✅ Copié ! Collez dans la barre d'adresse Chrome";
         setTimeout(() => { andBtn.textContent = "⚡ Copier lien GPU Chrome"; }, 4500);
       };
@@ -15561,7 +15547,7 @@ window.addEventListener("load", () => {
           ? "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
           : (isBrave ? "C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe" : "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe");
 
-        if(navigator.clipboard) navigator.clipboard.writeText(exePath).catch(()=>{});
+        if(navigator.clipboard) navigator.clipboard.writeText(exePath).catch((_eProm) => {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:PROMISE", _eProm); });
 
         const guideBodyHtml = `
           <div style="margin:0;padding:13px;background:#0f172a;color:#f8fafc;font-family:'Segoe UI',system-ui,sans-serif;font-size:12px;line-height:1.45;height:100%;box-sizing:border-box;">
@@ -15625,13 +15611,13 @@ window.addEventListener("load", () => {
         `;
         document.querySelector("[id^=ch-guide-close]").onclick = closeToast;
         document.getElementById("ch-copy-exe-btn").onclick = (ev) => {
-          if(navigator.clipboard) navigator.clipboard.writeText(exePath).catch(()=>{});
+          if(navigator.clipboard) navigator.clipboard.writeText(exePath).catch((_eProm) => {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:PROMISE", _eProm); });
           ev.target.textContent = "✅ Chemin copié !";
           setTimeout(() => { ev.target.textContent = "📋 Copier le chemin"; }, 3000);
         };
         return;
       } else if(isMobileProAndroid){
-        if(navigator.clipboard) navigator.clipboard.writeText("chrome://flags/#ignore-gpu-blocklist").catch(()=>{});
+        if(navigator.clipboard) navigator.clipboard.writeText("chrome://flags/#ignore-gpu-blocklist").catch((_eProm) => {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:PROMISE", _eProm); });
         toast.innerHTML = `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
             <strong style="color:#38bdf8;font-size:12.5px;">🧭 Guide Android (2 étapes)</strong>
@@ -16944,8 +16930,8 @@ body.theme-clair .ch-embedded-scrub-btn.active {
   const endW = e => { if(wDrag){ wDrag = false; window.__CH_UI_WIDGET_ACTIVE = !!(e && e.target && e.target.closest && e.target.closest(W_SEL)); } };
   window.addEventListener("pointerup", endW, true); window.addEventListener("pointercancel", endW, true);
 
-  window.__CH_GET_G0_RECT = () => { try { if (window.__CH_ACTIVE_ENGINE === "prebaked" && window.__CH_PB_GEOM) { const g = window.__CH_PB_GEOM; return { x: g.padL, y: g.yPrix, width: g.plotW, height: g.hPrix }; } const g = chart.getModel().getComponent("grid", 0); return g && g.coordinateSystem ? g.coordinateSystem.getRect() : null; } catch(_){ return null; } };
-  window.__CH_GET_BOT_Y = () => { try { if (window.__CH_ACTIVE_ENGINE === "prebaked" && window.__CH_PB_GEOM) { const g = window.__CH_PB_GEOM; return (g.yPrix + g.hPrix); } const m = chart.getModel(); let mb = 0; for(let i = 0; i < 8; i++){ const g = m.getComponent("grid", i); if(g && g.coordinateSystem){ const r = g.coordinateSystem.getRect(); if(r && (r.y + r.height) > mb) mb = r.y + r.height; } } return mb > 0 ? mb : null; } catch(_){ return null; } };
+  window.__CH_GET_G0_RECT = () => { try { if (window.__CH_ACTIVE_ENGINE === "prebaked" && window.__CH_PB_GEOM) { const g = window.__CH_PB_GEOM; return { x: g.padL, y: g.yPrix, width: g.plotW, height: g.hPrix }; } const g = chart.getModel().getComponent("grid", 0); return g && g.coordinateSystem ? g.coordinateSystem.getRect() : null; } catch (_) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", _);  return null; } };
+  window.__CH_GET_BOT_Y = () => { try { if (window.__CH_ACTIVE_ENGINE === "prebaked" && window.__CH_PB_GEOM) { const g = window.__CH_PB_GEOM; return (g.yPrix + g.hPrix); } const m = chart.getModel(); let mb = 0; for(let i = 0; i < 8; i++){ const g = m.getComponent("grid", i); if(g && g.coordinateSystem){ const r = g.coordinateSystem.getRect(); if(r && (r.y + r.height) > mb) mb = r.y + r.height; } } return mb > 0 ? mb : null; } catch (_) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", _);  return null; } };
 
   let toolsSymDone = false;
   window.__CH_MOUNT_SCRUB_UI = function(){
@@ -17938,7 +17924,7 @@ body.theme-clair .ch-embedded-scrub-btn.active {
               const rr = await fetch("/api/dev_repair", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ repair_id: rid }) });
               const jr = await rr.json();
               await lancerAuditStationModal(jr.msg || "Opération terminée.");
-            } catch (eRep) { alert("❌ Erreur de réparation : " + eRep.message); btnR.textContent = lblOld; btnR.disabled = false; }
+            } catch (eRep) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", eRep);  alert("❌ Erreur de réparation : " + eRep.message); btnR.textContent = lblOld; btnR.disabled = false; }
           };
         });
         document.getElementById("btnCheckAllHistos").onclick = async () => {
@@ -17948,7 +17934,7 @@ body.theme-clair .ch-embedded-scrub-btn.active {
             const r1 = await (await fetch("/api/dev_repair", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ repair_id: "csv_all_histo" }) })).json();
             const r2 = await (await fetch("/api/dev_repair", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ repair_id: "carnet_all_histo" }) })).json();
             await lancerAuditStationModal((r1.msg || "") + " | " + (r2.msg || ""));
-          } catch (eH) { alert("❌ Erreur : " + eH.message); } finally { bH.textContent = tH; bH.disabled = false; }
+          } catch (eH) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", eH);  alert("❌ Erreur : " + eH.message); } finally { bH.textContent = tH; bH.disabled = false; }
         };
         document.getElementById("btnPullMobCap").onclick = async () => {
           const bPull = document.getElementById("btnPullMobCap"), tOld = bPull.textContent;
@@ -17957,13 +17943,13 @@ body.theme-clair .ch-embedded-scrub-btn.active {
             const rp = await fetch("/api/pull_mobile_captures", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
             const jp = await rp.json();
             alert(jp.status === 200 ? ("✅ " + jp.nouveaux + " nouvelle(s) capture(s) téléchargée(s) dans :\n" + jp.dossier) : ("⚠️ Info : " + (jp.err || "Dossier vide sur GitHub")));
-          } catch (ep) { alert("❌ Erreur : " + ep.message); } finally { bPull.textContent = tOld; bPull.disabled = false; }
+          } catch (ep) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", ep);  alert("❌ Erreur : " + ep.message); } finally { bPull.textContent = tOld; bPull.disabled = false; }
         };
         document.getElementById("btnDlDevReport").onclick = () => {
           const blob = new Blob([data.rapport_texte || ""], { type: "text/plain;charset=utf-8" });
           const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = data.rapport_nom || "rapport_controle_station.txt"; a.click();
         };
-      } catch (eAud) { alert("Erreur lors de l'audit local : " + eAud.message); } finally { btnAudit.textContent = oldTxt; btnAudit.disabled = false; }
+      } catch (eAud) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", eAud);  alert("Erreur lors de l'audit local : " + eAud.message); } finally { btnAudit.textContent = oldTxt; btnAudit.disabled = false; }
     }
     btnAudit.addEventListener("click", () => lancerAuditStationModal(""));
   });
@@ -18005,9 +17991,9 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     btn.onclick = (e) => {
       e.stopPropagation();
       if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen?.().catch(()=>{});
+        document.documentElement.requestFullscreen?.().catch((_eProm) => {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:PROMISE", _eProm); });
       } else {
-        document.exitFullscreen?.().catch(()=>{});
+        document.exitFullscreen?.().catch((_eProm) => {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:PROMISE", _eProm); });
       }
     };
     document.addEventListener("fullscreenchange", () => {
@@ -18431,10 +18417,10 @@ html.ch-is-mobile-device .topbar > * {
       bFull.onclick = (e) => {
         e.stopPropagation();
         if (!document.fullscreenElement) {
-          document.documentElement.requestFullscreen?.().catch(() => {
+          document.documentElement.requestFullscreen?.().catch((_eProm) => {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:PROMISE", _eProm); 
             if (window.self !== window.top) window.open("https://hf.space", "_blank");
           });
-        } else { document.exitFullscreen?.().catch(() => {}); }
+        } else { document.exitFullscreen?.().catch((_eProm) => {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:PROMISE", _eProm); }); }
       };
       hdr.append(bMenu, sel, badge, bFull);
       document.body.appendChild(hdr);
@@ -18624,8 +18610,8 @@ body.theme-clair #mrcStatusPill.closed { color: #dc2626; }
   window.__chRadarMultiOptInit = true;
   const KEY_ON = "ch_radar_multi_enabled", KEY_MODE = "ch_radar_multi_submode", KEY_POS = "ch_mrc_box_pos";
   let _busyMrcFetch = false;
-  const isRadarMultiOn = () => { try { return localStorage.getItem(KEY_ON) === "1"; } catch(_) { return false; } };
-  const getSubMode = () => { try { return localStorage.getItem(KEY_MODE) === "VALEUR" ? "VALEUR" : "RADAR"; } catch(_) { return "RADAR"; } };
+  const isRadarMultiOn = () => { try { return localStorage.getItem(KEY_ON) === "1"; } catch (_) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", _);  return false; } };
+  const getSubMode = () => { try { return localStorage.getItem(KEY_MODE) === "VALEUR" ? "VALEUR" : "RADAR"; } catch (_) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", _);  return "RADAR"; } };
 
   function monterCompteurMultiAutonome() {
     if (document.getElementById("ch-multi-live-radar-box")) return;
@@ -18950,7 +18936,7 @@ window.addEventListener("DOMContentLoaded", () => {
         } else {
           alert("❌ DÉPLOIEMENT BLOQUÉ (" + (data.score || "ÉCHEC") + ")\n\n" + (data.error || "") + "\n" + (data.echecs || []).join("\n"));
         }
-      } catch (e) {
+      } catch (e) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", e); 
         alert("❌ Erreur réseau lors du déploiement : " + e.message);
       } finally {
         btn.disabled = false;
@@ -19156,7 +19142,7 @@ window.addEventListener("DOMContentLoaded", () => {
         state.lastSeqId = data.last_seq_id;
       }
       return data;
-    } catch (e) {
+    } catch (e) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", e); 
       _deltaFailStreak = Math.min(8, _deltaFailStreak + 1);
       _deltaNextRetryTs = Date.now() + Math.min(30000, 1500 * Math.pow(2, _deltaFailStreak));
       return null;
@@ -19875,7 +19861,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
           st.style.color = '#ef4444';
           st.textContent = 'Erreur : ' + (res.err || 'Inconnue');
         }
-      } catch (err) {
+      } catch (err) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", err); 
         st.style.color = '#ef4444';
         st.textContent = 'Erreur r\u00e9seau : ' + err;
       }
@@ -20310,7 +20296,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
       const d = new Date();
       const s = d.toLocaleDateString('fr-FR', { timeZone: 'Africa/Tunis', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
       return s.charAt(0).toUpperCase() + s.slice(1);
-    } catch (_) {
+    } catch (_) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", _); 
       return new Date().toLocaleDateString('fr-FR');
     }
   }
@@ -20887,7 +20873,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
       }
       entry.resolve(ok ? res : null);
     };
-  } catch (_) {
+  } catch (_) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", _); 
     worker = null;
   }
 
@@ -23370,7 +23356,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
         pbCtx.font = "bold 12px Consolas, monospace";
         pbCtx.fillText("Erreur rendu PreBaked GPU: " + String(_errPb && _errPb.message ? _errPb.message : _errPb), 20, 40);
         pbCtx.restore();
-      } catch (_e2) { if ((window.__CH_CONSTRUCTION_MODE || window.__CH_IS_ADMIN) && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _e2); }
+      } catch (_e2) { if ((window.__CH_MODE_STATION === "CONSTRUCTION") && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _e2); }
     }
   }
 
@@ -23749,7 +23735,7 @@ let _lastBougiesRaw = [];
           const tk = document.getElementById("selTicker")?.value || window.__chResolveDefaultTicker();
           await window.chargerDonnees(dtArg, tk, false);
         }
-      } catch (err) { console.warn("[CH-STD-RESTORE]", err); }
+      } catch (err) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", err);  console.warn("[CH-STD-RESTORE]", err); }
     }
   }
 
@@ -23954,7 +23940,7 @@ let _lastBougiesRaw = [];
         _sqlCache.set(_sKey, d.rows);
       }
       return d.rows;
-    } catch (e) {
+    } catch (e) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", e); 
       console.warn("[CH-SEANCE-GUARD] Erreur SQLite GET:", e);
       return [];
     }
@@ -24184,7 +24170,7 @@ let _lastBougiesRaw = [];
       if (!r.ok) return [];
       const d = await r.json();
       return (d && d.ok && Array.isArray(d.rows)) ? d.rows : [];
-    } catch (_) { return []; }
+    } catch (_) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", _);  return []; }
   }
 
   function cVal(row, i, k) {
@@ -24901,7 +24887,7 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
               }
             }, 180);
           }
-        } catch (errMulti) { console.error("[CH-MULTI-STD-ERR]", errMulti); }
+        } catch (errMulti) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", errMulti);  console.error("[CH-MULTI-STD-ERR]", errMulti); }
       }
       if (window.__CH_ACTIVE_ENGINE === "prebaked" && window.CH_MAIN_ENGINE && (document.getElementById("selHorizon")?.value === "MULTI")) {
         await window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked(true);
@@ -25391,7 +25377,7 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
             lines.push(`  • ${v.valeur.padEnd(22)} | Qte=${String(v.qte).padStart(7)} | ACHAT=${String(v.achat).padStart(7)} | VENTE=${String(v.vente).padStart(7)} | Ticks=${v.ticks}`);
           });
           out.textContent = lines.join("\n");
-        } catch (e) {
+        } catch (e) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", e); 
           out.textContent = "❌ Erreur : " + e.message;
         }
       };
@@ -25712,7 +25698,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => resolve(null);
-      } catch (_) { resolve(null); }
+      } catch (_) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", _);  resolve(null); }
     });
     return dbPromise;
   }
@@ -25727,7 +25713,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
           const rq = tx.objectStore(STORE_NAME).get(key);
           rq.onsuccess = () => resolve(rq.result || null);
           rq.onerror = () => resolve(null);
-        } catch (_) { resolve(null); }
+        } catch (_) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", _);  resolve(null); }
       });
     },
     async set(key, val) {
@@ -26622,13 +26608,13 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
   window.__CH_SET_COMPTEURS_SCALE = function(newScale, redraw) {
     const clamped = Math.max(0.65, Math.min(2.20, +Number(newScale || 1.0).toFixed(2)));
     window.__CH_COMPTEURS_SCALE = clamped;
-    try { localStorage.setItem("ch_compteurs_scale", String(clamped)); } catch (_) { if ((window.__CH_CONSTRUCTION_MODE || window.__CH_IS_ADMIN) && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); }
+    try { localStorage.setItem("ch_compteurs_scale", String(clamped)); } catch (_) { if ((window.__CH_MODE_STATION === "CONSTRUCTION") && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); }
     const lbl = document.getElementById("ch-compteurs-scale-lbl");
     if (lbl) lbl.textContent = Math.round(clamped * 100) + "%";
     if (redraw !== false) {
       if (typeof dessinerStagePreBaked === "function") requestAnimationFrame(dessinerStagePreBaked);
       if (typeof chart !== "undefined" && chart && typeof globalData !== "undefined" && globalData && typeof dessinerGraphique === "function") {
-        try { dessinerGraphique(globalData); } catch (_) { if ((window.__CH_CONSTRUCTION_MODE || window.__CH_IS_ADMIN) && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); }
+        try { dessinerGraphique(globalData); } catch (_) { if ((window.__CH_MODE_STATION === "CONSTRUCTION") && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); }
       }
     }
   };
@@ -26682,17 +26668,17 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
       if (typeof window.__CH_RENDER_PIE_WIDGET === "function") window.__CH_RENDER_PIE_WIDGET();
       if (typeof dessinerStagePreBaked === "function") requestAnimationFrame(dessinerStagePreBaked);
       if (typeof chart !== "undefined" && chart && typeof globalData !== "undefined" && globalData && typeof dessinerGraphique === "function") {
-        try { dessinerGraphique(globalData); } catch (_) { if ((window.__CH_CONSTRUCTION_MODE || window.__CH_IS_ADMIN) && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); }
+        try { dessinerGraphique(globalData); } catch (_) { if ((window.__CH_MODE_STATION === "CONSTRUCTION") && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); }
       }
     } else if (sel === "compteur_standard") {
       const c = Math.max(0.65, Math.min(1.90, +Number(val || 1.0).toFixed(2)));
       window.__CH_GAUGE_STD_SCALE = c;
-      try { localStorage.setItem("ch_gauge_std_scale", String(c)); } catch (_) { if ((window.__CH_CONSTRUCTION_MODE || window.__CH_IS_ADMIN) && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); }
+      try { localStorage.setItem("ch_gauge_std_scale", String(c)); } catch (_) { if ((window.__CH_MODE_STATION === "CONSTRUCTION") && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); }
       appliquerEchellesCompteursCockpit();
     } else if (sel === "compteur_radar") {
       const c = Math.max(0.65, Math.min(1.90, +Number(val || 1.0).toFixed(2)));
       window.__CH_GAUGE_RAD_SCALE = c;
-      try { localStorage.setItem("ch_gauge_rad_scale", String(c)); } catch (_) { if ((window.__CH_CONSTRUCTION_MODE || window.__CH_IS_ADMIN) && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); }
+      try { localStorage.setItem("ch_gauge_rad_scale", String(c)); } catch (_) { if ((window.__CH_MODE_STATION === "CONSTRUCTION") && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); }
       appliquerEchellesCompteursCockpit();
     }
     afficherSelectionObjet();
@@ -26743,7 +26729,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
       const stopDrag = (ev) => {
         if (!dragging) return;
         dragging = false;
-        try { grip.releasePointerCapture(ev.pointerId); } catch (_) { if ((window.__CH_CONSTRUCTION_MODE || window.__CH_IS_ADMIN) && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); }
+        try { grip.releasePointerCapture(ev.pointerId); } catch (_) { if ((window.__CH_MODE_STATION === "CONSTRUCTION") && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); }
       };
       grip.addEventListener("pointerup", stopDrag, true);
       grip.addEventListener("pointercancel", stopDrag, true);
@@ -27332,7 +27318,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
           }
         }
       }
-    } catch (_) { if ((window.__CH_CONSTRUCTION_MODE || window.__CH_IS_ADMIN) && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); }
+    } catch (_) { if ((window.__CH_MODE_STATION === "CONSTRUCTION") && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _); }
   }, 2000);
 })();
 </script>
