@@ -2422,32 +2422,7 @@ body.theme-clair #chDevAuditStatus {
 }
 </style>
 <script id="ch-sync-zoom-and-logos">
-window.__CH_COMPUTE_AUTO_VIEWPORT = function() {
-  if (document.body && document.body.style.zoom) document.body.style.zoom = "";
-  if (document.documentElement && document.documentElement.style.zoom) document.documentElement.style.zoom = "";
-  const vw = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 1366);
-  const vh = Math.max(480, window.innerHeight || document.documentElement.clientHeight || 768);
-  const estMob = (window.screen && window.screen.width <= 768) || (vw <= 768 && "ontouchstart" in window);
-  const cc = document.getElementById("chart-container");
-  const wGraph = (cc && cc.clientWidth > 200) ? cc.clientWidth : Math.max(300, estMob ? (vw - 16) : (vw - 360));
-  const pxParUnite = estMob ? 40 : (wGraph >= 1450 ? 48 : (wGraph >= 1100 ? 46 : 44));
-  const nbVisibles = estMob
-    ? Math.max(8, Math.min(16, Math.floor(wGraph / pxParUnite)))
-    : Math.max(14, Math.min(42, Math.floor(wGraph / pxParUnite)));
-  document.documentElement.style.setProperty("--ch-auto-w-graph", wGraph + "px");
-  document.documentElement.style.setProperty("--ch-auto-nb-vis", String(nbVisibles));
-  return { vw: vw, vh: vh, wGraph: wGraph, nbVisibles: nbVisibles, estMob: estMob };
-};
-if (!window.__CH_AUTO_VP_BOUND) {
-  window.__CH_AUTO_VP_BOUND = true;
-  window.addEventListener("resize", function() { window.__CH_COMPUTE_AUTO_VIEWPORT(); }, { passive: true });
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", window.__CH_COMPUTE_AUTO_VIEWPORT, { once: true });
-  } else {
-    window.__CH_COMPUTE_AUTO_VIEWPORT();
-  }
-}
-window.__CH_GET_INIT_X_ZOOM = function(bougies){ const hEl = document.getElementById("selHorizon"); const curH = hEl ? hEl.value : ""; if(window.__CH_SAVED_PERIOD_ZOOM && window.__CH_SAVED_PERIOD_ZOOM.horizon && window.__CH_SAVED_PERIOD_ZOOM.horizon !== curH){ window.__CH_SAVED_PERIOD_ZOOM = null; } if(!window.__CH_SAVED_PERIOD_ZOOM || !window.__CH_SAVED_PERIOD_ZOOM.hasX){ const vp = window.__CH_COMPUTE_AUTO_VIEWPORT(); const arr = Array.isArray(bougies) ? bougies : []; const total = arr.length; if (total <= 1) return { start: 0, end: 100 }; let firstAct = -1, lastAct = -1; for (let k = 0; k < total; k++) { const b = arr[k]; if (b && ((b.volume || 0) > 0 || (b.cumul || 0) > 0 || (b.nb_ticks || 0) > 0 || b.sens)) { if (firstAct === -1) firstAct = k; lastAct = k; } } if (firstAct >= 0 && lastAct >= firstAct) { const spanAct = lastAct - firstAct + 1; const iEnd = lastAct; const iStart = spanAct <= vp.nbVisibles ? firstAct : Math.max(firstAct, lastAct - vp.nbVisibles + 1); const pS = Math.max(0, +(((iStart / Math.max(1, total - 1)) * 100) - 2).toFixed(2)); const pE = Math.min(100, +(((iEnd / Math.max(1, total - 1)) * 100) + 1.5).toFixed(2)); return { start: pS, end: Math.max(pS + 2, pE) }; } if (total <= vp.nbVisibles) return { start: 0, end: 100 }; const pctStart = Math.max(0, +(100 - (vp.nbVisibles / total) * 100).toFixed(2)); return { start: pctStart, end: 100 }; }
+window.__CH_GET_INIT_X_ZOOM = function(bougies){ const hEl = document.getElementById("selHorizon"); const curH = hEl ? hEl.value : ""; if(window.__CH_SAVED_PERIOD_ZOOM && window.__CH_SAVED_PERIOD_ZOOM.horizon && window.__CH_SAVED_PERIOD_ZOOM.horizon !== curH){ window.__CH_SAVED_PERIOD_ZOOM = null; } if(!window.__CH_SAVED_PERIOD_ZOOM || !window.__CH_SAVED_PERIOD_ZOOM.hasX) return (Array.isArray(bougies) && bougies.length > 600) ? { start: Math.max(0, +(100 - (450 / bougies.length) * 100).toFixed(2)), end: 100 } : { start: 0, end: 100 };
   const a = window.__CH_SAVED_PERIOD_ZOOM;
   if(!a || !a.hasX || !Array.isArray(bougies) || bougies.length < 3) return {};
   let s = a.pctStart, e = a.pctEnd;
@@ -24166,9 +24141,10 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
       if (vaguesLive.length === 0) {
         if (typeof chart !== "undefined" && chart) { try { chart.clear(); } catch (_) { window.__CH_GUARD("HTML:L23455", _); } }
         if (window.__CH_ACTIVE_ENGINE === "prebaked" && window.CH_MAIN_ENGINE) {
-          window.__CH_PB_CURRENT_UT = utSql;
-        window.__CH_PB_LAST_SERIES_KEY = "";
-        await window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked(true, utSql);
+          const _utFallback = window.__CH_PB_CURRENT_UT || "5m";
+          window.__CH_PB_CURRENT_UT = _utFallback;
+          window.__CH_PB_LAST_SERIES_KEY = "";
+          await window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked(true, _utFallback);
         }
       } else if (window.__CH_ACTIVE_ENGINE === "prebaked" && window.CH_MAIN_ENGINE) {
         await window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked(true);
