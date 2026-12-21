@@ -22549,7 +22549,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
         mx = bY.maxY;
       }
     }
-    const span = Math.max(0.001, mx - mn);
+    let span = Math.max(0.001, mx - mn);
     const _autoSpanRef = (typeof window.__CH_COMPUTE_BVMT_Y_BOUNDS === 'function') ? Math.max(0.005, (window.__CH_COMPUTE_BVMT_Y_BOUNDS(mnAuto, mxAuto).maxY - window.__CH_COMPUTE_BVMT_Y_BOUNDS(mnAuto, mxAuto).minY)) : Math.max(0.005, mxAuto - mnAuto);
     window.__CH_PB_GEOM = { padL, plotW, yPrix, hPrix, i0, i1, slotW: stepX, mn, mx, span, autoSpan: _autoSpanRef };
 
@@ -24003,7 +24003,9 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
   if (hVal === "MULTI") {
     return { minY: +(pMin - mrg20).toFixed(2), maxY: +(pMax + mrg20).toFixed(2), isRegEvent: false, refP: 0 };
   }
-  let refP = Number(window.__CH_SEANCE_REF_PRICE || 0);
+  const _tkYActif = String((typeof globalData !== "undefined" && globalData && globalData.ticker) ? globalData.ticker : (document.getElementById("selTicker")?.value || "")).split("[")[0].trim().toUpperCase();
+  const _refTkOwner = String(window.__CH_SEANCE_REF_TICKER || "").split("[")[0].trim().toUpperCase();
+  let refP = (_tkYActif && _refTkOwner === _tkYActif) ? Number(window.__CH_SEANCE_REF_PRICE || 0) : 0;
   if (refP <= 0 && typeof globalData !== "undefined" && globalData) {
     refP = Number(globalData.stats?.cloture_veille || globalData.cours_ref || globalData.ouverture || 0);
   }
