@@ -189,7 +189,7 @@ window.forceEtiquettesCheckedOnBoot = function() {
           const _pRpc = JSON.parse(String(init.body));
           const _resR = await appelerGradioApi('bvmt_data', _pRpc);
           return new Response(JSON.stringify(_resR || { ok: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
-        } catch (_) {
+        } catch (_) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:L192", _); 
           return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
         }
       }
@@ -775,7 +775,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.65-HF · 16:15" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.66-HF · 16:15" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -1585,7 +1585,7 @@ window.CH_DisqueLocal = (function() {
             await chargerDonnees(seances[0].date_iso, "", false);
           }
         }
-      } catch (e) {
+      } catch (e) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:L1588", e); 
         const st = document.getElementById("statusText");
         if (st && e && e.name !== "AbortError") { st.style.color = "#FF4444"; st.innerText = "ERREUR HISTORIQUE : " + e.message; }
       }
@@ -1714,7 +1714,7 @@ window.fetch = async function(...args) {
     const resp = await _origFetch.apply(this, args);
     if (!resp.ok && resp.status !== 429) window.__logDiag('HTTP_' + resp.status, `Échec requête : ${url}`);
     return resp;
-  } catch (err) {
+  } catch (err) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:L1717", err); 
     window.__logDiag('NET_ERR', `Erreur réseau sur ${url} : ${err.message}`);
     throw err;
   }
@@ -3149,7 +3149,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
         return { _rawText: raw, _sseOrText: true };
       }
       return JSON.parse(raw);
-    } catch (_e) {
+    } catch (_e) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:L3152", _e); 
       return { _rawText: "", _parseFallback: true };
     }
   };
@@ -3404,7 +3404,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     __chInflightGradio.set(_keyG, _taskG);
     try {
       return await _taskG;
-    } catch (eG) {
+    } catch (eG) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:L3407", eG); 
       if (String(eG && eG.message || '').includes('429')) {
         __chHfBackoffUntil = Date.now() + 35000;
       }
@@ -3618,7 +3618,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
           }
         }
         return new Response(finalTxt, { status: res.status || 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
-      } catch (e) {
+      } catch (e) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:L3621", e); 
         if (!window.location.hostname.endsWith('.hf.space')) {
           try {
             if (isIdx) {
@@ -3682,7 +3682,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
         document.getElementById('portailAccueilOverlay').style.display = 'none';
         location.reload();
       } else { setMsg(d.err || 'Identifiants invalides.', false); }
-    } catch (ex) { if (!window.location.hostname.endsWith('.hf.space') && document.getElementById('logEmail')?.value.trim().toLowerCase() === 'chemshaf@yahoo.fr') { sessionStorage.setItem(CLE_TK, 'gh_pages_admin'); document.getElementById('portailAccueilOverlay').style.display = 'none'; location.reload(); return false; } setMsg('Erreur : ' + ex.message, false); }
+    } catch (ex) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:L3685", ex);  if (!window.location.hostname.endsWith('.hf.space') && document.getElementById('logEmail')?.value.trim().toLowerCase() === 'chemshaf@yahoo.fr') { sessionStorage.setItem(CLE_TK, 'gh_pages_admin'); document.getElementById('portailAccueilOverlay').style.display = 'none'; location.reload(); return false; } setMsg('Erreur : ' + ex.message, false); }
     btn.disabled = false;
     return false;
   };
@@ -3708,7 +3708,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
         document.getElementById('paneVerify').style.display = 'block';
         setMsg(d.msg || 'Code envoyé par e-mail.', true);
       } else { setMsg(d.err || 'Impossible de créer le compte.', false); }
-    } catch (ex) { if (!window.location.hostname.endsWith('.hf.space') && document.getElementById('logEmail')?.value.trim().toLowerCase() === 'chemshaf@yahoo.fr') { sessionStorage.setItem(CLE_TK, 'gh_pages_admin'); document.getElementById('portailAccueilOverlay').style.display = 'none'; location.reload(); return false; } setMsg('Erreur : ' + ex.message, false); }
+    } catch (ex) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:L3711", ex);  if (!window.location.hostname.endsWith('.hf.space') && document.getElementById('logEmail')?.value.trim().toLowerCase() === 'chemshaf@yahoo.fr') { sessionStorage.setItem(CLE_TK, 'gh_pages_admin'); document.getElementById('portailAccueilOverlay').style.display = 'none'; location.reload(); return false; } setMsg('Erreur : ' + ex.message, false); }
     btn.disabled = false; btn.textContent = '📩 Recevoir le code de validation';
     return false;
   };
@@ -3728,7 +3728,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
         document.getElementById('portailAccueilOverlay').style.display = 'none';
         location.reload();
       } else { setMsg(d.err || 'Code invalide.', false); }
-    } catch (ex) { if (!window.location.hostname.endsWith('.hf.space') && document.getElementById('logEmail')?.value.trim().toLowerCase() === 'chemshaf@yahoo.fr') { sessionStorage.setItem(CLE_TK, 'gh_pages_admin'); document.getElementById('portailAccueilOverlay').style.display = 'none'; location.reload(); return false; } setMsg('Erreur : ' + ex.message, false); }
+    } catch (ex) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:L3731", ex);  if (!window.location.hostname.endsWith('.hf.space') && document.getElementById('logEmail')?.value.trim().toLowerCase() === 'chemshaf@yahoo.fr') { sessionStorage.setItem(CLE_TK, 'gh_pages_admin'); document.getElementById('portailAccueilOverlay').style.display = 'none'; location.reload(); return false; } setMsg('Erreur : ' + ex.message, false); }
     btn.disabled = false;
     return false;
   };
@@ -3957,7 +3957,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.65-HF · 16:15</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.66-HF · 16:15</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -5951,7 +5951,7 @@ document.getElementById('btnDossierRacine').onclick = async () => {
       if (_savedH === 'LIVE' && typeof demarrerModeLive === 'function') { demarrerModeLive(); return; }
       chargerDonnees(seancesLocales.at(0).date_iso, "", false);
     }
-  } catch (err) {
+  } catch (err) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:L5954", err); 
     if (err.name !== 'AbortError') {
       document.getElementById('statusText').style.color = "#FF3B3B";
       document.getElementById('statusText').innerText = "ERREUR DOSSIER : " + err.message;
@@ -6381,7 +6381,7 @@ document.getElementById('btnDossierLive').onclick = async () => {
     arreterSimulationLive();
     dernierTailleLive = '';
     rafraichirFluxLive(true);
-  } catch (err) {
+  } catch (err) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:L6384", err); 
     if (err.name === 'SecurityError' || (err.message && err.message.toLowerCase().includes('system'))) {
       document.getElementById('statusText').style.color = '#FFD700';
       document.getElementById('statusText').innerText = "Dossier système/Temp protégé : sélectionnez directement les fichiers (.csv / DonneesSource.txt) dans la fenêtre qui s'ouvre.";
@@ -7193,7 +7193,7 @@ window.__CH_CHAT_CORE = {
     const tk = sessionStorage.getItem("ch_bvmt_auth_token") || localStorage.getItem("ch_bvmt_auth_token") || "";
     const bodyObj = { ...payload, token: tk };
     if (typeof window.appelerGradioApi === "function") {
-      try { return await window.appelerGradioApi("bvmt_data", bodyObj); } catch (_) { return { status: 429 }; }
+      try { return await window.appelerGradioApi("bvmt_data", bodyObj); } catch (_) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:L7196", _);  return { status: 429 }; }
     }
     const r1 = await fetch("/gradio_api/call/bvmt_data", {
       method: "POST",
@@ -11476,7 +11476,7 @@ window.addEventListener("load", () => {
         dateStr: (map.day || "24") + (map.month || "11") + (map.year || "2026"),
         heureStr: (map.hour || "00") + ":" + (map.minute || "00") + ":" + (map.second || "00")
       };
-    } catch(e){
+    } catch (e) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:L11479", e); 
       const d = new Date();
       return {
         dateStr: String(d.getDate()).padStart(2,"0") + String(d.getMonth()+1).padStart(2,"0") + String(d.getFullYear()),
@@ -20129,7 +20129,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
           const url = `/api/sql_explorer?table=${encodeURIComponent(curTable)}&q=${encodeURIComponent(qParam)}&sql=${encodeURIComponent(useSql)}&limit=150`;
           const r = await fetch(url, { cache: 'no-store' });
           d = await r.json();
-        } catch (errFetch) {
+        } catch (errFetch) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:L20132", errFetch); 
           d = { ok: false, error: errFetch.message };
         }
       }
@@ -25816,7 +25816,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
       const _optPoll = /\/(status_flux|microstructure|delta|marche_580|synthese_wal_all|ticks_seance|chandeliers_window|DonneesSource\.txt)(\?|$)/i.test(u);
       if (!r.ok && !(r.status === 404 && _optPoll)) pushProbeLog(`HTTP_${r.status}`, u);
       return r;
-    } catch (err) {
+    } catch (err) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:L25819", err); 
       pushProbeLog("NET_FAIL", `${u} -> ${err.message}`);
       throw err;
     }
@@ -26033,7 +26033,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
     const bodyStr = JSON.stringify(payload);
     if (window.location.hostname.endsWith("hf.space")) {
       if (typeof window.appelerGradioApi === "function") {
-        try { return await window.appelerGradioApi("bvmt_data", payload); } catch (_) { return { ok: false, err: "Rate limit HF" }; }
+        try { return await window.appelerGradioApi("bvmt_data", payload); } catch (_) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:L26036", _);  return { ok: false, err: "Rate limit HF" }; }
       }
       const r1 = await fetch("/gradio_api/call/bvmt_data", {
         method: "POST",
@@ -26276,7 +26276,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
         var _guardParse = 0;
         while (typeof resObj === "string" && _guardParse < 3) {
           _guardParse++;
-          try { resObj = JSON.parse(resObj); } catch (_eP) { resObj = { ok: false, err: "[STADE:JSON_PARSE] " + String(_eP) + " | brut=" + resObj.slice(0, 90) }; break; }
+          try { resObj = JSON.parse(resObj); } catch (_eP) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:L26279", _eP);  resObj = { ok: false, err: "[STADE:JSON_PARSE] " + String(_eP) + " | brut=" + resObj.slice(0, 90) }; break; }
         }
         if (!resObj || typeof resObj !== "object") {
           resObj = { ok: false, err: "[STADE:TYPE_REPONSE] Type=" + typeof resObj + " | arr0=" + String(arr[0]).slice(0, 90) };
@@ -26296,7 +26296,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
           window.__CH_RPC_MEM[key] = { ts: Date.now(), data: resObj };
         }
         return resObj;
-      } catch (e) {
+      } catch (e) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:L26299", e); 
         return { ok: false, err: String(e) };
       } finally {
         delete window.__CH_RPC_INFLIGHT[key];
