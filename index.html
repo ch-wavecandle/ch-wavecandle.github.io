@@ -775,7 +775,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.38-HF · 12:20" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.39-HF · 12:35" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3929,7 +3929,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.38-HF · 12:20</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.39-HF · 12:35</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -17365,7 +17365,7 @@ body.theme-clair .ch-embedded-scrub-btn.active {
       const dow = dtObj.getDay();
       if (dow === 0 || dow === 6) return { ok: false, fr: jj + '/' + mm + '/' + aaaa, msg: 'Week-end (Bourse fermée)' };
       const iso = aaaa + '-' + mm + '-' + jj;
-      const cal = (window.__BVMT_OFFLINE_DB && Array.isArray(window.__BVMT_OFFLINE_DB.cal_iso)) ? window.__BVMT_OFFLINE_DB.cal_iso : [];
+      const cal = Array.from(new Set([...((typeof seancesLocales !== 'undefined' && Array.isArray(seancesLocales)) ? seancesLocales.map(s => s.date_iso).filter(Boolean) : []), ...((window.__BVMT_OFFLINE_DB && Array.isArray(window.__BVMT_OFFLINE_DB.cal_iso)) ? window.__BVMT_OFFLINE_DB.cal_iso : [])])).sort();
       if (cal.length > 0 && !cal.includes(iso)) return { ok: false, fr: jj + '/' + mm + '/' + aaaa, iso: iso, msg: 'Séance absente / jour férié' };
       return { ok: true, fr: jj + '/' + mm + '/' + aaaa, iso: iso, msg: 'Séance BVMT valide' };
     }
@@ -17388,7 +17388,7 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     let viewYear = 2026, viewMonth = 11;
 
     function renderCal() {
-      const arr = (window.__BVMT_OFFLINE_DB && Array.isArray(window.__BVMT_OFFLINE_DB.cal_iso)) ? window.__BVMT_OFFLINE_DB.cal_iso : [];
+      const arr = Array.from(new Set([...((typeof seancesLocales !== 'undefined' && Array.isArray(seancesLocales)) ? seancesLocales.map(s => s.date_iso).filter(Boolean) : []), ...((window.__BVMT_OFFLINE_DB && Array.isArray(window.__BVMT_OFFLINE_DB.cal_iso)) ? window.__BVMT_OFFLINE_DB.cal_iso : [])])).sort();
       const calSet = new Set(arr);
       const curVal = validerDate(inp.value);
       const activeIso = curVal.iso || '';
@@ -21857,14 +21857,14 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
           if (_bD && _bD.seuilDynHaut > 0 && _bD.seuilDynBas > 0) {
             const spD = Math.max(0.01, rMaxD - rMinD);
             let mnD = +(rMinD - spD * 0.03).toFixed(4), mxD = +(rMaxD + spD * 0.35).toFixed(4);
-            const visD = (_bD.seuilDynHaut >= mnD && _bD.seuilDynHaut <= mxD) || (_bD.seuilDynBas >= mnD && _bD.seuilDynBas <= mxD);
+            const _nearDh = Math.abs(_bD.seuilDynHaut - rMaxD) <= Math.abs(rMinD - _bD.seuilDynBas); const visD = _nearDh ? (_bD.seuilDynHaut >= mnD && _bD.seuilDynHaut <= mxD) : (_bD.seuilDynBas >= mnD && _bD.seuilDynBas <= mxD);
             if (!visD) {
               if (Math.abs(_bD.seuilDynHaut - rMaxD) <= Math.abs(rMinD - _bD.seuilDynBas)) {
                 mxD = Math.min(_bD.seuilHaut, +(_bD.seuilDynHaut + Math.max(0.02, (_bD.seuilDynHaut - mnD) * 0.05)).toFixed(4));
               } else {
                 mnD = Math.max(_bD.seuilBas, +(_bD.seuilDynBas - Math.max(0.02, (mxD - _bD.seuilDynBas) * 0.05)).toFixed(4));
               }
-              yManualMin = mnD; yManualMax = mxD;
+              mn = mnD; mx = mxD; span = Math.max(0.001, mx - mn); if (window.__CH_PB_GEOM) { window.__CH_PB_GEOM.mn = mn; window.__CH_PB_GEOM.mx = mx; window.__CH_PB_GEOM.span = span; window.__CH_PB_GEOM.autoSpan = span; }
             }
           }
         }
@@ -24155,7 +24155,7 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
   // Cadrage Plus Haut / Plus Bas majoré de 20 %, en garantissant qu'au moins l'un des deux seuils dynamiques (DH ou DB) soit visible à l'écran
   let smartMin = Math.max(seuilBas, +(pMin - mrg20).toFixed(2));
   let smartMax = Math.min(seuilHaut, +(pMax + mrg20).toFixed(2));
-  const hasDynVis = (seuilDynHaut >= smartMin && seuilDynHaut <= smartMax) || (seuilDynBas >= smartMin && seuilDynBas <= smartMax);
+  const _nearDhS = Math.abs(seuilDynHaut - pMax) <= Math.abs(pMin - seuilDynBas); const hasDynVis = _nearDhS ? (seuilDynHaut >= smartMin && seuilDynHaut <= smartMax) : (seuilDynBas >= smartMin && seuilDynBas <= smartMax);
   if (!hasDynVis && seuilDynHaut > 0 && seuilDynBas > 0) {
     const distH = Math.abs(seuilDynHaut - pMax);
     const distB = Math.abs(pMin - seuilDynBas);
