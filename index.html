@@ -775,7 +775,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.60-HF · 16:15" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.61-HF · 16:15" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3957,7 +3957,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.60-HF · 16:15</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.61-HF · 16:15</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -22424,11 +22424,11 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
       if (!isFinite(pMinB)) { pMinB = mn; pMaxB = mx; }
       const mrgB = Math.max((pMaxB - pMinB) * 0.25, pMaxB * 0.015);
       const bvmtB = (typeof window.__CH_COMPUTE_BVMT_Y_BOUNDS === "function") ? window.__CH_COMPUTE_BVMT_Y_BOUNDS(pMinB, pMaxB) : null;
-      // Echelle Y unifiee avec dessinerStagePreBaked (mn / mx) pour aligner 100 % les bougies et les indicateurs
-      const mnB = mn;
-      const mxB = mx;
-      const spB = span;
-      const toYb = (px) => yPrix + ((mxB - px) / spB) * hPrix;
+      // Echelle Y securisee (jamais NaN/0) et alignee avec les bougies actives
+      const mnB = (isFinite(mn) && mn > 0) ? mn : (isFinite(pMinB) && pMinB > 0 ? pMinB * 0.99 : 1);
+      const mxB = (isFinite(mx) && mx > mnB) ? mx : (isFinite(pMaxB) && pMaxB > mnB ? pMaxB * 1.01 : mnB * 1.05);
+      const spB = Math.max(0.001, mxB - mnB);
+      const toYb = (px) => yPrix + ((mxB - (Number(px) > 0 ? Number(px) : mnB)) / spB) * hPrix;
 
       pbCtx.fillStyle = clair ? "#ffffff" : "#070b14";
       pbCtx.fillRect(padL, yPrix - 4, plotW + 100, hPrix + 24);
@@ -22515,7 +22515,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
         const wCorps = Math.min(slotW * 0.86, wCible);
         const xG = cx - wCorps / 2;
         const hCorps = Math.max(Math.abs(yClose - yOpen), 4);
-        const colMeche = b.close > b.open ? "#00FF66" : (b.close < b.open ? "#FF3B3B" : "#FFD700");
+        const colMeche = b.close > b.open ? (clair ? "#047857" : "#00FF66") : (b.close < b.open ? (clair ? "#b91c1c" : "#FF3B3B") : (clair ? "#b45309" : "#FFD700"));
 
         pbCtx.strokeStyle = colMeche; pbCtx.lineWidth = 2;
         pbCtx.beginPath(); pbCtx.moveTo(cx, yHigh); pbCtx.lineTo(cx, yLow); pbCtx.stroke();
@@ -22523,9 +22523,9 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
         const sumAvN = (b.qte_ach || 0) + (b.qte_neu || 0) + (b.qte_ven || 0);
         const tot = Math.max(sumAvN, b.vol_tot, 1);
         const wAch = wCorps * ((b.qte_ach || 0) / tot), wNeu = wCorps * ((b.qte_neu || 0) / tot), wVen = wCorps * ((b.qte_ven || 0) / tot);
-        if (wAch > 0) { pbCtx.fillStyle = "#2E7D32"; pbCtx.fillRect(xG, yTop, wAch, hCorps); }
-        if (wNeu > 0) { pbCtx.fillStyle = "#757575"; pbCtx.fillRect(xG + wAch, yTop, wNeu, hCorps); }
-        if (wVen > 0) { pbCtx.fillStyle = "#C62828"; pbCtx.fillRect(xG + wAch + wNeu, yTop, wVen, hCorps); }
+        if (wAch > 0) { pbCtx.fillStyle = clair ? "#059669" : "#2E7D32"; pbCtx.fillRect(xG, yTop, wAch, hCorps); }
+        if (wNeu > 0) { pbCtx.fillStyle = clair ? "#64748b" : "#757575"; pbCtx.fillRect(xG + wAch, yTop, wNeu, hCorps); }
+        if (wVen > 0) { pbCtx.fillStyle = clair ? "#dc2626" : "#C62828"; pbCtx.fillRect(xG + wAch + wNeu, yTop, wVen, hCorps); }
         pbCtx.strokeStyle = colMeche; pbCtx.lineWidth = 1; pbCtx.strokeRect(xG, yTop, wCorps, hCorps);
         window.__CH_PB_HITBOXES.push({ x0: xG - 2, x1: xG + wCorps + 2, y0: Math.min(yHigh, yTop) - 5, y1: Math.max(yLow, yTop + hCorps) + 5, b });
 
@@ -23539,7 +23539,16 @@ let _lastBougiesRaw = [];
               };
               if (window.globalData) {
                 window.globalData.date_iso = _dPc.seance_iso || _isoPc;
-                window.globalData.vagues = _dPc.vagues_precalc;
+                const _tksGd = Array.isArray(window.globalData.ticks) ? window.globalData.ticks : [];
+                window.globalData.vagues = _dPc.vagues_precalc.map(vg => {
+                  if (Array.isArray(vg.ticks) && vg.ticks.length > 0 && Number(vg.ticks[0]?.prix || 0) > 0) return vg;
+                  const hD = String(vg.heure_deb || "");
+                  const hF = String(vg.heure_fin || "23:59:59");
+                  const subT = _tksGd.filter(t => String(t.heure || "") >= hD && String(t.heure || "") <= hF && Number(t.prix || 0) > 0);
+                  const pxAncre = Number(vg.prix_deb || vg.prix_min || vg.prix_max || vg.prix_fin || 0);
+                  const ticksArr = subT.length > 0 ? subT : (pxAncre > 0 ? [{ heure: hD, prix: pxAncre, qte: Number(vg.volume || 1), sens: vg.sens || "ACHAT" }] : []);
+                  return Object.assign({}, vg, { ticks: ticksArr });
+                });
               }
             }
           } catch (_ePc) { window.__CH_GUARD("HTML:L22510", _ePc); }
