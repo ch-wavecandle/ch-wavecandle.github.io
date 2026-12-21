@@ -21790,12 +21790,19 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
       }
       pbCtx.textAlign = "left";
 
+      vaguesAll = vaguesAll.map(vg => {
+        if (!vg) return vg;
+        const tksNorm = Array.isArray(vg.ticks) ? vg.ticks.map(t => Array.isArray(t) ? { heure: String(t[0] || ""), prix: Number(t[1] || 0), qte: Number(t[2] || 0), sens: vg.sens, nature: vg.nature } : t) : [];
+        const lo = Number(vg.prix_min ?? vg.prix_bas ?? vg.prix_deb ?? 0);
+        const hi = Number(vg.prix_max ?? vg.prix_haut ?? vg.prix_fin ?? 0);
+        return Object.assign({}, vg, { prix_min: lo, prix_bas: lo, prix_max: hi, prix_haut: hi, cumul: Number(vg.cumul ?? vg.cumul_qte ?? 0), ticks: tksNorm });
+      });
       let pMinV = Infinity, pMaxV = -Infinity, maxCumulV = 1, maxTickQte = 1;
       if (yManualMin === null && yManualMax === null && vaguesAll.length > 0) {
         let rMin = Infinity, rMax = -Infinity;
         for (const vg of vaguesAll) {
-          const lo = Number(vg.prix_min ?? vg.prix_bas ?? vg.prix_deb ?? 0);
-          const hi = Number(vg.prix_max ?? vg.prix_haut ?? vg.prix_fin ?? 0);
+          const lo = Number(vg.prix_min || 0);
+          const hi = Number(vg.prix_max || 0);
           if (lo > 0 && lo < rMin) rMin = lo;
           if (hi > 0 && hi > rMax) rMax = hi;
         }
@@ -21803,6 +21810,19 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
           const spReal = Math.max(0.01, rMax - rMin);
           mn = +(rMin - spReal * 0.03).toFixed(4);
           mx = +(rMax + spReal * 0.35).toFixed(4);
+          if (typeof window.__CH_COMPUTE_BVMT_Y_BOUNDS === "function") {
+            const _bDyn = window.__CH_COMPUTE_BVMT_Y_BOUNDS(rMin, rMax);
+            if (_bDyn && _bDyn.seuilDynHaut > 0 && _bDyn.seuilDynBas > 0) {
+              const _visD = (_bDyn.seuilDynHaut >= mn && _bDyn.seuilDynHaut <= mx) || (_bDyn.seuilDynBas >= mn && _bDyn.seuilDynBas <= mx);
+              if (!_visD) {
+                if (Math.abs(_bDyn.seuilDynHaut - rMax) <= Math.abs(rMin - _bDyn.seuilDynBas)) {
+                  mx = Math.min(_bDyn.seuilHaut, +(_bDyn.seuilDynHaut + Math.max(0.02, (_bDyn.seuilDynHaut - mn) * 0.05)).toFixed(4));
+                } else {
+                  mn = Math.max(_bDyn.seuilBas, +(_bDyn.seuilDynBas - Math.max(0.02, (mx - _bDyn.seuilDynBas) * 0.05)).toFixed(4));
+                }
+              }
+            }
+          }
           span = Math.max(0.001, mx - mn);
           if (window.__CH_PB_GEOM) {
             window.__CH_PB_GEOM.mn = mn;
