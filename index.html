@@ -775,7 +775,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.69-HF · 16:15" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.70-HF · 16:15" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -2581,7 +2581,7 @@ window.__CH_GET_INIT_Y_ZOOM = function(bougies){
 <script id="ch-safe-coord-guard">
 (function(){
   function wrapChartCoordMethods(){
-    if(typeof chart === "undefined" || !chart || chart.__chCoordGuarded) return;
+    if(window.__CH_ACTIVE_ENGINE === "prebaked" || typeof chart === "undefined" || !chart || chart.__chCoordGuarded) return;
     chart.__chCoordGuarded = true;
     const origFrom = chart.convertFromPixel.bind(chart);
     const origTo = chart.convertToPixel.bind(chart);
@@ -3957,7 +3957,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.69-HF · 16:15</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.70-HF · 16:15</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -5963,7 +5963,7 @@ document.getElementById('btnDossierRacine').onclick = async () => {
   }
 };
 
-chart.on('datazoom', () => {
+if (window.__CH_ACTIVE_ENGINE !== 'prebaked') chart.on('datazoom', () => {
   if (!globalData) return;
   const opt = chart.getOption();
   if (!opt || !(opt && opt.dataZoom) || !(opt && opt.dataZoom).length) return;
@@ -6995,7 +6995,7 @@ window.addEventListener('load', () => {
     }
     chart.__lightProHooked = true;
 
-    const origSetOption = chart.setOption.bind(chart);
+    if (window.__CH_ACTIVE_ENGINE === "prebaked") return; const origSetOption = chart.setOption.bind(chart);
     chart.setOption = function(opt, opts) {
       const isClair = (typeof estThemeClair === "function" && estThemeClair()) ||
                       document.body.classList.contains("theme-clair");
@@ -9779,7 +9779,7 @@ window.addEventListener("load", () => {
     chart.__chNatEdit = true;
 
     // Preserver automatiquement les traces utilisateur (Support/Resistance/Tendance) meme quand on deplace le camembert
-    const origSetOpt = chart.setOption.bind(chart);
+    if (window.__CH_ACTIVE_ENGINE === "prebaked") return; const origSetOpt = chart.setOption.bind(chart);
     chart.setOption = function(opt, opts){
       if(opt && Array.isArray(opt.graphic) && typeof construireElementsDessin === "function" && Array.isArray(dessinsUtilisateur) && dessinsUtilisateur.length > 0){
         const hasUsr = opt.graphic.some(g => g && String(g.id || "").startsWith("usr_draw_"));
@@ -10516,7 +10516,7 @@ window.addEventListener("load", () => {
   window.hitTestDrawing = hitTestDrawing;
 
   function bindHandleDragging(){
-    if(typeof chart === "undefined" || !chart || !chart.getZr) return;
+    if(window.__CH_ACTIVE_ENGINE === "prebaked" || typeof chart === "undefined" || !chart || !chart.getZr) return;
     const zr = chart.getZr();
     if(!zr || zr.__chHandleDragBound) return;
     zr.__chHandleDragBound = true;
@@ -12963,7 +12963,7 @@ function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if
       }
     }
 
-    chart.on("datazoom", () => auditYAxis(false));
+    if (window.__CH_ACTIVE_ENGINE === "prebaked") return; chart.on("datazoom", () => auditYAxis(false));
     chart.on("finished", () => auditYAxis(false));
 
     const selExp = document.getElementById("selExpandAxes");
@@ -13105,7 +13105,7 @@ function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if
   function hookContinuousZoom(){
     if(typeof chart !== "undefined" && chart && !chart.__chContZoomHooked){
       chart.__chContZoomHooked = true;
-      chart.on("datazoom", recordUserZoom);
+      if (window.__CH_ACTIVE_ENGINE === "prebaked") return; chart.on("datazoom", recordUserZoom);
     }
   }
 
@@ -13751,7 +13751,7 @@ window.addEventListener("load", () => {
       const zrH = typeof chart.getHeight === "function" ? chart.getHeight() : 0;
       let gridOk = true;
       try {
-        const m = typeof chart.getModel === "function" ? chart.getModel() : chart._model;
+        if (window.__CH_ACTIVE_ENGINE === "prebaked") return; const m = typeof chart.getModel === "function" ? chart.getModel() : chart._model;
         const g0 = m && m.getComponent("grid", 0);
         const r0 = g0 && g0.coordinateSystem && g0.coordinateSystem.getRect();
         if(!r0 || r0.width < 50 || r0.height < 50) gridOk = false;
@@ -20767,7 +20767,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
   // Surveillance du defilement vers le passe (dataZoom start <= 5%) pour pre-charger l'historique ancien a la demande
   document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => {
-      if (typeof chart === "undefined" || !chart || typeof chart.on !== "function") return;
+      if (window.__CH_ACTIVE_ENGINE === "prebaked" || typeof chart === "undefined" || !chart || typeof chart.on !== "function") return;
       let lastFetchKey = "";
       chart.on("dataZoom", async () => {
         try {
