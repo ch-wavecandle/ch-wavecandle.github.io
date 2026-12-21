@@ -775,7 +775,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.44-HF · 13:50" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.45-HF · 13:55" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3929,7 +3929,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.44-HF · 13:50</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.45-HF · 13:55</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -24084,7 +24084,7 @@ let _lastBougiesRaw = [];
   window.__CH_HYDRATER_SQLITE_NOW = () => hydraterSeancesLocalesDepuisSqlite(false);
   async function hydraterSeancesLocalesDepuisSqlite(forceReloadCurrent) {
     const dRows = await sqlGet(
-      `SELECT DISTINCT seance_iso FROM chandeliers_multi_ut WHERE ut='5m' AND seance_iso IS NOT NULL AND seance_iso != '' ORDER BY seance_iso DESC`,
+      `SELECT DISTINCT seance_iso FROM (SELECT DISTINCT seance_iso FROM ticks_live WHERE seance_iso != '' UNION SELECT DISTINCT seance_iso FROM vagues_polygonales WHERE seance_iso != '' UNION SELECT DISTINCT seance_iso FROM synthese_cloture WHERE seance_iso != '' UNION SELECT DISTINCT seance_iso FROM chandeliers_multi_ut WHERE seance_iso != '') ORDER BY seance_iso DESC`,
       500
     );
     if (!dRows.length) return;
@@ -24102,10 +24102,9 @@ let _lastBougiesRaw = [];
       merged.forEach(x => seancesLocales.push(x));
     }
     window.seancesLocales = seancesLocales;
-    if (forceReloadCurrent && seancesLocales.length > 0) {
+    if (forceReloadCurrent && seancesLocales.length > 0 && !window.__CH_LOCKED_DATE_ISO) {
       const hzHyd = document.getElementById("selHorizon")?.value || "UNIQUE";
       if (hzHyd === "MULTI" && typeof window.chargerMultiSeances === "function") window.chargerMultiSeances();
-      else if (typeof window.chargerDonnees === "function") window.chargerDonnees(seancesLocales[0].date_iso, document.getElementById("selTicker")?.value || "AMEN BANK", false);
     }
     const hCur = document.getElementById("selHorizon")?.value || "";
     if (forceReloadCurrent && hCur !== "LIVE" && typeof window.chargerDonnees === "function" && seancesLocales.length > 0) {
