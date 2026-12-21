@@ -5316,7 +5316,7 @@ async function chargerDonnees(dateIso = "", ticker = "", strict = false) {
         if (rFresh.ok) txt = await rFresh.text();
       } catch (_) { window.__CH_GUARD("HTML:L5248", _); }
     }
-    if (!txt && sChoisie.handle && typeof sChoisie.handle.getFile === "function") txt = await (await sChoisie.handle.getFile()).text();
+    if (!txt && !sChoisie.source_sqlite && sChoisie.handle && typeof sChoisie.handle.getFile === "function") { try { txt = await (await sChoisie.handle.getFile()).text(); } catch (_) {} }
     parsed = parserLignesCsv(txt);
     if ((!parsed || !parsed.ops || parsed.ops.length === 0) && window.__BVMT_OFFLINE_DB && window.__BVMT_OFFLINE_DB.ticks_live) {
       const opsOffline = [];
