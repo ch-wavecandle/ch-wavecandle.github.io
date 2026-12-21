@@ -775,7 +775,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.48-HF · 14:10" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.49-HF · 14:15" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3929,7 +3929,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.48-HF · 14:10</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.49-HF · 14:15</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -24331,17 +24331,17 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
 
       const valCherchee = (selTk ? String(selTk.value || "") : "AMEN BANK").split("[")[0].trim().toUpperCase() || "AMEN BANK";
       const valEsc = valCherchee.replace(/'/g, "''");
-      const sqlTk = `SELECT heure, cours, COALESCE(NULLIF(delta_qte, 0), 1), qte_seance, capitaux, cloture_veille, ouverture, raw_line, statut, nature_operation FROM ticks_live WHERE (UPPER(valeur)='${valEsc}' OR UPPER(valeur) LIKE '${valEsc} [%') AND seance_iso='${isoJour}' AND cours > 0 ORDER BY idx ASC`;
-      const rTk = await fetch(`/api/sql_explorer?sql=${encodeURIComponent(sqlTk)}&limit=5000`);
+      const sqlTk = `SELECT heure, cours, COALESCE(NULLIF(delta_qte, 0), 1), qte_seance, capitaux, cloture_veille, ouverture, statut, nature_operation, idx FROM ticks_live WHERE (UPPER(valeur)='${valEsc}' OR UPPER(valeur) LIKE '${valEsc} [%') AND seance_iso='${isoJour}' AND cours > 0 ORDER BY idx ASC`;
+      const rTk = await fetch(`/api/sql_explorer?sql=${encodeURIComponent(sqlTk)}&limit=5000`, { cache: "no-store" });
       const dTk = await rTk.json();
       const rawRowsWal = (dTk && dTk.ok && Array.isArray(dTk.rows)) ? dTk.rows : [];
       const seenIdxWal = new Set();
       const rows = rawRowsWal.filter(rw => {
-        const rl = String(Array.isArray(rw) ? (rw[7] || "") : (rw.raw_line || "")).trim();
+        const idxK = String(Array.isArray(rw) ? (rw[9] ?? "") : (rw.idx ?? ""));
         const hK = String(Array.isArray(rw) ? rw[0] : (rw.heure || "")).trim();
         const qsK = Number(Array.isArray(rw) ? rw[3] : (rw.qte_seance || 0)).toFixed(0);
         const dqK = Number(Array.isArray(rw) ? rw[2] : (rw.delta_qte || 0)).toFixed(0);
-        const sigK = `${hK}|${qsK}|${dqK}|${rl.slice(0, 40)}`;
+        const sigK = idxK ? `I_${idxK}` : `${hK}|${qsK}|${dqK}`;
         if (seenIdxWal.has(sigK)) return false;
         seenIdxWal.add(sigK);
         return true;
@@ -24370,24 +24370,16 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
       if (!force && curSig === lastRenderedSig) return;
       lastRenderedSig = curSig;
 
-      const _walHdr = "Ticker;Heure_Marche;Heure_Python;Nature_Operation;Delta_Qte;Prix_Execution;Delta_Vol;T_Phase_Reglementaire;T_Alerte_Volatilis;T_Alerte_Seuil;T_Graph_Flash;T0_CMP;T0_Etat;T0_Qt_A;T0_Achat;T0_Vente;T0_Qt_V;T0_Cloture;T0_CTO;T0_VTO;T0_Ouverture;T0_Dernier;T0_Var;T0_CMP_Brut;T0_Qte_Seance;T0_Volume_Seance;T0_Heure_Marche;T1_Etat;T1_Qt_A;T1_Achat;T1_Vente;T1_Qt_V;T1_Cloture;T1_CTO;T1_VTO;T1_Ouverture;T1_Dernier;T1_Var;T1_CMP;T1_Qte_Seance;T1_Volume_Seance;Date_Seance";
-      const _rawLines = rows.map(rw => {
-        const rl = String(Array.isArray(rw) ? (rw[7] || "") : (rw.raw_line || "")).trim();
-        if (rl && !rl.slice(0, 2).match(/^\d{2}/)) return rl;
+      const _opsMem = rows.map(rw => {
         const hM = String(Array.isArray(rw) ? rw[0] : (rw.heure || "09:00:00")).trim();
-        const px = Number(Array.isArray(rw) ? rw[1] : (rw.cours || 0)).toFixed(2);
-        const dq = Number(Array.isArray(rw) ? rw[2] : (rw.delta_qte || 1)).toFixed(0);
-        const qs = Number(Array.isArray(rw) ? rw[3] : (rw.qte_seance || dq)).toFixed(0);
-        const cp = Number(Array.isArray(rw) ? rw[4] : (rw.capitaux || 0)).toFixed(2);
-        const cl = Number(Array.isArray(rw) ? (rw[5] || rw[6] || rw[1]) : (rw.cloture_veille || rw.cours || 0)).toFixed(2);
-        const ov = Number(Array.isArray(rw) ? (rw[6] || rw[1]) : (rw.ouverture || rw.cours || 0)).toFixed(2);
-        const rawStW = String(Array.isArray(rw) ? (rw[8] || "ACHAT") : (rw.statut || rw.sens || "ACHAT")).toUpperCase();
+        const px = Number(Array.isArray(rw) ? rw[1] : (rw.cours || 0));
+        const dq = Math.max(1, Number(Array.isArray(rw) ? rw[2] : (rw.delta_qte || 1)));
+        const rawStW = String(Array.isArray(rw) ? (rw[7] || "ACHAT") : (rw.statut || rw.sens || "ACHAT")).toUpperCase();
         const sensW = rawStW.includes("VENT") ? "VENTE" : (rawStW.includes("NEUT") || rawStW.includes("INDEC") ? "NEUTRE" : "ACHAT");
-        const natW = String(Array.isArray(rw) ? (rw[9] || "Seance ordinaire (Negociation)") : (rw.nature_operation || "Seance ordinaire (Negociation)"));
-        return `${valCherchee};${hM};${hM};${sensW};${dq};${px};${(Number(dq)*Number(px)).toFixed(2)};${natW};Normal;Normal;______;${px};5;0;${px};${px};0;${cl};;;${ov};${px};0.00;${px};${qs};${cp};${hM};5;0;${px};${px};0;${cl};;;${ov};${px};0.00;${px};${qs};${cp};${frJour}`;
+        const natW = String(Array.isArray(rw) ? (rw[8] || "Seance ordinaire (Negociation)") : (rw.nature_operation || "Seance ordinaire (Negociation)"));
+        return { ticker: valCherchee, heure: hM, sens: sensW, qte: dq, prix: px, montant: dq * px, nature: natW };
       });
-      const _parsedWal = (typeof parserLignesCsv === "function" && _rawLines.length > 0) ? parserLignesCsv(_walHdr + "\n" + _rawLines.join("\n")) : { ops: [], tickers: [valCherchee] };
-      const _objWal = (typeof construireObjetSeance === "function") ? construireObjetSeance({ date_iso: isoJour, date_fr: frJour }, _parsedWal.ops, _parsedWal.tickers, valCherchee) : null;
+      const _objWal = (typeof construireObjetSeance === "function" && _opsMem.length > 0) ? construireObjetSeance({ date_iso: isoJour, date_fr: frJour }, _opsMem, [valCherchee], valCherchee) : null;
       const vaguesLive = (_objWal && Array.isArray(_objWal.vagues)) ? _objWal.vagues : buildVaguesFromSqlRows(rows);
       if (document.getElementById("selHorizon")?.value === "MULTI") return;
       if (window.__CH_LOCKED_DATE_ISO && isoJour !== window.__CH_LOCKED_DATE_ISO) return;
@@ -24424,7 +24416,17 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
           await window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked(true, _utFallback);
         }
       } else if (window.__CH_ACTIVE_ENGINE === "prebaked" && window.CH_MAIN_ENGINE) {
-        await window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked(true);
+        if (_objWal && _objWal.stats) {
+          window.__CH_VISIBLE_PIE_ST = Object.assign({}, _objWal.stats);
+          window.__CH_LAST_PIE_ST = Object.assign({}, _objWal.stats);
+          if (typeof _dernierPieSt !== "undefined") _dernierPieSt = Object.assign({}, _objWal.stats);
+        }
+        const _mR = document.getElementById("selModeRendu")?.value || "VAGUES";
+        if ((/VAGUE|BULLE/i.test(_mR)) && typeof window.CH_MAIN_ENGINE.dessinerStagePreBaked === "function") {
+          window.CH_MAIN_ENGINE.dessinerStagePreBaked();
+        } else {
+          await window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked(true);
+        }
       } else if (typeof chart !== "undefined" && chart && typeof dessinerGraphique === "function" && typeof globalData !== "undefined" && globalData) {
         dessinerGraphique(globalData);
       }
