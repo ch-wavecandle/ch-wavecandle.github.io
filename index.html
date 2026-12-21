@@ -5391,7 +5391,7 @@ async function chargerDonnees(dateIso = "", ticker = "", strict = false) {
   const _tkCheckOff = (ticker || data.ticker || document.getElementById('selTicker')?.value || '').split('[')[0].trim().toUpperCase();
   const _isoCheckOff = sChoisie?.date_iso || data.date_iso || '';
   const _isStaticOnly = (window.location.protocol === "file:" || (window.location.hostname || "").toLowerCase().endsWith("github.io")); const _hasTicksOff = !!(_isStaticOnly && window.__BVMT_OFFLINE_DB && window.__BVMT_OFFLINE_DB.ticks_live && window.__BVMT_OFFLINE_DB.ticks_live[_tkCheckOff] && Array.isArray(window.__BVMT_OFFLINE_DB.ticks_live[_tkCheckOff][_isoCheckOff]) && window.__BVMT_OFFLINE_DB.ticks_live[_tkCheckOff][_isoCheckOff].length > 0);
-  if (!data.vagues || data.vagues.length === 0 || (_hasTicksOff && (!data.stats || Number(data.stats.nb_ticks || 0) < window.__BVMT_OFFLINE_DB.ticks_live[_tkCheckOff][_isoCheckOff].length))) {
+  if (_isoCheckOff || !data.vagues || data.vagues.length === 0 || (_hasTicksOff && (!data.stats || Number(data.stats.nb_ticks || 0) < window.__BVMT_OFFLINE_DB.ticks_live[_tkCheckOff][_isoCheckOff].length))) {
     try {
       const tkQ = (ticker || data.ticker || document.getElementById('selTicker')?.value || 'AMEN BANK').split('[')[0].trim();
       const isoQ = sChoisie?.date_iso || '';
