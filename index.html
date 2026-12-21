@@ -775,7 +775,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.52-HF · 15:52" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.53-HF · 16:15" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3929,7 +3929,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.52-HF · 15:52</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.53-HF · 16:15</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -21649,17 +21649,15 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
           if (hit && hit.b) {
             const b = hit.b;
             let htmlTip = "";
-            const _fmtDtPb = (s) => {
-              const str = String(s || "").trim();
-              const m8 = str.match(/^(\d{2})(\d{2})(\d{4})(.*)$/);
-              if (m8) return `${m8[1]}/${m8[2]}/${m8[3]}${m8[4]}`;
-              const mIso = str.match(/^(\d{4})-(\d{2})-(\d{2})(.*)$/);
-              if (mIso) return `${mIso[3]}/${mIso[2]}/${mIso[1]}${mIso[4]}`;
-              return str;
-            };
-            const lblDate = _fmtDtPb(b.date_full || b.label || b.cle || "");
+            const isClairC = (typeof estThemeClair === "function") ? estThemeClair() : document.body.classList.contains("theme-clair");
+            const _isoC = String(b.date_iso || b.date_deb_iso || "").slice(0, 10);
+            const _frFromIso = /^\d{4}-\d{2}-\d{2}$/.test(_isoC) ? `${_isoC.slice(8,10)}/${_isoC.slice(5,7)}/${_isoC.slice(0,4)}` : "";
+            const _rawLblC = String(b.label || b.date_full || b.cle || "").trim();
+            const _hmMatch = _rawLblC.match(/\b(\d{2}:\d{2})\b/);
+            const _hmTxt = (_hmMatch && _hmMatch[1] !== "00:00" && _hmMatch[1] !== "14:59") ? ` ${_hmMatch[1]}` : "";
+            const lblDate = _frFromIso ? `${_frFromIso}${_hmTxt}` : _rawLblC;
             if (b.vide || b.open === null || b.open === undefined) {
-              htmlTip = b.prixRef ? `<b style="color:#999">${lblDate}</b><br/>Créneau inactif (0 tick) — Cours maintenu : <b>${Number(b.prixRef).toFixed(2)} TND</b>` : "";
+              htmlTip = b.prixRef ? `<b style="color:${isClairC ? "#475569" : "#cbd5e1"}">${lblDate}</b><br/>Créneau inactif (0 tick) — Cours maintenu : <b>${Number(b.prixRef).toFixed(2)} TND</b>` : "";
             } else {
               const qAchN = Math.round(Number(b.qte_ach || 0)), qVenN = Math.round(Number(b.qte_ven || 0));
               const volN = Math.round(Number(b.vol_tot ?? b.volume ?? (qAchN + qVenN)));
@@ -21667,9 +21665,19 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
               const mntN = Number(b.montant_tot ?? b.capitaux ?? 0);
               const rawCmp = Number(b.cmp || 0);
               const calcCmp = (rawCmp > 0 && rawCmp >= Number(b.low) * 0.9 && rawCmp <= Number(b.high) * 1.1) ? rawCmp : ((mntN > 0 && volN > 0) ? (mntN / volN) : Number(b.close));
-              htmlTip = `<b style="color:#FFD700">${lblDate}</b> (${ticksN.toLocaleString("fr-FR")} tick${ticksN > 1 ? "s" : ""})<br/>Ouv: <b>${Number(b.open).toFixed(2)}</b> | Haut: <b>${Number(b.high).toFixed(2)}</b> | Bas: <b>${Number(b.low).toFixed(2)}</b> | Clô: <b>${Number(b.close).toFixed(2)}</b><br/>Volume: <b>${volN.toLocaleString("fr-FR")}</b> (CMP: ${calcCmp.toFixed(2)})<br/><span style="color:#80FFAA">Achats: ${qAchN.toLocaleString("fr-FR")}</span> | <span style="color:#FF8A8A">Ventes: ${qVenN.toLocaleString("fr-FR")}</span>`;
+              const colDateH = isClairC ? "#b45309" : "#fbbf24";
+              const colAchH = isClairC ? "#047857" : "#4ade80";
+              const colVenH = isClairC ? "#b91c1c" : "#f87171";
+              htmlTip = `<div style="line-height:1.45;font-size:11.5px;"><b style="color:${colDateH};font-size:12px;">📅 ${lblDate}</b> <span style="opacity:0.85;">(${ticksN.toLocaleString("fr-FR")} tick${ticksN > 1 ? "s" : ""})</span><br/>Ouv: <b>${Number(b.open).toFixed(2)}</b> | Haut: <b>${Number(b.high).toFixed(2)}</b> | Bas: <b>${Number(b.low).toFixed(2)}</b> | Clô: <b>${Number(b.close).toFixed(2)}</b><br/>Volume: <b>${volN.toLocaleString("fr-FR")}</b> • CMP: <b>${calcCmp.toFixed(2)}</b><br/><span style="color:${colAchH};font-weight:700;">Achats: ${qAchN.toLocaleString("fr-FR")}</span> | <span style="color:${colVenH};font-weight:700;">Ventes: ${qVenN.toLocaleString("fr-FR")}</span></div>`;
             }
             if (htmlTip) {
+              pbTip.style.setProperty("background", isClairC ? "rgba(255, 255, 255, 0.94)" : "rgba(15, 23, 42, 0.92)", "important");
+              pbTip.style.setProperty("backdrop-filter", "blur(8px)", "important");
+              pbTip.style.setProperty("-webkit-backdrop-filter", "blur(8px)", "important");
+              pbTip.style.setProperty("color", isClairC ? "#0f172a" : "#f8fafc", "important");
+              pbTip.style.setProperty("text-shadow", "none", "important");
+              pbTip.style.setProperty("border", isClairC ? "1px solid rgba(100, 116, 139, 0.45)" : "1px solid rgba(56, 189, 248, 0.40)", "important");
+              pbTip.style.setProperty("box-shadow", isClairC ? "0 8px 24px rgba(15, 23, 42, 0.14)" : "0 10px 28px rgba(0, 0, 0, 0.65)", "important");
               pbTip.innerHTML = htmlTip;
               pbTip.style.display = "block";
               const tw = pbTip.offsetWidth || 260, th = pbTip.offsetHeight || 86;
@@ -23462,6 +23470,18 @@ let _lastBougiesRaw = [];
         return;
       }
 
+      if (rawUt === "1J" && Array.isArray(liste) && liste.length > 1) {
+        const _m1j = new Map();
+        for (const _bItem of liste) {
+          const _kIso = String(_bItem.date_iso || _bItem.seance_iso || "").slice(0, 10);
+          if (!_kIso) continue;
+          const _prevB = _m1j.get(_kIso);
+          if (!_prevB || Number(_bItem.volume || 0) >= Number(_prevB.volume || 0)) {
+            _m1j.set(_kIso, Object.assign({}, _bItem, { date_iso: _kIso, heure: "14:59", nb_ticks: Math.max(Number(_bItem.nb_ticks || 0), Number(_bItem.volume || 0) > 0 ? 1 : 0) }));
+          }
+        }
+        liste = Array.from(_m1j.values()).sort((a, b) => a.date_iso.localeCompare(b.date_iso));
+      }
       if (rawUt === "30m" || rawUt === "1S" || rawUt === "1M") {
         liste = agregerBougiesPeriode(liste, rawUt);
       } else if (rawUt === "3M") {
@@ -27176,6 +27196,11 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
   }, 2000);
 })();
 </script>
+
+<style id="ch-light-theme-contrast-v353">
+body.theme-clair #ch-dev-diag-ribbon, html.theme-clair #ch-dev-diag-ribbon, body.light-mode #ch-dev-diag-ribbon { background: rgba(248,250,252,0.96) !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; }
+body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light-mode #ch-sbe-wobi-bar { background: #f1f5f9 !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+</style>
 </body>
 </html>
 
