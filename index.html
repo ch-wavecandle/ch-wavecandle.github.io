@@ -15531,6 +15531,32 @@ window.addEventListener("load", () => {
 </head><body style="margin:0;">${guideBodyHtml}
 
 
+<script id="ch-detector-date-hist-drift">
+(function(){
+  setInterval(() => {
+    try {
+      const hz = document.getElementById("selHorizon")?.value || "";
+      if (hz !== "UNIQUE" && hz !== "SEANCE") return;
+      const inpVal = (document.getElementById("txtDateSeance")?.value || "").trim();
+      const gd = window.globalData || {};
+      const m = inpVal.match(/^(\\d{2})\/(\\d{2})\/(\\d{4})$/);
+      if (m && gd.date_iso) {
+        const expectedIso = `${m[3]}-${m[2]}-${m[1]}`;
+        if (gd.date_iso !== expectedIso && window.__CH_GUARD) {
+          window.__CH_GUARD("DATE_HIST_DRIFT", new Error(`Dérive détectée: input=${expectedIso} vs globalData=${gd.date_iso}`));
+        }
+        if (Array.isArray(gd.vagues) && gd.vagues.length > 0) {
+          const v0 = gd.vagues[0];
+          const t0 = Array.isArray(v0.ticks) ? v0.ticks[0] : null;
+          if ((!t0 || Number(t0.prix || 0) <= 0) && window.__CH_GUARD) {
+            window.__CH_GUARD("VAGUES_GEOM_CORRUPT", new Error(`Sommet vague[0] invalide sur ${expectedIso}`));
+          }
+        }
+      }
+    } catch (_) {}
+  }, 2000);
+})();
+</script>
 </body></html>`);
               pop.document.close();
               setTimeout(() => { try { pop.focus(); } catch (_) { window.__CH_GUARD("HTML:L15392", _); } }, 500);
