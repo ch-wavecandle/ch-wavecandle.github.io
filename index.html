@@ -64,6 +64,20 @@ window.forceEtiquettesCheckedOnBoot = function() {
 })();
 </script>
 <head>
+<script id="ch-construction-silent-reporter">
+window.__CH_REPORT_SILENT = function(tag, err) {
+  try {
+    const isConst = !!(window.__CH_CONSTRUCTION_MODE || window.__CH_IS_ADMIN || localStorage.getItem("ch_mode_construction") === "1");
+    if (!isConst) return;
+    const eObj = (err instanceof Error) ? err : new Error(String(err || "Erreur silencieuse"));
+    console.error("[CONSTRUCTION-SILENT:" + tag + "]", eObj);
+    if (typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT:" + tag, eObj);
+  } catch (_eRep) {
+    console.error("[CONSTRUCTION-SILENT-FATAL]", _eRep);
+  }
+};
+</script>
+
 <script id="ch-anti429-shield">
 (function() {
   if (window.__CH_ANTI429_ACTIVE) return;
@@ -775,7 +789,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.62-HF · 16:15" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.63-HF · 16:15" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3957,7 +3971,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.62-HF · 16:15</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.63-HF · 16:15</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -22017,7 +22031,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
           const spReal = Math.max(0.01, rMax - rMin);
           mn = +(rMin - spReal * 0.03).toFixed(4);
           mx = +(rMax + spReal * 0.35).toFixed(4);
-          if (typeof window.__CH_COMPUTE_BVMT_Y_BOUNDS === "function") {
+          if (document.getElementById("selHorizon")?.value !== "MULTI" && typeof window.__CH_COMPUTE_BVMT_Y_BOUNDS === "function") {
             const _bDyn = window.__CH_COMPUTE_BVMT_Y_BOUNDS(rMin, rMax);
             if (_bDyn && _bDyn.seuilDynHaut > 0 && _bDyn.seuilDynBas > 0) {
               const _visD = (_bDyn.seuilDynHaut >= mn && _bDyn.seuilDynHaut <= mx) || (_bDyn.seuilDynBas >= mn && _bDyn.seuilDynBas <= mx);
@@ -22746,6 +22760,10 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
     let mn = mnAuto, mx = mxAuto;
     if (yManualMin !== null && yManualMax !== null) {
       mn = yManualMin; mx = yManualMax;
+    } else if (document.getElementById("selHorizon")?.value === "MULTI") {
+      const _spM = Math.max(0.01, mxAuto - mnAuto);
+      mn = +(mnAuto - _spM * 0.04).toFixed(4);
+      mx = +(mxAuto + _spM * 0.06).toFixed(4);
     } else if (typeof window.__CH_COMPUTE_BVMT_Y_BOUNDS === "function") {
       let pMinSrc = Infinity, pMaxSrc = -Infinity;
       const _curTkY = String(document.getElementById("selTicker")?.value || "").toUpperCase().trim();
