@@ -775,7 +775,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.41-HF · 13:25" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.42-HF · 13:35" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3929,7 +3929,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.41-HF · 13:25</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.42-HF · 13:35</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -5404,6 +5404,7 @@ async function chargerDonnees(dateIso = "", ticker = "", strict = false) {
           const dTk = await rTk.json();
           if (dTk && dTk.ok && Array.isArray(dTk.ticks) && dTk.ticks.length > 0) rowsTk = dTk.ticks;
           if (dTk && dTk.ok && Array.isArray(dTk.vagues_precalc) && dTk.vagues_precalc.length > 0) {
+            data._hasPrecalcVagues = true;
             data.vagues = dTk.vagues_precalc.map(vg => ({
               ...vg,
               prix_min: Number(vg.prix_min ?? vg.prix_bas ?? vg.prix_deb ?? 0),
@@ -5498,7 +5499,16 @@ async function chargerDonnees(dateIso = "", ticker = "", strict = false) {
           window.__CH_LAST_PIE_ST = Object.assign({}, dBuilt.stats);
           if (typeof _dernierPieSt !== "undefined") _dernierPieSt = Object.assign({}, dBuilt.stats);
         }
+        const _keepV = data._hasPrecalcVagues ? data.vagues : null;
+        const _keepS = data._hasPrecalcVagues ? data.stats : null;
         Object.assign(data, dBuilt);
+        if (_keepV && _keepV.length > 0) data.vagues = _keepV;
+        if (_keepS) {
+          data.stats = Object.assign({}, data.stats || {}, _keepS);
+          window.__CH_VISIBLE_PIE_ST = Object.assign({}, data.stats);
+          window.__CH_LAST_PIE_ST = Object.assign({}, data.stats);
+          if (typeof _dernierPieSt !== "undefined") _dernierPieSt = Object.assign({}, data.stats);
+        }
       }
     } catch (eCw) { console.warn('[CH-STD-CW-BRIDGE]', eCw); }
   }
