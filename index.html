@@ -23952,7 +23952,7 @@ let _lastBougiesRaw = [];
   window.__CH_HYDRATE_SQL_SEANCES = hydraterSeancesLocalesDepuisSqlite;
 
   document.addEventListener("DOMContentLoaded", () => {
-    setTimeout(() => hydraterSeancesLocalesDepuisSqlite(true), 450);
+    hydraterSeancesLocalesDepuisSqlite(true);
     setInterval(() => {
       if (typeof seancesLocales !== "undefined" && seancesLocales.length === 0) {
         hydraterSeancesLocalesDepuisSqlite(true);
