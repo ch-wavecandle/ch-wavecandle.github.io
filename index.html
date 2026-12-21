@@ -12604,7 +12604,17 @@ function setImgWithFallback(img, ticker) {
         }
       }
     }
-    if (img && __fn && !window.location.hostname.endsWith('.hf.space')) {
+    if (img && __fn && window.location.hostname.endsWith('.hf.space')) {
+      const _cUri = (window.__CH_LOGO_DATA_CACHE = window.__CH_LOGO_DATA_CACHE || {});
+      if (_cUri[__fn]) { img.src = _cUri[__fn]; img.style.display = 'inline-block'; img.style.visibility = 'visible'; return; }
+      if (typeof window.__CH_RPC_CALL === 'function') {
+        window.__CH_RPC_CALL({ cmd: 'get_logo', cle: __fn }).then(function(r) {
+          if (r && r.ok && r.data_uri) { _cUri[__fn] = r.data_uri; img.src = r.data_uri; img.style.display = 'inline-block'; img.style.visibility = 'visible'; }
+        });
+      }
+      return;
+    }
+    if (img && __fn) {
       img.onerror = function() {
         if (this.src.endsWith('.webp') && !this.dataset.fbDone) { this.dataset.fbDone = '1';
           this.onerror = null;
@@ -21114,7 +21124,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
       // Molette : Zoom exclusif Axe Y (colonne droite 114px) ou Axe X (zone graphique) par geometrie curseur
       window.addEventListener("wheel", (e) => { if (e && (e.ctrlKey || e.metaKey)) return;
         if (window.__CH_ACTIVE_ENGINE !== "prebaked" || !pbWrap || pbWrap.style.display === "none" || !pbCanvas) return;
-        if (e.target !== pbCanvas) return;
+        const _hostChart = document.getElementById('chart-container'); if (!_hostChart || !_hostChart.contains(e.target)) return;
         const r = pbCanvas.getBoundingClientRect();
         if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
         e.preventDefault();
