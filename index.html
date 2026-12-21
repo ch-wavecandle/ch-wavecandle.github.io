@@ -775,7 +775,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.43-HF · 13:40" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.44-HF · 13:50" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3929,7 +3929,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.43-HF · 13:40</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.44-HF · 13:50</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -5250,6 +5250,15 @@ function construireObjetSeance(seanceObj, ops, tickers, tickerChoisi) {
 }
 
 async function chargerDonnees(dateIso = "", ticker = "", strict = false) {
+  {
+    const _hzTop = document.getElementById('selHorizon')?.value || '';
+    if (_hzTop === 'LIVE') {
+      window.__CH_LOCKED_DATE_ISO = null;
+    } else if (window.__CH_LOCKED_DATE_ISO && !strict) {
+      const _reqIsoTop = String(dateIso || '').includes('/') ? String(dateIso).split('/').reverse().join('-') : String(dateIso || '').trim();
+      if (_reqIsoTop !== window.__CH_LOCKED_DATE_ISO) return;
+    }
+  }
   if (document.getElementById('selHorizon')?.value === 'MULTI' && arguments[2] === true) return;
   {
     const _hzCd = document.getElementById('selHorizon')?.value || '';
@@ -17485,14 +17494,24 @@ body.theme-clair .ch-embedded-scrub-btn.active {
       pop.querySelector('#chCalNextM').onclick = (e) => { e.stopPropagation(); viewMonth++; if (viewMonth > 11) { viewMonth = 0; viewYear++; } renderCal(); };
       pop.querySelector('#chCalCloseBtn').onclick = (e) => { e.stopPropagation(); pop.style.display = 'none'; };
       pop.querySelectorAll('.ch-cal-day').forEach(btn => {
-        btn.onclick = (e) => {
+        btn.onclick = async (e) => {
           e.stopPropagation();
-          inp.value = btn.dataset.fr;
+          const frSel = btn.dataset.fr;
+          const pts = frSel.split('/');
+          const isoSel = `${pts[2]}-${pts[1]}-${pts[0]}`;
+          inp.value = frSel;
           inp.style.borderColor = '#10b981';
           pop.style.display = 'none';
-          inp.dispatchEvent(new Event('change', { bubbles: true }));
-          const btnLoad = document.getElementById('btnChargerDate');
-          if (btnLoad) btnLoad.click();
+          window.__CH_LOCKED_DATE_ISO = isoSel;
+          if (window.__CH_SEANCE_OBJ_CACHE) window.__CH_SEANCE_OBJ_CACHE.clear();
+          if (window.__CH_EXACT_VAGUES_V2) window.__CH_EXACT_VAGUES_V2.clear();
+          const tkCur = (document.getElementById('selTicker')?.value || 'AMEN BANK').split('[')[0].trim();
+          if (typeof chargerDonnees === 'function') {
+            await chargerDonnees(isoSel, tkCur, true);
+          }
+          if (window.__CH_ACTIVE_ENGINE === 'prebaked' && window.CH_MAIN_ENGINE && typeof window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked === 'function') {
+            await window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked(true);
+          }
         };
       });
     }
