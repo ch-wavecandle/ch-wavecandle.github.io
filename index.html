@@ -775,7 +775,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.55-HF · 16:15" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.56-HF · 16:15" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3957,7 +3957,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.55-HF · 16:15</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.56-HF · 16:15</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -22379,7 +22379,9 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
         const isoRaw = String(rawB.date_iso || rawB.seance_iso || "").slice(0, 10);
         const dateFrB = isoRaw.length === 10 ? `${isoRaw.slice(8,10)}/${isoRaw.slice(5,7)}/${isoRaw.slice(0,4)}` : String(rawB.seance || "");
         const lblS = dateFrB || String(pbEngine.labels[k] || rawB.heure || "");
-        const ntRaw = Math.max(volV > 0 ? 1 : 0, Math.round(Number(rawB.nb_ticks ?? rawB.ticks ?? ((Number(rawB.ticks_ach || 0) + Number(rawB.ticks_ven || 0) + Number(rawB.ticks_neu || 0)) || 0))));
+        const _sumTk = Number(rawB.ticks_ach || 0) + Number(rawB.ticks_ven || 0) + Number(rawB.ticks_neu || 0);
+        const _rawTkVal = Number(rawB.nb_ticks || rawB.ticks || _sumTk || 0);
+        const ntRaw = Math.max(volV > 0 ? 1 : 0, Math.round(_rawTkVal));
         const capRaw = Number(rawB.capitaux ?? rawB.montant_tot ?? 0);
         const cmpRaw = Number(rawB.cmp || 0) > 0 ? Number(rawB.cmp) : ((capRaw > 0 && volV > 0) ? (capRaw / volV) : cV);
         arrPb[k] = {
@@ -23352,6 +23354,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
     }
     } catch (_errPb) {
       console.error("[dessinerStagePreBaked] Erreur rendu GPU:", _errPb);
+      if (typeof window.__CH_GUARD === "function") window.__CH_GUARD("PREBAKED_GPU", _errPb);
       try {
         pbCtx.save();
         pbCtx.fillStyle = "#ef4444";
@@ -23487,6 +23490,7 @@ let _lastBougiesRaw = [];
           liste = liste.filter(b => b.date_iso === lastIso0);
           const inpDt0 = document.getElementById("txtDateSeance");
           if (inpDt0 && !inpDt0.value) inpDt0.value = `${lastIso0.slice(8,10)}/${lastIso0.slice(5,7)}/${lastIso0.slice(0,4)}`;
+          if (window.globalData && window.globalData.date_iso && window.globalData.date_iso !== lastIso0) { window.globalData.date_iso = lastIso0; }
         }
       }
       if (!liste.length && targetIso) {
