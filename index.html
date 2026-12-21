@@ -775,7 +775,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.46-HF · 13:58" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.47-HF · 14:05" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3929,7 +3929,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.46-HF · 13:58</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.47-HF · 14:05</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -21851,7 +21851,12 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
               });
               const pObj = parserLignesCsv(hdr + "\n" + csvLines.join("\n"));
               const sObj = construireObjetSeance({ date_iso: qIso, date_fr: frD }, pObj.ops, pObj.tickers, _tkV);
-              if (sObj && Array.isArray(sObj.vagues) && sObj.vagues.length > 0) {
+              if (window.globalData && window.globalData._hasPrecalcVagues && window.globalData.date_iso === qIso && Array.isArray(window.globalData.vagues) && window.globalData.vagues.length > 0) {
+                _pbVCache.set(`${qIso}|${_tkV}`, window.globalData.vagues);
+                _pbVCache.set(_vKey, window.globalData.vagues);
+                if (typeof dessinerStagePreBaked === "function") dessinerStagePreBaked();
+              } else if (sObj && Array.isArray(sObj.vagues) && sObj.vagues.length > 0) {
+                if (window.__CH_LOCKED_DATE_ISO && qIso !== window.__CH_LOCKED_DATE_ISO) return;
                 _pbVCache.set(`${qIso}|${_tkV}`, sObj.vagues);
                 _pbVCache.set(_vKey, sObj.vagues);
                 globalData = sObj;
@@ -24384,8 +24389,9 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
       const _parsedWal = (typeof parserLignesCsv === "function" && _rawLines.length > 0) ? parserLignesCsv(_walHdr + "\n" + _rawLines.join("\n")) : { ops: [], tickers: [valCherchee] };
       const _objWal = (typeof construireObjetSeance === "function") ? construireObjetSeance({ date_iso: isoJour, date_fr: frJour }, _parsedWal.ops, _parsedWal.tickers, valCherchee) : null;
       const vaguesLive = (_objWal && Array.isArray(_objWal.vagues)) ? _objWal.vagues : buildVaguesFromSqlRows(rows);
-      if (typeof window.__CH_SET_VAGUES === "function") window.__CH_SET_VAGUES(frJour, vaguesLive);
       if (document.getElementById("selHorizon")?.value === "MULTI") return;
+      if (window.__CH_LOCKED_DATE_ISO && isoJour !== window.__CH_LOCKED_DATE_ISO) return;
+      if (typeof window.__CH_SET_VAGUES === "function") window.__CH_SET_VAGUES(frJour, vaguesLive);
       if (_objWal) {
         _objWal.stats = _objWal.stats || { min: 0, max: 0, plus_bas: 0, plus_haut: 0 };
         window.__CH_LAST_PRECALC = null;
