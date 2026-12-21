@@ -733,7 +733,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.36-HF · 09:45" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.37-HF · 11:40" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3887,7 +3887,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.36-HF · 09:45</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.37-HF · 11:40</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -21797,6 +21797,36 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
         const hi = Number(vg.prix_max ?? vg.prix_haut ?? vg.prix_fin ?? 0);
         return Object.assign({}, vg, { prix_min: lo, prix_bas: lo, prix_max: hi, prix_haut: hi, cumul: Number(vg.cumul ?? vg.cumul_qte ?? 0), ticks: tksNorm });
       });
+      vaguesAll = vaguesAll.map(vg => {
+        if (!vg) return vg;
+        const tksNorm = Array.isArray(vg.ticks) ? vg.ticks.map(t => Array.isArray(t) ? { heure: String(t[0] || ""), prix: Number(t[1] || 0), qte: Number(t[2] || 0), sens: vg.sens, nature: vg.nature } : t) : [];
+        const lo = Number(vg.prix_min ?? vg.prix_bas ?? vg.prix_deb ?? 0);
+        const hi = Number(vg.prix_max ?? vg.prix_haut ?? vg.prix_fin ?? 0);
+        return Object.assign({}, vg, { prix_min: lo, prix_bas: lo, prix_max: hi, prix_haut: hi, cumul: Number(vg.cumul ?? vg.cumul_qte ?? 0), ticks: tksNorm });
+      });
+      if (yManualMin === null && yManualMax === null && vaguesAll.length > 0 && typeof window.__CH_COMPUTE_BVMT_Y_BOUNDS === "function") {
+        let rMinD = Infinity, rMaxD = -Infinity;
+        for (const vg of vaguesAll) {
+          if (vg.prix_min > 0 && vg.prix_min < rMinD) rMinD = vg.prix_min;
+          if (vg.prix_max > 0 && vg.prix_max > rMaxD) rMaxD = vg.prix_max;
+        }
+        if (isFinite(rMinD) && isFinite(rMaxD) && rMaxD >= rMinD) {
+          const _bD = window.__CH_COMPUTE_BVMT_Y_BOUNDS(rMinD, rMaxD);
+          if (_bD && _bD.seuilDynHaut > 0 && _bD.seuilDynBas > 0) {
+            const spD = Math.max(0.01, rMaxD - rMinD);
+            let mnD = +(rMinD - spD * 0.03).toFixed(4), mxD = +(rMaxD + spD * 0.35).toFixed(4);
+            const visD = (_bD.seuilDynHaut >= mnD && _bD.seuilDynHaut <= mxD) || (_bD.seuilDynBas >= mnD && _bD.seuilDynBas <= mxD);
+            if (!visD) {
+              if (Math.abs(_bD.seuilDynHaut - rMaxD) <= Math.abs(rMinD - _bD.seuilDynBas)) {
+                mxD = Math.min(_bD.seuilHaut, +(_bD.seuilDynHaut + Math.max(0.02, (_bD.seuilDynHaut - mnD) * 0.05)).toFixed(4));
+              } else {
+                mnD = Math.max(_bD.seuilBas, +(_bD.seuilDynBas - Math.max(0.02, (mxD - _bD.seuilDynBas) * 0.05)).toFixed(4));
+              }
+              yManualMin = mnD; yManualMax = mxD;
+            }
+          }
+        }
+      }
       let pMinV = Infinity, pMaxV = -Infinity, maxCumulV = 1, maxTickQte = 1;
       if (yManualMin === null && yManualMax === null && vaguesAll.length > 0) {
         let rMin = Infinity, rMax = -Infinity;
