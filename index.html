@@ -775,7 +775,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.68-HF · 16:15" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.69-HF · 16:15" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3957,7 +3957,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.68-HF · 16:15</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.69-HF · 16:15</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -4144,12 +4144,16 @@ window.addEventListener('unhandledrejection', function(e) {
 
 const chart = new Proxy({}, {
   get(_, prop) {
-    if (prop === "isDisposed" || prop === "containPixel") return () => false;
-    if (prop === "getOption") return () => ({ series: [] });
-    if (prop === "convertToPixel" || prop === "convertFromPixel") return () => null;
-    if (prop === "getWidth") return () => (document.getElementById('chart-container')?.clientWidth || 1200);
-    if (prop === "getHeight") return () => (document.getElementById('chart-container')?.clientHeight || 600);
-    if (prop === "getZr") return () => ({ on(){}, off(){}, trigger(){} });
+    const pName = String(prop);
+    if (pName === "isDisposed" || pName === "containPixel") return () => false;
+    if (pName === "getWidth") return () => (document.getElementById('chart-container')?.clientWidth || 1200);
+    if (pName === "getHeight") return () => (document.getElementById('chart-container')?.clientHeight || 600);
+    if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function" && !["then", "toJSON", "valueOf", "toString"].includes(pName)) {
+      window.__CH_GUARD("LEGACY_ECHARTS_PROXY:chart." + pName, new Error("Appel residual ECharts intercepte: chart." + pName));
+    }
+    if (pName === "getOption") return () => ({ series: [] });
+    if (pName === "convertToPixel" || pName === "convertFromPixel") return () => null;
+    if (pName === "getZr") return () => ({ on(){}, off(){}, trigger(){} });
     return () => {};
   }
 });
@@ -23446,7 +23450,7 @@ let _lastBougiesRaw = [];
     const _pbCache = (window.__CH_PB_MEM_CACHE = window.__CH_PB_MEM_CACHE || new Map());
     const _cfgNow = lireConfigIndicateurs();
     const _cacheKey = `${val.toUpperCase()}|${hzNow}|${rawUt}|${targetIso}|${JSON.stringify(_cfgNow)}`;
-    if (!isLive && _pbCache.has(_cacheKey)) {
+    if (!isLive && !forceFetch && _pbCache.has(_cacheKey)) {
       const hit = _pbCache.get(_cacheKey);
       _lastBougiesRaw = hit.raw;
       pbEngine = hit.engine;
@@ -23941,7 +23945,7 @@ let _lastBougiesRaw = [];
       }
       return d.rows;
     } catch (e) {if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:CATCH", e); 
-      console.warn("[CH-SEANCE-GUARD] Erreur SQLite GET:", e);
+      if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML:L23944", e); console.warn("[CH-SEANCE-GUARD] Erreur SQLite GET:", e);
       return [];
     }
   }
