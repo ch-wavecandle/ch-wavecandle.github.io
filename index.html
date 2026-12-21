@@ -394,6 +394,23 @@ window._amorcerDepuisOfflineDb = function() {
           }
         });
       }
+      if (id === "kEcart") {
+        const _descCN = Object.getOwnPropertyDescriptor(Element.prototype, "className");
+        if (_descCN && _descCN.set) {
+          Object.defineProperty(el, "className", {
+            get: function() { return _descCN.get.call(el); },
+            set: function(v) {
+              var sv = String(v);
+              if (_descCN.get.call(el) === sv) return;
+              var now = performance.now();
+              var prev = _lastWrite.get("kEcart_cls");
+              if (prev && (now - prev.t) < 120) return;
+              _lastWrite.set("kEcart_cls", { t: now, v: sv });
+              _descCN.set.call(el, sv);
+            }
+          });
+        }
+      }
       if (_descIT && _descIT.set) {
         Object.defineProperty(el, "innerText", {
           get: function() { return _descIT.get.call(el); },
@@ -427,12 +444,13 @@ window._amorcerDepuisOfflineDb = function() {
     el.dataset.chLogoTried = "1";
     const rawFn = decodeURIComponent(el.src.split("logos/").pop().split("?")[0] || "");
     if (!rawFn) { el.style.visibility = "hidden"; return; }
-    if (cacheUri[rawFn]) { el.src = cacheUri[rawFn]; el.style.visibility = "visible"; return; }
+    if (cacheUri[rawFn]) { el.src = cacheUri[rawFn]; el.style.display = "inline-block"; el.style.visibility = "visible"; return; }
     if (typeof window.__CH_RPC_CALL === "function") {
       const res = await window.__CH_RPC_CALL({ cmd: "get_logo", cle: "logos/" + rawFn });
       if (res && res.ok && res.data_uri) {
         cacheUri[rawFn] = res.data_uri;
         el.src = res.data_uri;
+        el.style.display = "inline-block";
         el.style.visibility = "visible";
         return;
       }
@@ -21128,7 +21146,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
           yManualMax = cMaxY;
         } else {
 
-          if (document.getElementById("selHorizon")?.value !== "MULTI" && /VAGUE|BULLE/i.test(document.getElementById("selModeRendu")?.value || "")) {
+          if (document.getElementById("selHorizon")?.value !== "MULTI") {
             const padLHit = (window.__CH_PB_GEOM && window.__CH_PB_GEOM.padL) ? window.__CH_PB_GEOM.padL : 45;
             const vz = (window.__CH_PB_VAGUES_ZOOM = window.__CH_PB_VAGUES_ZOOM || { startSec: 32100, endSec: 54600 });
             const curSpanS = Math.max(60, vz.endSec - vz.startSec);
@@ -23981,6 +23999,11 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
   if (refP <= 0) {
     return { minY: +(pMin - mrg20).toFixed(2), maxY: +(pMax + mrg20).toFixed(2), isRegEvent: false, refP: 0 };
   }
+  if (refP > 0 && isFinite(pMin) && pMin > 0 && Math.abs(refP - pMin) / pMin > 0.25) {
+    refP = (typeof globalData !== "undefined" && globalData && Array.isArray(globalData.vagues) && globalData.vagues.length > 0)
+      ? Number(globalData.vagues[0].prix_deb || pMin)
+      : Number(pMin);
+  }
   const grpId = Number(window.__CH_SEANCE_GROUPE_ID || 11);
   let pctStat = 0.0609, pctDyn = 0.03;
   if (grpId === 21 || grpId === 41) { pctStat = 0.10; pctDyn = 0.05; }
@@ -24154,6 +24177,18 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
         window.__CH_LAST_PRECALC = null;
         globalData = _objWal;
         window.globalData = _objWal;
+        if (_objWal && _objWal.ticker) {
+          const _tkSync = String(_objWal.ticker).trim().toUpperCase();
+          const _sTk = document.getElementById("selTicker");
+          if (_sTk && _sTk.value.trim().toUpperCase() !== _tkSync) {
+            if (!Array.from(_sTk.options).some(o => o.value.trim().toUpperCase() === _tkSync)) {
+              const _op = document.createElement("option"); _op.value = _tkSync; _op.textContent = _tkSync; _sTk.appendChild(_op);
+            }
+            _sTk.value = _tkSync;
+          }
+          const _uLbl = document.getElementById("chUnifiedTickerLbl");
+          if (_uLbl && _uLbl.textContent !== _tkSync) _uLbl.textContent = _tkSync;
+        }
         if (typeof restaurerStatsGlobales === "function") { try { restaurerStatsGlobales(); } catch (_) { window.__CH_GUARD("HTML:L23448", _); } }
       } else if (typeof globalData !== "undefined" && globalData) {
         globalData.ticker = valCherchee; globalData.date_fr = frJour; globalData.date_iso = isoJour;
