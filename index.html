@@ -775,7 +775,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.57-HF · 16:15" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.58-HF · 16:15" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -1368,7 +1368,7 @@ window.CH_DisqueLocal = (function() {
           r.onerror = () => resolve(null);
         };
         req.onerror = () => resolve(null);
-      } catch (_) { resolve(null); }
+      } catch (_) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _);  resolve(null); }
     });
   }
 
@@ -3929,7 +3929,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.57-HF · 16:15</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.58-HF · 16:15</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -5900,8 +5900,8 @@ document.getElementById('btnDossierRacine').onclick = async () => {
       rootHandle = await ((navigator.userActivation && !navigator.userActivation.isActive) ? (() => Promise.resolve(null)) : window.showDirectoryPicker.bind(window))({ mode: 'readwrite' });
     }
     let histHandle = null;
-    try { histHandle = await rootHandle.getDirectoryHandle('Historique'); } catch (_) { histHandle = rootHandle; }
-    try { dirHandleHist = await histHandle.getDirectoryHandle('bourse_historique_reel'); } catch (_) { dirHandleHist = histHandle; }
+    try { histHandle = await rootHandle.getDirectoryHandle('Historique'); } catch (_) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _);  histHandle = rootHandle; }
+    try { dirHandleHist = await histHandle.getDirectoryHandle('bourse_historique_reel'); } catch (_) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _);  dirHandleHist = histHandle; }
     try { if (typeof idbHandle === 'function' && (histHandle || rootHandle)) await idbHandle('set', histHandle || rootHandle); } catch (_) { window.__CH_GUARD("HTML:L5792", _); }
     seancesLocales = [];
     for await (const entry of dirHandleHist.values()) {
@@ -9146,7 +9146,7 @@ window.addEventListener("load", () => {
     }
   }
   async function rpc(p){ return (window.core && typeof window.core.rpc === "function") ? await window.core.rpc(p) : null; }
-  function getLocal(){ try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); } catch(e){ return new Array(); } }
+  function getLocal(){ try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); } catch (e) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", e);  return new Array(); } }
   function setLocal(l){ try { localStorage.setItem(LOCAL_KEY, JSON.stringify(l)); } catch (e) { window.__CH_GUARD("HTML:L9036", e); } }
 
   async function loadPresets(){
@@ -13645,7 +13645,7 @@ window.addEventListener("load", () => {
 
   function loadRenduMap(){
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {}; }
-    catch(e){ return {}; }
+    catch (e) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", e);  return {}; }
   }
   function saveRenduMap(map){
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(map)); } catch (e) { window.__CH_GUARD("HTML:L13482", e); }
@@ -24792,7 +24792,7 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
               }
             }, 180);
           }
-        } catch (errMulti) { console.error("[CH-MULTI-STD-ERR]", errMulti); }
+        } catch (errMulti) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", errMulti);  console.error("[CH-MULTI-STD-ERR]", errMulti); }
       }
       if (window.__CH_ACTIVE_ENGINE === "prebaked" && window.CH_MAIN_ENGINE && (document.getElementById("selHorizon")?.value === "MULTI")) {
         await window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked(true);
@@ -25618,7 +25618,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
           const rq = tx.objectStore(STORE_NAME).get(key);
           rq.onsuccess = () => resolve(rq.result || null);
           rq.onerror = () => resolve(null);
-        } catch (_) { resolve(null); }
+        } catch (_) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _);  resolve(null); }
       });
     },
     async set(key, val) {
