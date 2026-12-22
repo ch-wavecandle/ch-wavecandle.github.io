@@ -775,7 +775,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.56-HF · 16:15" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.57-HF · 16:15" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -1368,7 +1368,7 @@ window.CH_DisqueLocal = (function() {
           r.onerror = () => resolve(null);
         };
         req.onerror = () => resolve(null);
-      } catch (_) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _);  resolve(null); }
+      } catch (_) { resolve(null); }
     });
   }
 
@@ -2567,7 +2567,7 @@ window.__CH_GET_INIT_Y_ZOOM = function(bougies){
         const s0 = m && m.getSeriesByIndex ? m.getSeriesByIndex(0) : null;
         if(!s0 || !s0.coordinateSystem) return new Array(NaN, NaN);
         return origFrom.apply(chart, arguments);
-      } catch(e){ if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", e);  return new Array(NaN, NaN); }
+      } catch (e) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", e);  return new Array(NaN, NaN); }
     };
     chart.convertToPixel = function(finder, val){
       try {
@@ -2579,7 +2579,7 @@ window.__CH_GET_INIT_Y_ZOOM = function(bougies){
         const s0 = m && m.getSeriesByIndex ? m.getSeriesByIndex(0) : null;
         if(!s0 || !s0.coordinateSystem) return new Array(NaN, NaN);
         return origTo.apply(chart, arguments);
-      } catch(e){ if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", e);  return new Array(NaN, NaN); }
+      } catch (e) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", e);  return new Array(NaN, NaN); }
     };
   }
   wrapChartCoordMethods();
@@ -3929,7 +3929,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.56-HF · 16:15</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.57-HF · 16:15</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -5900,8 +5900,8 @@ document.getElementById('btnDossierRacine').onclick = async () => {
       rootHandle = await ((navigator.userActivation && !navigator.userActivation.isActive) ? (() => Promise.resolve(null)) : window.showDirectoryPicker.bind(window))({ mode: 'readwrite' });
     }
     let histHandle = null;
-    try { histHandle = await rootHandle.getDirectoryHandle('Historique'); } catch (_) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _);  histHandle = rootHandle; }
-    try { dirHandleHist = await histHandle.getDirectoryHandle('bourse_historique_reel'); } catch (_) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _);  dirHandleHist = histHandle; }
+    try { histHandle = await rootHandle.getDirectoryHandle('Historique'); } catch (_) { histHandle = rootHandle; }
+    try { dirHandleHist = await histHandle.getDirectoryHandle('bourse_historique_reel'); } catch (_) { dirHandleHist = histHandle; }
     try { if (typeof idbHandle === 'function' && (histHandle || rootHandle)) await idbHandle('set', histHandle || rootHandle); } catch (_) { window.__CH_GUARD("HTML:L5792", _); }
     seancesLocales = [];
     for await (const entry of dirHandleHist.values()) {
@@ -9146,7 +9146,7 @@ window.addEventListener("load", () => {
     }
   }
   async function rpc(p){ return (window.core && typeof window.core.rpc === "function") ? await window.core.rpc(p) : null; }
-  function getLocal(){ try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); } catch(e){ if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", e);  return new Array(); } }
+  function getLocal(){ try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]"); } catch(e){ return new Array(); } }
   function setLocal(l){ try { localStorage.setItem(LOCAL_KEY, JSON.stringify(l)); } catch (e) { window.__CH_GUARD("HTML:L9036", e); } }
 
   async function loadPresets(){
@@ -12679,7 +12679,7 @@ body.theme-clair #chLogoPickerDrop { background: #FFFFFF; color: #0F172A; border
     "ASSUR MAGHREBIA":["maghrebia.com.tn","#1E3A8A"],"BIAT":["biat.com.tn","#1E40AF"],"SMART TUNISIE":["smart.com.tn","#0284C7"],"STA":["sta.com.tn","#DC2626"],
     "ASSU MAGHREBIA VIE":["maghrebia.com.tn","#0369A1"]
   };
-  function makeHdBadgePng(tk, color){ try { const c = document.createElement("canvas"); c.width = 64; c.height = 64; const g = c.getContext("2d"); g.fillStyle = color || "#0284C7"; g.beginPath(); g.roundRect(0, 0, 64, 64, 14); g.fill(); const ini = (tk || "BV").replace(/[^A-Z0-9 ]/gi, "").trim().split(/\s+/).map(w => w.at(0)).join("").slice(0, 3).toUpperCase() || "BV"; g.fillStyle = "#FFFFFF"; g.font = "900 22px Segoe UI, Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ini, 32, 34); return c.toDataURL("image/png"); } catch(e) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", e);  return ""; } }
+  function makeHdBadgePng(tk, color){ try { const c = document.createElement("canvas"); c.width = 64; c.height = 64; const g = c.getContext("2d"); g.fillStyle = color || "#0284C7"; g.beginPath(); g.roundRect(0, 0, 64, 64, 14); g.fill(); const ini = (tk || "BV").replace(/[^A-Z0-9 ]/gi, "").trim().split(/\s+/).map(w => w.at(0)).join("").slice(0, 3).toUpperCase() || "BV"; g.fillStyle = "#FFFFFF"; g.font = "900 22px Segoe UI, Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ini, 32, 34); return c.toDataURL("image/png"); } catch (e) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", e);  return ""; } }
   function getBvmtLogoUrls(ticker){ const key = String(ticker || "").trim().toUpperCase(); const entry = BVMT_DOMAINS[key] || ["bvmt.com.tn", "#0284C7"]; const dom = entry.at(0), col = entry.at(1); return { primary: ["https:/", "www.google.com", "s2", "favicons?domain=" + encodeURIComponent(dom) + "&sz=128"].join("/"), fallback: makeHdBadgePng(key, col) }; }
   window.__CH_BAD_FAV = window.__CH_BAD_FAV || new Set(); function __estModeClairStation() {
   try {
@@ -13067,7 +13067,7 @@ function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if
         try { chart.dispatchAction({ type: "dataZoom", dataZoomId: zId, start: sy, end: ey, startValue: null, endValue: null }); } catch (e) { window.__CH_GUARD("HTML:L12896", e); }
       });
       setTimeout(() => { window.__CH_RESTORING_Y = false; }, 180);
-    } catch(e){ if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", e);  window.__CH_RESTORING_Y = false; }
+    } catch (e) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", e);  window.__CH_RESTORING_Y = false; }
   };
 
   function hookContinuousZoom(){
@@ -13278,7 +13278,7 @@ function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if
         try { chart.dispatchAction({ type: "dataZoom", dataZoomId: xId, start: sx, end: ex, startValue: null, endValue: null }); } catch (e) { window.__CH_GUARD("HTML:L13109", e); }
       });
       setTimeout(() => { window.__CH_RESTORING_Y = false; }, 120);
-    } catch(e){ if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", e);  window.__CH_RESTORING_Y = false; }
+    } catch (e) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", e);  window.__CH_RESTORING_Y = false; }
   };
 
   setInterval(syncPieTitlesToCenter, 220);
@@ -13575,7 +13575,7 @@ function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if
           try { chart.dispatchAction({ type: "dataZoom", dataZoomId: zId, start: 0, end: 100, startValue: null, endValue: null }); } catch (e) { window.__CH_GUARD("HTML:L13406", e); }
         });
         setTimeout(() => { window.__CH_RESTORING_Y = false; }, 160);
-      } catch(e){ if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", e);  window.__CH_RESTORING_Y = false; }
+      } catch (e) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", e);  window.__CH_RESTORING_Y = false; }
     }
   }
 
@@ -13645,7 +13645,7 @@ window.addEventListener("load", () => {
 
   function loadRenduMap(){
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {}; }
-    catch (e) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", e);  return {}; }
+    catch(e){ return {}; }
   }
   function saveRenduMap(map){
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(map)); } catch (e) { window.__CH_GUARD("HTML:L13482", e); }
@@ -14833,7 +14833,7 @@ window.addEventListener("load", () => {
 
     try {
       if(dir.queryPermission && (await dir.queryPermission({ mode: "readwrite" })) !== "granted") return;
-    } catch(_){ if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _);  return; }
+    } catch (_) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _);  return; }
 
     // 1. Recuperer l'index serveur complet
     try {
@@ -14863,7 +14863,7 @@ window.addEventListener("load", () => {
         const fh = await subDir.getFileHandle(parts.at(1), { create: false });
         const f = await fh.getFile();
         if(!f || f.size <= 10) missing.push(relPath);
-      } catch(_){ if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _); 
+      } catch (_) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _); 
         missing.push(relPath);
       }
     }
@@ -14914,7 +14914,7 @@ window.addEventListener("load", () => {
   let baseline = null, lastAutoLogTime = 0;
 
   function loadHistory(){
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch(_){ if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _);  return []; }
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch (_) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _);  return []; }
   }
   let __chPerfAutoSaveT = null;
   function saveHistory(arr){
@@ -16902,8 +16902,8 @@ body.theme-clair .ch-embedded-scrub-btn.active {
   const endW = e => { if(wDrag){ wDrag = false; window.__CH_UI_WIDGET_ACTIVE = !!(e && e.target && e.target.closest && e.target.closest(W_SEL)); } };
   window.addEventListener("pointerup", endW, true); window.addEventListener("pointercancel", endW, true);
 
-  window.__CH_GET_G0_RECT = () => { try { if (window.__CH_ACTIVE_ENGINE === "prebaked" && window.__CH_PB_GEOM) { const g = window.__CH_PB_GEOM; return { x: g.padL, y: g.yPrix, width: g.plotW, height: g.hPrix }; } const g = chart.getModel().getComponent("grid", 0); return g && g.coordinateSystem ? g.coordinateSystem.getRect() : null; } catch(_){ if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _);  return null; } };
-  window.__CH_GET_BOT_Y = () => { try { if (window.__CH_ACTIVE_ENGINE === "prebaked" && window.__CH_PB_GEOM) { const g = window.__CH_PB_GEOM; return (g.yPrix + g.hPrix); } const m = chart.getModel(); let mb = 0; for(let i = 0; i < 8; i++){ const g = m.getComponent("grid", i); if(g && g.coordinateSystem){ const r = g.coordinateSystem.getRect(); if(r && (r.y + r.height) > mb) mb = r.y + r.height; } } return mb > 0 ? mb : null; } catch(_){ if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _);  return null; } };
+  window.__CH_GET_G0_RECT = () => { try { if (window.__CH_ACTIVE_ENGINE === "prebaked" && window.__CH_PB_GEOM) { const g = window.__CH_PB_GEOM; return { x: g.padL, y: g.yPrix, width: g.plotW, height: g.hPrix }; } const g = chart.getModel().getComponent("grid", 0); return g && g.coordinateSystem ? g.coordinateSystem.getRect() : null; } catch (_) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _);  return null; } };
+  window.__CH_GET_BOT_Y = () => { try { if (window.__CH_ACTIVE_ENGINE === "prebaked" && window.__CH_PB_GEOM) { const g = window.__CH_PB_GEOM; return (g.yPrix + g.hPrix); } const m = chart.getModel(); let mb = 0; for(let i = 0; i < 8; i++){ const g = m.getComponent("grid", i); if(g && g.coordinateSystem){ const r = g.coordinateSystem.getRect(); if(r && (r.y + r.height) > mb) mb = r.y + r.height; } } return mb > 0 ? mb : null; } catch (_) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _);  return null; } };
 
   let toolsSymDone = false;
   window.__CH_MOUNT_SCRUB_UI = function(){
@@ -18582,8 +18582,8 @@ body.theme-clair #mrcStatusPill.closed { color: #dc2626; }
   window.__chRadarMultiOptInit = true;
   const KEY_ON = "ch_radar_multi_enabled", KEY_MODE = "ch_radar_multi_submode", KEY_POS = "ch_mrc_box_pos";
   let _busyMrcFetch = false;
-  const isRadarMultiOn = () => { try { return localStorage.getItem(KEY_ON) === "1"; } catch(_) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _);  return false; } };
-  const getSubMode = () => { try { return localStorage.getItem(KEY_MODE) === "VALEUR" ? "VALEUR" : "RADAR"; } catch(_) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _);  return "RADAR"; } };
+  const isRadarMultiOn = () => { try { return localStorage.getItem(KEY_ON) === "1"; } catch (_) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _);  return false; } };
+  const getSubMode = () => { try { return localStorage.getItem(KEY_MODE) === "VALEUR" ? "VALEUR" : "RADAR"; } catch (_) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _);  return "RADAR"; } };
 
   function monterCompteurMultiAutonome() {
     if (document.getElementById("ch-multi-live-radar-box")) return;
@@ -21656,41 +21656,43 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
             const _hmMatch = _rawLblC.match(/\b(\d{2}:\d{2})\b/);
             const _hmTxt = (_hmMatch && _hmMatch[1] !== "00:00" && _hmMatch[1] !== "14:59") ? ` ${_hmMatch[1]}` : "";
             const lblDate = _frFromIso ? `${_frFromIso}${_hmTxt}` : _rawLblC;
+            const _openN = Number(b.open ?? b.prixRef ?? 0);
+            const _closeN = Number(b.close ?? b.prixRef ?? 0);
+            const _estHausseC = _closeN >= _openN;
+            const _colBordC = (b.vide || b.open === null || b.open === undefined)
+              ? (isClairC ? "#64748b" : "#94a3b8")
+              : (_estHausseC ? (isClairC ? "#047857" : "#00FF66") : (isClairC ? "#b91c1c" : "#FF3B3B"));
             if (b.vide || b.open === null || b.open === undefined) {
-              htmlTip = b.prixRef ? `<b style="color:${isClairC ? "#475569" : "#cbd5e1"}">${lblDate}</b><br/>Créneau inactif (0 tick) — Cours maintenu : <b>${Number(b.prixRef).toFixed(2)} TND</b>` : "";
+              htmlTip = b.prixRef ? `<div style="border-left:3px solid ${_colBordC};padding-left:8px;line-height:1.45;font-size:11.5px;"><b style="color:${isClairC ? "#475569" : "#cbd5e1"}">📅 ${lblDate}</b><br/>Créneau inactif (0 tick) — Cours maintenu : <b>${Number(b.prixRef).toFixed(2)} TND</b></div>` : "";
             } else {
-              const qAchN = Math.round(Number(b.qte_ach || 0)), qVenN = Math.round(Number(b.qte_ven || 0)), qNeuN = Math.round(Number(b.qte_neu || 0));
-              const volN = Math.round(Number(b.vol_tot ?? b.volume ?? (qAchN + qVenN + qNeuN)));
-              const ticksSum = Math.round(Number(b.ticks_ach || 0) + Number(b.ticks_ven || 0) + Number(b.ticks_neu || 0));
-              const ticksN = Math.max(volN > 0 ? 1 : 0, Math.round(Number(b.nb_ticks ?? b.ticks ?? 0)), ticksSum);
-              const mntN = Number(b.montant_tot ?? b.capitaux ?? 0);
+              const qAchN = Math.round(Number(b.qte_ach || 0)), qVenN = Math.round(Number(b.qte_ven || 0));
+              const volN = Math.round(Number(b.vol_tot ?? b.volume ?? (qAchN + qVenN)));
+              const ticksN = Math.max(volN > 0 ? 1 : 0, Math.round(Number(b.nb_ticks ?? b.ticks ?? 0)));
               const rawCmp = Number(b.cmp || 0);
-              const calcCmp = (rawCmp > 0 && rawCmp >= Number(b.low) * 0.9 && rawCmp <= Number(b.high) * 1.1) ? rawCmp : ((mntN > 0 && volN > 0) ? (mntN / volN) : Number(b.close));
-              const mntEff = mntN > 0 ? mntN : (volN * calcCmp);
-              const openN = Number(b.open || 0), closeN = Number(b.close || 0);
-              const diffPx = closeN - openN;
-              const diffPct = openN > 0 ? ((diffPx / openN) * 100) : 0;
-              const sgnStr = diffPx >= 0 ? "+" : "";
-              const totFlow = Math.max(1, qAchN + qVenN + qNeuN);
-              const pctAchH = Math.round((qAchN / totFlow) * 100);
-              const pctVenH = Math.round((qVenN / totFlow) * 100);
+              const rawMnt = Number(b.montant_tot ?? b.capitaux ?? 0);
+              const calcCmp = (rawCmp > 0 && rawCmp >= Number(b.low) * 0.9 && rawCmp <= Number(b.high) * 1.1) ? rawCmp : ((rawMnt > 0 && volN > 0) ? (rawMnt / volN) : _closeN);
+              const mntN = rawMnt > 0 ? rawMnt : (volN * calcCmp);
+              const varB = _closeN - _openN;
+              const varPctB = _openN > 0 ? ((varB / _openN) * 100) : 0;
+              const signB = varB > 0 ? "+" : "";
               const colDateH = isClairC ? "#b45309" : "#fbbf24";
-              const colAchH = isClairC ? "#047857" : "#4ade80";
-              const colVenH = isClairC ? "#b91c1c" : "#f87171";
-              const colVarH = diffPx >= 0 ? colAchH : colVenH;
-              htmlTip = `<div style="line-height:1.45;font-size:11.5px;"><b style="color:${colDateH};font-size:12px;">📅 ${lblDate}</b> <span style="opacity:0.9;">(${ticksN.toLocaleString("fr-FR")} tick${ticksN > 1 ? "s" : ""})</span> • <b style="color:${colVarH};">${sgnStr}${diffPx.toFixed(2)} (${sgnStr}${diffPct.toFixed(2)}%)</b><br/>Ouv: <b>${openN.toFixed(2)}</b> | Haut: <b>${Number(b.high).toFixed(2)}</b> | Bas: <b>${Number(b.low).toFixed(2)}</b> | Clô: <b>${closeN.toFixed(2)}</b><br/>Volume: <b>${volN.toLocaleString("fr-FR")}</b> • Capitaux: <b>${mntEff.toLocaleString("fr-FR", {minimumFractionDigits: 2, maximumFractionDigits: 2})} DT</b> • CMP: <b>${calcCmp.toFixed(2)}</b><br/><span style="color:${colAchH};font-weight:700;">Achats: ${qAchN.toLocaleString("fr-FR")} (${pctAchH}%)</span> | <span style="color:${colVenH};font-weight:700;">Ventes: ${qVenN.toLocaleString("fr-FR")} (${pctVenH}%)</span></div>`;
+              const colAchH = isClairC ? "#047857" : "#00FF66";
+              const colVenH = isClairC ? "#b91c1c" : "#FF3B3B";
+              const colVarH = varB >= 0 ? colAchH : colVenH;
+              htmlTip = `<div style="border-left:3px solid ${_colBordC};padding-left:8px;line-height:1.45;font-size:11.5px;">` +
+                `<div style="display:flex;justify-content:space-between;gap:12px;"><b style="color:${colDateH};font-size:12px;">📅 ${lblDate}</b><span style="color:${colDateH};font-weight:700;">${ticksN.toLocaleString("fr-FR")} tick${ticksN > 1 ? "s" : ""}</span></div>` +
+                `💰 Ouv: <b>${_openN.toFixed(2)}</b> • Haut: <b>${Number(b.high).toFixed(2)}</b> • Bas: <b>${Number(b.low).toFixed(2)}</b> • Clô: <b>${_closeN.toFixed(2)}</b> <span style="color:${colVarH};font-weight:700;">(${signB}${varB.toFixed(2)} | ${signB}${varPctB.toFixed(2)}%)</span><br/>` +
+                `📊 Vol: <b>${volN.toLocaleString("fr-FR")}</b> • Cap: <b>${mntN.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DT</b> • CMP: <b>${calcCmp.toFixed(3)}</b><br/>` +
+                `⚡ <span style="color:${colAchH};font-weight:700;">Achats: ${qAchN.toLocaleString("fr-FR")}</span> | <span style="color:${colVenH};font-weight:700;">Ventes: ${qVenN.toLocaleString("fr-FR")}</span></div>`;
             }
             if (htmlTip) {
-              const isUpTip = Number(b.close || 0) >= Number(b.open || 0);
-              const edgeCol = isUpTip ? (isClairC ? "#047857" : "#22c55e") : (isClairC ? "#b91c1c" : "#ef4444");
-              pbTip.style.setProperty("background", isClairC ? "rgba(255, 255, 255, 0.28)" : "rgba(15, 23, 42, 0.24)", "important");
-              pbTip.style.setProperty("backdrop-filter", "blur(6px) saturate(135%)", "important");
-              pbTip.style.setProperty("-webkit-backdrop-filter", "blur(6px) saturate(135%)", "important");
+              pbTip.style.setProperty("background", isClairC ? "rgba(255, 255, 255, 0.24)" : "rgba(15, 23, 42, 0.24)", "important");
+              pbTip.style.setProperty("backdrop-filter", "blur(6px) saturate(130%)", "important");
+              pbTip.style.setProperty("-webkit-backdrop-filter", "blur(6px) saturate(130%)", "important");
               pbTip.style.setProperty("color", isClairC ? "#0f172a" : "#f8fafc", "important");
-              pbTip.style.setProperty("text-shadow", isClairC ? "0 1px 0 rgba(255,255,255,0.85)" : "0 1px 2px rgba(0,0,0,0.90)", "important");
-              pbTip.style.setProperty("border", isClairC ? "1px solid rgba(100, 116, 139, 0.35)" : "1px solid rgba(148, 163, 184, 0.30)", "important");
-              pbTip.style.setProperty("border-left", `3px solid ${edgeCol}`, "important");
-              pbTip.style.setProperty("box-shadow", isClairC ? "0 6px 20px rgba(15, 23, 42, 0.12)" : "0 8px 24px rgba(0, 0, 0, 0.50)", "important");
+              pbTip.style.setProperty("text-shadow", isClairC ? "0 0 6px rgba(255, 255, 255, 0.95), 0 1px 1px rgba(255, 255, 255, 0.9)" : "0 0 6px rgba(0, 0, 0, 0.95), 0 1px 2px rgba(0, 0, 0, 0.95)", "important");
+              pbTip.style.setProperty("border", isClairC ? "1px solid rgba(100, 116, 139, 0.35)" : "1px solid rgba(148, 163, 184, 0.22)", "important");
+              pbTip.style.setProperty("box-shadow", isClairC ? "0 6px 18px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.65)" : "0 8px 22px rgba(0, 0, 0, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.10)", "important");
               pbTip.innerHTML = htmlTip;
               pbTip.style.display = "block";
               const tw = pbTip.offsetWidth || 260, th = pbTip.offsetHeight || 86;
@@ -22490,16 +22492,16 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
         const tailleFleche = Math.min(Math.max(wCorps * 0.14, 5), 13);
         const demiBase = tailleFleche * 0.72;
         if (b.close > b.open) {
-          const fy = yHigh - 2; pbCtx.fillStyle = "#00FF66";
+          const fy = yHigh - 2; pbCtx.fillStyle = clair ? "#047857" : "#00FF66";
           pbCtx.beginPath(); pbCtx.moveTo(cx, fy - tailleFleche); pbCtx.lineTo(cx - demiBase, fy + 1); pbCtx.lineTo(cx + demiBase, fy + 1); pbCtx.closePath(); pbCtx.fill();
         } else if (b.close < b.open) {
-          const fy = yLow + 2; pbCtx.fillStyle = "#FF3B3B";
+          const fy = yLow + 2; pbCtx.fillStyle = clair ? "#b91c1c" : "#FF3B3B";
           pbCtx.beginPath(); pbCtx.moveTo(cx, fy + tailleFleche); pbCtx.lineTo(cx - demiBase, fy - 1); pbCtx.lineTo(cx + demiBase, fy - 1); pbCtx.closePath(); pbCtx.fill();
         }
 
         const _userShowLblCreuse = (window.__CH_SHOW_LABELS !== false) && (localStorage.getItem("ch_show_labels") !== "0");
         if (_userShowLblCreuse) {
-        pbCtx.fillStyle = clair ? "#1E293B" : "#BBB";
+        pbCtx.fillStyle = clair ? "#0f172a" : "#BBB";
         pbCtx.font = "bold 10px Consolas,monospace";
         pbCtx.fillText(Math.round(b.vol_tot).toLocaleString("fr-FR"), cx, Math.max(yPrix + 10, yHigh - tailleFleche - 9));
 
@@ -22543,7 +22545,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
 
         const isUp = pbEngine.close[i] > pbEngine.open[i], isDn = pbEngine.close[i] < pbEngine.open[i];
         const colMeche = isUp ? (clair ? "#047857" : "#00FF66") : (isDn ? (clair ? "#b91c1c" : "#FF3B3B") : (clair ? "#b45309" : "#FFD700"));
-        const fillCorps = isUp ? "#2E7D32" : (isDn ? "#C62828" : "#757575");
+        const fillCorps = isUp ? (clair ? "#059669" : "#2E7D32") : (isDn ? (clair ? "#dc2626" : "#C62828") : (clair ? "#64748b" : "#757575"));
 
         pbCtx.strokeStyle = colMeche; pbCtx.lineWidth = 2;
         pbCtx.beginPath(); pbCtx.moveTo(cx, yHigh); pbCtx.lineTo(cx, yLow); pbCtx.stroke();
@@ -22660,6 +22662,7 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
     const r = pbCanvas.getBoundingClientRect();
     const W = r.width, H = r.height;
     if (W <= 20 || H <= 20) return;
+    try {
 
     const clair = document.body.classList.contains("theme-clair") ||
                   document.documentElement.classList.contains("theme-clair") ||
@@ -23299,6 +23302,16 @@ html[data-ch-skin] body.theme-clair .rc-body-shell::after {
         if (typeof _dernierPieSt !== "undefined") _dernierPieSt = stZoom;
         if (typeof window.__CH_RENDER_PIE_WIDGET === "function") window.__CH_RENDER_PIE_WIDGET();
       }
+    }
+    } catch (_errPb) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _errPb); 
+      console.error("[dessinerStagePreBaked] Erreur rendu GPU:", _errPb);
+      try {
+        pbCtx.save();
+        pbCtx.fillStyle = "#ef4444";
+        pbCtx.font = "bold 12px Consolas, monospace";
+        pbCtx.fillText("Erreur rendu PreBaked GPU: " + String(_errPb && _errPb.message ? _errPb.message : _errPb), 20, 40);
+        pbCtx.restore();
+      } catch (_e2) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _e2); }
     }
   }
 
@@ -24779,7 +24792,7 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
               }
             }, 180);
           }
-        } catch (errMulti) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", errMulti);  console.error("[CH-MULTI-STD-ERR]", errMulti); }
+        } catch (errMulti) { console.error("[CH-MULTI-STD-ERR]", errMulti); }
       }
       if (window.__CH_ACTIVE_ENGINE === "prebaked" && window.CH_MAIN_ENGINE && (document.getElementById("selHorizon")?.value === "MULTI")) {
         await window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked(true);
@@ -25605,7 +25618,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
           const rq = tx.objectStore(STORE_NAME).get(key);
           rq.onsuccess = () => resolve(rq.result || null);
           rq.onerror = () => resolve(null);
-        } catch (_) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _);  resolve(null); }
+        } catch (_) { resolve(null); }
       });
     },
     async set(key, val) {
