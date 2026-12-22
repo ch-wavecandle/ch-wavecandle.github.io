@@ -775,7 +775,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.58-HF · 16:15" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.60-HF · 16:15" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3075,7 +3075,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
   .ch-autres-drawer-body {
     display: none !important;
     position: absolute;
-    right: 243px;
+    right: 240px;
     top: -2px;
     width: 255px !important;
     min-width: 255px !important;
@@ -3093,6 +3093,21 @@ window.__getOfflineSeanceCsvText = function(sId) {
     box-sizing: border-box !important;
     cursor: default;
   }
+  .ch-autres-drawer-body.ch-drawer-flip-right {
+    right: auto !important;
+    left: 240px !important;
+  }
+  .ch-autres-drawer-body.ch-drawer-inline {
+    position: static !important;
+    right: auto !important;
+    left: auto !important;
+    top: auto !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    margin-top: 6px !important;
+    max-height: 55vh !important;
+  }
   body.theme-clair .ch-autres-drawer-body {
     background: rgba(255, 255, 255, 0.98);
     border-color: #0284c7;
@@ -3101,7 +3116,13 @@ window.__getOfflineSeanceCsvText = function(sId) {
   .ch-autres-group-card.is-open > .ch-autres-drawer-body {
     display: flex !important;
   }
-  #ch-grp-2-interface .ch-autres-drawer-body > div {
+  #ch-grp-1-profil .ch-autres-drawer-body > *,
+  #ch-grp-2-interface .ch-autres-drawer-body > div,
+  #ch-grp-3-donnees .ch-autres-drawer-body > *,
+  #ch-grp-4-diag .ch-autres-drawer-body > *,
+  #ch-grp-5-admin .ch-autres-drawer-body > *,
+  #ch-grp-5-admin .ch-autres-drawer-body button,
+  #ch-grp-6-outils .ch-autres-drawer-body > * {
     display: flex !important;
     opacity: 1 !important;
     visibility: visible !important;
@@ -3929,7 +3950,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.58-HF · 16:15</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.60-HF · 16:15</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -27227,6 +27248,31 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
 body.theme-clair #ch-dev-diag-ribbon, html.theme-clair #ch-dev-diag-ribbon, body.light-mode #ch-dev-diag-ribbon { background: rgba(248,250,252,0.96) !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; }
 body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light-mode #ch-sbe-wobi-bar { background: #f1f5f9 !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
 </style>
+
+<script id="ch-autres-drawer-viewport-guard">
+(function(){
+  function ajusterPositionTiroirs(){
+    document.querySelectorAll('.ch-autres-group-card.is-open > .ch-autres-drawer-body').forEach(function(drw){
+      drw.classList.remove('ch-drawer-flip-right', 'ch-drawer-inline');
+      var card = drw.parentElement;
+      if (!card) return;
+      var cr = card.getBoundingClientRect();
+      if (window.innerWidth <= 760 || (cr.left < 265 && (window.innerWidth - cr.right) < 265)) {
+        drw.classList.add('ch-drawer-inline');
+      } else if (cr.left < 265) {
+        drw.classList.add('ch-drawer-flip-right');
+      }
+    });
+  }
+  document.addEventListener('click', function(ev){
+    if (ev.target && ev.target.closest && ev.target.closest('.ch-autres-group-card, #btnAutresMenu')) {
+      setTimeout(ajusterPositionTiroirs, 10);
+    }
+  }, true);
+  window.addEventListener('resize', ajusterPositionTiroirs);
+})();
+</script>
+
 </body>
 </html>
 
