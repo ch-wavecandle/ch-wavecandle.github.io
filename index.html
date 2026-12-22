@@ -775,7 +775,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.55-HF · 16:15" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.56-HF · 16:15" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3590,7 +3590,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
           }
         }
         return new Response(finalTxt, { status: res.status || 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
-      } catch (e) {
+      } catch (e) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", e); 
         if (!window.location.hostname.endsWith('.hf.space')) {
           try {
             if (isIdx) {
@@ -3929,7 +3929,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.55-HF · 16:15</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.56-HF · 16:15</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -8490,7 +8490,7 @@ document.addEventListener("change", (e) => {
                       pImg.alt = "Aperçu page 1 PDF";
                       pWrap.appendChild(pImg);
                     });
-                  }).catch(() => {});
+                  }).catch(_eGuard => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("PROMISE_GUARD", _eGuard); });
                 };
                 if (window.pdfjsLib) {
                   rendreViaPdfJs();
@@ -15079,7 +15079,7 @@ window.addEventListener("load", () => {
     const header = "Heure | Action | Contexte (Valeur/Période/Indicateurs/Dessins/Camembert) | FPS | Render(ms) | Max(ms) | CamPos(ms) | Appels/s | DOM | RAM(Mo)";
     const lines = finalRows.map(r => `${r.ts} | ${r.action} | ${r.ctx} | ${r.fps} | ${r.lastRenderMs} | ${r.maxRenderMs} | ${r.pieCalcMs ?? 0} | ${r.setOptPerSec} | ${r.domNodes} | ${r.memMb ?? "N/A"}`);
     const report = [header, ...lines].join("\r\n");
-    if(navigator.clipboard) navigator.clipboard.writeText(report).catch(()=>{});
+    if(navigator.clipboard) navigator.clipboard.writeText(report).catch(_eGuard => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("PROMISE_GUARD", _eGuard); });
     const savedWhere = await writePerfReportFile(report);
     const st = document.getElementById("ch-perf-copy-msg");
     if(st){
@@ -15394,7 +15394,7 @@ window.addEventListener("load", () => {
     if(winBtn){
       winBtn.onclick = () => {
         try { window.location.href = "ms-settings:display-advancedgraphics"; } catch (_) { window.__CH_GUARD("HTML:L15226", _); }
-        if(navigator.clipboard) navigator.clipboard.writeText("ms-settings:display-advancedgraphics").catch(()=>{});
+        if(navigator.clipboard) navigator.clipboard.writeText("ms-settings:display-advancedgraphics").catch(_eGuard => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("PROMISE_GUARD", _eGuard); });
         winBtn.textContent = "✅ Ouverture (ms-settings:display-advancedgraphics copié)";
         setTimeout(() => { winBtn.textContent = "⚡ Paramètres Graphiques Windows"; }, 4000);
       };
@@ -15403,7 +15403,7 @@ window.addEventListener("load", () => {
     const andBtn = document.getElementById("ch-copy-android-gpu-btn");
     if(andBtn){
       andBtn.onclick = () => {
-        if(navigator.clipboard) navigator.clipboard.writeText("chrome://flags/#ignore-gpu-blocklist").catch(()=>{});
+        if(navigator.clipboard) navigator.clipboard.writeText("chrome://flags/#ignore-gpu-blocklist").catch(_eGuard => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("PROMISE_GUARD", _eGuard); });
         andBtn.textContent = "✅ Copié ! Collez dans la barre d'adresse Chrome";
         setTimeout(() => { andBtn.textContent = "⚡ Copier lien GPU Chrome"; }, 4500);
       };
@@ -15519,7 +15519,7 @@ window.addEventListener("load", () => {
           ? "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
           : (isBrave ? "C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe" : "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe");
 
-        if(navigator.clipboard) navigator.clipboard.writeText(exePath).catch(()=>{});
+        if(navigator.clipboard) navigator.clipboard.writeText(exePath).catch(_eGuard => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("PROMISE_GUARD", _eGuard); });
 
         const guideBodyHtml = `
           <div style="margin:0;padding:13px;background:#0f172a;color:#f8fafc;font-family:'Segoe UI',system-ui,sans-serif;font-size:12px;line-height:1.45;height:100%;box-sizing:border-box;">
@@ -15583,13 +15583,13 @@ window.addEventListener("load", () => {
         `;
         document.querySelector("[id^=ch-guide-close]").onclick = closeToast;
         document.getElementById("ch-copy-exe-btn").onclick = (ev) => {
-          if(navigator.clipboard) navigator.clipboard.writeText(exePath).catch(()=>{});
+          if(navigator.clipboard) navigator.clipboard.writeText(exePath).catch(_eGuard => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("PROMISE_GUARD", _eGuard); });
           ev.target.textContent = "✅ Chemin copié !";
           setTimeout(() => { ev.target.textContent = "📋 Copier le chemin"; }, 3000);
         };
         return;
       } else if(isMobileProAndroid){
-        if(navigator.clipboard) navigator.clipboard.writeText("chrome://flags/#ignore-gpu-blocklist").catch(()=>{});
+        if(navigator.clipboard) navigator.clipboard.writeText("chrome://flags/#ignore-gpu-blocklist").catch(_eGuard => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("PROMISE_GUARD", _eGuard); });
         toast.innerHTML = `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
             <strong style="color:#38bdf8;font-size:12.5px;">🧭 Guide Android (2 étapes)</strong>
@@ -17963,9 +17963,9 @@ body.theme-clair .ch-embedded-scrub-btn.active {
     btn.onclick = (e) => {
       e.stopPropagation();
       if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen?.().catch(()=>{});
+        document.documentElement.requestFullscreen?.().catch(_eGuard => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("PROMISE_GUARD", _eGuard); });
       } else {
-        document.exitFullscreen?.().catch(()=>{});
+        document.exitFullscreen?.().catch(_eGuard => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("PROMISE_GUARD", _eGuard); });
       }
     };
     document.addEventListener("fullscreenchange", () => {
@@ -18392,7 +18392,7 @@ html.ch-is-mobile-device .topbar > * {
           document.documentElement.requestFullscreen?.().catch(() => {
             if (window.self !== window.top) window.open("https://hf.space", "_blank");
           });
-        } else { document.exitFullscreen?.().catch(() => {}); }
+        } else { document.exitFullscreen?.().catch(_eGuard => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("PROMISE_GUARD", _eGuard); }); }
       };
       hdr.append(bMenu, sel, badge, bFull);
       document.body.appendChild(hdr);
