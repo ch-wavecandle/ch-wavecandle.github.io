@@ -776,7 +776,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.71-HF · 16:15" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.72-HF · 16:15" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -2592,7 +2592,7 @@ window.__CH_GET_INIT_Y_ZOOM = function(bougies){
           const g = window.__CH_PB_GEOM;
           return [g.i0 + ((pt[0] - g.padL) / Math.max(1e-6, g.slotW)) - 0.5, g.mx - ((pt[1] - g.yPrix) / Math.max(1e-6, g.hPrix)) * g.span];
         }
-        const m = chart.getModel ? chart.getModel() : null;
+        const m = chart.getModel ? (window.__CH_ACTIVE_ENGINE === 'prebaked' ? (() => null) : chart.getModel)() : null;
         const s0 = m && m.getSeriesByIndex ? m.getSeriesByIndex(0) : null;
         if(!s0 || !s0.coordinateSystem) return new Array(NaN, NaN);
         return origFrom.apply(chart, arguments);
@@ -2604,7 +2604,7 @@ window.__CH_GET_INIT_Y_ZOOM = function(bougies){
           const g = window.__CH_PB_GEOM;
           return [g.padL + (Number(val[0]) - g.i0 + 0.5) * g.slotW, g.yPrix + ((g.mx - Number(val[1])) / Math.max(1e-6, g.span)) * g.hPrix];
         }
-        const m = chart.getModel ? chart.getModel() : null;
+        const m = chart.getModel ? (window.__CH_ACTIVE_ENGINE === 'prebaked' ? (() => null) : chart.getModel)() : null;
         const s0 = m && m.getSeriesByIndex ? m.getSeriesByIndex(0) : null;
         if(!s0 || !s0.coordinateSystem) return new Array(NaN, NaN);
         return origTo.apply(chart, arguments);
@@ -3958,7 +3958,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.71-HF · 16:15</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.72-HF · 16:15</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -4232,7 +4232,7 @@ function validerEtConvertirDateFr(strDate) {
 function bornesAxeYActuelles(fallbackMin, fallbackMax) {
   try {
     if (window.__CH_ACTIVE_ENGINE === "prebaked") return;
-    const ext = chart.getModel().getComponent('yAxis', 0).axis.scale.getExtent();
+    const ext = (window.__CH_ACTIVE_ENGINE === 'prebaked' ? (() => null) : chart.getModel)().getComponent('yAxis', 0).axis.scale.getExtent();
     if (Array.isArray(ext) && ext.length >= 2 && ext[1] > ext[0]) {
       return { min: ext[0], max: ext[1] };
     }
@@ -4438,7 +4438,7 @@ function construireElementsDessin() {
   tous.forEach((d, idx) => {
     if (!d) return;
     const gIdx = Number.isInteger(d.gridIdx) ? d.gridIdx : 0;
-    const _mD = (chart && typeof chart.getModel === 'function') ? chart.getModel() : null;
+    const _mD = (chart && (window.__CH_ACTIVE_ENGINE === 'prebaked' ? 'undefined' : typeof chart.getModel) === 'function') ? (window.__CH_ACTIVE_ENGINE === 'prebaked' ? (() => null) : chart.getModel)() : null;
     const _gCompD = _mD ? (_mD.getComponent('grid', gIdx) || _mD.getComponent('grid', 0)) : null;
     const gRectD = (window.__CH_ACTIVE_ENGINE === 'prebaked' && window.__CH_PB_GEOM)
       ? { x: window.__CH_PB_GEOM.padL, y: window.__CH_PB_GEOM.yPrix, width: window.__CH_PB_GEOM.plotW, height: window.__CH_PB_GEOM.hPrix }
@@ -6249,7 +6249,7 @@ function convDataToPixGrid(gIdx, dx, dy) {
 }
 function detecterGridIndexAuPoint(px, py) {
   try {
-    const mdl = chart.getModel();
+    const mdl = (window.__CH_ACTIVE_ENGINE === 'prebaked' ? (() => null) : chart.getModel)();
     let g = 0;
     while (true) {
       const comp = mdl.getComponent('grid', g);
@@ -10091,12 +10091,12 @@ window.addEventListener("load", () => {
   };
 
   function triggerInstantRedraw(){
-    if(window.__CH_ACTIVE_ENGINE !== "prebaked" && typeof chart !== "undefined" && chart && typeof chart.resize === "function"){
+    if(window.__CH_ACTIVE_ENGINE !== "prebaked" && typeof chart !== "undefined" && chart && (window.__CH_ACTIVE_ENGINE === 'prebaked' ? 'undefined' : typeof chart.resize) === "function"){
   if (window.__CH_ACTIVE_ENGINE === 'prebaked') return;
       (window.__CH_ACTIVE_ENGINE === 'prebaked' ? (() => {}) : chart.resize)();
     } else if(window.echarts){
       document.querySelectorAll("[_echarts_instance_]:not(#ch-pie-w-canvas)").forEach(el => {
-        try { window.echarts.getInstanceByDom(el)?.resize(); } catch (e) { window.__CH_GUARD("HTML:L9929", e); }
+  if (window.__CH_ACTIVE_ENGINE !== 'prebaked') { try { window.echarts.getInstanceByDom(el)?.resize(); } catch (e) { window.__CH_GUARD("HTML:L9929", e); } }
       });
     }
   }
@@ -10940,7 +10940,7 @@ window.addEventListener("load", () => {
       else statusbar.appendChild(telGroup);
     }
 
-    setTimeout(() => { if(window.__CH_ACTIVE_ENGINE !== "prebaked" && typeof chart !== "undefined" && chart && typeof chart.resize === "function") try { chart.resize(); } catch (e) { window.__CH_GUARD("HTML:L10772", e); } }, 120);
+    setTimeout(() => { if(window.__CH_ACTIVE_ENGINE !== "prebaked" && typeof chart !== "undefined" && chart && (window.__CH_ACTIVE_ENGINE === 'prebaked' ? 'undefined' : typeof chart.resize) === "function") try { chart.resize(); } catch (e) { window.__CH_GUARD("HTML:L10772", e); } }, 120);
   }
 
 window.addEventListener("load", () => { setTimeout(applyInstitutionalRefactor, 250); setTimeout(applyInstitutionalRefactor, 900); });
@@ -11855,7 +11855,7 @@ window.addEventListener("load", () => {
         bar.classList.remove("kpi-collapsed");
         bar.style.removeProperty("display");
       }
-      if(window.__CH_ACTIVE_ENGINE !== "prebaked" && typeof chart !== "undefined" && chart && typeof chart.resize === "function"){
+      if(window.__CH_ACTIVE_ENGINE !== "prebaked" && typeof chart !== "undefined" && chart && (window.__CH_ACTIVE_ENGINE === 'prebaked' ? 'undefined' : typeof chart.resize) === "function"){
   if (window.__CH_ACTIVE_ENGINE === 'prebaked') return;
         (window.__CH_ACTIVE_ENGINE === 'prebaked' ? (() => {}) : chart.resize)(); setTimeout(() => (window.__CH_ACTIVE_ENGINE === 'prebaked' ? (() => {}) : chart.resize)(), 80);
       }
@@ -13779,7 +13779,7 @@ window.addEventListener("load", () => {
       const zrH = typeof chart.getHeight === "function" ? chart.getHeight() : 0;
       let gridOk = true;
       try {
-        if (window.__CH_ACTIVE_ENGINE === "prebaked") return; const m = typeof chart.getModel === "function" ? chart.getModel() : chart._model;
+        if (window.__CH_ACTIVE_ENGINE === "prebaked") return; const m = (window.__CH_ACTIVE_ENGINE === 'prebaked' ? 'undefined' : typeof chart.getModel) === "function" ? chart.getModel() : chart._model;
         const g0 = m && m.getComponent("grid", 0);
         const r0 = g0 && g0.coordinateSystem && g0.coordinateSystem.getRect();
         if(!r0 || r0.width < 50 || r0.height < 50) gridOk = false;
@@ -15425,7 +15425,7 @@ window.addEventListener("load", () => {
       if(ch && !ch.__chGpuDprApplied){
         ch.__chGpuDprApplied = true;
   if (window.__CH_ACTIVE_ENGINE === 'prebaked') return;
-        ch.resize({ devicePixelRatio: hw.dprCap });
+  if (window.__CH_ACTIVE_ENGINE !== 'prebaked') { ch.resize({ devicePixelRatio: hw.dprCap }); }
       }
     } catch (_) { window.__CH_GUARD("HTML:L15183", _); }
   }
@@ -16860,7 +16860,7 @@ body.theme-clair .ch-embedded-scrub-btn.active {
             if(typeof syncCockpitGauge === "function") syncCockpitGauge();
           }
           if (window.__CH_ACTIVE_ENGINE === "prebaked" && typeof window.__CH_PB_REDRAW === "function") window.__CH_PB_REDRAW();
-          else if (window.__CH_ACTIVE_ENGINE !== "prebaked" && typeof chart !== "undefined" && chart && typeof chart.resize === "function") { try { chart.resize(); } catch (_) { window.__CH_GUARD("HTML:L16603", _); } }
+          else if (window.__CH_ACTIVE_ENGINE !== "prebaked" && typeof chart !== "undefined" && chart && (window.__CH_ACTIVE_ENGINE === 'prebaked' ? 'undefined' : typeof chart.resize) === "function") { try { chart.resize(); } catch (_) { window.__CH_GUARD("HTML:L16603", _); } }
           if(typeof window.__CH_TICK_SCRUB === "function") window.__CH_TICK_SCRUB();
           updateRadarVisorStable();
         };
@@ -23773,7 +23773,7 @@ let _lastBougiesRaw = [];
         if (typeof echarts !== "undefined" && domEc) {
           const inst = echarts.getInstanceByDom(domEc);
   if (window.__CH_ACTIVE_ENGINE === 'prebaked') return;
-          if (inst) { inst.resize(); }
+  if (window.__CH_ACTIVE_ENGINE !== 'prebaked') { if (inst) { inst.resize(); } }
   if (window.__CH_ACTIVE_ENGINE === 'prebaked') return;
           else if (typeof chart !== "undefined" && chart) { (window.__CH_ACTIVE_ENGINE === 'prebaked' ? (() => {}) : chart.resize)(); }
         }
@@ -24936,11 +24936,11 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
           }
           const ecInst = (typeof echarts !== "undefined" && domC) ? (echarts.getInstanceByDom(domC) || chart) : chart;
           if (ecInst) {
-            ecInst.resize();
+  if (window.__CH_ACTIVE_ENGINE !== 'prebaked') { ecInst.resize(); }
             dessinerChandeliersMulti(globalData);
             setTimeout(() => {
               if (document.getElementById("selHorizon")?.value === "MULTI" && window.__CH_ACTIVE_ENGINE !== "prebaked" && typeof dessinerChandeliersMulti === "function" && window.globalData) {
-                try { ecInst.resize(); dessinerChandeliersMulti(window.globalData); } catch (_) { window.__CH_GUARD("HTML:L23773", _); }
+  if (window.__CH_ACTIVE_ENGINE !== 'prebaked') { try { ecInst.resize(); dessinerChandeliersMulti(window.globalData); } catch (_) { window.__CH_GUARD("HTML:L23773", _); } }
               }
             }, 180);
           }
