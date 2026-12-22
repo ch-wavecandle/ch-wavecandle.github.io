@@ -776,7 +776,7 @@ window._amorcerDepuisOfflineDb = function() {
 })();
 </script>
 
-  <meta name="ch-version" content="v3.74-HF · 16:15" data-prev-version="v02.12-1948" />
+  <meta name="ch-version" content="v3.75-HF · 16:15" data-prev-version="v02.12-1948" />
 <style id="ch-never-show-script">html script, body script, div script, head, style, template { display: none !important; visibility: hidden !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
 body.theme-clair #ch-cockpit-gauge,
 html.theme-clair #ch-cockpit-gauge {
@@ -3958,7 +3958,7 @@ window.__getOfflineSeanceCsvText = function(sId) {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.74-HF · 16:15</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.75-HF · 16:15</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -24938,6 +24938,35 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
 
       const _utMapMulti = { "5M": "5m", "10M": "10m", "15M": "15m", "30M": "30m", "HEURE": "1H", "JOUR": "1J", "SEMAINE": "1S", "MOIS": "1M" };
       window.__CH_PB_CURRENT_UT = _utMapMulti[gran] || "1J";
+      if (window.__CH_ACTIVE_ENGINE === "prebaked" && typeof NativePreBakedEngine === "function") {
+        ensureMainPreBakedStage();
+        const rawMulti = bougies.map(b => ({
+          seance: b.label,
+          date_iso: b.date_deb_iso || b.date_fin_iso || "",
+          heure: b.last_heure || "14:59",
+          open: Number(b.open || b.close || 0),
+          high: Number(b.high || b.close || 0),
+          low: Number(b.low || b.close || 0),
+          close: Number(b.close || 0),
+          volume: Number(b.vol_tot || b.volume || 0),
+          capitaux: Number(b.montant_tot || b.capitaux || 0),
+          nb_ticks: Number(b.nb_ticks || 0),
+          qte_ach: Number(b.qte_ach || 0),
+          qte_ven: Number(b.qte_ven || 0),
+          qte_neu: Number(b.qte_neu || 0)
+        }));
+        _lastBougiesRaw = rawMulti;
+        pbEngine = new NativePreBakedEngine(rawMulti, lireConfigIndicateurs());
+        pbEngine.ticker = tkClean.toUpperCase();
+        window.__CH_PB_LAST_SERIES_KEY = `${tkClean}|${window.__CH_PB_CURRENT_UT}|MULTI`;
+        yManualMin = null;
+        yManualMax = null;
+        viewStart = 0;
+        viewEnd = Math.max(1, pbEngine.n - 1);
+        redimensionnerStagePreBaked();
+        requestAnimationFrame(() => redimensionnerStagePreBaked());
+        return;
+      }
       if (typeof dessinerChandeliersMulti === "function") {
         try {
           const domC = document.getElementById("chart-container");
