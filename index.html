@@ -3,6 +3,7 @@
 <script id="ch-construction-guard">
 window.__CH_MODE_STATION = (typeof localStorage !== "undefined" && localStorage.getItem("ch_station_access_mode") === "dev") ? "CONSTRUCTION" : "NORMAL";
 window.__CH_CONSTRUCTION_LOGS = [];
+window.__CH_PURGE_CORRUPT_15H = true;
 window.__CH_ENV = (function() {
   const h = String(window.location.hostname || "").toLowerCase();
   if (h.endsWith(".hf.space")) return "HF";
@@ -5294,6 +5295,13 @@ function construireObjetSeance(seanceObj, ops, tickers, tickerChoisi) {
         qte_neu: qNp, vol_neu: vNp, cmp_neu: qNp > 0 ? vNp / qNp : 0
       }
     };
+  }
+  if (ticks.length > 5) {
+    const _hFirst = String(ticks[0].heure || "").trim();
+    const _hLast = String(ticks[ticks.length - 1].heure || "").trim();
+    if (_hFirst === "15:00:00" && _hLast === "15:00:00" && String(seanceObj.date_iso || "") === "2026-12-25") {
+      ticks.length = 0;
+    }
   }
   const vagues = [];
   let qA = 0, vA = 0, qV = 0, vV = 0, qN = 0, vN = 0;
