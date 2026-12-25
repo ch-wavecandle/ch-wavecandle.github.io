@@ -110,7 +110,7 @@ window.__CH_EXTERNAL_API_BASE = "https://hafdev-ch-wavecandle.hf.space";
   if (!isExt) return;
   const origFetch = window.fetch.bind(window);
   window.fetch = function(input, init) {
-    if (typeof input === "string" && (input.startsWith("/bvmt_api") || input.startsWith("/api/"))) {
+    if (typeof input === "string" && (input.startsWith("/bvmt_") || input.startsWith("/api/"))) {
       return origFetch(window.__CH_EXTERNAL_API_BASE + input, init);
     }
     return origFetch(input, init);
