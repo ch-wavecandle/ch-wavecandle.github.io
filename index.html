@@ -6111,7 +6111,8 @@ chart.getZr().on('click', () => {
 document.getElementById('selHorizon').onchange = e => {
   const __hzTx = (window.__CH_HORIZON_TX_ID = (window.__CH_HORIZON_TX_ID || 0) + 1);
   window.__CH_PB_REQ_SEQ = (window.__CH_PB_REQ_SEQ || 0) + 1;
-  window.__CH_PB_CURRENT_UT = (e.target.value === 'MULTI') ? 'JOUR' : '5m';
+  window.__CH_PB_RESET_Y = true;
+window.__CH_PB_CURRENT_UT = (e.target.value === 'MULTI') ? 'JOUR' : '5m';
   if (window.__CH_PB_MEM_CACHE) window.__CH_PB_MEM_CACHE.clear();
     window.__CH_PB_LAST_SERIES_KEY = '';
   window.__CH_PB_VAGUES_ZOOM = null;
