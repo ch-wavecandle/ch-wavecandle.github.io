@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <script id="ch-construction-guard">
-window.__CH_MODE_STATION = "CONSTRUCTION";
+window.__CH_MODE_STATION = (typeof localStorage !== "undefined" && localStorage.getItem("ch_station_access_mode") === "dev") ? "CONSTRUCTION" : "NORMAL";
 window.__CH_CONSTRUCTION_LOGS = [];
 window.__CH_ENV = (function() {
   const h = String(window.location.hostname || "").toLowerCase();
@@ -28234,6 +28234,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
           ev.stopPropagation();
           const m = sel.value;
           localStorage.setItem("ch_station_access_mode", m);
+          window.__CH_MODE_STATION = (m === "dev") ? "CONSTRUCTION" : "NORMAL";
           if (window.CH_STATION_MODE && typeof window.CH_STATION_MODE.appliquerModeStation === "function") {
             window.CH_STATION_MODE.appliquerModeStation(m);
           }
