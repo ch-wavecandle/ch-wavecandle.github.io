@@ -343,7 +343,7 @@ window.__CH_EXTERNAL_API_BASE = "https://hafdev-ch-wavecandle.hf.space";
           return _okJson({ ok: true, source: "OFFLINE_DB", bougies: arrC });
         }
       }
-      if ((isGh || isHf) && (p === "/api/status_flux" || p === "/api/microstructure" || p === "/api/delta" || p === "/bvmt_api/marche_580" || p === "/api/synthese_wal_all")) {
+      if ((isGh || isHf) && (p === "/api/status_flux" || p === "/api/microstructure" || p === "/api/delta" || p === "/bvmt_api/marche_580")) {
         if (p === "/api/status_flux") return _okJson({ ok: true, actif: true, mode: "CLOUD_HYBRIDE", source: "OFFLINE_DB" });
         if (p === "/api/microstructure") return _okJson({ ok: true, ticker: u.searchParams.get("ticker") || "", carnet: { achat: [], vente: [] }, source: "OFFLINE_DB" });
         if (p === "/api/delta") return _okJson({ ok: true, seq: 0, deltas: [], rows: [], source: "OFFLINE_DB" });
@@ -1694,7 +1694,7 @@ window.fetch = async function(...args) {
   try {
     const _hMon = String(window.location.hostname || "");
     const _isCloudMon = (_hMon !== "" && _hMon !== "localhost" && _hMon !== "127.0.0.1");
-    if (_isCloudMon && (url.includes("/api/delta") || url.includes("/bvmt_api/") || url.includes("/api/synthese_wal_all") || url.includes("/api/rpc_data") || url.includes("/api/status_flux"))) {
+    if (_isCloudMon && (url.includes("/api/delta") || url.includes("/bvmt_api/") || url.includes("/api/rpc_data") || url.includes("/api/status_flux"))) {
       return new Response(JSON.stringify({ ok: true, seq: 0, deltas: [], rows: [], items: [], valeurs: [], fichiers: {}, source: "CLOUD_GUARD" }), {
         status: 200,
         headers: { "Content-Type": "application/json" }
