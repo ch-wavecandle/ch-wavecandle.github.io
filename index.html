@@ -108,12 +108,21 @@ window.__CH_EXTERNAL_API_BASE = "https://hafdev-ch-wavecandle.hf.space";
   const h = String(window.location.hostname || "").toLowerCase();
   const isExt = h.endsWith(".static.hf.space") || h.endsWith(".github.io");
   if (!isExt) return;
+  function _toExtApi(u) {
+    if (typeof u !== "string") return u;
+    if (u.startsWith("/bvmt_") || u.startsWith("/api/")) return window.__CH_EXTERNAL_API_BASE + u;
+    if (u.startsWith("bvmt_") || u.startsWith("api/")) return window.__CH_EXTERNAL_API_BASE + "/" + u;
+    return u;
+  }
   const origFetch = window.fetch.bind(window);
   window.fetch = function(input, init) {
-    if (typeof input === "string" && (input.startsWith("/bvmt_") || input.startsWith("/api/"))) {
-      return origFetch(window.__CH_EXTERNAL_API_BASE + input, init);
-    }
-    return origFetch(input, init);
+    return origFetch(_toExtApi(input), init);
+  };
+  const origXhrOpen = XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open = function(method, url) {
+    const args = Array.prototype.slice.call(arguments);
+    args[1] = _toExtApi(url);
+    return origXhrOpen.apply(this, args);
   };
 })();
 </script>
