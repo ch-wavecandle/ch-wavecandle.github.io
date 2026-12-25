@@ -110,8 +110,8 @@ window.__CH_EXTERNAL_API_BASE = "https://hafdev-ch-wavecandle.hf.space";
   if (!isExt) return;
   function _toExtApi(u) {
     if (typeof u !== "string") return u;
-    if (u.startsWith("/bvmt_") || u.startsWith("/api/")) return window.__CH_EXTERNAL_API_BASE + u;
-    if (u.startsWith("bvmt_") || u.startsWith("api/")) return window.__CH_EXTERNAL_API_BASE + "/" + u;
+    if (u.startsWith("/gradio_api/") || u.startsWith("/bvmt_") || u.startsWith("/api/")) return window.__CH_EXTERNAL_API_BASE + u;
+    if (u.startsWith("gradio_api/") || u.startsWith("bvmt_") || u.startsWith("api/")) return window.__CH_EXTERNAL_API_BASE + "/" + u;
     return u;
   }
   const origFetch = window.fetch.bind(window);
