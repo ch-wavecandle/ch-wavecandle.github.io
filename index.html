@@ -27501,8 +27501,11 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
         wm.style.cssText = "font-family:Consolas,monospace;font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:rgba(251,191,36,0.26);user-select:none;pointer-events:none;padding-left:2px;";
         stack.appendChild(wm);
       }
-      wm.textContent = isAdm ? "👑 ADMINISTRATEUR" : "🛠️ DÉVELOPPEUR";
-      wm.style.display = "block";
+      const _lblAdm = isAdm ? "👑 ADMINISTRATEUR" : "🛠️ DÉVELOPPEUR";
+      if (wm.textContent !== _lblAdm) wm.textContent = _lblAdm;
+      if (wm.style.display !== "block") wm.style.display = "block";
+      const _rbAdm = document.getElementById("ch-btn-admin-rbac");
+      if (_rbAdm && !_rbAdm.dataset.noBlink) { _rbAdm.dataset.noBlink = "1"; _rbAdm.style.animation = "none"; _rbAdm.style.transition = "none"; }
     } else if (wm) {
       wm.style.display = "none";
     }
