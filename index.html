@@ -29229,7 +29229,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       if (aud) aud.getAudioTracks().forEach(t => st.addTrack(t));
       ST.localStream = st;
     } else {
-      ST.localStream = await navigator.mediaDevices.getUserMedia({ video: { width: 960, height: 540, frameRate: 15 }, audio: { noiseSuppression: true, echoCancellation: true } });
+      const _isMobCam = window.innerWidth <= 820; ST.localStream = await navigator.mediaDevices.getUserMedia({ video: { width: _isMobCam ? 480 : 640, height: _isMobCam ? 270 : 360, frameRate: _isMobCam ? 12 : 15 }, audio: { noiseSuppression: true, echoCancellation: true } });
     }
     const vEl = document.getElementById("chSceneLocalVideo");
     if (vEl) { vEl.srcObject = ST.localStream; vEl.muted = true; vEl.play().catch(() => {}); }
@@ -29274,7 +29274,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
     box.style.display = "flex";
     const _getOrCreatePeer = (remoteEm, remotePseudo, initiator) => {
       if (ST.peers[remoteEm]) return ST.peers[remoteEm];
-      const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:" + "stun.l." + "google.com:19302" }, { urls: "stun:" + "stun." + "cloudflare.com:3478" }] });
+      const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:" + "stun.l." + "google.com:19302" }, { urls: "turn:" + "openrelay." + "metered.ca:80", username: "openrelayproject", credential: "openrelayproject" }, { urls: "turn:" + "openrelay." + "metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }] });
       ST.peers[remoteEm] = pc;
       if (ST.localStream) ST.localStream.getTracks().forEach(tr => pc.addTrack(tr, ST.localStream));
       pc.onicecandidate = (ev) => { if (ev.candidate) rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: remoteEm, signal_type: "ICE", payload: { candidate: ev.candidate.toJSON ? ev.candidate.toJSON() : { candidate: ev.candidate.candidate, sdpMid: ev.candidate.sdpMid, sdpMLineIndex: ev.candidate.sdpMLineIndex } } }); };
@@ -29317,9 +29317,9 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
             if (ST.localStream && (!pCur || pCur.iceConnectionState !== "connected")) {
               const vLoc = document.getElementById("chSceneLocalVideo");
               if (vLoc && vLoc.videoWidth > 0) {
-                const cvR = document.createElement("canvas"); cvR.width = 320; cvR.height = 180;
-                cvR.getContext("2d").drawImage(vLoc, 0, 0, 320, 180);
-                rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: m.email, signal_type: "LIVE_FRAME", payload: { img: cvR.toDataURL("image/webp", 0.55), pseudo: ST.state?.me?.pseudo || myEm } });
+                const cvR = document.createElement("canvas"); cvR.width = 220; cvR.height = 124;
+                cvR.getContext("2d").drawImage(vLoc, 0, 0, 220, 124);
+                rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: m.email, signal_type: "LIVE_FRAME", payload: { img: cvR.toDataURL("image/webp", 0.42), pseudo: ST.state?.me?.pseudo || myEm } });
               }
             }
           }
@@ -29353,7 +29353,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
           }
         }
       }
-    }, 2000); }
+    }, 450); }
     refreshCommUI();
   }
 
