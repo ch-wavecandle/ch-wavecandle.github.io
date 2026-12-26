@@ -29180,6 +29180,6 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
 })();
 </script>
 <script src="/ch_comm_live_engine.js" defer></script>
-<script>document.addEventListener("click",function(e){const b=e.target&&e.target.closest?e.target.closest("button"):null;if(!b)return;const txt=(b.textContent||"").trim();if(b.id==="btnOpenChat"||b.id==="chOpenChatBtn"||txt==="Chat"||txt==="💬 Chat"){e.preventDefault();e.stopImmediatePropagation();const oldDr=document.getElementById("chChatDrawer");if(oldDr)oldDr.style.display="none";if(window.__CH_OPEN_COMM_PRO)window.__CH_OPEN_COMM_PRO();}},true);</script>
+<script>document.addEventListener("click",function(e){const b=e.target&&e.target.closest?e.target.closest("button,[role=button]"):null;if(!b)return;const txt=(b.textContent||"").replace(/\s+/g," ").trim();if(b.id==="btnOpenChat"||b.id==="chOpenChatBtn"||txt==="Chat"||txt==="💬 Chat"){e.preventDefault();e.stopImmediatePropagation();const oldDr=document.getElementById("chChatDrawer");if(oldDr)oldDr.style.display="none";if(typeof window.__CH_OPEN_COMM_PRO==="function"){window.__CH_OPEN_COMM_PRO();}else{const s=document.createElement("script");s.src="ch_comm_live_engine.js?v=4";s.onload=()=>{if(window.__CH_OPEN_COMM_PRO)window.__CH_OPEN_COMM_PRO();};document.head.appendChild(s);}}},true);</script>
 </body>
 </html>
