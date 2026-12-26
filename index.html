@@ -29249,19 +29249,25 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
           <button data-ctab="scene" class="ch-ctab" style="padding:5px 9px;border-radius:7px;background:#334155;color:#cbd5e1;border:none;font-size:11.5px;font-weight:700;cursor:pointer;">🎙️ Scène & Salle</button>
           <button data-ctab="media" class="ch-ctab" style="padding:5px 9px;border-radius:7px;background:#334155;color:#cbd5e1;border:none;font-size:11.5px;font-weight:700;cursor:pointer;">🎬 Vidéos</button>
         </div>
-        <div style="display:flex;gap:5px;align-items:center;">
-          <button id="chCommExpand" type="button" style="background:#334155;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:600;cursor:pointer;">⛶ Élargir</button>
-          <button id="chCommProClose" type="button" style="background:#7f1d1d;color:#fecaca;border:none;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;">✕</button>
+        <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+          <button data-csize="pip" class="ch-csize" title="Bulle PiP compacte" style="background:#334155;color:#cbd5e1;border:none;border-radius:5px;padding:3px 6px;font-size:10.5px;cursor:pointer;">📌 PiP</button>
+          <button data-csize="drawer" class="ch-csize" title="Tiroir latéral" style="background:#0284c7;color:#fff;border:none;border-radius:5px;padding:3px 6px;font-size:10.5px;cursor:pointer;">◫ Tiroir</button>
+          <button data-csize="wide" class="ch-csize" title="Vue large séminaire" style="background:#334155;color:#cbd5e1;border:none;border-radius:5px;padding:3px 6px;font-size:10.5px;cursor:pointer;">🗖 Large</button>
+          <button data-csize="full" class="ch-csize" title="Auditorium pleine station" style="background:#334155;color:#cbd5e1;border:none;border-radius:5px;padding:3px 6px;font-size:10.5px;cursor:pointer;">⛶ Auditorium</button>
+          <button id="chCommProClose" type="button" style="background:#7f1d1d;color:#fecaca;border:none;border-radius:5px;padding:3px 7px;font-size:11px;font-weight:700;cursor:pointer;">✕</button>
         </div>
       </div><div id="chCommProBody" style="flex:1;overflow:hidden;display:flex;flex-direction:column;"></div>`;
       document.body.appendChild(box);
       box.querySelector("#chCommProClose").onclick = () => { box.style.display = "none"; };
-      box.querySelector("#chCommExpand").onclick = () => {
-        ST.expanded = !ST.expanded;
-        box.style.width = ST.expanded ? "min(980px,96vw)" : "min(460px,98vw)";
-        box.querySelector("#chCommExpand").textContent = ST.expanded ? "🗗 Réduire" : "⛶ Élargir";
-        refreshCommUI();
-      };
+      box.querySelectorAll(".ch-csize").forEach(sb => sb.onclick = () => {
+        const m = sb.dataset.csize;
+        box.querySelectorAll(".ch-csize").forEach(x => { x.style.background = x===sb ? "#0284c7" : "#334155"; x.style.color = x===sb ? "#fff" : "#cbd5e1"; });
+        const vEl = document.getElementById("chSceneLocalVideo");
+        if (m === "pip") { box.style.cssText = "position:fixed;bottom:42px;right:14px;width:320px;height:255px;z-index:99990;background:#0f172a;color:#e2e8f0;border:1px solid #38bdf8;border-radius:12px;display:flex;flex-direction:column;box-shadow:0 16px 40px rgba(0,0,0,.75);font-family:Inter,system-ui,sans-serif;"; if (vEl) vEl.style.maxHeight = "145px"; }
+        else if (m === "wide") { box.style.cssText = "position:fixed;top:44px;right:0;bottom:30px;width:min(940px,96vw);z-index:99990;background:#0f172a;color:#e2e8f0;border-left:1px solid #334155;display:flex;flex-direction:column;box-shadow:-12px 0 36px rgba(0,0,0,.65);font-family:Inter,system-ui,sans-serif;"; if (vEl) vEl.style.maxHeight = "440px"; }
+        else if (m === "full") { box.style.cssText = "position:fixed;top:44px;left:0;right:0;bottom:30px;width:100vw;z-index:99990;background:#0f172a;color:#e2e8f0;display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif;"; if (vEl) vEl.style.maxHeight = "62vh"; }
+        else { box.style.cssText = "position:fixed;top:44px;right:0;bottom:30px;width:min(460px,98vw);z-index:99990;background:#0f172a;color:#e2e8f0;border-left:1px solid #334155;display:flex;flex-direction:column;box-shadow:-12px 0 36px rgba(0,0,0,.6);font-family:Inter,system-ui,sans-serif;"; if (vEl) vEl.style.maxHeight = "230px"; }
+      });
       box.querySelectorAll(".ch-ctab").forEach(b => b.onclick = () => { ST.tab = b.dataset.ctab; refreshCommUI(); });
     }
     box.style.display = "flex";
@@ -29287,6 +29293,8 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
           <video id="chSceneLocalVideo" autoplay playsinline style="width:100%;max-height:220px;background:#000;border-radius:8px;"></video>
         </div>
         <div style="background:#1e293b;border-radius:10px;padding:10px;flex:1;overflow:auto;"><div style="font-size:12px;font-weight:700;margin-bottom:6px;">👥 La Salle (${aud.length} présents)</div>${aud.length ? aud.map(m => `<div style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid #334155;font-size:12px;"><span>${m.hand_raised ? "✋ " : "👤 "}${m.pseudo}</span>${res.me?.is_admin ? `<button data-prom="${m.email}" style="font-size:10.5px;padding:2px 6px;border-radius:5px;background:#2563eb;color:#fff;border:none;cursor:pointer;">+ Scène</button>` : ""}</div>`).join("") : "<div style='font-size:11.5px;color:#94a3b8;'>Cliquez sur Caméra ou Graphique pour démarrer la scène.</div>"}</div></div>`;
+      const _vRe = body.querySelector("#chSceneLocalVideo");
+      if (_vRe && ST.localStream) { _vRe.srcObject = ST.localStream; _vRe.muted = true; _vRe.play().catch(() => {}); }
       body.querySelector("#btnScCam").onclick = () => demarrerFluxScene("CAM");
       body.querySelector("#btnScCanvas").onclick = () => demarrerFluxScene("CANVAS");
       body.querySelector("#btnScHand").onclick = () => rpcComm("comm_raise_hand", { channel_id: ST.chan, hand_raised: true }).then(refreshCommUI);
