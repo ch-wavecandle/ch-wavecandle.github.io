@@ -8278,8 +8278,7 @@ document.addEventListener("change", (e) => {
   };
 
   function brancherPleinEcranUniversel() {
-    const btns = Array.from(document.querySelectorAll("button"));
-    const btnFull = btns.find(b => b.textContent.includes("Plein") || b.textContent.includes("Quitter"));
+    const btnFull = document.getElementById("btnPcFullscreen");
     if (btnFull && !btnFull.dataset.univFsBound) {
       btnFull.dataset.univFsBound = "1";
       btnFull.onclick = (e) => {
@@ -18154,43 +18153,37 @@ window.__CH_MOUNT_SCRUB_UI = function(){
   if (window.__chPcFsInit) return;
   window.__chPcFsInit = true;
   function initPcFullscreen() {
-    if (window.innerWidth <= 760) return;
+    if (!document.getElementById("chPcFsMediaStyle")) {
+      const st = document.createElement("style");
+      st.id = "chPcFsMediaStyle";
+      st.textContent = "@media (max-width: 760px){ #btnPcFullscreen{ display:none !important; } } @media (min-width: 761px){ #btnPcFullscreen{ display:inline-flex !important; align-items:center; gap:4px; height:26px; padding:0 9px; border-radius:7px; border:1px solid rgba(56,189,248,0.45); background:rgba(15,23,42,0.9); color:#38BDF8; font-size:11px; font-weight:700; cursor:pointer; white-space:nowrap; flex-shrink:0; } }";
+      document.head.appendChild(st);
+    }
     if (document.getElementById("btnPcFullscreen")) return;
 
     const btn = document.createElement("button");
     btn.id = "btnPcFullscreen";
     btn.type = "button";
-    btn.title = "Basculer en mode Plein Ecran (F11)";
+    btn.title = "Basculer la station en mode Plein Ecran (F11)";
     btn.textContent = "⛶ Plein écran";
 
-    // Chercher l'en-tete de la boite Outils (a cote des boutons -, □, x)
-    const toolsBox = document.getElementById("floatingToolsBox") || document.querySelector(".floating-tools-box, #toolsBox");
-    const toolsHeader = toolsBox ? (toolsBox.querySelector(".tools-header, .box-header, div:first-child")) : null;
-
-    if (toolsHeader) {
-      btn.style.cssText = "height:22px;padding:0 7px;margin-right:4px;border-radius:5px;border:1px solid rgba(56,189,248,0.45);background:rgba(2,132,199,0.22);color:#38BDF8;font-size:10.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;";
-      const firstCtrl = toolsHeader.querySelector("button");
-      if (firstCtrl) {
-        toolsHeader.insertBefore(btn, firstCtrl);
-      } else {
-        toolsHeader.appendChild(btn);
-      }
+    const chatBtn = Array.from(document.querySelectorAll("button")).find(b => b.id === "btnOpenChat" || b.id === "chOpenChatBtn" || (b.textContent || "").trim().endsWith("Chat"));
+    if (chatBtn && chatBtn.parentElement) {
+      chatBtn.parentElement.insertBefore(btn, chatBtn);
     } else {
-      // Repli propre en bas a droite au-dessus de la barre d'etat
-      btn.style.cssText = "position:fixed;bottom:52px;right:12px;z-index:95;height:24px;padding:0 10px;border-radius:7px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.85);color:#F8FAFC;font-size:11px;font-weight:700;cursor:pointer;";
-      const modalBtns = document.querySelector("#modalSuperDiag .modal-btns"); if (modalBtns) { modalBtns.insertBefore(btn, modalBtns.firstChild); } else { document.body.appendChild(btn); }
+      btn.style.position = "fixed"; btn.style.bottom = "44px"; btn.style.right = "14px"; btn.style.zIndex = "950";
+      document.body.appendChild(btn);
     }
 
     btn.onclick = (e) => {
+      e.preventDefault();
       e.stopPropagation();
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen?.().catch(_ => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("PROMISE_GUARD", _); });
-      } else {
-        document.exitFullscreen?.().catch(_ => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("PROMISE_GUARD", _); });
+      if (typeof window.__chToggleUniversalFullscreen === "function") {
+        window.__chToggleUniversalFullscreen();
       }
     };
     document.addEventListener("fullscreenchange", () => {
-      btn.textContent = document.fullscreenElement ? "🗗 Quitter" : "⛶ Plein écran";
+      btn.textContent = document.fullscreenElement ? "🗗 Quitter plein écran" : "⛶ Plein écran";
     });
   }
   window.addEventListener("DOMContentLoaded", initPcFullscreen);
@@ -29187,6 +29180,6 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
 })();
 </script>
 <script src="/ch_comm_live_engine.js" defer></script>
-<script>document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest("#btnOpenChat,#chOpenChatBtn")){e.preventDefault();if(window.__CH_OPEN_COMM_PRO)window.__CH_OPEN_COMM_PRO();}},true);</script>
+<script>document.addEventListener("click",function(e){const b=e.target&&e.target.closest?e.target.closest("button"):null;if(!b)return;const txt=(b.textContent||"").trim();if(b.id==="btnOpenChat"||b.id==="chOpenChatBtn"||txt==="Chat"||txt==="💬 Chat"){e.preventDefault();e.stopImmediatePropagation();const oldDr=document.getElementById("chChatDrawer");if(oldDr)oldDr.style.display="none";if(window.__CH_OPEN_COMM_PRO)window.__CH_OPEN_COMM_PRO();}},true);</script>
 </body>
 </html>
