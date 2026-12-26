@@ -3252,30 +3252,30 @@ try {
     </div>
     <form id="paneLogin" onsubmit="return window.__actionLogin(event)">
       <div class="accueil-field">
-        <label>Adresse E-mail</label>
+        <label for="logEmail">Adresse E-mail</label>
         <input type="email" id="logEmail" required placeholder="exemple@domaine.com" />
       </div>
       <div class="accueil-field">
-        <label>Mot de passe</label>
+        <label for="logPass">Mot de passe</label>
         <input type="password" id="logPass" required placeholder="••••••••" />
       </div>
       <button type="submit" class="accueil-btn" id="btnDoLogin">🔓 Accéder à la Station</button>
     </form>
     <form id="paneSub" style="display:none;" onsubmit="return window.__actionRegister(event)">
       <div class="accueil-field">
-        <label>Nom ou Pseudo</label>
+        <label for="subNom">Nom ou Pseudo</label>
         <input type="text" id="subNom" required placeholder="Votre nom" />
       </div>
       <div class="accueil-field">
-        <label>Adresse E-mail (pour validation)</label>
+        <label for="subEmail">Adresse E-mail (pour validation)</label>
         <input type="email" id="subEmail" required placeholder="exemple@domaine.com" />
       </div>
       <div class="accueil-field">
-        <label>Choisir un mot de passe</label>
+        <label for="subPass1">Choisir un mot de passe</label>
         <input type="password" id="subPass1" required placeholder="Min. 8 caractères (lettres + chiffres)" />
       </div>
       <div class="accueil-field">
-        <label>Confirmer le mot de passe</label>
+        <label for="subPass2">Confirmer le mot de passe</label>
         <input type="password" id="subPass2" required placeholder="Répétez le mot de passe" />
         <div class="pwd-hint" id="pwdStrengthTxt">8 caractères minimum avec au moins 1 lettre et 1 chiffre.</div>
       </div>
@@ -3286,7 +3286,7 @@ try {
         Un code de validation à 6 chiffres vient d'être envoyé à votre adresse e-mail.
       </div>
       <div class="accueil-field">
-        <label>Code de vérification (6 chiffres)</label>
+        <label for="verCode">Code de vérification (6 chiffres)</label>
         <input type="text" id="verCode" maxlength="6" pattern="[0-9]{6}" required placeholder="123456" style="text-align:center;font-size:18px;letter-spacing:4px;" />
       </div>
       <button type="submit" class="accueil-btn green-btn" id="btnDoVerify">✅ Valider mon e-mail et activer mon accès</button>
