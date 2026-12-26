@@ -7423,11 +7423,14 @@ window.__CH_CHAT_CORE = {
       btn.style.cssText = "border-color:#38BDF8;color:#38BDF8;font-weight:bold;";
       btn.textContent = "💬 Chat";
       btn.onclick = () => {
+        if (typeof window.__CH_OPEN_COMM_PRO === "function") {
+          window.__CH_OPEN_COMM_PRO();
+          return;
+        }
         const drw = document.getElementById("chChatDrawer");
         if (drw) {
           drw.classList.add("open");
           core._lastSig = ""; core.charger();
-          if (!core.timer) core.timer = window.addEventListener("keydown", e => { if(e.altKey && e.key.toLowerCase() === "p"){ e.preventDefault(); window.togglePerfProfiler(); } }); setInterval(() => { if (drw.classList.contains("open") && !document.hidden && navigator.onLine) core._lastSig = ""; core.charger(); }, 8000);
         }
       };
       topbar.appendChild(btn);
@@ -29179,7 +29182,141 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
   }, 1500);
 })();
 </script>
-<script src="/ch_comm_live_engine.js" defer></script>
-<script>document.addEventListener("click",function(e){const b=e.target&&e.target.closest?e.target.closest("button,[role=button]"):null;if(!b)return;const txt=(b.textContent||"").replace(/\s+/g," ").trim();if(b.id==="btnOpenChat"||b.id==="chOpenChatBtn"||txt==="Chat"||txt==="💬 Chat"){e.preventDefault();e.stopImmediatePropagation();const oldDr=document.getElementById("chChatDrawer");if(oldDr)oldDr.style.display="none";if(typeof window.__CH_OPEN_COMM_PRO==="function"){window.__CH_OPEN_COMM_PRO();}else{const s=document.createElement("script");s.src="ch_comm_live_engine.js?v=4";s.onload=()=>{if(window.__CH_OPEN_COMM_PRO)window.__CH_OPEN_COMM_PRO();};document.head.appendChild(s);}}},true);</script>
+<script id="ch-comm-pro-unified">
+/* CH-WaveCandle Pro v4.0 — Moteur Unifie Salons, Groupes, Mediatheque & Visioconference Scene-Salle */
+(function(){
+  if (window.__CH_COMM_PRO_LOADED) return;
+  window.__CH_COMM_PRO_LOADED = true;
+  const ST = { chan: "general-bvmt", tab: "salons", state: null, peers: {}, localStream: null, lastSigId: 0, micMuted: false, camOff: false, pollTimer: null };
+
+  async function rpcComm(cmd, body) {
+    try {
+      const tk = localStorage.getItem("ch_session_token") || localStorage.getItem("ch_admin_token") || "";
+      const r = await fetch("/api/rpc", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ cmd, token: tk }, body || {})) });
+      return await r.json();
+    } catch (e) {
+      if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("COMM_RPC_" + cmd, e);
+      return { ok: false, error: String(e) };
+    }
+  }
+
+  async function compresserAvatarWebP(file) {
+    return new Promise((resolve) => {
+      const img = new Image(), rd = new FileReader();
+      rd.onload = (ev) => { img.src = ev.target.result; };
+      img.onload = () => {
+        const cv = document.createElement("canvas"); cv.width = 128; cv.height = 128;
+        const ctx = cv.getContext("2d");
+        const s = Math.min(img.width, img.height), sx = (img.width - s) / 2, sy = (img.height - s) / 2;
+        ctx.drawImage(img, sx, sy, s, s, 0, 0, 128, 128);
+        resolve(cv.toDataURL("image/webp", 0.72));
+      };
+      rd.readAsDataURL(file);
+    });
+  }
+
+  async function demarrerFluxScene(mode) {
+    if (ST.localStream) ST.localStream.getTracks().forEach(t => t.stop());
+    if (mode === "CANVAS") {
+      const cv = document.querySelector("canvas");
+      const aud = await navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: true, echoCancellation: true } }).catch(() => null);
+      const st = cv ? cv.captureStream(24) : new MediaStream();
+      if (aud) aud.getAudioTracks().forEach(t => st.addTrack(t));
+      ST.localStream = st;
+    } else if (mode === "SCREEN") {
+      ST.localStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 15 }, audio: true });
+    } else {
+      ST.localStream = await navigator.mediaDevices.getUserMedia({ video: { width: 960, height: 540, frameRate: 15 }, audio: { noiseSuppression: true, echoCancellation: true } });
+    }
+    const vEl = document.getElementById("chSceneLocalVideo");
+    if (vEl) { vEl.srcObject = ST.localStream; vEl.muted = true; vEl.play().catch(() => {}); }
+    await rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: "*", signal_type: "PRESENCE_STAGE", payload: { mode } });
+  }
+
+  window.__CH_COMM_API = { ST, rpcComm, compresserAvatarWebP, demarrerFluxScene };
+})();
+
+;(function(){
+  const api = window.__CH_COMM_API; if (!api) return;
+  const { ST, rpcComm, compresserAvatarWebP, demarrerFluxScene } = api;
+
+  function renderModalPro() {
+    let box = document.getElementById("chCommProOverlay");
+    if (!box) {
+      box = document.createElement("div"); box.id = "chCommProOverlay";
+      box.style.cssText = "position:fixed;inset:48px 14px 14px 14px;z-index:99990;background:#0b1220;color:#e2e8f0;border:1px solid #334155;border-radius:14px;display:none;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.65);font-family:Inter,system-ui,sans-serif;";
+      box.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#0f172a;border-bottom:1px solid #1e293b;border-radius:14px 14px 0 0;">
+        <div style="display:flex;gap:8px;align-items:center;"><strong>📡 Communication & Salle BVMT</strong>
+          <button data-ctab="salons" class="ch-ctab" style="padding:5px 10px;border-radius:8px;background:#1d4ed8;color:#fff;border:none;cursor:pointer;">💬 Salons & Groupes</button>
+          <button data-ctab="scene" class="ch-ctab" style="padding:5px 10px;border-radius:8px;background:#1e293b;color:#cbd5e1;border:none;cursor:pointer;">🎙️ Scène & Salle</button>
+          <button data-ctab="media" class="ch-ctab" style="padding:5px 10px;border-radius:8px;background:#1e293b;color:#cbd5e1;border:none;cursor:pointer;">🎬 Médiathèque</button>
+        </div>
+        <div id="chCommDispoBadge" style="font-size:12px;color:#34d399;">🟢 P2P ≤4 Illimité</div>
+        <button id="chCommProClose" style="background:#334155;color:#fff;border:none;border-radius:8px;padding:4px 10px;cursor:pointer;">✕</button>
+      </div><div id="chCommProBody" style="flex:1;overflow:auto;padding:14px;"></div>`;
+      document.body.appendChild(box);
+      box.querySelector("#chCommProClose").onclick = () => { box.style.display = "none"; };
+      box.querySelectorAll(".ch-ctab").forEach(b => b.onclick = () => { ST.tab = b.dataset.ctab; refreshCommUI(); });
+    }
+    box.style.display = "flex";
+    refreshCommUI();
+  }
+
+  async function refreshCommUI() {
+    const res = await rpcComm("comm_init_state", { channel_id: ST.chan });
+    if (!res || !res.ok) return;
+    ST.state = res;
+    const d = res.disponibilite || {};
+    const badge = document.getElementById("chCommDispoBadge");
+    if (badge) badge.textContent = `🟢 P2P ≤4 Illimité | SFU Libre: ${d.sfu_libre_pct ?? 100}% (${d.palier || "NORMAL"})`;
+    const body = document.getElementById("chCommProBody");
+    if (!body) return;
+    if (ST.tab === "scene") {
+      const speakers = (res.members || []).filter(m => m.role === "OWNER" || m.role === "SPEAKER");
+      const aud = (res.members || []).filter(m => m.role !== "OWNER" && m.role !== "SPEAKER");
+      body.innerHTML = `<div style="display:grid;grid-template-columns:2fr 1fr;gap:14px;height:100%;">
+        <div style="background:#020617;border:1px solid #1e293b;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;"><span>🎥 <b>La Scène</b> (${speakers.length} présentateur(s))</span>
+            <div style="display:flex;gap:6px;"><button id="btnScCam" style="padding:5px 9px;border-radius:7px;background:#2563eb;color:#fff;border:none;cursor:pointer;">📹 Caméra</button>
+            <button id="btnScCanvas" style="padding:5px 9px;border-radius:7px;background:#059669;color:#fff;border:none;cursor:pointer;">📊 Graphique Live</button>
+            <button id="btnScHand" style="padding:5px 9px;border-radius:7px;background:#d97706;color:#fff;border:none;cursor:pointer;">✋ Demander parole</button></div>
+          </div>
+          <video id="chSceneLocalVideo" autoplay playsinline style="width:100%;max-height:320px;background:#000;border-radius:10px;"></video>
+        </div>
+        <div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px;overflow:auto;">
+          <div style="font-weight:700;margin-bottom:8px;">👥 La Salle (${aud.length} présents)</div>
+          ${aud.map(m => `<div style="display:flex;align-items:center;justify-content:space-between;padding:6px;border-bottom:1px solid #1e293b;">
+            <span>${m.hand_raised ? "✋ " : ""}${m.pseudo}</span>
+            ${res.me?.is_admin ? `<button data-prom="${m.email}" style="font-size:11px;padding:2px 6px;border-radius:6px;background:#1d4ed8;color:#fff;border:none;cursor:pointer;">+ Scène</button>` : ""}
+          </div>`).join("")}
+        </div></div>`;
+      body.querySelector("#btnScCam").onclick = () => demarrerFluxScene("CAM");
+      body.querySelector("#btnScCanvas").onclick = () => demarrerFluxScene("CANVAS");
+      body.querySelector("#btnScHand").onclick = () => rpcComm("comm_raise_hand", { channel_id: ST.chan, hand_raised: true }).then(refreshCommUI);
+      body.querySelectorAll("[data-prom]").forEach(btn => btn.onclick = () => rpcComm("comm_stage_control", { channel_id: ST.chan, target_email: btn.dataset.prom, action: "PROMOTE_STAGE" }).then(refreshCommUI));
+    } else if (ST.tab === "media") {
+      const mres = await rpcComm("comm_list_media", {});
+      body.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;">${(mres.items || []).map(it => `<div style="background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:10px;"><b>${it.titre}</b><div style="font-size:12px;color:#94a3b8;">${it.author_pseudo} • ${it.ticker_ref || "BVMT"} • ${it.taille_ko} Ko</div></div>`).join("") || "<div>Aucune capsule vidéo enregistrée pour le moment.</div>"}</div>`;
+    } else {
+      body.innerHTML = `<div style="display:grid;grid-template-columns:220px 1fr;gap:12px;height:100%;">
+        <div style="background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><b>Salons & Groupes</b><button id="btnNewChan" style="padding:2px 7px;border-radius:6px;background:#2563eb;color:#fff;border:none;cursor:pointer;">+</button></div>
+          ${(res.channels || []).map(c => `<div data-cid="${c.channel_id}" style="padding:6px 8px;border-radius:7px;cursor:pointer;background:${c.channel_id===ST.chan?"#1e293b":"transparent"};"># ${c.nom} <span style="font-size:10px;color:#38bdf8;">(P=${c.max_presentateurs})</span></div>`).join("")}
+        </div>
+        <div style="display:flex;flex-direction:column;background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:10px;">
+          <div style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;">${(res.messages || []).map(m => `<div style="padding:6px 10px;background:#1e293b;border-radius:8px;"><b>${m.author_pseudo}</b> ${m.ticker_ref?`<span style="color:#34d399;">[$${m.ticker_ref}]</span>`:""}: ${m.contenu}</div>`).join("")}</div>
+          <div style="display:flex;gap:8px;margin-top:8px;"><input id="chProMsgIn" placeholder="Message ou $VALEUR BVMT..." style="flex:1;padding:8px;border-radius:8px;background:#020617;color:#fff;border:1px solid #334155;"/><button id="chProMsgSend" style="padding:8px 14px;border-radius:8px;background:#2563eb;color:#fff;border:none;cursor:pointer;">Envoyer</button></div>
+        </div></div>`;
+      body.querySelectorAll("[data-cid]").forEach(el => el.onclick = () => { ST.chan = el.dataset.cid; rpcComm("comm_join_channel", { channel_id: ST.chan }).then(refreshCommUI); });
+      body.querySelector("#btnNewChan").onclick = () => { const nom = prompt("Nom du salon/groupe :"); const p = prompt("Nombre max de présentateurs vidéo (1 à 6, optimum=3) :", "3"); if (nom) rpcComm("comm_create_channel", { nom, max_presentateurs: Number(p || 3) }).then(r => { if (r.channel_id) ST.chan = r.channel_id; refreshCommUI(); }); };
+      body.querySelector("#chProMsgSend").onclick = () => { const inp = body.querySelector("#chProMsgIn"); const v = inp.value.trim(); if (!v) return; const mTk = v.match(/\$([A-Z0-9_-]{2,15})/i); rpcComm("comm_post_message", { channel_id: ST.chan, contenu: v, ticker_ref: mTk ? mTk[1].toUpperCase() : "" }).then(() => { inp.value = ""; refreshCommUI(); }); };
+    }
+  }
+
+  window.__CH_OPEN_COMM_PRO = renderModalPro;
+  document.addEventListener("keydown", (e) => { if (e.altKey && (e.key === "v" || e.key === "V")) { e.preventDefault(); renderModalPro(); } });
+})();
+
+</script>
 </body>
 </html>
