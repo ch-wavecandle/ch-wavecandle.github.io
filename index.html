@@ -27879,7 +27879,7 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
     if (!targetBody) return;
     if (el.classList && el.classList.contains("ch-autres-group-card")) return;
     if (el.id && document.querySelector(`#${targetId} #${el.id}`)) { el.remove(); return; }
-    if (/Droits Admin/i.test(txtEl) && document.querySelector("#ch-grp-5-admin .ch-autres-drawer-body")?.children.length > 0) { el.remove(); return; }
+    if (/Droits Admin/i.test(txtEl) && !el.dataset.chStaticAdmin) { el.remove(); return; }
     const dejaLa = txtEl && Array.from(targetBody.children).some(x => (x.textContent || "").replace(/\s+/g, " ").trim() === txtEl);
     if (dejaLa) { el.remove(); return; }
     el.dataset.chClassed = "1";
@@ -27972,19 +27972,28 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
     bDir.onclick = (ev) => { ev.stopPropagation(); if (typeof window.changerDossierCache === "function") window.changerDossierCache(); };
     classerDansTiroirStatique(bDir);
 
-    const _origAdm = document.getElementById("ch-btn-admin-rbac");
-    const bAdm = (_origAdm && !_origAdm.closest("#ch-dev-diag-ribbon")) ? _origAdm : document.createElement("button");
-    if (!bAdm.id) bAdm.id = "ch-btn-admin-rbac-proxy";
-    bAdm.type = "button";
-    bAdm.className = "btn-action";
-    bAdm.textContent = "👑 Droits Admin & Accès";
-    bAdm.onclick = (ev) => {
-      ev.stopPropagation();
+    const _body5 = document.querySelector("#ch-grp-5-admin .ch-autres-drawer-body");
+    if (_body5) _body5.innerHTML = "";
+    const _mkAdmBtn = (idB, txtB, fnB) => {
+      const bt = document.createElement("button");
+      bt.id = idB; bt.type = "button"; bt.className = "btn-action";
+      bt.dataset.chStaticAdmin = "1"; bt.textContent = txtB;
+      bt.style.cssText = "display:flex;width:100%;justify-content:flex-start;";
+      bt.onclick = (ev) => { ev.stopPropagation(); fnB(); };
+      classerDansTiroirStatique(bt);
+    };
+    _mkAdmBtn("ch-btn-admin-rbac-proxy", "👑 Droits Admin & Accès", () => {
       if (typeof window.__CH_OUVRIR_ADMIN === "function") window.__CH_OUVRIR_ADMIN();
       else if (document.getElementById("ch-auth-login-btn")) document.getElementById("ch-auth-login-btn").click();
-    };
-    bAdm.style.cssText = "display:flex;width:100%;justify-content:flex-start;";
-    classerDansTiroirStatique(bAdm);
+    });
+    _mkAdmBtn("ch-btn-admin-gas-proxy", "📧 Cockpit Emails & GAS", () => {
+      if (typeof window.__CH_OUVRIR_ADMIN === "function") window.__CH_OUVRIR_ADMIN();
+      setTimeout(() => { document.getElementById("ch-gas-monitor-box")?.scrollIntoView({ behavior: "smooth" }); }, 150);
+    });
+    _mkAdmBtn("ch-btn-admin-salons-proxy", "💬 Salons & Scène WebRTC", () => {
+      if (typeof window.__CH_OUVRIR_SALON === "function") window.__CH_OUVRIR_SALON();
+      else document.querySelector("[id*=salon],[id*=chat]")?.click();
+    });
 
     const bChrono = document.createElement("button");
     bChrono.id = "ch-btn-dev-chrono-hud";
