@@ -27290,7 +27290,10 @@ html body:not(.theme-clair) #ch-cockpit-gauge button#cgEmbeddedScrubNorm.active 
       if (showRole) {
         var nextRoleTxt = showAdm ? "👑 Administrateur" : "🛠️ Développeur";
         if (existingRolePill.textContent !== nextRoleTxt) existingRolePill.textContent = nextRoleTxt;
-        existingRolePill.style.setProperty("display", "inline-flex", "important");
+        if (existingRolePill.style.display !== "inline-flex") existingRolePill.style.setProperty("display", "inline-flex", "important");
+        existingRolePill.style.setProperty("visibility", "visible", "important");
+        existingRolePill.style.setProperty("opacity", "1", "important");
+        existingRolePill.style.setProperty("animation", "none", "important");
         if (!existingRolePill.dataset.chLockedObs) {
           existingRolePill.dataset.chLockedObs = "1";
           new MutationObserver(() => {
