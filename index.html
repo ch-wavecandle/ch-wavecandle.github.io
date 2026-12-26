@@ -3584,7 +3584,7 @@ try {
         const isLiveDelta = !isIdx && (relPath.includes('Cache_Live/') || relPath.includes('temp_'));
         const prevCache = isLiveDelta ? window.__CH_LIVE_DELTA_CACHE[relPath] : null;
         const payload = isIdx ? { token: tk, cmd: 'index' } : (prevCache ? { token: tk, cmd: 'file', path: relPath, offset: prevCache.bytes } : { token: tk, cmd: 'file', path: relPath });
-        const res = await appelerGradioApi('bvmt_data', payload);
+        let res = await appelerGradioApi('bvmt_data', payload);
 
         if (isIdx && res.status === 200 && res.data && window.CH_DisqueLocal) {
           window.CH_DisqueLocal.enregistrerIndexMeta(res.data);
@@ -3972,7 +3972,7 @@ try {
     <option value="SANS_BLOCS">Ticks : Sans gros blocs</option>
     <option value="BLOCS_SEULS">Ticks : Gros blocs seuls</option>
   </select>
-  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;" style="background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.93-HF · 16:15</span>
+  <span id="ch-auto-ver-badge" title="Version active chargée" style="display:inline-flex;align-items:center;padding:4px 9px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.5);border-radius:6px;color:#34d399;font-family:Consolas,monospace;font-size:11px;font-weight:800;background:rgba(255,215,0,0.18);border:1px solid #FFD700;color:#FFD700;padding:2px 8px;border-radius:4px;font-weight:800;letter-spacing:0.3px;">🏷 v3.93-HF · 16:15</span>
   <select id="selPosCamembert" style="display:none;" title="Position du camembert d'agressivité"><option value="AUTO" selected>Camembert : Auto</option><option value="MANUEL">Camembert : Manuel (Glisser)</option><option value="HD">Camembert : Haut-Droite</option><option value="BD">Camembert : Bas-Droite</option><option value="HG">Camembert : Haut-Gauche</option><option value="BG">Camembert : Bas-Gauche</option><option value="CH">Camembert : Centre-Haut</option><option value="CB">Camembert : Centre-Bas</option><option value="MASQUE">Camembert : Masqué</option></select><select id="selModeRendu" style="display:inline-flex;align-items:center;padding:3px 8px;border-radius:6px;font-weight:700;cursor:pointer;">
     <option value="VAGUES">Mode : Vagues Polygonales</option>
     <option value="BULLES">Mode : Bulles Volumétriques</option>
@@ -11428,7 +11428,6 @@ window.addEventListener("load", () => {
     overflow: hidden !important;
   }
   #chart-container, [_echarts_instance_], #mainChart, #chartContainer {
-    padding-bottom: 10px !important;
     flex: 1 1 auto !important;
     height: 100% !important;
     min-height: 0 !important;
@@ -16484,16 +16483,11 @@ body.theme-clair .rc-live-pill {
   height: 30px !important;
   min-height: 30px !important;
   width: auto !important;
-  min-width: 240px !important;
-  max-width: none !important;
   visibility: visible !important;
   opacity: 1 !important;
   min-width: 276px;
   max-width: 276px;
-  height: 30px !important;
-  min-height: 30px !important;
-backface-visibility: hidden !important;
-  height: 33px;
+  backface-visibility: hidden !important;
   box-sizing: border-box;
   overflow: hidden;
   padding: 5px 14px 6px 14px;
@@ -24194,24 +24188,6 @@ let _lastBougiesRaw = [];
           window.__CH_LAST_PRECALC = { valeur: val.toUpperCase(), seance_iso: _isoOff, vagues: _vOff, camembert: _cOff || null };
         }
       }
-      } else if (false && !liste.length && isUnique && targetIso) {
-        // Ouvrir modalDateAbsente si aucune transaction ce jour-la
-        const rAll = await fetch(`/api/chandeliers_window?valeur=${encodeURIComponent(val)}&ut=1J&limit=300`, { cache: "no-store" });
-        const dAll = await rAll.json();
-        const datesUniques = (dAll && dAll.ok && Array.isArray(dAll.bougies)) ? Array.from(new Set(dAll.bougies.map(b => b.date_iso))).sort() : [];
-        const precIso = datesUniques.filter(x => x < targetIso).pop() || null;
-        const suivIso = datesUniques.find(x => x > targetIso) || null;
-        const toFr = (iso) => iso ? `${iso.slice(8,10)}/${iso.slice(5,7)}/${iso.slice(0,4)}` : "";
-        const mEl = document.getElementById("modalDateAbsente");
-        if (mEl) mEl.style.zIndex = "2147483645";
-        if (typeof ouvrirDialogueDateAbsente === "function") {
-          ouvrirDialogueDateAbsente({
-            date_demandee_fr: dtTxt || toFr(targetIso),
-            precedente: precIso ? { date_iso: precIso, date_fr: toFr(precIso) } : null,
-            suivante: suivIso ? { date_iso: suivIso, date_fr: toFr(suivIso) } : null
-          });
-        }
-        return;
       }
 
       if (rawUt === "1J" && Array.isArray(liste) && liste.length > 1) {
