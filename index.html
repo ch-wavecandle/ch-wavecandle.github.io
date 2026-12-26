@@ -29193,8 +29193,12 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       const uEm = localStorage.getItem("ch_auth_email") || localStorage.getItem("ch_user_email") || "";
       const uPs = localStorage.getItem("ch_auth_pseudo") || localStorage.getItem("ch_user_pseudo") || "";
       const payload = Object.assign({ cmd, token: tk, email: uEm, pseudo: uPs, device_id: DEV_ID }, body || {});
+      if (typeof window.appelerGradioApi === "function") {
+        const gRes = await window.appelerGradioApi("bvmt_data", payload);
+        return (gRes && typeof gRes.data === "object" && gRes.data !== null) ? gRes.data : gRes;
+      }
       const base = (window.__CH_HF_API_BASE || window.__CH_EXTERNAL_API_BASE || "").replace(/\/$/, "");
-      const r = await fetch(base + "/api/rpc", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const r = await fetch(base + "/api/bvmt_data", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       return await r.json();
     } catch (e) {
       if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("COMM_RPC_" + cmd, e);
@@ -29269,7 +29273,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
     box.style.display = "flex";
     const _getOrCreatePeer = (remoteEm, remotePseudo, initiator) => {
       if (ST.peers[remoteEm]) return ST.peers[remoteEm];
-      const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:https://google.com" }, { urls: "stun:https://cloudflare.com" }] });
+      const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:" + "stun.l." + "google.com:19302" }, { urls: "stun:" + "stun." + "cloudflare.com:3478" }] });
       ST.peers[remoteEm] = pc;
       if (ST.localStream) ST.localStream.getTracks().forEach(tr => pc.addTrack(tr, ST.localStream));
       pc.onicecandidate = (ev) => { if (ev.candidate) rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: remoteEm, signal_type: "ICE", payload: { candidate: ev.candidate } }); };
