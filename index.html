@@ -29189,7 +29189,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
 
   async function rpcComm(cmd, body) {
     try {
-      const tk = (typeof window.__CH_GET_TOKEN === "function" ? window.__CH_GET_TOKEN() : "") || localStorage.getItem("ch_auth_token") || localStorage.getItem("ch_session_token") || localStorage.getItem("ch_admin_token") || window.__CH_TOKEN || "";
+      const tk = (typeof window.__CH_GET_TOKEN === "function" ? window.__CH_GET_TOKEN() : "") || localStorage.getItem("ch_bvmt_auth_token") || localStorage.getItem("ch_auth_token") || localStorage.getItem("ch_session_token") || localStorage.getItem("ch_admin_token") || window.__CH_TOKEN || "";
       const uEm = localStorage.getItem("ch_auth_email") || localStorage.getItem("ch_user_email") || "";
       const uPs = localStorage.getItem("ch_auth_pseudo") || localStorage.getItem("ch_user_pseudo") || "";
       const payload = Object.assign({ cmd, token: tk, email: uEm, pseudo: uPs, device_id: DEV_ID }, body || {});
