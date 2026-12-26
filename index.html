@@ -29184,17 +29184,20 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
 })();
 </script>
 <script id="ch-comm-pro-unified">
-/* CH-WaveCandle Pro v4.0 — Moteur Unifie Salons, Groupes, Mediatheque & Visioconference Scene-Salle */
 (function(){
   if (window.__CH_COMM_PRO_LOADED) return;
   window.__CH_COMM_PRO_LOADED = true;
-  const ST = { chan: "general-bvmt", tab: "salons", state: null, peers: {}, localStream: null, lastSigId: 0, micMuted: false, camOff: false, pollTimer: null };
+  const ST = { chan: "general-bvmt", tab: "salons", state: null, localStream: null, expanded: false };
+  const DEF_CHANS = [
+    { channel_id: "general-bvmt", nom: "Général BVMT", max_presentateurs: 3 },
+    { channel_id: "vagues-chemsi-hafedh", nom: "Vagues Chemsi", max_presentateurs: 3 },
+    { channel_id: "gros-blocs-orderflow", nom: "Gros Blocs", max_presentateurs: 2 },
+    { channel_id: "formation-station", nom: "Séminaires", max_presentateurs: 1 }
+  ];
 
   async function rpcComm(cmd, body) {
     try {
-      if (window.__CH_CHAT_CORE && typeof window.__CH_CHAT_CORE.rpc === "function") {
-        return await window.__CH_CHAT_CORE.rpc(cmd, body || {});
-      }
+      if (window.__CH_CHAT_CORE && typeof window.__CH_CHAT_CORE.rpc === "function") return await window.__CH_CHAT_CORE.rpc(cmd, body || {});
       const tk = localStorage.getItem("ch_session_token") || localStorage.getItem("ch_admin_token") || "";
       const base = (window.__CH_HF_API_BASE || (location.hostname.includes("static.hf.space") || location.hostname.includes("github.io") ? "https://hf.space" : "")).replace(/\/$/, "");
       const r = await fetch(base + "/api/rpc", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ cmd, token: tk }, body || {})) });
@@ -29211,9 +29214,8 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       rd.onload = (ev) => { img.src = ev.target.result; };
       img.onload = () => {
         const cv = document.createElement("canvas"); cv.width = 128; cv.height = 128;
-        const ctx = cv.getContext("2d");
-        const s = Math.min(img.width, img.height), sx = (img.width - s) / 2, sy = (img.height - s) / 2;
-        ctx.drawImage(img, sx, sy, s, s, 0, 0, 128, 128);
+        const s = Math.min(img.width, img.height);
+        cv.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 128, 128);
         resolve(cv.toDataURL("image/webp", 0.72));
       };
       rd.readAsDataURL(file);
@@ -29228,8 +29230,6 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       const st = cv ? cv.captureStream(24) : new MediaStream();
       if (aud) aud.getAudioTracks().forEach(t => st.addTrack(t));
       ST.localStream = st;
-    } else if (mode === "SCREEN") {
-      ST.localStream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 15 }, audio: true });
     } else {
       ST.localStream = await navigator.mediaDevices.getUserMedia({ video: { width: 960, height: 540, frameRate: 15 }, audio: { noiseSuppression: true, echoCancellation: true } });
     }
@@ -29238,39 +29238,29 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
     await rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: "*", signal_type: "PRESENCE_STAGE", payload: { mode } });
   }
 
-  window.__CH_COMM_API = { ST, rpcComm, compresserAvatarWebP, demarrerFluxScene };
-})();
-
-;(function(){
-  const api = window.__CH_COMM_API; if (!api) return;
-  const { ST, rpcComm, compresserAvatarWebP, demarrerFluxScene } = api;
-
   function renderModalPro() {
     let box = document.getElementById("chCommProOverlay");
     if (!box) {
       box = document.createElement("div"); box.id = "chCommProOverlay";
-      box.dataset.expanded = "0";
-      box.style.cssText = "position:fixed;top:44px;right:0;bottom:30px;width:min(450px,96vw);z-index:99990;background:#0f172a;color:#e2e8f0;border-left:1px solid #334155;display:none;flex-direction:column;box-shadow:-12px 0 36px rgba(0,0,0,.55);font-family:Inter,system-ui,sans-serif;transition:width .2s ease;";
-      box.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:8px 10px;background:#1e293b;border-bottom:1px solid #334155;">
-        <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
-          <button data-ctab="salons" class="ch-ctab" style="padding:4px 8px;border-radius:6px;background:#2563eb;color:#fff;border:none;font-size:11.5px;font-weight:700;cursor:pointer;">💬 Salons</button>
-          <button data-ctab="scene" class="ch-ctab" style="padding:4px 8px;border-radius:6px;background:#334155;color:#cbd5e1;border:none;font-size:11.5px;font-weight:700;cursor:pointer;">🎙️ Scène & Salle</button>
-          <button data-ctab="media" class="ch-ctab" style="padding:4px 8px;border-radius:6px;background:#334155;color:#cbd5e1;border:none;font-size:11.5px;font-weight:700;cursor:pointer;">🎬 Vidéos</button>
+      box.style.cssText = "position:fixed;top:44px;right:0;bottom:30px;width:min(460px,98vw);z-index:99990;background:#0f172a;color:#e2e8f0;border-left:1px solid #334155;display:none;flex-direction:column;box-shadow:-12px 0 36px rgba(0,0,0,.6);font-family:Inter,system-ui,sans-serif;transition:width .2s ease;";
+      box.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;background:#1e293b;border-bottom:1px solid #334155;">
+        <div style="display:flex;gap:4px;">
+          <button data-ctab="salons" class="ch-ctab" style="padding:5px 9px;border-radius:7px;background:#2563eb;color:#fff;border:none;font-size:11.5px;font-weight:700;cursor:pointer;">💬 Salons</button>
+          <button data-ctab="scene" class="ch-ctab" style="padding:5px 9px;border-radius:7px;background:#334155;color:#cbd5e1;border:none;font-size:11.5px;font-weight:700;cursor:pointer;">🎙️ Scène & Salle</button>
+          <button data-ctab="media" class="ch-ctab" style="padding:5px 9px;border-radius:7px;background:#334155;color:#cbd5e1;border:none;font-size:11.5px;font-weight:700;cursor:pointer;">🎬 Vidéos</button>
         </div>
         <div style="display:flex;gap:5px;align-items:center;">
-          <span id="chCommDispoBadge" style="font-size:10.5px;color:#34d399;font-weight:700;">🟢 P2P ≤4</span>
-          <button id="chCommExpand" type="button" title="Élargir / Réduire le panneau" style="background:#334155;color:#e2e8f0;border:none;border-radius:6px;padding:3px 7px;font-size:11px;cursor:pointer;">⛶ Élargir</button>
-          <button id="chCommProClose" type="button" style="background:#475569;color:#fff;border:none;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;">✕</button>
+          <button id="chCommExpand" type="button" style="background:#334155;color:#e2e8f0;border:1px solid #475569;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:600;cursor:pointer;">⛶ Élargir</button>
+          <button id="chCommProClose" type="button" style="background:#7f1d1d;color:#fecaca;border:none;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;">✕</button>
         </div>
-      </div><div id="chCommProBody" style="flex:1;overflow:auto;padding:10px;"></div>`;
+      </div><div id="chCommProBody" style="flex:1;overflow:hidden;display:flex;flex-direction:column;"></div>`;
       document.body.appendChild(box);
       box.querySelector("#chCommProClose").onclick = () => { box.style.display = "none"; };
-      box.querySelector("#chCommExpand").onclick = (ev) => {
-        ev.stopPropagation();
-        const exp = box.dataset.expanded === "1";
-        box.dataset.expanded = exp ? "0" : "1";
-        box.style.width = exp ? "min(450px,96vw)" : "min(980px,96vw)";
-        box.querySelector("#chCommExpand").textContent = exp ? "⛶ Élargir" : "🗗 Réduire";
+      box.querySelector("#chCommExpand").onclick = () => {
+        ST.expanded = !ST.expanded;
+        box.style.width = ST.expanded ? "min(980px,96vw)" : "min(460px,98vw)";
+        box.querySelector("#chCommExpand").textContent = ST.expanded ? "🗗 Réduire" : "⛶ Élargir";
+        refreshCommUI();
       };
       box.querySelectorAll(".ch-ctab").forEach(b => b.onclick = () => { ST.tab = b.dataset.ctab; refreshCommUI(); });
     }
@@ -29278,67 +29268,59 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
     refreshCommUI();
   }
 
-  const DEF_CHANS = [
-    { channel_id: "general-bvmt", nom: "Général BVMT", max_presentateurs: 3 },
-    { channel_id: "vagues-chemsi-hafedh", nom: "Vagues Chemsi Hafedh", max_presentateurs: 3 },
-    { channel_id: "gros-blocs-orderflow", nom: "Gros Blocs & Order Flow", max_presentateurs: 2 },
-    { channel_id: "formation-station", nom: "Formation & Séminaires", max_presentateurs: 1 }
-  ];
   async function refreshCommUI() {
+    const box = document.getElementById("chCommProOverlay");
+    if (box) box.querySelectorAll(".ch-ctab").forEach(b => { const a = b.dataset.ctab === ST.tab; b.style.background = a ? "#2563eb" : "#334155"; b.style.color = a ? "#fff" : "#cbd5e1"; });
     const rawRes = await rpcComm("comm_init_state", { channel_id: ST.chan });
     const res = (rawRes && rawRes.ok) ? rawRes : { ok: true, me: { pseudo: "Trader BVMT", is_admin: true }, channels: DEF_CHANS, members: [], messages: [], disponibilite: { sfu_libre_pct: 100, palier: "NORMAL" } };
     ST.state = res;
-    const d = res.disponibilite || {};
-    const badge = document.getElementById("chCommDispoBadge");
-    if (badge) badge.textContent = `🟢 P2P ≤4 Illimité | SFU Libre: ${d.sfu_libre_pct ?? 100}% (${d.palier || "NORMAL"})`;
-    const body = document.getElementById("chCommProBody");
+    const d = res.disponibilite || {}, body = document.getElementById("chCommProBody");
     if (!body) return;
+
     if (ST.tab === "scene") {
       const speakers = (res.members || []).filter(m => m.role === "OWNER" || m.role === "SPEAKER");
       const aud = (res.members || []).filter(m => m.role !== "OWNER" && m.role !== "SPEAKER");
-      body.innerHTML = `<div style="display:grid;grid-template-columns:2fr 1fr;gap:14px;height:100%;">
-        <div style="background:#020617;border:1px solid #1e293b;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;"><span>🎥 <b>La Scène</b> (${speakers.length} présentateur(s))</span>
-            <div style="display:flex;gap:6px;"><button id="btnScCam" style="padding:5px 9px;border-radius:7px;background:#2563eb;color:#fff;border:none;cursor:pointer;">📹 Caméra</button>
-            <button id="btnScCanvas" style="padding:5px 9px;border-radius:7px;background:#059669;color:#fff;border:none;cursor:pointer;">📊 Graphique Live</button>
-            <button id="btnScHand" style="padding:5px 9px;border-radius:7px;background:#d97706;color:#fff;border:none;cursor:pointer;">✋ Demander parole</button></div>
-          </div>
-          <video id="chSceneLocalVideo" autoplay playsinline style="width:100%;max-height:320px;background:#000;border-radius:10px;"></video>
+      body.innerHTML = `<div style="padding:10px;overflow:auto;display:flex;flex-direction:column;gap:10px;height:100%;">
+        <div style="display:flex;justify-content:space-between;align-items:center;background:#1e293b;padding:7px 10px;border-radius:8px;font-size:11.5px;"><span>🟢 P2P ≤4 Illimité • SFU Libre : <b>${d.sfu_libre_pct ?? 100}%</b></span><label>Scène : <select id="chSelMaxP" style="background:#0f172a;color:#38bdf8;border:1px solid #475569;border-radius:5px;padding:2px 5px;"><option value="1">1</option><option value="2">2</option><option value="3" selected>3 ★ Optimum</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label></div>
+        <div style="background:#020617;border:1px solid #1e293b;border-radius:10px;padding:10px;">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;margin-bottom:8px;"><b style="font-size:12px;">🎥 La Scène (${speakers.length} actif)</b><div style="display:flex;gap:5px;"><button id="btnScCam" style="padding:4px 8px;border-radius:6px;background:#2563eb;color:#fff;border:none;font-size:11px;cursor:pointer;">📹 Caméra</button><button id="btnScCanvas" style="padding:4px 8px;border-radius:6px;background:#059669;color:#fff;border:none;font-size:11px;cursor:pointer;">📊 Graphique</button><button id="btnScHand" style="padding:4px 8px;border-radius:6px;background:#d97706;color:#fff;border:none;font-size:11px;cursor:pointer;">✋ Parole</button></div></div>
+          <video id="chSceneLocalVideo" autoplay playsinline style="width:100%;max-height:220px;background:#000;border-radius:8px;"></video>
         </div>
-        <div style="background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px;overflow:auto;">
-          <div style="font-weight:700;margin-bottom:8px;">👥 La Salle (${aud.length} présents)</div>
-          ${aud.map(m => `<div style="display:flex;align-items:center;justify-content:space-between;padding:6px;border-bottom:1px solid #1e293b;">
-            <span>${m.hand_raised ? "✋ " : ""}${m.pseudo}</span>
-            ${res.me?.is_admin ? `<button data-prom="${m.email}" style="font-size:11px;padding:2px 6px;border-radius:6px;background:#1d4ed8;color:#fff;border:none;cursor:pointer;">+ Scène</button>` : ""}
-          </div>`).join("")}
-        </div></div>`;
+        <div style="background:#1e293b;border-radius:10px;padding:10px;flex:1;overflow:auto;"><div style="font-size:12px;font-weight:700;margin-bottom:6px;">👥 La Salle (${aud.length} présents)</div>${aud.length ? aud.map(m => `<div style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid #334155;font-size:12px;"><span>${m.hand_raised ? "✋ " : "👤 "}${m.pseudo}</span>${res.me?.is_admin ? `<button data-prom="${m.email}" style="font-size:10.5px;padding:2px 6px;border-radius:5px;background:#2563eb;color:#fff;border:none;cursor:pointer;">+ Scène</button>` : ""}</div>`).join("") : "<div style='font-size:11.5px;color:#94a3b8;'>Cliquez sur Caméra ou Graphique pour démarrer la scène.</div>"}</div></div>`;
       body.querySelector("#btnScCam").onclick = () => demarrerFluxScene("CAM");
       body.querySelector("#btnScCanvas").onclick = () => demarrerFluxScene("CANVAS");
       body.querySelector("#btnScHand").onclick = () => rpcComm("comm_raise_hand", { channel_id: ST.chan, hand_raised: true }).then(refreshCommUI);
+      body.querySelector("#chSelMaxP").onchange = (e) => rpcComm("comm_stage_control", { channel_id: ST.chan, action: "SET_MAX_PRESENTATEURS", max_presentateurs: Number(e.target.value) });
       body.querySelectorAll("[data-prom]").forEach(btn => btn.onclick = () => rpcComm("comm_stage_control", { channel_id: ST.chan, target_email: btn.dataset.prom, action: "PROMOTE_STAGE" }).then(refreshCommUI));
     } else if (ST.tab === "media") {
       const mres = await rpcComm("comm_list_media", {});
-      body.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;">${(mres.items || []).map(it => `<div style="background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:10px;"><b>${it.titre}</b><div style="font-size:12px;color:#94a3b8;">${it.author_pseudo} • ${it.ticker_ref || "BVMT"} • ${it.taille_ko} Ko</div></div>`).join("") || "<div>Aucune capsule vidéo enregistrée pour le moment.</div>"}</div>`;
+      body.innerHTML = `<div style="padding:10px;overflow:auto;display:flex;flex-direction:column;gap:10px;height:100%;"><div style="display:flex;justify-content:space-between;align-items:center;background:#1e293b;padding:8px 10px;border-radius:8px;"><b style="font-size:12px;">🎬 Médiathèque BVMT</b><label style="background:#2563eb;color:#fff;padding:4px 9px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;">+ Publier Vidéo/Audio<input id="chUpVidIn" type="file" accept="video/*,audio/*" style="display:none;"></label></div><div style="display:grid;grid-template-columns:1fr;gap:8px;">${(mres.items || []).map(it => `<div style="background:#1e293b;border:1px solid #334155;border-radius:8px;padding:8px;"><div style="font-weight:700;font-size:12px;">${it.titre}</div><div style="font-size:11px;color:#94a3b8;margin-top:3px;">${it.author_pseudo} • ${it.ticker_ref || "BVMT"} • ${it.taille_ko} Ko</div></div>`).join("") || "<div style='font-size:12px;color:#94a3b8;'>Aucune capsule publiée.</div>"}</div></div>`;
+      const upIn = body.querySelector("#chUpVidIn");
+      if (upIn) upIn.onchange = async (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = async (ev) => { const selTk = (document.querySelector(".ticker-title,#selectedTickerName")?.textContent || "").trim().split(" ")[0]; await rpcComm("comm_upload_media", { channel_id: ST.chan, filename: f.name, titre: f.name, content_type: f.type || "video/webm", ticker_ref: selTk, data_b64: ev.target.result }); refreshCommUI(); }; rd.readAsDataURL(f); };
     } else {
-      body.innerHTML = `<div style="display:grid;grid-template-columns:220px 1fr;gap:12px;height:100%;">
-        <div style="background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:10px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><b>Salons & Groupes</b><button id="btnNewChan" style="padding:2px 7px;border-radius:6px;background:#2563eb;color:#fff;border:none;cursor:pointer;">+</button></div>
-          ${(res.channels || []).map(c => `<div data-cid="${c.channel_id}" style="padding:6px 8px;border-radius:7px;cursor:pointer;background:${c.channel_id===ST.chan?"#1e293b":"transparent"};"># ${c.nom} <span style="font-size:10px;color:#38bdf8;">(P=${c.max_presentateurs})</span></div>`).join("")}
-        </div>
-        <div style="display:flex;flex-direction:column;background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:10px;">
-          <div style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;">${(res.messages || []).map(m => `<div style="padding:6px 10px;background:#1e293b;border-radius:8px;"><b>${m.author_pseudo}</b> ${m.ticker_ref?`<span style="color:#34d399;">[$${m.ticker_ref}]</span>`:""}: ${m.contenu}</div>`).join("")}</div>
-          <div style="display:flex;gap:8px;margin-top:8px;"><input id="chProMsgIn" placeholder="Message ou $VALEUR BVMT..." style="flex:1;padding:8px;border-radius:8px;background:#020617;color:#fff;border:1px solid #334155;"/><button id="chProMsgSend" style="padding:8px 14px;border-radius:8px;background:#2563eb;color:#fff;border:none;cursor:pointer;">Envoyer</button></div>
+      const chansHtml = (res.channels || DEF_CHANS).map(c => `<button data-cid="${c.channel_id}" style="padding:4px 8px;border-radius:99px;border:1px solid ${c.channel_id===ST.chan?"#38bdf8":"#334155"};background:${c.channel_id===ST.chan?"rgba(37,99,235,0.3)":"#1e293b"};color:${c.channel_id===ST.chan?"#fff":"#cbd5e1"};font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;"># ${c.nom}</button>`).join("");
+      body.innerHTML = `<div style="display:flex;flex-direction:column;height:100%;padding:8px 10px;gap:8px;overflow:hidden;">
+        <div style="display:flex;justify-content:space-between;align-items:center;background:#1e293b;padding:5px 8px;border-radius:8px;font-size:11.5px;"><span>👤 <b>${res.me?.pseudo || "Trader"}</b></span><div style="display:flex;gap:5px;"><label style="background:#334155;color:#e2e8f0;padding:3px 7px;border-radius:6px;font-size:11px;cursor:pointer;">📷 Avatar<input id="chAvFile" type="file" accept="image/*" style="display:none;"></label><button id="btnNewChan" type="button" style="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:3px 7px;font-size:11px;font-weight:700;cursor:pointer;">+ Groupe</button></div></div>
+        <div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;flex-shrink:0;">${chansHtml}</div>
+        <div style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px;">${(res.messages || []).length ? (res.messages || []).map(m => `<div style="padding:7px 9px;background:#1e293b;border-radius:8px;font-size:12px;line-height:1.35;"><div style="display:flex;justify-content:space-between;font-size:10.5px;color:#94a3b8;margin-bottom:2px;"><b style="color:#38bdf8;">${m.author_pseudo}</b><span>${m.ticker_ref ? "📌 $" + m.ticker_ref : ""}</span></div><div>${m.contenu}</div></div>`).join("") : "<div style='font-size:12px;color:#94a3b8;padding:10px;'>Aucun message dans ce salon. Publiez une analyse ou citez une valeur BVMT !</div>"}</div>
+        <div style="background:#1e293b;border:1px solid #334155;border-radius:9px;padding:7px;display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
+          <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;"><button id="btnCiteTk" type="button" style="background:#334155;color:#38bdf8;border:none;border-radius:5px;padding:3px 6px;font-size:10.5px;font-weight:700;cursor:pointer;">📌 Citer</button><button id="btnSnapChart" type="button" style="background:#334155;color:#34d399;border:none;border-radius:5px;padding:3px 6px;font-size:10.5px;font-weight:700;cursor:pointer;">📸 Graphique</button><button id="btnGoVoice" type="button" style="background:#334155;color:#fbbf24;border:none;border-radius:5px;padding:3px 6px;font-size:10.5px;font-weight:700;cursor:pointer;">🎙️ Direct</button><select id="chSentSel" style="margin-left:auto;background:#0f172a;color:#e2e8f0;border:1px solid #475569;border-radius:5px;padding:2px 5px;font-size:10.5px;"><option value="NEUTRE">🟡 Neutre</option><option value="HAUSSIER">🟢 Haussier</option><option value="BAISSIER">🔴 Baissier</option></select></div>
+          <div style="display:flex;gap:6px;"><input id="chProMsgIn" placeholder="Message ou $VALEUR BVMT..." style="flex:1;min-width:0;padding:6px 8px;border-radius:7px;background:#020617;color:#fff;border:1px solid #475569;font-size:12px;"/><button id="chProMsgSend" type="button" style="padding:6px 11px;border-radius:7px;background:#2563eb;color:#fff;border:none;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;">Envoyer</button></div>
         </div></div>`;
       body.querySelectorAll("[data-cid]").forEach(el => el.onclick = () => { ST.chan = el.dataset.cid; rpcComm("comm_join_channel", { channel_id: ST.chan }).then(refreshCommUI); });
-      body.querySelector("#btnNewChan").onclick = () => { const nom = prompt("Nom du salon/groupe :"); const p = prompt("Nombre max de présentateurs vidéo (1 à 6, optimum=3) :", "3"); if (nom) rpcComm("comm_create_channel", { nom, max_presentateurs: Number(p || 3) }).then(r => { if (r.channel_id) ST.chan = r.channel_id; refreshCommUI(); }); };
-      body.querySelector("#chProMsgSend").onclick = () => { const inp = body.querySelector("#chProMsgIn"); const v = inp.value.trim(); if (!v) return; const mTk = v.match(/\$([A-Z0-9_-]{2,15})/i); rpcComm("comm_post_message", { channel_id: ST.chan, contenu: v, ticker_ref: mTk ? mTk[1].toUpperCase() : "" }).then(() => { inp.value = ""; refreshCommUI(); }); };
+      body.querySelector("#btnNewChan").onclick = () => { const nom = prompt("Nom du nouveau groupe/salon :"); const p = prompt("Présentateurs max (1 à 6, optimum=3) :", "3"); if (nom) rpcComm("comm_create_channel", { nom, max_presentateurs: Number(p || 3) }).then(r => { if (r.channel_id) ST.chan = r.channel_id; refreshCommUI(); }); };
+      body.querySelector("#chAvFile").onchange = async (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const w = await compresserAvatarWebP(f); await rpcComm("comm_save_profile", { avatar_webp_b64: w }); refreshCommUI(); };
+      body.querySelector("#btnCiteTk").onclick = () => { const inp = body.querySelector("#chProMsgIn"); const tk = (document.querySelector("#selectedTickerName,.ticker-title")?.textContent || "AMEN_BANK").trim().replace(/\s+/g, "_"); inp.value = (inp.value + " $" + tk + " ").trimStart(); inp.focus(); };
+      body.querySelector("#btnSnapChart").onclick = async () => { const cv = document.querySelector("canvas"); if (!cv) return; const up = await rpcComm("comm_upload_media", { channel_id: ST.chan, filename: "graphique_bvmt.webp", titre: "Capture Graphique CH-WaveCandle", content_type: "image/webp", data_b64: cv.toDataURL("image/webp", 0.75) }); if (up && up.media_id) { await rpcComm("comm_post_message", { channel_id: ST.chan, contenu: "📸 Capture du graphique CH-WaveCandle partagée", media_id: up.media_id }); refreshCommUI(); } };
+      body.querySelector("#btnGoVoice").onclick = () => { ST.tab = "scene"; refreshCommUI(); };
+      const sendFn = () => { const inp = body.querySelector("#chProMsgIn"); const v = inp.value.trim(); if (!v) return; const sTag = body.querySelector("#chSentSel").value; const pref = sTag === "HAUSSIER" ? "🟢 " : (sTag === "BAISSIER" ? "🔴 " : ""); const mTk = v.match(/\$([A-Z0-9_-]{2,15})/i); rpcComm("comm_post_message", { channel_id: ST.chan, contenu: pref + v, ticker_ref: mTk ? mTk[1].toUpperCase() : "" }).then(() => { inp.value = ""; refreshCommUI(); }); };
+      body.querySelector("#chProMsgSend").onclick = sendFn;
+      body.querySelector("#chProMsgIn").onkeydown = (e) => { if (e.key === "Enter") sendFn(); };
     }
   }
-
   window.__CH_OPEN_COMM_PRO = renderModalPro;
   document.addEventListener("keydown", (e) => { if (e.altKey && (e.key === "v" || e.key === "V")) { e.preventDefault(); renderModalPro(); } });
 })();
-
 </script>
 <script id="ch-gas-admin-live-ui">
 document.addEventListener("click", async function(ev) {
