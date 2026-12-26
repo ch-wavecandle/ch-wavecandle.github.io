@@ -4,6 +4,14 @@
 window.__CH_MODE_STATION = (typeof localStorage !== "undefined" && localStorage.getItem("ch_station_access_mode") === "dev") ? "CONSTRUCTION" : "NORMAL";
 window.__CH_CONSTRUCTION_LOGS = [];
 window.__CH_PURGE_CORRUPT_15H = true;
+if (window.innerWidth <= 820) {
+  const _origSI = window.setInterval.bind(window);
+  const _bootEnd = Date.now() + 4500;
+  window.setInterval = function(fn, ms, ...args) {
+    const safeMs = (Date.now() < _bootEnd && Number(ms) < 1000) ? 1200 : ms;
+    return _origSI(() => { if (!document.hidden) fn(...args); }, safeMs);
+  };
+}
 window.__CH_ENV = (function() {
   const h = String(window.location.hostname || "").toLowerCase();
   if (h.endsWith(".hf.space")) return "HF";
@@ -29274,12 +29282,13 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
     box.style.display = "flex";
     const _getOrCreatePeer = (remoteEm, remotePseudo, initiator) => {
       if (ST.peers[remoteEm]) return ST.peers[remoteEm];
-      const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:" + "stun.l." + "google.com:19302" }, { urls: "turn:" + "openrelay." + "metered.ca:80", username: "openrelayproject", credential: "openrelayproject" }, { urls: "turn:" + "openrelay." + "metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }] });
+      const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:" + "stun.l." + "google.com:19302" }, { urls: "stun:" + "stun." + "cloudflare.com:3478" }] });
       ST.peers[remoteEm] = pc;
       if (ST.localStream) ST.localStream.getTracks().forEach(tr => pc.addTrack(tr, ST.localStream));
       pc.onicecandidate = (ev) => { if (ev.candidate) rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: remoteEm, signal_type: "ICE", payload: { candidate: ev.candidate.toJSON ? ev.candidate.toJSON() : { candidate: ev.candidate.candidate, sdpMid: ev.candidate.sdpMid, sdpMLineIndex: ev.candidate.sdpMLineIndex } } }); };
       pc.ontrack = (ev) => {
         const grid = document.getElementById("chRemoteVideosGrid"); if (!grid) return;
+        const oldRel = document.getElementById("chRemRelay_" + remoteEm.replace(/[^a-zA-Z0-9]/g, "_")); if (oldRel) oldRel.remove();
         const vidId = "chRemVid_" + remoteEm.replace(/[^a-zA-Z0-9]/g, "_");
         let wrap = document.getElementById(vidId);
         if (!wrap) {
@@ -29298,8 +29307,10 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       return pc;
     };
     if (!window.__CH_COMM_POLL_TMR) { window.__CH_COMM_POLL_TMR = setInterval(async () => {
+      if (ST.polling) return;
       const b = document.getElementById("chCommProOverlay"); const mBox = document.getElementById("chSceneMembersBox");
       if (!b || b.style.display === "none" || ST.tab !== "scene" || !mBox) return;
+      ST.polling = true; try {
       const r2 = await rpcComm("comm_init_state", { channel_id: ST.chan });
       const myEm = (r2 && r2.me && r2.me.email) || "";
       if (!r2 || !r2.ok) { const _hE = document.getElementById("chWebRtcSondeHud"); if (_hE) _hE.textContent = "Err: " + String((r2 && (r2.error || r2.err)) || JSON.stringify(r2)).slice(0, 48); }
@@ -29337,8 +29348,8 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
           } else if (s.signal_type === "ANSWER" && s.payload?.sdp && pc.signalingState === "have-local-offer") {
             await pc.setRemoteDescription(new RTCSessionDescription(s.payload.sdp)).catch((_eS) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SDP_ANS", _eS); });
           } else if (s.signal_type === "ICE" && s.payload?.candidate) {
-            await pc.addIceCandidate(new RTCIceCandidate(s.payload.candidate)).catch(() => {});
-          } else if (s.signal_type === "LIVE_FRAME" && s.payload?.img) {
+            await pc.addIceCandidate(new RTCIceCandidate(s.payload.candidate)).catch((_eI) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RTC_ICE", _eI); });
+          } else if (s.signal_type === "LIVE_FRAME" && s.payload?.img && (!pc || pc.iceConnectionState !== "connected")) {
             const grid = document.getElementById("chRemoteVideosGrid");
             if (grid) {
               const rId = "chRemRelay_" + s.sender.replace(/[^a-zA-Z0-9]/g, "_");
@@ -29353,7 +29364,8 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
           }
         }
       }
-    }, 450); }
+      } finally { ST.polling = false; }
+    }, 3000); }
     refreshCommUI();
   }
 
