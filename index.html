@@ -29282,7 +29282,26 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
         </div>
       </div><div id="chCommProBody" style="flex:1;overflow:hidden;display:flex;flex-direction:column;"></div>`;
       document.body.appendChild(box);
-      box.querySelector("#chCommProClose").onclick = () => { box.style.display = "none"; };
+      const _quitterScenePropre = () => {
+        if (ST.localStream) { ST.localStream.getTracks().forEach(t => t.stop()); ST.localStream = null; }
+        Object.values(ST.peers).forEach(p => { try { p.close(); } catch (_eC) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RTC_CLOSE_EXIT", _eC); } });
+        ST.peers = {}; ST.camOff = false; ST.micMuted = false;
+        rpcComm("comm_stage_control", { channel_id: ST.chan, action: "LEAVE_STAGE" });
+      };
+      const _beaconLeave = () => {
+        _quitterScenePropre();
+        try {
+          const tk = (typeof window.__CH_GET_TOKEN === "function" ? window.__CH_GET_TOKEN() : "") || localStorage.getItem("ch_bvmt_auth_token") || localStorage.getItem("ch_auth_token") || "";
+          const uEm = localStorage.getItem("ch_auth_email") || localStorage.getItem("ch_user_email") || "";
+          const base = (window.__CH_HF_API_BASE || window.__CH_EXTERNAL_API_BASE || "").replace(/\/$/, "");
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon(base + "/gradio_api/call/bvmt_data", new Blob([JSON.stringify({ data: [JSON.stringify({ cmd: "comm_stage_control", channel_id: ST.chan, action: "LEAVE_STAGE", token: tk, email: uEm, device_id: DEV_ID })] })], { type: "application/json" }));
+          }
+        } catch (_eB) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("BEACON_LEAVE", _eB); }
+      };
+      window.addEventListener("beforeunload", _beaconLeave);
+      window.addEventListener("pagehide", _beaconLeave);
+      box.querySelector("#chCommProClose").onclick = () => { _quitterScenePropre(); box.style.display = "none"; };
       box.querySelectorAll(".ch-csize").forEach(sb => sb.onclick = () => {
         const m = sb.dataset.csize;
         box.querySelectorAll(".ch-csize").forEach(x => { x.style.background = x===sb ? "#0284c7" : "#334155"; x.style.color = x===sb ? "#fff" : "#cbd5e1"; });
@@ -29337,7 +29356,8 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
         mBox.innerHTML = `<div style="font-size:12px;font-weight:700;margin-bottom:6px;">👥 Total Salle : ${r2.members.length} connecté(s) <span style="font-weight:400;color:#94a3b8;">(${sp.length} sur Scène • ${au.length} auditeur(s))</span></div>` + r2.members.map(m => `<div style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid #334155;font-size:12px;"><span>${(m.role==="OWNER"||m.role==="SPEAKER") ? "🎥 " : (m.hand_raised ? "✋ " : "👤 ")}<b>${m.pseudo}</b> <span style="font-size:10px;color:#94a3b8;">(${m.role || "AUDIENCE"})</span></span></div>`).join("");
         const _hud = document.getElementById("chWebRtcSondeHud"); if (_hud) { const _pSt = Object.entries(ST.peers).map(([k,v]) => k.split("@")[0] + ":" + v.iceConnectionState).join(",") || "0-peer"; _hud.textContent = `Moi:${myEm.split("@")[0]} | Mem:${r2.members.length} | RTC:${_pSt}`; }
         for (const m of r2.members) {
-          if (m.email && myEm && m.email !== myEm) {
+          const _quelquUnLive = Boolean(ST.localStream) || m.role === "SPEAKER" || m.role === "OWNER";
+          if (m.email && myEm && m.email !== myEm && _quelquUnLive) {
             if (!ST.peers[m.email] && myEm < m.email) _getOrCreatePeer(m.email, m.pseudo, true);
             const pCur = ST.peers[m.email];
             if (ST.localStream && (!pCur || pCur.iceConnectionState !== "connected")) {
@@ -29391,7 +29411,8 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
   async function refreshCommUI() {
     const box = document.getElementById("chCommProOverlay");
     if (box) box.querySelectorAll(".ch-ctab").forEach(b => { const a = b.dataset.ctab === ST.tab; b.style.background = a ? "#2563eb" : "#334155"; b.style.color = a ? "#fff" : "#cbd5e1"; });
-    const rawRes = await rpcComm("comm_init_state", { channel_id: ST.chan });
+    const _isBootReset = !ST.bootedOnce; ST.bootedOnce = true;
+    const rawRes = await rpcComm("comm_init_state", { channel_id: ST.chan, reset_boot: _isBootReset && !ST.localStream });
     const res = (rawRes && rawRes.ok) ? rawRes : { ok: true, me: { pseudo: "Trader BVMT", is_admin: true }, channels: DEF_CHANS, members: [], messages: [], disponibilite: { sfu_libre_pct: 100, palier: "NORMAL" } };
     ST.state = res;
     const d = res.disponibilite || {}, body = document.getElementById("chCommProBody");
