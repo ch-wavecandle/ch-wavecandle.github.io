@@ -29292,7 +29292,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
         if (v) { v.srcObject = remSt; v.play().catch(() => {}); }
       };
       if (initiator) {
-        if (!ST.localStream) { pc.addTransceiver("video", { direction: "recvonly" }); pc.addTransceiver("audio", { direction: "recvonly" }); }
+        if (!ST.localStream) { pc.addTransceiver("audio", { direction: "recvonly" }); pc.addTransceiver("video", { direction: "recvonly" }); }
         pc.createOffer().then(off => pc.setLocalDescription(off)).then(() => rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: remoteEm, signal_type: "OFFER", payload: { sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp }, pseudo: ST.state?.me?.pseudo || "" } }));
       }
       return pc;
@@ -29314,7 +29314,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
           if (m.email && myEm && m.email !== myEm) {
             if (!ST.peers[m.email] && myEm < m.email) _getOrCreatePeer(m.email, m.pseudo, true);
             const pCur = ST.peers[m.email];
-            if (ST.localStream && (!pCur || pCur.iceConnectionState === "disconnected" || pCur.iceConnectionState === "failed")) {
+            if (ST.localStream && (!pCur || pCur.iceConnectionState !== "connected")) {
               const vLoc = document.getElementById("chSceneLocalVideo");
               if (vLoc && vLoc.videoWidth > 0) {
                 const cvR = document.createElement("canvas"); cvR.width = 320; cvR.height = 180;
@@ -29334,8 +29334,8 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
             await pc.setRemoteDescription(new RTCSessionDescription(s.payload.sdp));
             const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
             await rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: s.sender, signal_type: "ANSWER", payload: { sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } } });
-          } else if (s.signal_type === "ANSWER" && s.payload?.sdp && pc.signalingState !== "stable") {
-            await pc.setRemoteDescription(new RTCSessionDescription(s.payload.sdp));
+          } else if (s.signal_type === "ANSWER" && s.payload?.sdp && pc.signalingState === "have-local-offer") {
+            await pc.setRemoteDescription(new RTCSessionDescription(s.payload.sdp)).catch((_eS) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SDP_ANS", _eS); });
           } else if (s.signal_type === "ICE" && s.payload?.candidate) {
             await pc.addIceCandidate(new RTCIceCandidate(s.payload.candidate)).catch(() => {});
           } else if (s.signal_type === "LIVE_FRAME" && s.payload?.img) {
