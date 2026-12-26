@@ -29179,7 +29179,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
   if (window.__CH_COMM_PRO_LOADED) return;
   window.__CH_COMM_PRO_LOADED = true;
   const DEV_ID = localStorage.getItem("ch_comm_dev_id") || (() => { const id = "d_" + Math.random().toString(36).slice(2, 10); localStorage.setItem("ch_comm_dev_id", id); return id; })();
-  const ST = { chan: "general-bvmt", tab: "salons", state: null, localStream: null, expanded: false, peers: {}, lastSigId: 0 };
+  const ST = { chan: "general-bvmt", tab: "salons", state: null, localStream: null, expanded: false, peers: {}, lastSigId: 0, viewMode: "ALL" };
   const DEF_CHANS = [
     { channel_id: "general-bvmt", nom: "Général BVMT", max_presentateurs: 3 },
     { channel_id: "vagues-chemsi-hafedh", nom: "Vagues Chemsi", max_presentateurs: 3 },
@@ -29192,7 +29192,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       const tk = (typeof window.__CH_GET_TOKEN === "function" ? window.__CH_GET_TOKEN() : "") || localStorage.getItem("ch_bvmt_auth_token") || localStorage.getItem("ch_auth_token") || localStorage.getItem("ch_session_token") || localStorage.getItem("ch_admin_token") || window.__CH_TOKEN || "";
       const uEm = localStorage.getItem("ch_auth_email") || localStorage.getItem("ch_user_email") || "";
       const uPs = localStorage.getItem("ch_auth_pseudo") || localStorage.getItem("ch_user_pseudo") || "";
-      const payload = Object.assign({ cmd, token: tk, email: uEm, pseudo: uPs, device_id: DEV_ID }, body || {});
+      const payload = Object.assign({ cmd, token: tk, email: uEm, pseudo: uPs, device_id: DEV_ID, _ts: Date.now() }, body || {});
       if (typeof window.appelerGradioApi === "function") {
         const gRes = await window.appelerGradioApi("bvmt_data", payload);
         return (gRes && typeof gRes.data === "object" && gRes.data !== null) ? gRes.data : gRes;
@@ -29233,6 +29233,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
     }
     const vEl = document.getElementById("chSceneLocalVideo");
     if (vEl) { vEl.srcObject = ST.localStream; vEl.muted = true; vEl.play().catch(() => {}); }
+    Object.values(ST.peers).forEach(p => { try { p.close(); } catch (_eP) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RTC_CLOSE", _eP); } }); ST.peers = {};
     await rpcComm("comm_join_channel", { channel_id: ST.chan, set_live: true });
     await rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: "*", signal_type: "PRESENCE_STAGE", payload: { mode } });
     await refreshCommUI();
@@ -29276,7 +29277,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:" + "stun.l." + "google.com:19302" }, { urls: "stun:" + "stun." + "cloudflare.com:3478" }] });
       ST.peers[remoteEm] = pc;
       if (ST.localStream) ST.localStream.getTracks().forEach(tr => pc.addTrack(tr, ST.localStream));
-      pc.onicecandidate = (ev) => { if (ev.candidate) rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: remoteEm, signal_type: "ICE", payload: { candidate: ev.candidate } }); };
+      pc.onicecandidate = (ev) => { if (ev.candidate) rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: remoteEm, signal_type: "ICE", payload: { candidate: ev.candidate.toJSON ? ev.candidate.toJSON() : { candidate: ev.candidate.candidate, sdpMid: ev.candidate.sdpMid, sdpMLineIndex: ev.candidate.sdpMLineIndex } } }); };
       pc.ontrack = (ev) => {
         const grid = document.getElementById("chRemoteVideosGrid"); if (!grid) return;
         const vidId = "chRemVid_" + remoteEm.replace(/[^a-zA-Z0-9]/g, "_");
@@ -29287,11 +29288,12 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
           grid.appendChild(wrap);
         }
         const v = wrap.querySelector("video");
-        if (v && ev.streams[0]) { v.srcObject = ev.streams[0]; v.play().catch(() => {}); }
+        const remSt = (ev.streams && ev.streams[0]) ? ev.streams[0] : new MediaStream([ev.track]);
+        if (v) { v.srcObject = remSt; v.play().catch(() => {}); }
       };
       if (initiator) {
         if (!ST.localStream) { pc.addTransceiver("video", { direction: "recvonly" }); pc.addTransceiver("audio", { direction: "recvonly" }); }
-        pc.createOffer().then(off => pc.setLocalDescription(off)).then(() => rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: remoteEm, signal_type: "OFFER", payload: { sdp: pc.localDescription, pseudo: ST.state?.me?.pseudo || "" } }));
+        pc.createOffer().then(off => pc.setLocalDescription(off)).then(() => rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: remoteEm, signal_type: "OFFER", payload: { sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp }, pseudo: ST.state?.me?.pseudo || "" } }));
       }
       return pc;
     };
@@ -29300,6 +29302,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       if (!b || b.style.display === "none" || ST.tab !== "scene" || !mBox) return;
       const r2 = await rpcComm("comm_init_state", { channel_id: ST.chan });
       const myEm = (r2 && r2.me && r2.me.email) || "";
+      if (!r2 || !r2.ok) { const _hE = document.getElementById("chWebRtcSondeHud"); if (_hE) _hE.textContent = "Err: " + String((r2 && (r2.error || r2.err)) || JSON.stringify(r2)).slice(0, 48); }
       if (r2 && r2.ok && Array.isArray(r2.members)) {
         const sp = r2.members.filter(x => x.role==="OWNER"||x.role==="SPEAKER");
         const au = r2.members.filter(x => x.role!=="OWNER"&&x.role!=="SPEAKER");
@@ -29319,7 +29322,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
           if (s.signal_type === "OFFER" && s.payload?.sdp) {
             await pc.setRemoteDescription(new RTCSessionDescription(s.payload.sdp));
             const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
-            await rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: s.sender, signal_type: "ANSWER", payload: { sdp: pc.localDescription } });
+            await rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: s.sender, signal_type: "ANSWER", payload: { sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } } });
           } else if (s.signal_type === "ANSWER" && s.payload?.sdp && pc.signalingState !== "stable") {
             await pc.setRemoteDescription(new RTCSessionDescription(s.payload.sdp));
           } else if (s.signal_type === "ICE" && s.payload?.candidate) {
@@ -29347,8 +29350,8 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       body.innerHTML = `<div style="padding:10px;overflow:auto;display:flex;flex-direction:column;gap:10px;height:100%;">
         <div style="display:flex;justify-content:space-between;align-items:center;background:#1e293b;padding:7px 10px;border-radius:8px;font-size:11.5px;"><span>🟢 P2P ≤4 Illimité • SFU Libre : <b>${d.sfu_libre_pct ?? 100}%</b></span><label>Scène : <select id="chSelMaxP" style="background:#0f172a;color:#38bdf8;border:1px solid #475569;border-radius:5px;padding:2px 5px;"><option value="1">1</option><option value="2">2</option><option value="3" selected>3 ★ Optimum</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label></div>
         <div style="background:#020617;border:1px solid #1e293b;border-radius:10px;padding:10px;">
-          <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;margin-bottom:8px;"><b id="chSceneCountHdr" style="font-size:12px;">🎥 La Scène (${speakers.length} actif)</b><span id="chWebRtcSondeHud" style="font-size:10px;color:#fbbf24;background:#0f172a;padding:2px 6px;border-radius:4px;border:1px solid #334155;">Sonde: init...</span><div style="display:flex;gap:5px;"><button id="btnScCam" style="padding:4px 8px;border-radius:6px;background:#2563eb;color:#fff;border:none;font-size:11px;cursor:pointer;">📹 Caméra</button><button id="btnScCanvas" style="padding:4px 8px;border-radius:6px;background:#059669;color:#fff;border:none;font-size:11px;cursor:pointer;">📊 Graphique</button><button id="btnScHand" style="padding:4px 8px;border-radius:6px;background:#d97706;color:#fff;border:none;font-size:11px;cursor:pointer;">✋ Parole</button></div></div>
-          <div id="chSceneVideosGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px;"><div style="position:relative;"><video id="chSceneLocalVideo" autoplay playsinline muted style="width:100%;max-height:210px;background:#000;border-radius:8px;object-fit:cover;"></video><span style="position:absolute;bottom:6px;left:6px;background:rgba(15,23,42,.82);color:#38bdf8;font-size:10px;padding:2px 6px;border-radius:4px;">📹 Vous (Local)</span></div><div id="chRemoteVideosGrid" style="display:contents;"></div></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;margin-bottom:8px;"><b id="chSceneCountHdr" style="font-size:12px;">🎥 La Scène (${speakers.length} actif)</b><span id="chWebRtcSondeHud" style="font-size:10px;color:#fbbf24;background:#0f172a;padding:2px 6px;border-radius:4px;border:1px solid #334155;">Sonde: init...</span><div style="display:flex;gap:5px;"><button id="btnScCam" style="padding:4px 8px;border-radius:6px;background:#2563eb;color:#fff;border:none;font-size:11px;cursor:pointer;">📹 Caméra</button><button id="btnScCanvas" style="padding:4px 8px;border-radius:6px;background:#059669;color:#fff;border:none;font-size:11px;cursor:pointer;">📊 Graphique</button><button id="btnScHand" type="button" style="padding:4px 8px;border-radius:6px;background:#d97706;color:#fff;border:none;font-size:11px;cursor:pointer;">✋ Parole</button></div></div>
+          <div id="chSceneVideosGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px;"><div id="chLocalVideoWrap" style="position:relative;"><video id="chSceneLocalVideo" autoplay playsinline muted style="width:100%;max-height:210px;background:#000;border-radius:8px;object-fit:cover;"></video><span style="position:absolute;bottom:6px;left:6px;background:rgba(15,23,42,.82);color:#38bdf8;font-size:10px;padding:2px 6px;border-radius:4px;">📹 Vous (Local)</span></div><div id="chRemoteVideosGrid" style="display:contents;"></div></div><div id="chSceneThumbsBar" style="display:flex;gap:6px;margin-top:6px;padding-top:5px;border-top:1px solid #1e293b;"><div style="display:flex;gap:4px;width:100%;"><button data-vmode="ALL" class="ch-vmode-btn" type="button" style="flex:1;padding:3px 6px;border-radius:5px;background:#0284c7;color:#fff;border:none;font-size:10.5px;font-weight:700;cursor:pointer;">👥 Tous</button><button data-vmode="REMOTE" class="ch-vmode-btn" type="button" style="flex:1;padding:3px 6px;border-radius:5px;background:#334155;color:#cbd5e1;border:none;font-size:10.5px;font-weight:700;cursor:pointer;">📡 Distant seul</button><button data-vmode="LOCAL" class="ch-vmode-btn" type="button" style="flex:1;padding:3px 6px;border-radius:5px;background:#334155;color:#cbd5e1;border:none;font-size:10.5px;font-weight:700;cursor:pointer;">📹 Moi seul</button></div></div><div id="chSceneThumbsBar" style="display:flex;gap:6px;margin-top:6px;padding-top:5px;border-top:1px solid #1e293b;"><div style="display:flex;gap:4px;width:100%;"><button data-vmode="ALL" class="ch-vmode-btn" type="button" style="flex:1;padding:3px 6px;border-radius:5px;background:#0284c7;color:#fff;border:none;font-size:10.5px;font-weight:700;cursor:pointer;">👥 Tous</button><button data-vmode="REMOTE" class="ch-vmode-btn" type="button" style="flex:1;padding:3px 6px;border-radius:5px;background:#334155;color:#cbd5e1;border:none;font-size:10.5px;font-weight:700;cursor:pointer;">📡 Distant seul</button><button data-vmode="LOCAL" class="ch-vmode-btn" type="button" style="flex:1;padding:3px 6px;border-radius:5px;background:#334155;color:#cbd5e1;border:none;font-size:10.5px;font-weight:700;cursor:pointer;">📹 Moi seul</button></div></div>
         </div>
         <div id="chSceneMembersBox" style="background:#1e293b;border-radius:10px;padding:10px;flex:1;overflow:auto;"><div style="font-size:12px;font-weight:700;margin-bottom:6px;">👥 Total Salle : ${speakers.length + aud.length} connecté(s) <span style="font-weight:400;color:#94a3b8;">(${speakers.length} sur Scène • ${aud.length} auditeur(s))</span></div>${(res.members || []).length ? (res.members || []).map(m => `<div style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid #334155;font-size:12px;"><span>${(m.role==="OWNER"||m.role==="SPEAKER") ? "🎥 " : (m.hand_raised ? "✋ " : "👤 ")}<b>${m.pseudo}</b> <span style="font-size:10px;color:#94a3b8;">(${m.role || "AUDIENCE"})</span></span>${(res.me?.is_admin && m.role!=="OWNER" && m.role!=="SPEAKER") ? `<button data-prom="${m.email}" style="font-size:10.5px;padding:2px 6px;border-radius:5px;background:#2563eb;color:#fff;border:none;cursor:pointer;">+ Scène</button>` : ""}</div>`).join("") : `<div style="font-size:11.5px;color:#34d399;">${speakers.length ? "✅ Vous êtes actif sur la Scène. Les prochains membres connectés apparaîtront ici." : "Cliquez sur Caméra ou Graphique pour démarrer la scène."}</div>`}</div></div>`;
       const _vRe = body.querySelector("#chSceneLocalVideo");
@@ -29356,6 +29359,16 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       body.querySelector("#btnScCam").onclick = () => demarrerFluxScene("CAM");
       body.querySelector("#btnScCanvas").onclick = () => demarrerFluxScene("CANVAS");
       body.querySelector("#btnScHand").onclick = () => rpcComm("comm_raise_hand", { channel_id: ST.chan, hand_raised: true }).then(refreshCommUI);
+      body.querySelectorAll(".ch-vmode-btn").forEach(vb => vb.onclick = () => { ST.viewMode = vb.dataset.vmode; body.querySelectorAll(".ch-vmode-btn").forEach(x => { x.style.background = x===vb ? "#0284c7" : "#334155"; x.style.color = x===vb ? "#fff" : "#cbd5e1"; }); const lw = document.getElementById("chLocalVideoWrap"); const rg = document.getElementById("chRemoteVideosGrid"); if (lw) lw.style.display = (ST.viewMode === "REMOTE") ? "none" : "block"; if (rg) rg.style.display = (ST.viewMode === "LOCAL") ? "none" : "contents"; });
+      body.querySelectorAll(".ch-vmode-btn").forEach(vb => vb.onclick = () => { ST.viewMode = vb.dataset.vmode; body.querySelectorAll(".ch-vmode-btn").forEach(x => { x.style.background = x===vb ? "#0284c7" : "#334155"; x.style.color = x===vb ? "#fff" : "#cbd5e1"; }); const lw = document.getElementById("chLocalVideoWrap"); const rg = document.getElementById("chRemoteVideosGrid"); if (lw) lw.style.display = (ST.viewMode === "REMOTE") ? "none" : "block"; if (rg) rg.style.display = (ST.viewMode === "LOCAL") ? "none" : "contents"; });
+      body.querySelectorAll(".ch-vmode-btn").forEach(vb => vb.onclick = () => {
+        ST.viewMode = vb.dataset.vmode;
+        body.querySelectorAll(".ch-vmode-btn").forEach(x => { x.style.background = x===vb ? "#0284c7" : "#334155"; x.style.color = x===vb ? "#fff" : "#cbd5e1"; });
+        const lw = document.getElementById("chLocalVideoWrap");
+        const rg = document.getElementById("chRemoteVideosGrid");
+        if (lw) lw.style.display = (ST.viewMode === "REMOTE") ? "none" : "block";
+        if (rg) rg.style.display = (ST.viewMode === "LOCAL") ? "none" : "contents";
+      });
       body.querySelector("#chSelMaxP").onchange = (e) => rpcComm("comm_stage_control", { channel_id: ST.chan, action: "SET_MAX_PRESENTATEURS", max_presentateurs: Number(e.target.value) });
       body.querySelectorAll("[data-prom]").forEach(btn => btn.onclick = () => rpcComm("comm_stage_control", { channel_id: ST.chan, target_email: btn.dataset.prom, action: "PROMOTE_STAGE" }).then(refreshCommUI));
     } else if (ST.tab === "media") {
