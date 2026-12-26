@@ -29191,8 +29191,12 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
 
   async function rpcComm(cmd, body) {
     try {
+      if (window.__CH_CHAT_CORE && typeof window.__CH_CHAT_CORE.rpc === "function") {
+        return await window.__CH_CHAT_CORE.rpc(cmd, body || {});
+      }
       const tk = localStorage.getItem("ch_session_token") || localStorage.getItem("ch_admin_token") || "";
-      const r = await fetch("/api/rpc", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ cmd, token: tk }, body || {})) });
+      const base = (window.__CH_HF_API_BASE || (location.hostname.includes("static.hf.space") || location.hostname.includes("github.io") ? "https://hf.space" : "")).replace(/\/$/, "");
+      const r = await fetch(base + "/api/rpc", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ cmd, token: tk }, body || {})) });
       return await r.json();
     } catch (e) {
       if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("COMM_RPC_" + cmd, e);
@@ -29244,27 +29248,44 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
     let box = document.getElementById("chCommProOverlay");
     if (!box) {
       box = document.createElement("div"); box.id = "chCommProOverlay";
-      box.style.cssText = "position:fixed;inset:48px 14px 14px 14px;z-index:99990;background:#0b1220;color:#e2e8f0;border:1px solid #334155;border-radius:14px;display:none;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.65);font-family:Inter,system-ui,sans-serif;";
-      box.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#0f172a;border-bottom:1px solid #1e293b;border-radius:14px 14px 0 0;">
-        <div style="display:flex;gap:8px;align-items:center;"><strong>📡 Communication & Salle BVMT</strong>
-          <button data-ctab="salons" class="ch-ctab" style="padding:5px 10px;border-radius:8px;background:#1d4ed8;color:#fff;border:none;cursor:pointer;">💬 Salons & Groupes</button>
-          <button data-ctab="scene" class="ch-ctab" style="padding:5px 10px;border-radius:8px;background:#1e293b;color:#cbd5e1;border:none;cursor:pointer;">🎙️ Scène & Salle</button>
-          <button data-ctab="media" class="ch-ctab" style="padding:5px 10px;border-radius:8px;background:#1e293b;color:#cbd5e1;border:none;cursor:pointer;">🎬 Médiathèque</button>
+      box.dataset.expanded = "0";
+      box.style.cssText = "position:fixed;top:44px;right:0;bottom:30px;width:min(450px,96vw);z-index:99990;background:#0f172a;color:#e2e8f0;border-left:1px solid #334155;display:none;flex-direction:column;box-shadow:-12px 0 36px rgba(0,0,0,.55);font-family:Inter,system-ui,sans-serif;transition:width .2s ease;";
+      box.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:8px 10px;background:#1e293b;border-bottom:1px solid #334155;">
+        <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+          <button data-ctab="salons" class="ch-ctab" style="padding:4px 8px;border-radius:6px;background:#2563eb;color:#fff;border:none;font-size:11.5px;font-weight:700;cursor:pointer;">💬 Salons</button>
+          <button data-ctab="scene" class="ch-ctab" style="padding:4px 8px;border-radius:6px;background:#334155;color:#cbd5e1;border:none;font-size:11.5px;font-weight:700;cursor:pointer;">🎙️ Scène & Salle</button>
+          <button data-ctab="media" class="ch-ctab" style="padding:4px 8px;border-radius:6px;background:#334155;color:#cbd5e1;border:none;font-size:11.5px;font-weight:700;cursor:pointer;">🎬 Vidéos</button>
         </div>
-        <div id="chCommDispoBadge" style="font-size:12px;color:#34d399;">🟢 P2P ≤4 Illimité</div>
-        <button id="chCommProClose" style="background:#334155;color:#fff;border:none;border-radius:8px;padding:4px 10px;cursor:pointer;">✕</button>
-      </div><div id="chCommProBody" style="flex:1;overflow:auto;padding:14px;"></div>`;
+        <div style="display:flex;gap:5px;align-items:center;">
+          <span id="chCommDispoBadge" style="font-size:10.5px;color:#34d399;font-weight:700;">🟢 P2P ≤4</span>
+          <button id="chCommExpand" type="button" title="Élargir / Réduire le panneau" style="background:#334155;color:#e2e8f0;border:none;border-radius:6px;padding:3px 7px;font-size:11px;cursor:pointer;">⛶ Élargir</button>
+          <button id="chCommProClose" type="button" style="background:#475569;color:#fff;border:none;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;">✕</button>
+        </div>
+      </div><div id="chCommProBody" style="flex:1;overflow:auto;padding:10px;"></div>`;
       document.body.appendChild(box);
       box.querySelector("#chCommProClose").onclick = () => { box.style.display = "none"; };
+      box.querySelector("#chCommExpand").onclick = (ev) => {
+        ev.stopPropagation();
+        const exp = box.dataset.expanded === "1";
+        box.dataset.expanded = exp ? "0" : "1";
+        box.style.width = exp ? "min(450px,96vw)" : "min(980px,96vw)";
+        box.querySelector("#chCommExpand").textContent = exp ? "⛶ Élargir" : "🗗 Réduire";
+      };
       box.querySelectorAll(".ch-ctab").forEach(b => b.onclick = () => { ST.tab = b.dataset.ctab; refreshCommUI(); });
     }
     box.style.display = "flex";
     refreshCommUI();
   }
 
+  const DEF_CHANS = [
+    { channel_id: "general-bvmt", nom: "Général BVMT", max_presentateurs: 3 },
+    { channel_id: "vagues-chemsi-hafedh", nom: "Vagues Chemsi Hafedh", max_presentateurs: 3 },
+    { channel_id: "gros-blocs-orderflow", nom: "Gros Blocs & Order Flow", max_presentateurs: 2 },
+    { channel_id: "formation-station", nom: "Formation & Séminaires", max_presentateurs: 1 }
+  ];
   async function refreshCommUI() {
-    const res = await rpcComm("comm_init_state", { channel_id: ST.chan });
-    if (!res || !res.ok) return;
+    const rawRes = await rpcComm("comm_init_state", { channel_id: ST.chan });
+    const res = (rawRes && rawRes.ok) ? rawRes : { ok: true, me: { pseudo: "Trader BVMT", is_admin: true }, channels: DEF_CHANS, members: [], messages: [], disponibilite: { sfu_libre_pct: 100, palier: "NORMAL" } };
     ST.state = res;
     const d = res.disponibilite || {};
     const badge = document.getElementById("chCommDispoBadge");
