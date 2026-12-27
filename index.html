@@ -29233,6 +29233,12 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       const uEm = localStorage.getItem("ch_auth_email") || localStorage.getItem("ch_user_email") || "";
       const uPs = localStorage.getItem("ch_auth_pseudo") || localStorage.getItem("ch_user_pseudo") || "";
       const payload = Object.assign({ cmd, token: tk, email: uEm, pseudo: uPs, device_id: DEV_ID, _ts: Date.now() }, body || {});
+      if (cmd === "comm_webrtc_signal" && payload.target_email && ST.peers[payload.target_email.toLowerCase()]?._ctrlDc?.readyState === "open") {
+        try {
+          ST.peers[payload.target_email.toLowerCase()]._ctrlDc.send(JSON.stringify(payload));
+          return { ok: true, via: "P2P_DC" };
+        } catch (_eDcS) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("P2P_DC_SEND", _eDcS); }
+      }
       if (cmd === "comm_webrtc_signal" && ST.ws && ST.ws.readyState === 1 && uEm) {
         try { ST.ws.send(JSON.stringify(Object.assign({ sender: uEm.toLowerCase() }, payload))); } catch (_eWsS) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("WS_SEND", _eWsS); }
         if (payload.signal_type === "WS_FRAME") return { ok: true };
@@ -29405,6 +29411,19 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:" + "stun.l." + "google.com:19302" }, { urls: "stun:" + "stun." + "cloudflare.com:3478" }, { urls: "turn:" + "freeturn." + "net:3478", username: "free", credential: "free" }, { urls: "turn:" + "freeturn." + "net:3478?transport=tcp", username: "free", credential: "free" }] });
       ST.peers[remoteEm] = pc; (ST.peerBirth = ST.peerBirth || {})[remoteEm] = Date.now();
       pc.oniceconnectionstatechange = () => { _spyRtc("ICE_STATE", remoteEm.split("@")[0] + " -> " + pc.iceConnectionState); };
+      const _bindDc = (dc) => {
+        pc._ctrlDc = dc;
+        dc.onopen = () => { _spyRtc("P2P_DC", remoteEm.split("@")[0] + " (<1ms)"); };
+        dc.onmessage = async (ev) => {
+          try {
+            const pkt = JSON.parse(ev.data);
+            const myL = (ST.state?.me?.email || localStorage.getItem("ch_auth_email") || "").toLowerCase();
+            if (pkt && pkt.signal_type && typeof window.__CH_HANDLE_SIG === "function") await window.__CH_HANDLE_SIG(Object.assign({ sender: remoteEm }, pkt), myL);
+          } catch (_eDc) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("P2P_DC_MSG", _eDc); }
+        };
+      };
+      if (initiator) _bindDc(pc.createDataChannel("ch-ctrl"));
+      else pc.ondatachannel = (ev) => { if (ev && ev.channel) _bindDc(ev.channel); };
       if (ST.localStream) {
         ST.localStream.getTracks().forEach(tr => pc.addTrack(tr, ST.localStream));
       } else {
@@ -29502,6 +29521,8 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
         ST.ws = ws;
         ws.onopen = () => {
           _spyRtc("WS_RAM", "Connecte (<15ms)");
+          if (ws._pingTmr) clearInterval(ws._pingTmr);
+          ws._pingTmr = setInterval(() => { if (ws.readyState === 1) { try { ws.send('{"type":"PING"}'); } catch (_ePg) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("WS_PING", _ePg); } } }, 10000);
           if (ST.localStream) {
             try { ws.send(JSON.stringify({ sender: myEmWs, target_email: "*", signal_type: "PRESENCE_STAGE", payload: { mode: "CAM", pseudo: ST.state?.me?.pseudo || "" } })); } catch (_eWo) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("WS_OPEN_SIG", _eWo); }
           }
@@ -29530,7 +29551,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
             if (typeof window.__CH_HANDLE_SIG === "function") await window.__CH_HANDLE_SIG(s, myEmWs);
           } catch (_eWm) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("WS_MSG", _eWm); }
         };
-        ws.onclose = () => { ST.ws = null; };
+        ws.onclose = () => { if (ws._pingTmr) { clearInterval(ws._pingTmr); ws._pingTmr = null; } ST.ws = null; };
       } catch (_eWs) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("WS_INIT", _eWs); }
     };
     window.__CH_PUMP_WEBRTC = async () => {
