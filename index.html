@@ -29400,7 +29400,17 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
         pc.addTransceiver("audio", { direction: "sendrecv" });
         pc.addTransceiver("video", { direction: "sendrecv" });
       }
-      pc.onicecandidate = (ev) => { if (ev.candidate) rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: remoteEm, signal_type: "ICE", payload: { candidate: ev.candidate.toJSON ? ev.candidate.toJSON() : { candidate: ev.candidate.candidate, sdpMid: ev.candidate.sdpMid, sdpMLineIndex: ev.candidate.sdpMLineIndex } } }); };
+      pc._outIce = []; pc._iceTmr = null;
+      pc.onicecandidate = (ev) => {
+        if (ev.candidate) {
+          pc._outIce.push(ev.candidate.toJSON ? ev.candidate.toJSON() : { candidate: ev.candidate.candidate, sdpMid: ev.candidate.sdpMid, sdpMLineIndex: ev.candidate.sdpMLineIndex });
+          if (!pc._iceTmr) pc._iceTmr = setTimeout(() => { const batch = pc._outIce.splice(0); pc._iceTmr = null; if (batch.length) rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: remoteEm, signal_type: "ICE_BATCH", payload: { candidates: batch } }); }, 280);
+        } else if (pc._outIce.length) {
+          clearTimeout(pc._iceTmr); pc._iceTmr = null;
+          const batch = pc._outIce.splice(0);
+          rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: remoteEm, signal_type: "ICE_BATCH", payload: { candidates: batch } });
+        }
+      };
       pc.ontrack = (ev) => {
         const grid = document.getElementById("chRemoteVideosGrid"); if (!grid) return;
         const oldRel = document.getElementById("chRemRelay_" + remoteEm.replace(/[^a-zA-Z0-9]/g, "_")); if (oldRel) oldRel.remove();
@@ -29456,9 +29466,12 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       } else if (s.signal_type === "ANSWER" && s.payload?.sdp && pc.signalingState === "have-local-offer") {
         await pc.setRemoteDescription(new RTCSessionDescription(s.payload.sdp)).catch((_eS) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SDP_ANS", _eS); });
         await _flushIce();
-      } else if (s.signal_type === "ICE" && s.payload?.candidate) {
-        if (!pc.remoteDescription) { (pc._qIce = pc._qIce || []).push(s.payload.candidate); }
-        else { await pc.addIceCandidate(new RTCIceCandidate(s.payload.candidate)).catch((_eI) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RTC_ICE", _eI); }); }
+      } else if ((s.signal_type === "ICE" || s.signal_type === "ICE_BATCH") && (s.payload?.candidate || Array.isArray(s.payload?.candidates))) {
+        const listC = Array.isArray(s.payload?.candidates) ? s.payload.candidates : [s.payload.candidate];
+        for (const cand of listC) {
+          if (!pc.remoteDescription) { (pc._qIce = pc._qIce || []).push(cand); }
+          else { await pc.addIceCandidate(new RTCIceCandidate(cand)).catch((_eI) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RTC_ICE", _eI); }); }
+        }
       }
     };
     window.__CH_ENSURE_COMM_WS = (myEmWs) => {
@@ -29546,7 +29559,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       }
       } finally { ST.polling = false; }
     };
-    if (!window.__CH_COMM_POLL_TMR) { window.__CH_COMM_POLL_TMR = setInterval(() => { const _anyUnconn = Object.values(ST.peers).some(p => p.iceConnectionState !== "connected"); window.__CH_PUMP_WEBRTC(); if (_anyUnconn) { setTimeout(window.__CH_PUMP_WEBRTC, 450); setTimeout(window.__CH_PUMP_WEBRTC, 950); } if ((window.__CH_MODE_STATION === "CONSTRUCTION" || ST.state?.me?.is_admin) && ST.spyLogs.length && (Date.now() - (ST.lastSpyPush || 0) > 5000)) { ST.lastSpyPush = Date.now(); const _pSummary = Object.entries(ST.peers).map(([k,v]) => k.split("@")[0]+":"+v.iceConnectionState).join(",") || "0-peer"; rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: "*", signal_type: "SPY_TELEMETRY", payload: { res: window.innerWidth + "x" + window.innerHeight, rtc: _pSummary, logs: ST.spyLogs.slice(0, 20) } }); } }, 2200); }
+    if (!window.__CH_COMM_POLL_TMR) { window.__CH_COMM_POLL_TMR = setInterval(() => { const _anyUnconn = Object.values(ST.peers).some(p => p.iceConnectionState !== "connected"); window.__CH_PUMP_WEBRTC(); if (_anyUnconn) setTimeout(window.__CH_PUMP_WEBRTC, 450); if ((window.__CH_MODE_STATION === "CONSTRUCTION" || ST.state?.me?.is_admin) && ST.spyLogs.length && (Date.now() - (ST.lastSpyPush || 0) > 5000)) { ST.lastSpyPush = Date.now(); const _pSummary = Object.entries(ST.peers).map(([k,v]) => k.split("@")[0]+":"+v.iceConnectionState).join(",") || "0-peer"; rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: "*", signal_type: "SPY_TELEMETRY", payload: { res: window.innerWidth + "x" + window.innerHeight, rtc: _pSummary, logs: ST.spyLogs.slice(0, 20) } }); } }, 2200); }
     window.__CH_PUMP_WEBRTC();
     refreshCommUI();
   }
