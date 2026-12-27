@@ -29231,6 +29231,10 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       const uEm = localStorage.getItem("ch_auth_email") || localStorage.getItem("ch_user_email") || "";
       const uPs = localStorage.getItem("ch_auth_pseudo") || localStorage.getItem("ch_user_pseudo") || "";
       const payload = Object.assign({ cmd, token: tk, email: uEm, pseudo: uPs, device_id: DEV_ID, _ts: Date.now() }, body || {});
+      if (cmd === "comm_webrtc_signal" && ST.ws && ST.ws.readyState === 1 && uEm) {
+        try { ST.ws.send(JSON.stringify(Object.assign({ sender: uEm.toLowerCase() }, payload))); } catch (_eWsS) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("WS_SEND", _eWsS); }
+        if (payload.signal_type === "WS_FRAME") return { ok: true };
+      }
       if (typeof window.appelerGradioApi === "function") {
         const gRes = await window.appelerGradioApi("bvmt_data", payload);
         return (gRes && typeof gRes.data === "object" && gRes.data !== null) ? gRes.data : gRes;
@@ -29406,14 +29410,47 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
           grid.appendChild(wrap);
         }
         _spyRtc("ONTRACK", remoteEm.split("@")[0] + " kind=" + (ev.track && ev.track.kind));
-        const v = wrap.querySelector("video");
+        const v = wrap.querySelector("video"); const imFb = wrap.querySelector("img.ch-ws-fallback"); if (imFb) imFb.style.display = "none"; if (v) v.style.display = "block";
         const remSt = (ev.streams && ev.streams[0]) ? ev.streams[0] : new MediaStream([ev.track]);
         if (v) { v.srcObject = remSt; v.play().catch((_eR) => { v.muted = true; v.play().catch((_eR2) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("REM_VID", _eR2); }); }); }
       };
       if (initiator) {
-        pc.createOffer().then(off => pc.setLocalDescription(off)).then(() => { _spyRtc("OFFER_OUT", remoteEm.split("@")[0]); return rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: remoteEm, signal_type: "OFFER", payload: { sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp }, pseudo: ST.state?.me?.pseudo || "" } }); }).catch((_eOf) => { _spyRtc("OFFER_ERR", String(_eOf)); });
+        pc.createOffer().then(off => { if (pc.signalingState !== "stable") return null; return pc.setLocalDescription(off); }).then((_rLd) => { if (!pc.localDescription) return; _spyRtc("OFFER_OUT", remoteEm.split("@")[0]); return rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: remoteEm, signal_type: "OFFER", payload: { sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp }, pseudo: ST.state?.me?.pseudo || "" } }); }).catch((_eOf) => { _spyRtc("OFFER_ERR", String(_eOf)); });
       }
       return pc;
+    };
+    const _ensureCommWs = (myEmWs) => {
+      if (!myEmWs || (ST.ws && (ST.ws.readyState === 0 || ST.ws.readyState === 1))) return;
+      try {
+        const base = (window.__CH_HF_API_BASE || window.__CH_EXTERNAL_API_BASE || window.location.origin).replace(/^http/, "ws").replace(/\/$/, "");
+        const ws = new WebSocket(`${base}/ws/comm_live?chan=${encodeURIComponent(ST.chan)}&email=${encodeURIComponent(myEmWs)}`);
+        ST.ws = ws;
+        ws.onopen = () => { _spyRtc("WS_RAM", "Connecte (<15ms)"); };
+        ws.onmessage = async (ev) => {
+          try {
+            const s = JSON.parse(ev.data);
+            if (!s || !s.sender || s.sender === myEmWs) return;
+            if (s.signal_type === "WS_FRAME" && s.payload?.img) {
+              const grid = document.getElementById("chRemoteVideosGrid"); if (!grid) return;
+              const vidId = "chRemVid_" + s.sender.replace(/[^a-zA-Z0-9]/g, "_");
+              let wrap = document.getElementById(vidId);
+              if (!wrap) {
+                wrap = document.createElement("div"); wrap.id = vidId; wrap.style.cssText = "position:relative;";
+                wrap.innerHTML = `<video autoplay playsinline style="width:100%;max-height:210px;background:#000;border-radius:8px;object-fit:cover;"></video><span style="position:absolute;bottom:6px;left:6px;background:rgba(15,23,42,.82);color:#34d399;font-size:10px;padding:2px 6px;border-radius:4px;">🎥 ${s.payload.pseudo || s.sender}</span>`;
+                grid.appendChild(wrap);
+              }
+              let im = wrap.querySelector("img.ch-ws-fallback");
+              const vd = wrap.querySelector("video");
+              if (!im) { im = document.createElement("img"); im.className = "ch-ws-fallback"; im.style.cssText = "width:100%;max-height:210px;background:#000;border-radius:8px;object-fit:cover;"; wrap.insertBefore(im, vd); }
+              if (vd) vd.style.display = "none";
+              im.style.display = "block"; im.src = s.payload.img;
+              return;
+            }
+            if (typeof window.__CH_HANDLE_SIG === "function") await window.__CH_HANDLE_SIG(s, myEmWs);
+          } catch (_eWm) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("WS_MSG", _eWm); }
+        };
+        ws.onclose = () => { ST.ws = null; };
+      } catch (_eWs) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("WS_INIT", _eWs); }
     };
     window.__CH_PUMP_WEBRTC = async () => {
       if (ST.polling) return;
@@ -29425,6 +29462,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
         rpcComm("comm_poll_signals", { channel_id: ST.chan, last_signal_id: ST.lastSigId })
       ]);
       const myEm = ((r2 && r2.me && r2.me.email) || "").toLowerCase();
+      _ensureCommWs(myEm);
       if (!r2 || !r2.ok) { const _hE = document.getElementById("chWebRtcSondeHud"); if (_hE) _hE.textContent = "Err: " + String((r2 && (r2.error || r2.err)) || JSON.stringify(r2)).slice(0, 48); }
       if (r2 && r2.ok && Array.isArray(r2.members)) {
         const sp = r2.members.filter(x => x.role==="OWNER"||x.role==="SPEAKER");
@@ -29445,8 +29483,17 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
         for (const m of r2.members) {
           const _quelquUnLive = Boolean(ST.localStream) || m.role === "SPEAKER" || m.role === "OWNER";
           const mEm = (m.email || "").toLowerCase();
-          if (mEm && myEm && mEm !== myEm && _quelquUnLive && !ST.peers[mEm] && myEm < mEm) {
-            _getOrCreatePeer(mEm, m.pseudo, true);
+          if (mEm && myEm && mEm !== myEm && _quelquUnLive) {
+            if (!ST.peers[mEm] && myEm < mEm) _getOrCreatePeer(mEm, m.pseudo, true);
+            const pCur = ST.peers[mEm];
+            if (ST.localStream && ST.ws && ST.ws.readyState === 1 && pCur && (pCur.iceConnectionState === "disconnected" || pCur.iceConnectionState === "failed")) {
+              const vLoc = document.getElementById("chSceneLocalVideo");
+              if (vLoc && vLoc.videoWidth > 0) {
+                const cvW = document.createElement("canvas"); cvW.width = 280; cvW.height = 158;
+                cvW.getContext("2d").drawImage(vLoc, 0, 0, 280, 158);
+                ST.ws.send(JSON.stringify({ sender: myEm, target_email: mEm, signal_type: "WS_FRAME", payload: { img: cvW.toDataURL("image/webp", 0.52), pseudo: ST.state?.me?.pseudo || myEm } }));
+              }
+            }
           }
         }
       }
