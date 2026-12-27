@@ -262,7 +262,7 @@ window.__CH_EXTERNAL_API_BASE = "https://hafdev-ch-wavecandle.hf.space";
       if ((_uRaw.includes('/logos/') && _uRaw.endsWith('.webp')) || _uRaw.includes('.webp?v=')) {
         const _mLg = _uRaw.match(/\/logos\/([^?]+)/);
         if (_mLg) {
-          return origFetch('https://github.io' + _mLg[1], init);
+          return origFetch('https://ch-wavecandle.github.io' + _mLg[1], init);
         }
       }
       if (_uRaw.includes('/api/status_flux') || _uRaw.includes('/api/delta') || _uRaw.includes('/bvmt_api/')) {
@@ -15958,7 +15958,7 @@ window.__CH_MOUNT_SCRUB_UI = function(){
         e.stopPropagation();
         if (!document.fullscreenElement) {
           document.documentElement.requestFullscreen?.().catch(() => {
-            if (window.self !== window.top) window.open("https://hf.space", "_blank");
+            if (window.self !== window.top) window.open("https://hafdev-ch-wavecandle.hf.space", "_blank");
           });
         } else { document.exitFullscreen?.().catch(_ => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("PROMISE_GUARD", _); }); }
       };
