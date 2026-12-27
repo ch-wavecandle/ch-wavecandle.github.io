@@ -29385,7 +29385,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
     const _getOrCreatePeer = (remoteEm, remotePseudo, initiator) => {
       if (ST.peers[remoteEm]) return ST.peers[remoteEm];
       _spyRtc("PEER_NEW", remoteEm.split("@")[0] + " (init=" + initiator + ")");
-      const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:" + "stun.l." + "google.com:19302" }, { urls: "stun:" + "stun." + "cloudflare.com:3478" }] });
+      const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:" + "stun.l." + "google.com:19302" }, { urls: "stun:" + "stun." + "cloudflare.com:3478" }, { urls: "turn:" + "freeturn." + "net:3478", username: "free", credential: "free" }, { urls: "turn:" + "freeturn." + "net:3478?transport=tcp", username: "free", credential: "free" }] });
       ST.peers[remoteEm] = pc; (ST.peerBirth = ST.peerBirth || {})[remoteEm] = Date.now();
       pc.oniceconnectionstatechange = () => { _spyRtc("ICE_STATE", remoteEm.split("@")[0] + " -> " + pc.iceConnectionState); };
       if (ST.localStream) {
@@ -29445,7 +29445,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
         for (const m of r2.members) {
           const _quelquUnLive = Boolean(ST.localStream) || m.role === "SPEAKER" || m.role === "OWNER";
           const mEm = (m.email || "").toLowerCase();
-          if (mEm && myEm && mEm !== myEm && _quelquUnLive && !ST.peers[mEm] && (myEm < mEm || (ST.localStream && Date.now() - ST.t0 > 3500))) {
+          if (mEm && myEm && mEm !== myEm && _quelquUnLive && !ST.peers[mEm] && myEm < mEm) {
             _getOrCreatePeer(mEm, m.pseudo, true);
           }
         }
@@ -29473,11 +29473,16 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
           const pc = _getOrCreatePeer(s.sender, s.payload?.pseudo || s.sender, false);
           const _flushIce = async () => { if (!pc.remoteDescription || !Array.isArray(pc._qIce)) return; while (pc._qIce.length) { const c = pc._qIce.shift(); await pc.addIceCandidate(new RTCIceCandidate(c)).catch((_eF) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RTC_ICE_Q", _eF); }); } };
           if (s.signal_type === "OFFER" && s.payload?.sdp) {
+            if (pc.signalingState === "have-local-offer") {
+              if (myEm < s.sender) { _spyRtc("OFFER_IGN_GLARE", s.sender.split("@")[0]); continue; }
+              await pc.setLocalDescription({ type: "rollback" }).catch((_eRb) => { _spyRtc("ROLLBACK_ERR", String(_eRb)); });
+            }
             await pc.setRemoteDescription(new RTCSessionDescription(s.payload.sdp));
             await _flushIce();
             const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
+            _spyRtc("ANSWER_OUT", s.sender.split("@")[0]);
             await rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: s.sender, signal_type: "ANSWER", payload: { sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } } });
-            setTimeout(() => { if (typeof window.__CH_PUMP_WEBRTC === "function") window.__CH_PUMP_WEBRTC(); }, 300);
+            setTimeout(() => { if (typeof window.__CH_PUMP_WEBRTC === "function") window.__CH_PUMP_WEBRTC(); }, 250);
           } else if (s.signal_type === "ANSWER" && s.payload?.sdp && pc.signalingState === "have-local-offer") {
             await pc.setRemoteDescription(new RTCSessionDescription(s.payload.sdp)).catch((_eS) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SDP_ANS", _eS); });
             await _flushIce();
