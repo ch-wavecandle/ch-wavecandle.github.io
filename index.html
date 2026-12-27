@@ -29554,8 +29554,13 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
   async function refreshCommUI() {
     const box = document.getElementById("chCommProOverlay");
     if (box) box.querySelectorAll(".ch-ctab").forEach(b => { const a = b.dataset.ctab === ST.tab; b.style.background = a ? "#2563eb" : "#334155"; b.style.color = a ? "#fff" : "#cbd5e1"; });
+    const _bPre = document.getElementById("chCommProBody");
+    if (_bPre && !_bPre.innerHTML.trim()) _bPre.innerHTML = '<div style="padding:18px;text-align:center;color:#94a3b8;font-size:12px;">⏳ Connexion au salon BVMT en cours...</div>';
     const _isBootReset = !ST.bootedOnce; ST.bootedOnce = true;
-    const rawRes = await rpcComm("comm_init_state", { channel_id: ST.chan, reset_boot: _isBootReset && !ST.localStream, keep_live: Boolean(ST.localStream) });
+    const rawRes = await Promise.race([
+      rpcComm("comm_init_state", { channel_id: ST.chan, reset_boot: _isBootReset && !ST.localStream, keep_live: Boolean(ST.localStream) }),
+      new Promise(r => setTimeout(() => r({ ok: false, error: "timeout_4.5s" }), 4500))
+    ]);
     if (rawRes && rawRes.me && rawRes.me.email && typeof window.__CH_ENSURE_COMM_WS === "function") window.__CH_ENSURE_COMM_WS(rawRes.me.email.toLowerCase());
     const res = (rawRes && rawRes.ok) ? rawRes : { ok: true, me: { pseudo: "Trader BVMT", is_admin: true }, channels: DEF_CHANS, members: [], messages: [], disponibilite: { sfu_libre_pct: 100, palier: "NORMAL" } };
     ST.state = res;
