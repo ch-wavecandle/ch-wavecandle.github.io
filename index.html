@@ -29288,7 +29288,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       if (aud) aud.getAudioTracks().forEach(t => st.addTrack(t));
       ST.localStream = st;
     } else {
-      const _isMobCam = window.innerWidth <= 820; ST.localStream = await navigator.mediaDevices.getUserMedia({ video: { width: _isMobCam ? 480 : 640, height: _isMobCam ? 270 : 360, frameRate: _isMobCam ? 12 : 15 }, audio: { noiseSuppression: true, echoCancellation: true } });
+      ST.localStream = await navigator.mediaDevices.getUserMedia({ video: { width: 480, height: 270, frameRate: 15 }, audio: { noiseSuppression: true, echoCancellation: true } });
     }
     const vEl = document.getElementById("chSceneLocalVideo");
     _spyRtc("CAM_OK", "Pistes locales: V=" + ST.localStream.getVideoTracks().length + " A=" + ST.localStream.getAudioTracks().length);
@@ -29389,7 +29389,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
           _replierPanneau("AUTO_HOVER");
         }
       });
-      box.querySelector("#chCommProClose").onclick = () => { _deplierPanneau(); _quitterScenePropre(); box.style.display = "none"; };
+      box.querySelector("#chCommProClose").onclick = () => { window.__CH_COMM_SCENE_ACTIVE = false; _deplierPanneau(); _quitterScenePropre(); box.style.display = "none"; };
       box.querySelectorAll(".ch-csize").forEach(sb => sb.onclick = () => {
         const m = sb.dataset.csize;
         ST.sizeMode = m;
@@ -29403,7 +29403,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       });
       box.querySelectorAll(".ch-ctab").forEach(b => b.onclick = () => { ST.tab = b.dataset.ctab; refreshCommUI(); });
     }
-    box.style.display = "flex";
+    box.style.display = "flex"; window.__CH_COMM_SCENE_ACTIVE = true;
     if (typeof window.__CH_DEPLIER_COMM === "function") window.__CH_DEPLIER_COMM();
     const _getOrCreatePeer = (remoteEm, remotePseudo, initiator) => {
       if (ST.peers[remoteEm]) return ST.peers[remoteEm];
@@ -29417,7 +29417,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
         dc.onmessage = async (ev) => {
           try {
             const pkt = JSON.parse(ev.data);
-            const myL = (ST.state?.me?.email || localStorage.getItem("ch_auth_email") || "").toLowerCase();
+            const myL = (ST.state?.me?.email || localStorage.getItem("ch_auth_email") || localStorage.getItem("ch_user_email") || "local@bvmt").toLowerCase();
             if (pkt && pkt.signal_type && typeof window.__CH_HANDLE_SIG === "function") await window.__CH_HANDLE_SIG(Object.assign({ sender: remoteEm }, pkt), myL);
           } catch (_eDc) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("P2P_DC_MSG", _eDc); }
         };
