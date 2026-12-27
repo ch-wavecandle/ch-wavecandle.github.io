@@ -29488,8 +29488,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
     window.__CH_ENSURE_COMM_WS = (myEmWs) => {
       if (!myEmWs || (ST.ws && (ST.ws.readyState === 0 || ST.ws.readyState === 1))) return;
       try {
-        const rawBase = (window.__CH_EXTERNAL_API_BASE || window.__CH_HF_API_BASE || window.location.origin).replace("-frontal.static.hf.space", ".hf.space");
-        const base = rawBase.replace(/^http/, "ws").replace(/\/$/, "");
+        const base = (window.__CH_HF_API_BASE || window.__CH_EXTERNAL_API_BASE || window.location.origin).replace(/^http/, "ws").replace(/\/$/, "");
         const ws = new WebSocket(`${base}/ws/comm_live?chan=${encodeURIComponent(ST.chan)}&email=${encodeURIComponent(myEmWs)}`);
         ST.ws = ws;
         ws.onopen = () => {
