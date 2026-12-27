@@ -277,6 +277,18 @@
     }
     box.style.display = "flex"; window.__CH_COMM_SCENE_ACTIVE = true;
     if (typeof window.__CH_DEPLIER_COMM === "function") window.__CH_DEPLIER_COMM();
+    const _sendFastSig = (targetEm, sigType, payloadObj) => {
+      const myEmS = String(ST.state?.me?.email || localStorage.getItem("ch_session_email") || localStorage.getItem("ch_auth_email") || localStorage.getItem("ch_user_email") || "").trim().toLowerCase();
+      if (myEmS && ST.ws && ST.ws.readyState === 1) {
+        try {
+          ST.ws.send(JSON.stringify({ sender: myEmS, target_email: targetEm, signal_type: sigType, payload: payloadObj }));
+          return Promise.resolve({ ok: true, via: "ws_ram" });
+        } catch (_eWsS) {
+          if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("WS_SIG_SEND", _eWsS);
+        }
+      }
+      return rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: targetEm, signal_type: sigType, payload: payloadObj });
+    };
     const _getOrCreatePeer = (remoteEm, remotePseudo, initiator) => {
       if (ST.peers[remoteEm]) return ST.peers[remoteEm];
       _spyRtc("PEER_NEW", remoteEm.split("@")[0] + " (init=" + initiator + ")");
@@ -323,11 +335,11 @@
       pc.onicecandidate = (ev) => {
         if (ev.candidate) {
           pc._outIce.push(ev.candidate.toJSON ? ev.candidate.toJSON() : { candidate: ev.candidate.candidate, sdpMid: ev.candidate.sdpMid, sdpMLineIndex: ev.candidate.sdpMLineIndex });
-          if (!pc._iceTmr) pc._iceTmr = setTimeout(() => { const batch = pc._outIce.splice(0); pc._iceTmr = null; if (batch.length) rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: remoteEm, signal_type: "ICE_BATCH", payload: { candidates: batch } }); }, 280);
+          if (!pc._iceTmr) pc._iceTmr = setTimeout(() => { const batch = pc._outIce.splice(0); pc._iceTmr = null; if (batch.length) _sendFastSig(remoteEm, "ICE_BATCH", { candidates: batch }); }, 35);
         } else if (pc._outIce.length) {
           clearTimeout(pc._iceTmr); pc._iceTmr = null;
           const batch = pc._outIce.splice(0);
-          rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: remoteEm, signal_type: "ICE_BATCH", payload: { candidates: batch } });
+          _sendFastSig(remoteEm, "ICE_BATCH", { candidates: batch });
         }
       };
       pc.ontrack = (ev) => {
@@ -354,7 +366,7 @@
         }
       };
       if (initiator) {
-        pc.createOffer().then(off => { if (pc.signalingState !== "stable") return null; return pc.setLocalDescription(off); }).then((_rLd) => { if (!pc.localDescription) return; _spyRtc("OFFER_OUT", remoteEm.split("@")[0]); setTimeout(() => { if (typeof window.__CH_PUMP_WEBRTC === "function") window.__CH_PUMP_WEBRTC(); }, 350); return rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: remoteEm, signal_type: "OFFER", payload: { sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp }, pseudo: ST.state?.me?.pseudo || "" } }); }).catch((_eOf) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("MOD_CATCH", _eOf); _spyRtc("OFFER_ERR", String(_eOf)); });
+        pc.createOffer().then(off => { if (pc.signalingState !== "stable") return null; return pc.setLocalDescription(off); }).then((_rLd) => { if (!pc.localDescription) return; _spyRtc("OFFER_OUT", remoteEm.split("@")[0]); return _sendFastSig(remoteEm, "OFFER", { sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp }, pseudo: ST.state?.me?.pseudo || "" }); }).catch((_eOf) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("MOD_CATCH", _eOf); _spyRtc("OFFER_ERR", String(_eOf)); });
       }
       return pc;
     };
@@ -389,7 +401,7 @@
         await _flushIce();
         const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
         _spyRtc("ANSWER_OUT", s.sender.split("@")[0]);
-        await rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: s.sender, signal_type: "ANSWER", payload: { sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } } });
+        await _sendFastSig(s.sender, "ANSWER", { sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } });
       } else if (s.signal_type === "ANSWER" && s.payload?.sdp && pc.signalingState === "have-local-offer") {
         await pc.setRemoteDescription(new RTCSessionDescription(s.payload.sdp)).catch((_eS) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SDP_ANS", _eS); });
         await _flushIce();
@@ -453,6 +465,7 @@
         rpcComm("comm_poll_signals", { channel_id: ST.chan, last_signal_id: ST.lastSigId })
       ]);
       const myEm = ((r2 && r2.me && r2.me.email) || "").toLowerCase();
+      if (myEm) { try { localStorage.setItem("ch_session_email", myEm); } catch (_eLs) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("LS_EMAIL", _eLs); } }
       if (typeof window.__CH_ENSURE_COMM_WS === "function") window.__CH_ENSURE_COMM_WS(myEm);
       if (!r2 || !r2.ok) { const _hE = document.getElementById("chWebRtcSondeHud"); if (_hE) _hE.textContent = "Err: " + String((r2 && (r2.error || r2.err)) || JSON.stringify(r2)).slice(0, 48); }
       if (r2 && r2.ok && Array.isArray(r2.members)) {
