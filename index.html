@@ -29204,6 +29204,8 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
   window.__CH_COMM_PRO_LOADED = true;
   const DEV_ID = localStorage.getItem("ch_comm_dev_id") || (() => { const id = "d_" + Math.random().toString(36).slice(2, 10); localStorage.setItem("ch_comm_dev_id", id); return id; })();
   const ST = { chan: "general-bvmt", tab: "salons", state: null, localStream: null, expanded: false, peers: {}, lastSigId: 0, viewMode: "ALL", t0: performance.now(), spyLogs: [], remoteSpy: {}, spyOpen: true };
+  window.addEventListener("error", (eM) => { if (eM && eM.message) _spyRtc("ERR_JS", String(eM.message).slice(0, 90)); });
+  window.addEventListener("unhandledrejection", (eP) => { if (eP && eP.reason) _spyRtc("ERR_PROMISE", String(eP.reason?.message || eP.reason).slice(0, 90)); });
   const _renderSpyConsole = () => {
     const el = document.getElementById("chRtcSpyLogBox");
     if (!el) return;
