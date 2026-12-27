@@ -29238,10 +29238,11 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
         if (payload.signal_type === "WS_FRAME") return { ok: true };
       }
       const _fastBase = (window.__CH_EXTERNAL_API_BASE || window.__CH_HF_API_BASE || "").replace("-frontal.static.hf.space", ".hf.space").replace(/\/$/, "");
-      if (_fastBase) {
+      if (_fastBase && !ST.fastCommDisabled) {
         try {
           const rf = await fetch(_fastBase + "/api/comm_fast", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
           if (rf.ok) return await rf.json();
+          if (rf.status === 404) ST.fastCommDisabled = true;
         } catch (_eFast) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("COMM_FAST_FB", _eFast); }
       }
       if (typeof window.appelerGradioApi === "function") {
