@@ -29604,7 +29604,24 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
         <div id="chRtcSpyDevPanel" style="display:${(window.__CH_MODE_STATION === 'CONSTRUCTION' && window.innerWidth > 820) ? 'block' : 'none'};background:#090d16;border:1px solid #334155;border-radius:8px;padding:6px 8px;"><div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:4px;"><span style="font-size:10.5px;font-weight:700;color:#fbbf24;">🔍 Spy Multi-Appareils [PC + Mobile • DEV]</span><div style="display:flex;gap:4px;"><button id="btnCopyRtcSpy" type="button" style="padding:2px 7px;border-radius:4px;background:#16a34a;color:#fff;border:none;font-size:10px;font-weight:700;cursor:pointer;">📋 Copier Tout</button><button id="btnForceRtcSync" type="button" style="padding:2px 7px;border-radius:4px;background:#0284c7;color:#fff;border:none;font-size:10px;font-weight:700;cursor:pointer;">🔄 Synchro</button><button id="btnClearRtcSpy" type="button" title="Vider le journal Spy" style="padding:2px 6px;border-radius:4px;background:#334155;color:#cbd5e1;border:none;font-size:10px;font-weight:700;cursor:pointer;">🗑️</button></div></div><pre id="chRtcSpyLogBox" style="margin:0;font-size:10px;line-height:1.35;color:#94a3b8;max-height:92px;overflow:auto;white-space:pre-wrap;">En attente des appareils connectés...</pre></div>
         <div id="chSceneMembersBox" style="background:#1e293b;border-radius:10px;padding:10px;flex:1;overflow:auto;"><div style="font-size:12px;font-weight:700;margin-bottom:6px;">👥 Total Salle : ${speakers.length + aud.length} connecté(s) <span style="font-weight:400;color:#94a3b8;">(${speakers.length} sur Scène • ${aud.length} auditeur(s))</span></div>${(res.members || []).length ? (res.members || []).map(m => `<div style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid #334155;font-size:12px;"><span>${(m.role==="OWNER"||m.role==="SPEAKER") ? "🎥 " : (m.hand_raised ? "✋ " : "👤 ")}<b>${m.pseudo}</b> <span style="font-size:10px;color:#94a3b8;">(${m.role || "AUDIENCE"})</span></span>${(res.me?.is_admin && m.role!=="OWNER" && m.role!=="SPEAKER") ? `<button data-prom="${m.email}" style="font-size:10.5px;padding:2px 6px;border-radius:5px;background:#2563eb;color:#fff;border:none;cursor:pointer;">+ Scène</button>` : ""}</div>`).join("") : `<div style="font-size:11.5px;color:#34d399;">${speakers.length ? "✅ Vous êtes actif sur la Scène. Les prochains membres connectés apparaîtront ici." : "Cliquez sur Caméra ou Graphique pour démarrer la scène."}</div>`}</div></div>`;
       const _vRe = body.querySelector("#chSceneLocalVideo");
-      if (_vRe && ST.localStream) { _vRe.srcObject = ST.localStream; _vRe.muted = true; _vRe.play().catch(() => {}); }
+      if (_vRe && ST.localStream) { _vRe.srcObject = ST.localStream; _vRe.muted = true; _vRe.play().catch((_eVr) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RE_LOC", _eVr); }); }
+      const _remGridRe = body.querySelector("#chRemoteVideosGrid");
+      if (_remGridRe) {
+        for (const [pEm, pObj] of Object.entries(ST.peers)) {
+          const vRec = pObj.getReceivers().find(r => r.track && r.track.kind === "video");
+          if (vRec && vRec.track) {
+            const vidId = "chRemVid_" + pEm.replace(/[^a-zA-Z0-9]/g, "_");
+            let wrap = document.getElementById(vidId);
+            if (!wrap) {
+              wrap = document.createElement("div"); wrap.id = vidId; wrap.style.cssText = "position:relative;";
+              wrap.innerHTML = `<video autoplay playsinline muted style="width:100%;max-height:210px;background:#000;border-radius:8px;object-fit:cover;"></video><span style="position:absolute;bottom:6px;left:6px;background:rgba(15,23,42,.82);color:#34d399;font-size:10px;padding:2px 6px;border-radius:4px;">🎥 ${pEm.split("@")[0]}</span>`;
+              _remGridRe.appendChild(wrap);
+            }
+            const vd = wrap.querySelector("video");
+            if (vd) { vd.srcObject = new MediaStream([vRec.track]); vd.play().catch((_eRv2) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RE_REM", _eRv2); }); }
+          }
+        }
+      }
       body.querySelector("#btnScCam").onclick = () => demarrerFluxScene("CAM");
       body.querySelector("#btnScCanvas").onclick = () => demarrerFluxScene("CANVAS");
       body.querySelector("#btnScHand").onclick = () => rpcComm("comm_raise_hand", { channel_id: ST.chan, hand_raised: true }).then(refreshCommUI);
