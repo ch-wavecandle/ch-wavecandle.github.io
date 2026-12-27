@@ -654,7 +654,7 @@
     }
   }
   if (navigator.getBattery) { navigator.getBattery().then(bat => { const _updB = () => { ST.lowBattery = (bat.level < 0.20 && !bat.charging); }; _updB(); bat.addEventListener("levelchange", _updB); bat.addEventListener("chargingchange", _updB); }).catch((_eBt) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("BAT_API", _eBt); }); }
-  setTimeout(() => { const emPre = (localStorage.getItem("ch_auth_email") || localStorage.getItem("ch_user_email") || "").toLowerCase(); if (emPre && typeof window.__CH_ENSURE_COMM_WS === "function") window.__CH_ENSURE_COMM_WS(emPre); }, 2500);
+  const _prewarmCommWs = () => { const emPre = String(ST.state?.me?.email || localStorage.getItem("ch_session_email") || localStorage.getItem("ch_auth_email") || localStorage.getItem("ch_user_email") || "").trim().toLowerCase(); if (emPre && (!ST.ws || ST.ws.readyState > 1) && typeof window.__CH_ENSURE_COMM_WS === "function") window.__CH_ENSURE_COMM_WS(emPre); }; setTimeout(_prewarmCommWs, 400); setInterval(_prewarmCommWs, 4000);
   window.__CH_OPEN_COMM_PRO = renderModalPro;
   document.addEventListener("keydown", (e) => { if (e.altKey && (e.key === "v" || e.key === "V")) { e.preventDefault(); renderModalPro(); } });
 })();

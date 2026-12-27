@@ -145,16 +145,16 @@
 
   function _injectTriggerButton() {
     if (document.getElementById("btnOpenIaQuant")) return;
-    const anchor = document.getElementById("btnOpenChat") || document.getElementById("btnOpenIndicators");
+    const anchor = document.getElementById("ch-role-pill-hdr") || document.getElementById("btnOpenChat") || document.getElementById("btnOpenIndicators");
     if (!anchor || !anchor.parentElement) return;
     const btn = document.createElement("button");
     btn.id = "btnOpenIaQuant";
     btn.type = "button";
     btn.title = "Diagnostic IA Financière BVMT (CH-IA-QUANT v4.0)";
     btn.textContent = "🧠 IA Quant";
-    btn.style.cssText = "background:linear-gradient(135deg,#1d4ed8,#0f766e);color:#fff;border:1px solid #38bdf8;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;";
+    btn.style.cssText = "display:inline-flex;align-items:center;gap:4px;flex-shrink:0;background:linear-gradient(135deg,#1d4ed8,#0f766e);color:#fff;border:1px solid #38bdf8;border-radius:8px;padding:3px 9px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;margin-left:6px;box-shadow:0 2px 8px rgba(14,165,233,0.35);";
     btn.onclick = () => window.ouvrirDiagnosticIaBvmt();
-    anchor.parentElement.insertBefore(btn, anchor);
+    anchor.insertAdjacentElement("afterend", btn);
   }
 
   if (document.readyState === "loading") {
@@ -162,4 +162,6 @@
   } else {
     _injectTriggerButton();
   }
+  setTimeout(_injectTriggerButton, 600);
+  setTimeout(_injectTriggerButton, 2000);
 })();
