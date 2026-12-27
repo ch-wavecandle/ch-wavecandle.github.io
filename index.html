@@ -29248,7 +29248,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
     if (ST.localStream) ST.localStream.getTracks().forEach(t => t.stop());
     if (mode === "CANVAS") {
       const cv = document.querySelector("canvas");
-      const aud = await navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: true, echoCancellation: true } }).catch(() => null);
+      const aud = await navigator.mediaDevices.getUserMedia({ audio: { noiseSuppression: true, echoCancellation: true } }).catch((_eA) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("AUD_CAP", _eA); return null; });
       const st = cv ? cv.captureStream(24) : new MediaStream();
       if (aud) aud.getAudioTracks().forEach(t => st.addTrack(t));
       ST.localStream = st;
@@ -29257,9 +29257,26 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
     }
     const vEl = document.getElementById("chSceneLocalVideo");
     if (vEl) { vEl.srcObject = ST.localStream; vEl.muted = true; vEl.play().catch((_eL) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("LOC_VID", _eL); }); }
-    Object.values(ST.peers).forEach(p => { try { p.close(); } catch (_eP) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RTC_CLOSE", _eP); } }); ST.peers = {};
+    let _reusedActivePeer = false;
+    const _vTr = ST.localStream.getVideoTracks()[0] || null;
+    const _aTr = ST.localStream.getAudioTracks()[0] || null;
+    for (const [kEm, pc] of Object.entries(ST.peers)) {
+      if (pc && (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed" || pc.iceConnectionState === "checking")) {
+        pc.getSenders().forEach(s => {
+          if (s.track && s.track.kind === "video") s.replaceTrack(_vTr);
+          else if (s.track && s.track.kind === "audio") s.replaceTrack(_aTr);
+          else if (!s.track && _vTr) s.replaceTrack(_vTr);
+        });
+        _reusedActivePeer = true;
+      } else {
+        try { pc.close(); } catch (_eP) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RTC_CLOSE", _eP); }
+        delete ST.peers[kEm];
+      }
+    }
     await rpcComm("comm_join_channel", { channel_id: ST.chan, set_live: true });
-    await rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: "*", signal_type: "PRESENCE_STAGE", payload: { mode, pseudo: ST.state?.me?.pseudo || "" } });
+    if (!_reusedActivePeer) {
+      await rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: "*", signal_type: "PRESENCE_STAGE", payload: { mode, pseudo: ST.state?.me?.pseudo || "" } });
+    }
     await refreshCommUI();
     if (typeof window.__CH_PUMP_WEBRTC === "function") { window.__CH_PUMP_WEBRTC(); setTimeout(window.__CH_PUMP_WEBRTC, 350); setTimeout(window.__CH_PUMP_WEBRTC, 850); }
   }
@@ -29413,9 +29430,12 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
         for (const s of sigRes.signals) {
           ST.lastSigId = Math.max(ST.lastSigId, s.id || 0);
           if (s.signal_type === "PRESENCE_STAGE") {
-            if (ST.peers[s.sender]) { try { ST.peers[s.sender].close(); } catch (_eRst) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RTC_RESET", _eRst); } delete ST.peers[s.sender]; }
+            const exP = ST.peers[s.sender];
+            if (exP && (exP.iceConnectionState === "connected" || exP.iceConnectionState === "completed")) continue;
+            if (exP) { try { exP.close(); } catch (_eRst) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RTC_RESET", _eRst); } delete ST.peers[s.sender]; }
             const oldV = document.getElementById("chRemVid_" + s.sender.replace(/[^a-zA-Z0-9]/g, "_")); if (oldV) oldV.remove();
-            if (myEm < s.sender) _getOrCreatePeer(s.sender, s.payload?.pseudo || s.sender, true);
+            _getOrCreatePeer(s.sender, s.payload?.pseudo || s.sender, myEm < s.sender);
+            setTimeout(() => { if (typeof window.__CH_PUMP_WEBRTC === "function") window.__CH_PUMP_WEBRTC(); }, 300);
             continue;
           }
           const pc = _getOrCreatePeer(s.sender, s.payload?.pseudo || s.sender, false);
