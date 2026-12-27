@@ -29262,10 +29262,10 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
     const _aTr = ST.localStream.getAudioTracks()[0] || null;
     for (const [kEm, pc] of Object.entries(ST.peers)) {
       if (pc && (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed" || pc.iceConnectionState === "checking")) {
-        pc.getSenders().forEach(s => {
-          if (s.track && s.track.kind === "video") s.replaceTrack(_vTr);
-          else if (s.track && s.track.kind === "audio") s.replaceTrack(_aTr);
-          else if (!s.track && _vTr) s.replaceTrack(_vTr);
+        pc.getTransceivers().forEach(tr => {
+          const k = (tr.sender && tr.sender.track && tr.sender.track.kind) || (tr.receiver && tr.receiver.track && tr.receiver.track.kind) || "";
+          if (k === "video") tr.sender.replaceTrack(_vTr).catch((_eRv) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RT_VID", _eRv); });
+          else if (k === "audio") tr.sender.replaceTrack(_aTr).catch((_eRa) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RT_AUD", _eRa); });
         });
         _reusedActivePeer = true;
       } else {
@@ -29398,7 +29398,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       if (!b || b.style.display === "none" || ST.tab !== "scene" || !mBox) return;
       ST.polling = true; try {
       const [r2, sigRes] = await Promise.all([
-        rpcComm("comm_init_state", { channel_id: ST.chan }),
+        rpcComm("comm_init_state", { channel_id: ST.chan, keep_live: Boolean(ST.localStream) }),
         rpcComm("comm_poll_signals", { channel_id: ST.chan, last_signal_id: ST.lastSigId })
       ]);
       const myEm = (r2 && r2.me && r2.me.email) || "";
