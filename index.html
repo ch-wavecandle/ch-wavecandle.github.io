@@ -29324,7 +29324,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       const _quitterScenePropre = () => {
         if (ST.localStream) { ST.localStream.getTracks().forEach(t => t.stop()); ST.localStream = null; }
         Object.values(ST.peers).forEach(p => { try { p.close(); } catch (_eC) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RTC_CLOSE_EXIT", _eC); } });
-        ST.peers = {}; ST.camOff = false; ST.micMuted = false;
+        ST.peers = {}; ST.camOff = false; ST.micMuted = false; if (ST.ws) { try { ST.ws.close(); } catch (_eWc) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("WS_CLOSE", _eWc); } ST.ws = null; }
         rpcComm("comm_stage_control", { channel_id: ST.chan, action: "LEAVE_STAGE" });
       };
       const _beaconLeave = () => {
@@ -29584,7 +29584,18 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       };
       _renderSpyConsole();
       const bClrSpy = body.querySelector("#btnClearRtcSpy"); if (bClrSpy) bClrSpy.onclick = () => { ST.spyLogs = []; ST.remoteSpy = {}; _renderSpyConsole(); };
-      const bSync = body.querySelector("#btnForceRtcSync"); if (bSync) bSync.onclick = async () => { _spyRtc("FORCE_SYNC", "Reset peers & envoi PRESENCE_STAGE"); Object.values(ST.peers).forEach(p => { try { p.close(); } catch (_eF) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RTC_FS", _eF); } }); ST.peers = {}; await rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: "*", signal_type: "PRESENCE_STAGE", payload: { mode: "CAM", pseudo: ST.state?.me?.pseudo || "" } }); if (typeof window.__CH_PUMP_WEBRTC === "function") { window.__CH_PUMP_WEBRTC(); setTimeout(window.__CH_PUMP_WEBRTC, 400); } };
+      _renderSpyConsole();
+      const bSync = body.querySelector("#btnForceRtcSync"); if (bSync) bSync.onclick = async () => {
+        _spyRtc("FORCE_SYNC", "Verification & relance peers non connectes");
+        for (const [kEm, p] of Object.entries(ST.peers)) {
+          if (p.iceConnectionState !== "connected" && p.iceConnectionState !== "completed") {
+            try { p.close(); } catch (_eF) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RTC_FS", _eF); }
+            delete ST.peers[kEm];
+          }
+        }
+        await rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: "*", signal_type: "PRESENCE_STAGE", payload: { mode: "CAM", pseudo: ST.state?.me?.pseudo || "" } });
+        if (typeof window.__CH_PUMP_WEBRTC === "function") { window.__CH_PUMP_WEBRTC(); setTimeout(window.__CH_PUMP_WEBRTC, 350); }
+      };
       body.querySelectorAll(".ch-vmode-btn").forEach(vb => vb.onclick = () => { ST.viewMode = vb.dataset.vmode; body.querySelectorAll(".ch-vmode-btn").forEach(x => { x.style.background = x===vb ? "#0284c7" : "#334155"; x.style.color = x===vb ? "#fff" : "#cbd5e1"; }); const lw = document.getElementById("chLocalVideoWrap"); const rg = document.getElementById("chRemoteVideosGrid"); if (lw) lw.style.display = (ST.viewMode === "REMOTE") ? "none" : "block"; if (rg) rg.style.display = (ST.viewMode === "LOCAL") ? "none" : "contents"; });
       const bMic = body.querySelector("#btnToggleMic"), bCam = body.querySelector("#btnToggleCam");
       if (bMic && ST.micMuted) { bMic.style.background = "#dc2626"; bMic.textContent = "🔇 Muet"; }
