@@ -13,14 +13,17 @@
   };
 
   function _getActiveTicker() {
-    const sel = document.getElementById("selValeur") || document.getElementById("valeurSelect");
+    const sel = document.getElementById("selTicker");
     if (sel && sel.value) return String(sel.value).trim().toUpperCase();
     return String(window.currentValeur || window.VALEUR_ACTIVE || "BIAT").trim().toUpperCase();
   }
 
   function _getActiveSeance() {
-    const sel = document.getElementById("selSeance") || document.getElementById("seanceSelect");
-    return sel && sel.value ? String(sel.value).trim() : "";
+    const inp = document.getElementById("txtDateSeance");
+    const raw = inp && inp.value ? String(inp.value).trim() : "";
+    const mFr = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (mFr) return `${mFr[3]}-${mFr[2]}-${mFr[1]}`;
+    return raw;
   }
 
   function _ensureModal() {
