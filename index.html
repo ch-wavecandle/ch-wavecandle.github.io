@@ -29280,7 +29280,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
           <button data-csize="drawer" class="ch-csize" title="Tiroir latéral" style="background:#0284c7;color:#fff;border:none;border-radius:5px;padding:3px 6px;font-size:10.5px;cursor:pointer;">◫ Tiroir</button>
           <button data-csize="wide" class="ch-csize" title="Vue large séminaire" style="background:#334155;color:#cbd5e1;border:none;border-radius:5px;padding:3px 6px;font-size:10.5px;cursor:pointer;">🗖 Large</button>
           <button data-csize="full" class="ch-csize" title="Auditorium pleine station" style="background:#334155;color:#cbd5e1;border:none;border-radius:5px;padding:3px 6px;font-size:10.5px;cursor:pointer;">⛶ Auditorium</button>
-          <button id="chCommProClose" type="button" style="background:#7f1d1d;color:#fecaca;border:none;border-radius:5px;padding:3px 7px;font-size:11px;font-weight:700;cursor:pointer;">✕</button>
+          <button id="chCommProFold" type="button" title="Replier sans couper la caméra" style="background:#334155;color:#38bdf8;border:none;border-radius:5px;padding:3px 7px;font-size:11px;font-weight:700;cursor:pointer;">▶</button><button id="chCommProClose" type="button" style="background:#7f1d1d;color:#fecaca;border:none;border-radius:5px;padding:3px 7px;font-size:11px;font-weight:700;cursor:pointer;">✕</button>
         </div>
       </div><div id="chCommProBody" style="flex:1;overflow:hidden;display:flex;flex-direction:column;"></div>`;
       document.body.appendChild(box);
@@ -29303,7 +29303,37 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       };
       window.addEventListener("beforeunload", _beaconLeave);
       window.addEventListener("pagehide", _beaconLeave);
-      box.querySelector("#chCommProClose").onclick = () => { _quitterScenePropre(); box.style.display = "none"; };
+      const _tabEdge = document.createElement("div");
+      _tabEdge.id = "chCommEdgeTab";
+      _tabEdge.style.cssText = "position:fixed;top:50%;right:0;transform:translateY(-50%);z-index:99991;background:#0284c7;color:#fff;padding:10px 5px;border-radius:8px 0 0 8px;font-size:11px;font-weight:800;cursor:pointer;display:none;writing-mode:vertical-rl;box-shadow:-4px 0 14px rgba(0,0,0,.5);";
+      _tabEdge.textContent = "◀ Scène";
+      document.body.appendChild(_tabEdge);
+      const _replierPanneau = (mode) => {
+        ST.foldMode = mode;
+        box.style.transform = "translateX(100%)";
+        box.style.pointerEvents = "none";
+        _tabEdge.style.display = "block";
+      };
+      const _deplierPanneau = () => {
+        ST.foldMode = null;
+        box.style.transform = "translateX(0)";
+        box.style.pointerEvents = "auto";
+        _tabEdge.style.display = "none";
+      };
+      window.__CH_DEPLIER_COMM = _deplierPanneau;
+      box.style.transition = "transform .2s ease, width .2s ease";
+      box.querySelector("#chCommProFold").onclick = () => _replierPanneau("MANUAL_BTN");
+      _tabEdge.onclick = () => _deplierPanneau();
+      _tabEdge.onmouseenter = () => { if (ST.foldMode === "AUTO_HOVER") _deplierPanneau(); };
+      document.addEventListener("mousemove", (ev) => {
+        if (ST.foldMode === "AUTO_HOVER" && ev.clientX >= window.innerWidth - 22) _deplierPanneau();
+      });
+      document.addEventListener("pointerdown", (ev) => {
+        if (box.style.display !== "none" && !ST.foldMode && !box.contains(ev.target) && !_tabEdge.contains(ev.target) && ev.target.closest("canvas")) {
+          _replierPanneau("AUTO_HOVER");
+        }
+      });
+      box.querySelector("#chCommProClose").onclick = () => { _deplierPanneau(); _quitterScenePropre(); box.style.display = "none"; };
       box.querySelectorAll(".ch-csize").forEach(sb => sb.onclick = () => {
         const m = sb.dataset.csize;
         ST.sizeMode = m;
@@ -29318,6 +29348,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       box.querySelectorAll(".ch-ctab").forEach(b => b.onclick = () => { ST.tab = b.dataset.ctab; refreshCommUI(); });
     }
     box.style.display = "flex";
+    if (typeof window.__CH_DEPLIER_COMM === "function") window.__CH_DEPLIER_COMM();
     const _getOrCreatePeer = (remoteEm, remotePseudo, initiator) => {
       if (ST.peers[remoteEm]) return ST.peers[remoteEm];
       const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:" + "stun.l." + "google.com:19302" }, { urls: "stun:" + "stun." + "cloudflare.com:3478" }] });
@@ -29360,8 +29391,9 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
         mBox.innerHTML = `<div style="font-size:12px;font-weight:700;margin-bottom:6px;">🎥 En direct : ${sp.length} <span style="font-weight:400;color:#94a3b8;">• 👁️ Auditeurs en salle : ${au.length}</span></div>` + r2.members.map(m => `<div style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid #334155;font-size:12px;"><span>${(m.role==="OWNER"||m.role==="SPEAKER") ? "🎥 " : (m.hand_raised ? "✋ " : "👤 ")}<b>${m.pseudo}</b> <span style="font-size:10px;color:#94a3b8;">(${m.role || "AUDIENCE"})</span></span></div>`).join("");
         const _hud = document.getElementById("chWebRtcSondeHud"); if (_hud) { const _pSt = Object.entries(ST.peers).map(([k,v]) => k.split("@")[0] + ":" + v.iceConnectionState).join(",") || "0-peer"; _hud.textContent = `Moi:${myEm.split("@")[0]} | Mem:${r2.members.length} | RTC:${_pSt}`; }
         const _liveSet = new Set(r2.members.filter(x => x.role === "SPEAKER" || x.role === "OWNER").map(x => x.email));
+        const _allMemSet = new Set(r2.members.map(x => x.email));
         for (const [pEm, pObj] of Object.entries(ST.peers)) {
-          if (!_liveSet.has(pEm) && !ST.localStream) {
+          if (!_allMemSet.has(pEm) || pObj.iceConnectionState === "failed" || pObj.iceConnectionState === "closed") {
             try { pObj.close(); } catch (_eCl) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RTC_GC", _eCl); }
             delete ST.peers[pEm];
             const elV = document.getElementById("chRemVid_" + pEm.replace(/[^a-zA-Z0-9]/g, "_")); if (elV) elV.remove();
