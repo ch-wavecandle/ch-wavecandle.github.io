@@ -29325,9 +29325,9 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       box.querySelector("#chCommProFold").onclick = () => _replierPanneau("MANUAL_BTN");
       _tabEdge.onclick = () => _deplierPanneau();
       _tabEdge.onmouseenter = () => { if (ST.foldMode === "AUTO_HOVER") _deplierPanneau(); };
-      document.addEventListener("mousemove", (ev) => {
+      ["mousemove", "pointermove"].forEach(evtN => document.addEventListener(evtN, (ev) => {
         if (ST.foldMode === "AUTO_HOVER" && ev.clientX >= window.innerWidth - 22) _deplierPanneau();
-      });
+      }));
       document.addEventListener("pointerdown", (ev) => {
         if (box.style.display !== "none" && !ST.foldMode && !box.contains(ev.target) && !_tabEdge.contains(ev.target) && ev.target.closest("canvas")) {
           _replierPanneau("AUTO_HOVER");
@@ -29380,7 +29380,10 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       const b = document.getElementById("chCommProOverlay"); const mBox = document.getElementById("chSceneMembersBox");
       if (!b || b.style.display === "none" || ST.tab !== "scene" || !mBox) return;
       ST.polling = true; try {
-      const r2 = await rpcComm("comm_init_state", { channel_id: ST.chan });
+      const [r2, sigRes] = await Promise.all([
+        rpcComm("comm_init_state", { channel_id: ST.chan }),
+        rpcComm("comm_poll_signals", { channel_id: ST.chan, last_signal_id: ST.lastSigId })
+      ]);
       const myEm = (r2 && r2.me && r2.me.email) || "";
       if (!r2 || !r2.ok) { const _hE = document.getElementById("chWebRtcSondeHud"); if (_hE) _hE.textContent = "Err: " + String((r2 && (r2.error || r2.err)) || JSON.stringify(r2)).slice(0, 48); }
       if (r2 && r2.ok && Array.isArray(r2.members)) {
@@ -29390,7 +29393,6 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
         if (hSp) hSp.textContent = `🎥 La Scène (${Math.max(sp.length, ST.localStream?1:0)} actif)`;
         mBox.innerHTML = `<div style="font-size:12px;font-weight:700;margin-bottom:6px;">🎥 En direct : ${sp.length} <span style="font-weight:400;color:#94a3b8;">• 👁️ Auditeurs en salle : ${au.length}</span></div>` + r2.members.map(m => `<div style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid #334155;font-size:12px;"><span>${(m.role==="OWNER"||m.role==="SPEAKER") ? "🎥 " : (m.hand_raised ? "✋ " : "👤 ")}<b>${m.pseudo}</b> <span style="font-size:10px;color:#94a3b8;">(${m.role || "AUDIENCE"})</span></span></div>`).join("");
         const _hud = document.getElementById("chWebRtcSondeHud"); if (_hud) { const _pSt = Object.entries(ST.peers).map(([k,v]) => k.split("@")[0] + ":" + v.iceConnectionState).join(",") || "0-peer"; _hud.textContent = `Moi:${myEm.split("@")[0]} | Mem:${r2.members.length} | RTC:${_pSt}`; }
-        const _liveSet = new Set(r2.members.filter(x => x.role === "SPEAKER" || x.role === "OWNER").map(x => x.email));
         const _allMemSet = new Set(r2.members.map(x => x.email));
         for (const [pEm, pObj] of Object.entries(ST.peers)) {
           if (!_allMemSet.has(pEm) || pObj.iceConnectionState === "failed" || pObj.iceConnectionState === "closed") {
@@ -29402,21 +29404,11 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
         }
         for (const m of r2.members) {
           const _quelquUnLive = Boolean(ST.localStream) || m.role === "SPEAKER" || m.role === "OWNER";
-          if (m.email && myEm && m.email !== myEm && _quelquUnLive) {
-            if (!ST.peers[m.email] && myEm < m.email) _getOrCreatePeer(m.email, m.pseudo, true);
-            const pCur = ST.peers[m.email];
-            if (ST.localStream && (!pCur || pCur.iceConnectionState !== "connected")) {
-              const vLoc = document.getElementById("chSceneLocalVideo");
-              if (vLoc && vLoc.videoWidth > 0) {
-                const cvR = document.createElement("canvas"); cvR.width = 220; cvR.height = 124;
-                cvR.getContext("2d").drawImage(vLoc, 0, 0, 220, 124);
-                rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: m.email, signal_type: "LIVE_FRAME", payload: { img: cvR.toDataURL("image/webp", 0.42), pseudo: ST.state?.me?.pseudo || myEm } });
-              }
-            }
+          if (m.email && myEm && m.email !== myEm && _quelquUnLive && !ST.peers[m.email] && myEm < m.email) {
+            _getOrCreatePeer(m.email, m.pseudo, true);
           }
         }
       }
-      const sigRes = await rpcComm("comm_poll_signals", { channel_id: ST.chan, last_signal_id: ST.lastSigId });
       if (sigRes && sigRes.ok && Array.isArray(sigRes.signals)) {
         for (const s of sigRes.signals) {
           ST.lastSigId = Math.max(ST.lastSigId, s.id || 0);
@@ -29440,18 +29432,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
           } else if (s.signal_type === "ICE" && s.payload?.candidate) {
             if (!pc.remoteDescription) { (pc._qIce = pc._qIce || []).push(s.payload.candidate); }
             else { await pc.addIceCandidate(new RTCIceCandidate(s.payload.candidate)).catch((_eI) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RTC_ICE", _eI); }); }
-          } else if (s.signal_type === "LIVE_FRAME" && s.payload?.img && (!pc || pc.iceConnectionState !== "connected")) {
-            const grid = document.getElementById("chRemoteVideosGrid");
-            if (grid) {
-              const rId = "chRemRelay_" + s.sender.replace(/[^a-zA-Z0-9]/g, "_");
-              let wR = document.getElementById(rId);
-              if (!wR) {
-                wR = document.createElement("div"); wR.id = rId; wR.style.cssText = "position:relative;";
-                wR.innerHTML = `<img style="width:100%;max-height:210px;background:#000;border-radius:8px;object-fit:cover;"/><span style="position:absolute;bottom:6px;left:6px;background:rgba(15,23,42,.82);color:#34d399;font-size:10px;padding:2px 6px;border-radius:4px;">📡 ${s.payload.pseudo || s.sender}</span>`;
-                grid.appendChild(wR);
-              }
-              const im = wR.querySelector("img"); if (im) im.src = s.payload.img;
-            }
+
           }
         }
       }
