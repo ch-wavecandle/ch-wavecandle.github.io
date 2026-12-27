@@ -1,4 +1,4 @@
-/* ch_ia_quant_panel.js — Panneau Decisionnel IA Financiere BVMT (CH-IA-QUANT v4.0) */
+/* ch_ia_quant_panel.js — Panneau Decisionnel IA Financiere BVMT (CH-IA-QUANT v4.1) */
 (function () {
   "use strict";
   if (window.__CH_IA_QUANT_PANEL_READY) return;
@@ -33,15 +33,16 @@
     modal.id = "chIaQuantModal";
     modal.style.cssText = "position:fixed;inset:0;z-index:99992;display:none;align-items:center;justify-content:center;background:rgba(4,9,18,0.78);backdrop-filter:blur(6px);padding:12px;";
     modal.innerHTML = `
-      <div style="width:min(760px,96vw);max-height:88vh;overflow-y:auto;background:#0b1322;border:1px solid #233554;border-radius:14px;padding:18px;color:#e6eef8;box-shadow:0 20px 50px rgba(0,0,0,0.65);font-family:inherit;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #1c2c47;padding-bottom:10px;margin-bottom:14px;">
+      <div style="width:min(780px,96vw);max-height:88vh;overflow-y:auto;background:#0b1322;border:1px solid #233554;border-radius:14px;padding:18px;color:#e6eef8;box-shadow:0 20px 50px rgba(0,0,0,0.65);font-family:inherit;">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border-bottom:1px solid #1c2c47;padding-bottom:10px;margin-bottom:14px;">
           <div>
-            <div style="font-size:15px;font-weight:800;letter-spacing:0.3px;color:#60a5fa;">🧠 IA QUANT BVMT — CH-IA-QUANT v4.0</div>
+            <div style="font-size:15px;font-weight:800;letter-spacing:0.3px;color:#60a5fa;">🧠 IA QUANT BVMT — CH-IA-QUANT v4.1</div>
             <div style="font-size:11px;color:#8fa6c9;">Méthode Chemsi Hafedh · Vagues Polygonales + Lee-Ready T-1 + Carnet 5L + Markov + Hawkes</div>
           </div>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <button id="btnChIaRefresh" type="button" style="background:#16253f;color:#93c5fd;border:1px solid #2b4570;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;">↻ Actualiser</button>
-            <button id="btnChIaClose" type="button" style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;">✕ Fermer</button>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button id="btnChIaTabVal" type="button" style="background:#1d4ed8;color:#fff;border:1px solid #38bdf8;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">📊 Valeur Active</button>
+            <button id="btnChIaTabScan" type="button" style="background:#0f766e;color:#fff;border:1px solid #2dd4bf;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">🏆 Scanner BVMT</button>
+            <button id="btnChIaClose" type="button" style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">✕</button>
           </div>
         </div>
         <div id="chIaQuantBody" style="font-size:13px;line-height:1.5;">Chargement de l'analyse quantitative...</div>
@@ -49,7 +50,8 @@
     document.body.appendChild(modal);
     modal.addEventListener("click", (ev) => { if (ev.target === modal) modal.style.display = "none"; });
     document.getElementById("btnChIaClose").onclick = () => { modal.style.display = "none"; };
-    document.getElementById("btnChIaRefresh").onclick = () => { window.ouvrirDiagnosticIaBvmt(); };
+    document.getElementById("btnChIaTabVal").onclick = () => { window.ouvrirDiagnosticIaBvmt(); };
+    document.getElementById("btnChIaTabScan").onclick = () => { window.ouvrirScannerIaBvmt(); };
     return modal;
   }
 
@@ -73,19 +75,19 @@
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px;">
         <div style="background:#101c33;border:1px solid #1e3358;border-radius:10px;padding:11px;">
           <div style="font-size:11px;color:#94a3b8;">VALEUR / SÉANCE</div>
-          <div style="font-size:16px;font-weight:800;color:#f8fafc;">${d.valeur} <span style="font-size:11px;color:#93c5fd;">(${d.seance_iso || "LIVE"})</span></div>
+          <div style="font-size:15px;font-weight:800;color:#f8fafc;">${d.valeur} <span style="font-size:11px;color:#93c5fd;">(${d.seance_iso || "LIVE"})</span></div>
         </div>
         <div style="background:#101c33;border:1px solid ${col};border-radius:10px;padding:11px;">
           <div style="font-size:11px;color:#94a3b8;">VERDICT IA</div>
-          <div style="font-size:14px;font-weight:800;color:${col};">${v.replace(/_/g, " ")}</div>
+          <div style="font-size:13.5px;font-weight:800;color:${col};">${v.replace(/_/g, " ")}</div>
         </div>
         <div style="background:#101c33;border:1px solid #1e3358;border-radius:10px;padding:11px;">
           <div style="font-size:11px;color:#94a3b8;">SCORE & CONFIANCE</div>
-          <div style="font-size:16px;font-weight:800;color:#f8fafc;">${d.score_directionnel > 0 ? "+" : ""}${d.score_directionnel} <span style="font-size:12px;color:#38bdf8;">(${d.confiance_pct}%)</span></div>
+          <div style="font-size:15px;font-weight:800;color:#f8fafc;">${d.score_directionnel > 0 ? "+" : ""}${d.score_directionnel} <span style="font-size:12px;color:#38bdf8;">(${d.confiance_pct}%)</span></div>
         </div>
         <div style="background:#101c33;border:1px solid #1e3358;border-radius:10px;padding:11px;">
           <div style="font-size:11px;color:#94a3b8;">LATENCE MOTEUR</div>
-          <div style="font-size:16px;font-weight:800;color:#34d399;">${d.latence_ms} ms</div>
+          <div style="font-size:15px;font-weight:800;color:#34d399;">${d.latence_ms} ms</div>
         </div>
       </div>
 
@@ -96,7 +98,7 @@
 
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px;">
         <div style="background:#0f1b30;border:1px solid #1e3358;border-radius:10px;padding:12px;">
-          <div style="font-size:11px;font-weight:700;color:#93c5fd;margin-bottom:4px;">2. CARNET 5 LIMITES (OFI / WOBI)</div>
+          <div style="font-size:11px;font-weight:700;color:#93c5fd;margin-bottom:4px;">2. CARNET (${ofi.source || "5L"})</div>
           <div>Pression : <b>${ofi.pression || "NEUTRE"}</b> (OFI: <b>${ofi.ofi_norm ?? 0}</b>)</div>
           <div style="font-size:12px;color:#94a3b8;">WOBI : ${Math.round((ofi.wobi ?? 0.5) * 100)}% · Bid ${ofi.profondeur_bid ?? 0} / Ask ${ofi.profondeur_ask ?? 0}</div>
         </div>
@@ -119,13 +121,57 @@
       <div style="font-size:11px;color:#64748b;text-align:right;">Diagnostic quantitatif basé sur l'historique réel BVMT — Ne constitue pas un conseil d'investissement.</div>`;
   }
 
-  window.ouvrirDiagnosticIaBvmt = async function () {
+  function _renderScanner(d) {
+    const body = document.getElementById("chIaQuantBody");
+    if (!body) return;
+    if (!d || !d.ok || !Array.isArray(d.items)) {
+      body.innerHTML = `<div style="padding:14px;background:#2a1215;border:1px solid #7f1d1d;border-radius:10px;color:#fca5a5;">Scanner indisponible : ${String((d && d.erreur) || "réponse vide")}</div>`;
+      return;
+    }
+    const rowsHtml = d.items.map((it, idx) => {
+      const col = String(it.verdict).includes("HAUSSIER") ? "#10b981" : (String(it.verdict).includes("BAISSIER") ? "#ef4444" : "#38bdf8");
+      return `<tr data-tk="${it.valeur}" style="border-bottom:1px solid #1e293b;cursor:pointer;" title="Cliquer pour analyser ${it.valeur}">
+        <td style="padding:7px 6px;font-weight:800;color:#f8fafc;">#${idx + 1} ${it.valeur}</td>
+        <td style="padding:7px 6px;">${it.cloture} TND <span style="font-size:11px;color:${it.variation >= 0 ? "#34d399" : "#f87171"};">(${it.variation >= 0 ? "+" : ""}${it.variation}%)</span></td>
+        <td style="padding:7px 6px;font-weight:700;color:${col};">${String(it.verdict).replace(/_/g, " ")}</td>
+        <td style="padding:7px 6px;font-weight:800;">${it.score > 0 ? "+" : ""}${it.score} (${it.confiance_pct}%)</td>
+        <td style="padding:7px 6px;font-size:11.5px;color:#93c5fd;">${String(it.regime).replace(/_/g, " ")} ${it.cascade_hft ? "⚡" : ""}</td>
+      </tr>`;
+    }).join("");
+    body.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="font-size:12.5px;font-weight:700;color:#2dd4bf;">🏆 TOP OPPORTUNITÉS & ANOMALIES BVMT — Séance ${d.seance_iso} (${d.total_analyses} valeurs actives)</div>
+        <div style="font-size:11.5px;color:#34d399;">Scan en ${d.latence_ms} ms</div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:12.5px;text-align:left;">
+          <thead><tr style="border-bottom:1px solid #334155;color:#94a3b8;font-size:11px;">
+            <th style="padding:6px;">VALEUR</th><th style="padding:6px;">COURS / VAR</th><th style="padding:6px;">SIGNAL IA</th><th style="padding:6px;">SCORE</th><th style="padding:6px;">RÉGIME MARKOV</th>
+          </tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+      <div style="font-size:11px;color:#94a3b8;margin-top:8px;">💡 Cliquez sur une ligne pour ouvrir son diagnostic détaillé (5 piliers).</div>`;
+    body.querySelectorAll("tr[data-tk]").forEach((tr) => {
+      tr.onclick = () => {
+        const tk = tr.getAttribute("data-tk");
+        const sel = document.getElementById("selTicker");
+        if (sel && tk) {
+          sel.value = tk;
+          sel.dispatchEvent(new Event("change"));
+        }
+        window.ouvrirDiagnosticIaBvmt(tk);
+      };
+    });
+  }
+
+  window.ouvrirDiagnosticIaBvmt = async function (overrideTicker) {
     const modal = _ensureModal();
     modal.style.display = "flex";
     const body = document.getElementById("chIaQuantBody");
-    const ticker = _getActiveTicker();
+    const ticker = String(overrideTicker || _getActiveTicker()).trim().toUpperCase();
     const seance = _getActiveSeance();
-    if (body) body.innerHTML = `<div style="padding:16px;color:#93c5fd;">Analyse CH-IA-QUANT v4.0 en cours sur <b>${ticker}</b>...</div>`;
+    if (body) body.innerHTML = `<div style="padding:16px;color:#93c5fd;">Analyse CH-IA-QUANT v4.1 en cours sur <b>${ticker}</b>...</div>`;
     try {
       let data = null;
       if (typeof window.chRpcSqliteWal === "function") {
@@ -146,6 +192,32 @@
     }
   };
 
+  window.ouvrirScannerIaBvmt = async function () {
+    const modal = _ensureModal();
+    modal.style.display = "flex";
+    const body = document.getElementById("chIaQuantBody");
+    const seance = _getActiveSeance();
+    if (body) body.innerHTML = `<div style="padding:16px;color:#2dd4bf;">Scan multi-actions BVMT en cours (CH-IA-QUANT v4.1)...</div>`;
+    try {
+      let data = null;
+      if (typeof window.chRpcSqliteWal === "function") {
+        data = await window.chRpcSqliteWal("ia_scanner", { seance_iso: seance, top_n: 8 });
+      }
+      if (!data || !data.ok) {
+        const base = String(window.__CH_BACKEND_URL || "").replace(/\/+$/, "");
+        const qs = `?seance_iso=${encodeURIComponent(seance)}&top_n=8`;
+        const resp = await fetch(`${base}/api/ia_scanner${qs}`);
+        data = await resp.json();
+      }
+      _renderScanner(data);
+    } catch (e) {
+      if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") {
+        window.__CH_GUARD("ch_ia_quant_panel.js:ouvrirScannerIaBvmt", e);
+      }
+      _renderScanner({ ok: false, erreur: String(e && e.message ? e.message : e) });
+    }
+  };
+
   function _injectTriggerButton() {
     if (document.getElementById("btnOpenIaQuant")) return;
     const anchor = document.getElementById("ch-role-pill-hdr") || document.getElementById("btnOpenChat") || document.getElementById("btnOpenIndicators");
@@ -153,7 +225,7 @@
     const btn = document.createElement("button");
     btn.id = "btnOpenIaQuant";
     btn.type = "button";
-    btn.title = "Diagnostic IA Financière BVMT (CH-IA-QUANT v4.0)";
+    btn.title = "Diagnostic IA Financière BVMT & Scanner (CH-IA-QUANT v4.1)";
     btn.textContent = "🧠 IA Quant";
     btn.style.cssText = "display:inline-flex;align-items:center;gap:4px;flex-shrink:0;background:linear-gradient(135deg,#1d4ed8,#0f766e);color:#fff;border:1px solid #38bdf8;border-radius:8px;padding:3px 9px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;margin-left:6px;box-shadow:0 2px 8px rgba(14,165,233,0.35);";
     btn.onclick = () => window.ouvrirDiagnosticIaBvmt();
