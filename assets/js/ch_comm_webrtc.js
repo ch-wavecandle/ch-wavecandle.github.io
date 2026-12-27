@@ -138,6 +138,8 @@
   };
   async function demarrerFluxScene(mode) {
     ST.t0 = performance.now(); _spyRtc("CAM_START", "Demarrage " + mode);
+    const _myEmPre = String(ST.state?.me?.email || "").trim().toLowerCase();
+    if (_myEmPre && typeof window.__CH_ENSURE_COMM_WS === "function") window.__CH_ENSURE_COMM_WS(_myEmPre);
     _activerWakeLock();
     if (ST.localStream) ST.localStream.getTracks().forEach(t => t.stop());
     if (mode === "AUDIO_ONLY") {
@@ -178,12 +180,16 @@
         delete ST.peers[kEm];
       }
     }
-    await rpcComm("comm_join_channel", { channel_id: ST.chan, set_live: true });
-    if (!_reusedActivePeer) {
-      await rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: "*", signal_type: "PRESENCE_STAGE", payload: { mode, pseudo: ST.state?.me?.pseudo || "" } });
+    const _myEmFast = String(ST.state?.me?.email || "").trim().toLowerCase();
+    if (!_reusedActivePeer && _myEmFast && ST.ws && ST.ws.readyState === 1) {
+      try { ST.ws.send(JSON.stringify({ sender: _myEmFast, target_email: "*", signal_type: "PRESENCE_STAGE", payload: { mode, pseudo: ST.state?.me?.pseudo || "" } })); } catch (_eWsFast) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("WS_FAST_PRES", _eWsFast); }
     }
-    await refreshCommUI();
-    if (typeof window.__CH_PUMP_WEBRTC === "function") { window.__CH_PUMP_WEBRTC(); setTimeout(window.__CH_PUMP_WEBRTC, 350); setTimeout(window.__CH_PUMP_WEBRTC, 850); }
+    const _bgTasks = [rpcComm("comm_join_channel", { channel_id: ST.chan, set_live: true })];
+    if (!_reusedActivePeer) {
+      _bgTasks.push(rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: "*", signal_type: "PRESENCE_STAGE", payload: { mode, pseudo: ST.state?.me?.pseudo || "" } }));
+    }
+    Promise.allSettled(_bgTasks).then(() => refreshCommUI());
+    if (typeof window.__CH_PUMP_WEBRTC === "function") { window.__CH_PUMP_WEBRTC(); setTimeout(window.__CH_PUMP_WEBRTC, 180); setTimeout(window.__CH_PUMP_WEBRTC, 550); }
   }
 
   function renderModalPro() {
@@ -274,7 +280,7 @@
     const _getOrCreatePeer = (remoteEm, remotePseudo, initiator) => {
       if (ST.peers[remoteEm]) return ST.peers[remoteEm];
       _spyRtc("PEER_NEW", remoteEm.split("@")[0] + " (init=" + initiator + ")");
-      const pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:" + "stun.l." + "google.com:19302" }, { urls: "stun:" + "stun." + "cloudflare.com:3478" }, { urls: "turn:" + "freeturn." + "net:3478", username: "free", credential: "free" }, { urls: "turn:" + "freeturn." + "net:3478?transport=tcp", username: "free", credential: "free" }] });
+      const pc = new RTCPeerConnection({ iceCandidatePoolSize: 4, iceServers: [{ urls: "stun:" + "stun.l." + "google.com:19302" }, { urls: "stun:" + "stun." + "cloudflare.com:3478" }, { urls: "turn:" + "freeturn." + "net:3478", username: "free", credential: "free" }, { urls: "turn:" + "freeturn." + "net:3478?transport=tcp", username: "free", credential: "free" }] });
       ST.peers[remoteEm] = pc; (ST.peerBirth = ST.peerBirth || {})[remoteEm] = Date.now();
       pc.oniceconnectionstatechange = () => {
         _spyRtc("ICE_STATE", remoteEm.split("@")[0] + " -> " + pc.iceConnectionState);
