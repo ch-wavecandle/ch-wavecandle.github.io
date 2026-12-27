@@ -29419,6 +29419,46 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       }
       return pc;
     };
+    window.__CH_HANDLE_SIG = async (s, myEm) => {
+      if (!s || !myEm) return;
+      if (s.id) ST.lastSigId = Math.max(ST.lastSigId, s.id || 0);
+      s.sender = (s.sender || "").toLowerCase();
+      if (!s.sender || s.sender === myEm) return;
+      if (s.signal_type !== "SPY_TELEMETRY") _spyRtc("SIG_IN", s.signal_type + " de " + s.sender.split("@")[0]);
+      if (s.signal_type === "SPY_TELEMETRY" && s.payload) {
+        ST.remoteSpy[s.sender] = s.payload;
+        _renderSpyConsole();
+        return;
+      }
+      if (s.signal_type === "PRESENCE_STAGE") {
+        const exP = ST.peers[s.sender];
+        if (exP && exP.iceConnectionState !== "failed" && exP.iceConnectionState !== "closed") return;
+        if (exP) { try { exP.close(); } catch (_eRst) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RTC_RESET", _eRst); } delete ST.peers[s.sender]; }
+        const oldV = document.getElementById("chRemVid_" + s.sender.replace(/[^a-zA-Z0-9]/g, "_")); if (oldV) oldV.remove();
+        if (myEm < s.sender) _getOrCreatePeer(s.sender, s.payload?.pseudo || s.sender, true);
+        return;
+      }
+      if (s.signal_type !== "OFFER" && !ST.peers[s.sender]) return;
+      const pc = _getOrCreatePeer(s.sender, s.payload?.pseudo || s.sender, false);
+      const _flushIce = async () => { if (!pc.remoteDescription || !Array.isArray(pc._qIce)) return; while (pc._qIce.length) { const c = pc._qIce.shift(); await pc.addIceCandidate(new RTCIceCandidate(c)).catch((_eF) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RTC_ICE_Q", _eF); }); } };
+      if (s.signal_type === "OFFER" && s.payload?.sdp) {
+        if (pc.signalingState === "have-local-offer") {
+          if (myEm < s.sender) { _spyRtc("OFFER_IGN_GLARE", s.sender.split("@")[0]); return; }
+          await pc.setLocalDescription({ type: "rollback" }).catch((_eRb) => { _spyRtc("ROLLBACK_ERR", String(_eRb)); });
+        }
+        await pc.setRemoteDescription(new RTCSessionDescription(s.payload.sdp));
+        await _flushIce();
+        const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
+        _spyRtc("ANSWER_OUT", s.sender.split("@")[0]);
+        await rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: s.sender, signal_type: "ANSWER", payload: { sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } } });
+      } else if (s.signal_type === "ANSWER" && s.payload?.sdp && pc.signalingState === "have-local-offer") {
+        await pc.setRemoteDescription(new RTCSessionDescription(s.payload.sdp)).catch((_eS) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SDP_ANS", _eS); });
+        await _flushIce();
+      } else if (s.signal_type === "ICE" && s.payload?.candidate) {
+        if (!pc.remoteDescription) { (pc._qIce = pc._qIce || []).push(s.payload.candidate); }
+        else { await pc.addIceCandidate(new RTCIceCandidate(s.payload.candidate)).catch((_eI) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RTC_ICE", _eI); }); }
+      }
+    };
     const _ensureCommWs = (myEmWs) => {
       if (!myEmWs || (ST.ws && (ST.ws.readyState === 0 || ST.ws.readyState === 1))) return;
       try {
@@ -29499,45 +29539,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
       }
       if (sigRes && sigRes.ok && Array.isArray(sigRes.signals)) {
         for (const s of sigRes.signals) {
-          ST.lastSigId = Math.max(ST.lastSigId, s.id || 0);
-          s.sender = (s.sender || "").toLowerCase();
-          if (s.signal_type !== "SPY_TELEMETRY") _spyRtc("SIG_IN", s.signal_type + " de " + s.sender.split("@")[0]);
-          if (s.signal_type === "SPY_TELEMETRY" && s.payload) {
-            ST.remoteSpy[s.sender] = s.payload;
-            _renderSpyConsole();
-            continue;
-          }
-          if (s.signal_type === "PRESENCE_STAGE") {
-            const exP = ST.peers[s.sender];
-            if (exP && exP.iceConnectionState !== "failed" && exP.iceConnectionState !== "closed") continue;
-            if (exP) { try { exP.close(); } catch (_eRst) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RTC_RESET", _eRst); } delete ST.peers[s.sender]; }
-            const oldV = document.getElementById("chRemVid_" + s.sender.replace(/[^a-zA-Z0-9]/g, "_")); if (oldV) oldV.remove();
-            if (myEm < s.sender) _getOrCreatePeer(s.sender, s.payload?.pseudo || s.sender, true);
-            setTimeout(() => { if (typeof window.__CH_PUMP_WEBRTC === "function") window.__CH_PUMP_WEBRTC(); }, 250);
-            continue;
-          }
-          if (s.signal_type !== "OFFER" && !ST.peers[s.sender]) continue;
-          const pc = _getOrCreatePeer(s.sender, s.payload?.pseudo || s.sender, false);
-          const _flushIce = async () => { if (!pc.remoteDescription || !Array.isArray(pc._qIce)) return; while (pc._qIce.length) { const c = pc._qIce.shift(); await pc.addIceCandidate(new RTCIceCandidate(c)).catch((_eF) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RTC_ICE_Q", _eF); }); } };
-          if (s.signal_type === "OFFER" && s.payload?.sdp) {
-            if (pc.signalingState === "have-local-offer") {
-              if (myEm < s.sender) { _spyRtc("OFFER_IGN_GLARE", s.sender.split("@")[0]); continue; }
-              await pc.setLocalDescription({ type: "rollback" }).catch((_eRb) => { _spyRtc("ROLLBACK_ERR", String(_eRb)); });
-            }
-            await pc.setRemoteDescription(new RTCSessionDescription(s.payload.sdp));
-            await _flushIce();
-            const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
-            _spyRtc("ANSWER_OUT", s.sender.split("@")[0]);
-            await rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: s.sender, signal_type: "ANSWER", payload: { sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } } });
-            setTimeout(() => { if (typeof window.__CH_PUMP_WEBRTC === "function") window.__CH_PUMP_WEBRTC(); }, 250);
-          } else if (s.signal_type === "ANSWER" && s.payload?.sdp && pc.signalingState === "have-local-offer") {
-            await pc.setRemoteDescription(new RTCSessionDescription(s.payload.sdp)).catch((_eS) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("SDP_ANS", _eS); });
-            await _flushIce();
-          } else if (s.signal_type === "ICE" && s.payload?.candidate) {
-            if (!pc.remoteDescription) { (pc._qIce = pc._qIce || []).push(s.payload.candidate); }
-            else { await pc.addIceCandidate(new RTCIceCandidate(s.payload.candidate)).catch((_eI) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RTC_ICE", _eI); }); }
-
-          }
+          await window.__CH_HANDLE_SIG(s, myEm);
         }
       }
       } finally { ST.polling = false; }
@@ -29552,6 +29554,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
     if (box) box.querySelectorAll(".ch-ctab").forEach(b => { const a = b.dataset.ctab === ST.tab; b.style.background = a ? "#2563eb" : "#334155"; b.style.color = a ? "#fff" : "#cbd5e1"; });
     const _isBootReset = !ST.bootedOnce; ST.bootedOnce = true;
     const rawRes = await rpcComm("comm_init_state", { channel_id: ST.chan, reset_boot: _isBootReset && !ST.localStream, keep_live: Boolean(ST.localStream) });
+    if (rawRes && rawRes.me && rawRes.me.email) _ensureCommWs(rawRes.me.email.toLowerCase());
     const res = (rawRes && rawRes.ok) ? rawRes : { ok: true, me: { pseudo: "Trader BVMT", is_admin: true }, channels: DEF_CHANS, members: [], messages: [], disponibilite: { sfu_libre_pct: 100, palier: "NORMAL" } };
     ST.state = res;
     const d = res.disponibilite || {}, body = document.getElementById("chCommProBody");
