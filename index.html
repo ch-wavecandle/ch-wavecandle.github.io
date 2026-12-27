@@ -29459,7 +29459,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
         else { await pc.addIceCandidate(new RTCIceCandidate(s.payload.candidate)).catch((_eI) => { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("RTC_ICE", _eI); }); }
       }
     };
-    const _ensureCommWs = (myEmWs) => {
+    window.__CH_ENSURE_COMM_WS = (myEmWs) => {
       if (!myEmWs || (ST.ws && (ST.ws.readyState === 0 || ST.ws.readyState === 1))) return;
       try {
         const base = (window.__CH_HF_API_BASE || window.__CH_EXTERNAL_API_BASE || window.location.origin).replace(/^http/, "ws").replace(/\/$/, "");
@@ -29502,7 +29502,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
         rpcComm("comm_poll_signals", { channel_id: ST.chan, last_signal_id: ST.lastSigId })
       ]);
       const myEm = ((r2 && r2.me && r2.me.email) || "").toLowerCase();
-      _ensureCommWs(myEm);
+      if (typeof window.__CH_ENSURE_COMM_WS === "function") window.__CH_ENSURE_COMM_WS(myEm);
       if (!r2 || !r2.ok) { const _hE = document.getElementById("chWebRtcSondeHud"); if (_hE) _hE.textContent = "Err: " + String((r2 && (r2.error || r2.err)) || JSON.stringify(r2)).slice(0, 48); }
       if (r2 && r2.ok && Array.isArray(r2.members)) {
         const sp = r2.members.filter(x => x.role==="OWNER"||x.role==="SPEAKER");
@@ -29554,7 +29554,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
     if (box) box.querySelectorAll(".ch-ctab").forEach(b => { const a = b.dataset.ctab === ST.tab; b.style.background = a ? "#2563eb" : "#334155"; b.style.color = a ? "#fff" : "#cbd5e1"; });
     const _isBootReset = !ST.bootedOnce; ST.bootedOnce = true;
     const rawRes = await rpcComm("comm_init_state", { channel_id: ST.chan, reset_boot: _isBootReset && !ST.localStream, keep_live: Boolean(ST.localStream) });
-    if (rawRes && rawRes.me && rawRes.me.email) _ensureCommWs(rawRes.me.email.toLowerCase());
+    if (rawRes && rawRes.me && rawRes.me.email && typeof window.__CH_ENSURE_COMM_WS === "function") window.__CH_ENSURE_COMM_WS(rawRes.me.email.toLowerCase());
     const res = (rawRes && rawRes.ok) ? rawRes : { ok: true, me: { pseudo: "Trader BVMT", is_admin: true }, channels: DEF_CHANS, members: [], messages: [], disponibilite: { sfu_libre_pct: 100, palier: "NORMAL" } };
     ST.state = res;
     const d = res.disponibilite || {}, body = document.getElementById("chCommProBody");
