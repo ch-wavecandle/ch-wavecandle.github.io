@@ -29237,6 +29237,13 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
         try { ST.ws.send(JSON.stringify(Object.assign({ sender: uEm.toLowerCase() }, payload))); } catch (_eWsS) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("WS_SEND", _eWsS); }
         if (payload.signal_type === "WS_FRAME") return { ok: true };
       }
+      const _fastBase = (window.__CH_EXTERNAL_API_BASE || window.__CH_HF_API_BASE || "").replace("-frontal.static.hf.space", ".hf.space").replace(/\/$/, "");
+      if (_fastBase) {
+        try {
+          const rf = await fetch(_fastBase + "/api/comm_fast", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+          if (rf.ok) return await rf.json();
+        } catch (_eFast) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("COMM_FAST_FB", _eFast); }
+      }
       if (typeof window.appelerGradioApi === "function") {
         const gRes = await window.appelerGradioApi("bvmt_data", payload);
         return (gRes && typeof gRes.data === "object" && gRes.data !== null) ? gRes.data : gRes;
@@ -29488,7 +29495,8 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
     window.__CH_ENSURE_COMM_WS = (myEmWs) => {
       if (!myEmWs || (ST.ws && (ST.ws.readyState === 0 || ST.ws.readyState === 1))) return;
       try {
-        const base = (window.__CH_HF_API_BASE || window.__CH_EXTERNAL_API_BASE || window.location.origin).replace(/^http/, "ws").replace(/\/$/, "");
+        const rawBase = (window.__CH_EXTERNAL_API_BASE || window.__CH_HF_API_BASE || window.location.origin).replace("-frontal.static.hf.space", ".hf.space");
+        const base = rawBase.replace(/^http/, "ws").replace(/\/$/, "");
         const ws = new WebSocket(`${base}/ws/comm_live?chan=${encodeURIComponent(ST.chan)}&email=${encodeURIComponent(myEmWs)}`);
         ST.ws = ws;
         ws.onopen = () => {
