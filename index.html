@@ -29438,7 +29438,7 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
         }
       };
       if (initiator) {
-        pc.createOffer().then(off => { if (pc.signalingState !== "stable") return null; return pc.setLocalDescription(off); }).then((_rLd) => { if (!pc.localDescription) return; _spyRtc("OFFER_OUT", remoteEm.split("@")[0]); return rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: remoteEm, signal_type: "OFFER", payload: { sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp }, pseudo: ST.state?.me?.pseudo || "" } }); }).catch((_eOf) => { _spyRtc("OFFER_ERR", String(_eOf)); });
+        pc.createOffer().then(off => { if (pc.signalingState !== "stable") return null; return pc.setLocalDescription(off); }).then((_rLd) => { if (!pc.localDescription) return; _spyRtc("OFFER_OUT", remoteEm.split("@")[0]); setTimeout(() => { if (typeof window.__CH_PUMP_WEBRTC === "function") window.__CH_PUMP_WEBRTC(); }, 350); return rpcComm("comm_webrtc_signal", { channel_id: ST.chan, target_email: remoteEm, signal_type: "OFFER", payload: { sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp }, pseudo: ST.state?.me?.pseudo || "" } }); }).catch((_eOf) => { _spyRtc("OFFER_ERR", String(_eOf)); });
       }
       return pc;
     };
@@ -29491,7 +29491,13 @@ body.theme-clair #ch-sbe-wobi-bar, html.theme-clair #ch-sbe-wobi-bar, body.light
         const base = (window.__CH_HF_API_BASE || window.__CH_EXTERNAL_API_BASE || window.location.origin).replace(/^http/, "ws").replace(/\/$/, "");
         const ws = new WebSocket(`${base}/ws/comm_live?chan=${encodeURIComponent(ST.chan)}&email=${encodeURIComponent(myEmWs)}`);
         ST.ws = ws;
-        ws.onopen = () => { _spyRtc("WS_RAM", "Connecte (<15ms)"); };
+        ws.onopen = () => {
+          _spyRtc("WS_RAM", "Connecte (<15ms)");
+          if (ST.localStream) {
+            try { ws.send(JSON.stringify({ sender: myEmWs, target_email: "*", signal_type: "PRESENCE_STAGE", payload: { mode: "CAM", pseudo: ST.state?.me?.pseudo || "" } })); } catch (_eWo) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("WS_OPEN_SIG", _eWo); }
+          }
+          if (typeof window.__CH_PUMP_WEBRTC === "function") window.__CH_PUMP_WEBRTC();
+        };
         ws.onmessage = async (ev) => {
           try {
             const s = JSON.parse(ev.data);
