@@ -4662,6 +4662,9 @@ document.getElementById('selGranularite').onchange = () => {
 };
 document.getElementById('selTicker').onchange = e => {
   const m = document.getElementById('selHorizon')?.value;
+  if (window.__CH_ACTIVE_ENGINE === 'prebaked' && window.CH_MAIN_ENGINE && typeof window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked === 'function' && m !== 'SIMULATION') {
+    window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked(false);
+  }
   if (m === 'MULTI') chargerMultiSeances();
   else if (m === 'LIVE') rafraichirFluxLive(true);
   else if (m === 'SIMULATION') rafraichirFluxSimulation(true);
@@ -20111,10 +20114,26 @@ let _lastBougiesRaw = [];
     }
     const _syncKpiDepuisHitRaw = (tkNom, arrRaw) => {
       if (!Array.isArray(arrRaw) || !arrRaw.length) return;
-      const bLast = arrRaw[arrRaw.length - 1];
-      const pxL = Number(bLast.close ?? bLast.cloture ?? bLast.prix ?? 0);
-      const qtL = Number(bLast.qte_dern_op ?? bLast.volume ?? bLast.vol_tot ?? 0);
-      const mntL = Number(bLast.montant_dern_op ?? bLast.capitaux ?? bLast.montant_tot ?? (pxL * qtL));
+      let bLast = arrRaw[arrRaw.length - 1];
+      for (let idxB = arrRaw.length - 1; idxB >= 0; idxB--) {
+        const candB = arrRaw[idxB];
+        const pxC = Array.isArray(candB) ? Number(candB[5] || 0) : Number(candB.close ?? candB.cloture ?? candB.prix ?? 0);
+        if (pxC > 0) { bLast = candB; break; }
+      }
+      const isArrB = Array.isArray(bLast);
+      const pxL = isArrB ? Number(bLast[5] || 0) : Number(bLast.close ?? bLast.cloture ?? bLast.prix ?? 0);
+      const qtL = isArrB ? Number(bLast[6] || 0) : Number(bLast.qte_dern_op ?? bLast.volume ?? bLast.vol_tot ?? 0);
+      const mntL = isArrB ? Number(bLast[7] || (pxL * qtL)) : Number(bLast.montant_dern_op ?? bLast.capitaux ?? bLast.montant_tot ?? (pxL * qtL));
+      window.__CH_LAST_VISIBLE_OP = null;
+      if (typeof globalData !== "undefined" && globalData) {
+        if (tkNom) globalData.ticker = tkNom;
+        if (globalData.stats && pxL > 0) {
+          globalData.stats.dernier = pxL;
+          globalData.stats.qte_dern = Math.round(qtL);
+          globalData.stats.montant_dern = mntL;
+        }
+      }
+      if (typeof appliquerStatsBandeau === "function") appliquerStatsBandeau._lastSig = "";
       const elKd = document.getElementById("kDernier");
       const elKq = document.getElementById("kQteDerniere");
       const elKm = document.getElementById("kMntDerniere");
@@ -20123,6 +20142,11 @@ let _lastBougiesRaw = [];
       if (elKm) elKm.textContent = mntL.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TND";
       const lblTk = document.getElementById("lblTicker");
       if (lblTk && tkNom) lblTk.textContent = tkNom;
+      const stEl = document.getElementById("statusText");
+      const hzCurSync = document.getElementById("selHorizon")?.value || "";
+      if (stEl && tkNom && hzCurSync === "MULTI") {
+        stEl.innerText = `Multi-Séances • ${tkNom} : ${arrRaw.length} bougies`;
+      }
       if (typeof syncCockpitGauge === "function") syncCockpitGauge();
     };
     if (_estTermineePb && _pbCache.has(_cacheKey)) {
@@ -20350,6 +20374,7 @@ let _lastBougiesRaw = [];
         if (elD && pxDernB > 0) elD.textContent = pxDernB.toFixed(3).replace(/0$/, "") + " TND";
         if (elQ && qDernB > 0) elQ.textContent = Math.round(qDernB).toLocaleString("fr-FR");
         if (elM && mntDernB > 0) elM.textContent = mntDernB.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TND";
+        if (typeof _syncKpiDepuisHitRaw === "function") _syncKpiDepuisHitRaw(val.toUpperCase(), liste);
       }
     } catch (_errLoadPb) {
       _lastBougiesRaw = [];
@@ -21558,6 +21583,7 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
   window.chargerMultiSeancesRapideWal = chargerMultiSeancesRapideWal;
   async function chargerMultiSeancesRapideWal() {
     if ((document.getElementById("selHorizon")?.value || "") !== "MULTI") return;
+    const walSeq = (window.__CH_WAL_MULTI_SEQ = (window.__CH_WAL_MULTI_SEQ || 0) + 1);
     const selTk = document.getElementById("selTicker");
     const tkRaw = selTk ? String(selTk.value || "AMEN BANK") : "AMEN BANK";
     const tkClean = tkRaw.split("[")[0].trim().toUpperCase() || "AMEN BANK";
@@ -21565,6 +21591,30 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
     const gran = String(document.getElementById("selGranularite")?.value || "JOUR").toUpperCase();
     const utSql = mapGranToUt();
     const modeBlocWal = String(document.getElementById("selFiltreBlocs")?.value || "TOUS").toUpperCase();
+    const _wCache = (window.__CH_WAL_MULTI_CACHE = window.__CH_WAL_MULTI_CACHE || new Map());
+    const _wTkSnap = (window.__CH_WAL_TK_SNAPSHOT = window.__CH_WAL_TK_SNAPSHOT || new Map());
+    const _wKey = `${tkClean}|${utSql}|${modeBlocWal}`;
+    if (_wCache.has(_wKey)) {
+      const _hitW = _wCache.get(_wKey);
+      globalData = window.globalData = Object.assign({}, _hitW.gd);
+      if (typeof appliquerStatsBandeau === "function") { appliquerStatsBandeau._lastSig = ""; appliquerStatsBandeau(globalData.stats); }
+      if (typeof syncCockpitGauge === "function") syncCockpitGauge();
+      const stElW = document.getElementById("statusText");
+      if (stElW) stElW.innerText = _hitW.status;
+      if (typeof dessinerChandeliersMulti === "function") dessinerChandeliersMulti(globalData);
+      return;
+    }
+    if (_wTkSnap.has(tkClean)) {
+      const _snapW = _wTkSnap.get(tkClean);
+      if (globalData && typeof globalData === "object") {
+        globalData.ticker = tkClean;
+        if (globalData.stats) Object.assign(globalData.stats, _snapW.stats);
+      }
+      if (typeof appliquerStatsBandeau === "function") { appliquerStatsBandeau._lastSig = ""; appliquerStatsBandeau(_snapW.stats); }
+      if (typeof syncCockpitGauge === "function") syncCockpitGauge();
+      const stElS = document.getElementById("statusText");
+      if (stElS) stElS.innerText = _snapW.status;
+    }
 
     try {
       let rows = [];
@@ -21755,7 +21805,9 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
         }
       }
 
-      const listeFinaleCles = clesCompletes.length ? clesCompletes : ordre.map(k => ({ cle: k, iso: buckets[k].date_deb_iso, bh: buckets[k].last_heure }));
+      const premIsoAct = ordre.length ? buckets[ordre[0]].date_deb_iso : "";
+      const clesFiltrees = (clesCompletes.length && premIsoAct) ? clesCompletes.filter(it => it.iso >= premIsoAct) : clesCompletes;
+      const listeFinaleCles = clesFiltrees.length ? clesFiltrees : ordre.map(k => ({ cle: k, iso: buckets[k].date_deb_iso, bh: buckets[k].last_heure }));
       const premAct = listeFinaleCles.find(it => buckets[it.cle]);
       let refPx = premAct ? buckets[premAct.cle].open : 0;
 
@@ -21785,6 +21837,7 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
       const debFr = `${bougies[0].date_deb_iso.slice(8,10)}/${bougies[0].date_deb_iso.slice(5,7)}/${bougies[0].date_deb_iso.slice(0,4)}`;
       const finFr = `${bougies[bougies.length-1].date_fin_iso.slice(8,10)}/${bougies[bougies.length-1].date_fin_iso.slice(5,7)}/${bougies[bougies.length-1].date_fin_iso.slice(0,4)}`;
 
+      if (walSeq !== window.__CH_WAL_MULTI_SEQ) return;
       if (document.getElementById("selHorizon")?.value !== "MULTI") return;
       globalData = window.globalData = {
         ticker: tkClean, granularite: gran, date_fr: `${debFr} ? ${finFr}`, date_deb_fr: debFr, date_fin_fr: finFr, bougies,
@@ -21801,6 +21854,12 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
         }
       };
 
+      if (walSeq !== window.__CH_WAL_MULTI_SEQ) return;
+      if (bougies.length > 0 && globalData && globalData.stats) {
+        const _stTxtW = `Multi-Séances WAL (${debFr} → ${finFr}) • ${tkClean} : ${bougies.length} bougies`;
+        _wCache.set(_wKey, { gd: Object.assign({}, globalData), status: _stTxtW });
+        _wTkSnap.set(tkClean, { stats: Object.assign({}, globalData.stats), status: _stTxtW });
+      }
       if (!_isFileLocM) {
         try {
           const sqlLast = `SELECT cloture, volume, capitaux FROM chandeliers_multi_ut WHERE (UPPER(valeur)='${tkEsc}' OR UPPER(valeur) LIKE '${tkEsc} [%') AND ut='1J' AND cloture > 0 ORDER BY seance_iso DESC LIMIT 1`;
