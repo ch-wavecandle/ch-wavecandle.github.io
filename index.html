@@ -20074,9 +20074,19 @@ let _lastBougiesRaw = [];
         const pIntra = document.getElementById("selGranulariteIntra")?.value || "5";
         rawUt = pIntra + "m";
       } else if (isMulti) {
-        const gSel = String(document.getElementById("selGranularite")?.value || "JOUR").toUpperCase();
+        const elGranM = document.getElementById("selGranularite");
+        let gSel = String(elGranM?.value || "JOUR").toUpperCase();
+        if (window.__CH_LAST_HZ_FOR_UT !== "MULTI") {
+          window.__CH_LAST_HZ_FOR_UT = "MULTI";
+          if (["5M", "10M", "15M", "30M", "HEURE", "1H"].includes(gSel)) {
+            gSel = "JOUR";
+            if (elGranM) elGranM.value = "JOUR";
+          }
+        }
         const mapG = { "5M": "5m", "10M": "10m", "15M": "15m", "30M": "30m", "HEURE": "1h", "JOUR": "1J", "SEMAINE": "1S", "MOIS": "1M" };
         rawUt = mapG[gSel] || "1J";
+      } else {
+        window.__CH_LAST_HZ_FOR_UT = hzNow;
       }
       window.__CH_PB_CURRENT_UT = rawUt;
     }
