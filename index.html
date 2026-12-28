@@ -19296,6 +19296,11 @@ window.__CH_MOUNT_SCRUB_UI = function(){
       mn = bY.minY;
       mx = bY.maxY;
     }
+    if (_hzDrawPb === "MULTI" && yManualMin === null && yManualMax === null && isFinite(mn) && isFinite(mx) && mx >= mn) {
+      const _rawRangeM = Math.max(mx - mn, Math.max(0.02, mx * 0.015));
+      mx = mx + _rawRangeM * 0.22;
+      mn = Math.max(0.001, mn - _rawRangeM * 0.12);
+    }
     let span = Math.max(0.001, mx - mn);
     const _autoSpanRef = (typeof window.__CH_COMPUTE_BVMT_Y_BOUNDS === 'function') ? Math.max(0.005, (window.__CH_COMPUTE_BVMT_Y_BOUNDS(mnAuto, mxAuto).maxY - window.__CH_COMPUTE_BVMT_Y_BOUNDS(mnAuto, mxAuto).minY)) : Math.max(0.005, mxAuto - mnAuto);
     window.__CH_PB_GEOM = { padL, plotW, yPrix, hPrix, i0, i1, slotW: stepX, mn, mx, span, autoSpan: _autoSpanRef };
@@ -19323,7 +19328,7 @@ window.__CH_MOUNT_SCRUB_UI = function(){
         pbCtx.fillText(vTick.toFixed(3), W - padR + 7, y + 4);
       }
     }
-    if (typeof window.__CH_COMPUTE_BVMT_Y_BOUNDS === "function") {
+    if (_hzDrawPb !== "MULTI" && typeof window.__CH_COMPUTE_BVMT_Y_BOUNDS === "function") {
       const _bLbl = window.__CH_COMPUTE_BVMT_Y_BOUNDS(mnAuto > 0 ? mnAuto : mn, mxAuto > 0 ? mxAuto : mx);
       if (_bLbl && window.__CH_SEANCE_SEUILS_OFFICIELS && window.__CH_SEANCE_SEUILS_OFFICIELS.ticker === _curTkG) {
         const _so2 = window.__CH_SEANCE_SEUILS_OFFICIELS;
