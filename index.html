@@ -20109,25 +20109,42 @@ let _lastBougiesRaw = [];
         _pbCache.set(_cacheKey, { raw: _sealedHit.raw, engine: _engRestored });
       }
     }
+    const _syncKpiDepuisHitRaw = (tkNom, arrRaw) => {
+      if (!Array.isArray(arrRaw) || !arrRaw.length) return;
+      const bLast = arrRaw[arrRaw.length - 1];
+      const pxL = Number(bLast.close ?? bLast.cloture ?? bLast.prix ?? 0);
+      const qtL = Number(bLast.qte_dern_op ?? bLast.volume ?? bLast.vol_tot ?? 0);
+      const mntL = Number(bLast.montant_dern_op ?? bLast.capitaux ?? bLast.montant_tot ?? (pxL * qtL));
+      const elKd = document.getElementById("kDernier");
+      const elKq = document.getElementById("kQteDerniere");
+      const elKm = document.getElementById("kMntDerniere");
+      if (elKd && pxL > 0) elKd.textContent = pxL.toFixed(2) + " TND";
+      if (elKq) elKq.textContent = Math.round(qtL).toLocaleString("fr-FR");
+      if (elKm) elKm.textContent = mntL.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TND";
+      const lblTk = document.getElementById("lblTicker");
+      if (lblTk && tkNom) lblTk.textContent = tkNom;
+      if (typeof syncCockpitGauge === "function") syncCockpitGauge();
+    };
     if (_estTermineePb && _pbCache.has(_cacheKey)) {
       const hit = _pbCache.get(_cacheKey);
       _lastBougiesRaw = hit.raw;
       pbEngine = hit.engine;
       const _hzNoAutoZoom = document.getElementById("selHorizon")?.value || "";
-      const _newSKey = `${val}|${_hzNoAutoZoom}|${rawUt}|${targetIso}`;
-      const _sChangedHit = (window.__CH_PB_LAST_SERIES_KEY !== _newSKey) || (window.__CH_PB_LAST_HZ !== _hzNoAutoZoom);
+      const _newSKey = `${val}|${_hzNoAutoZoom}|${rawUt}|${targetIso}|${pbEngine.n}`;
+      const _sChangedHit = (window.__CH_PB_LAST_SERIES_KEY !== _newSKey) || (window.__CH_PB_LAST_HZ !== _hzNoAutoZoom) || (window.__CH_PB_LAST_N !== pbEngine.n);
       window.__CH_PB_LAST_PIE_KEY = "";
       window.__CH_PB_LAST_SERIES_KEY = _newSKey;
       window.__CH_PB_LAST_HZ = _hzNoAutoZoom;
+      window.__CH_PB_LAST_N = pbEngine.n;
       if ((_hzNoAutoZoom !== "LIVE" && _hzNoAutoZoom !== "SIMULATION") && (_sChangedHit || viewEnd <= viewStart || viewEnd >= pbEngine.n)) {
         yManualMin = null;
         yManualMax = null;
         viewEnd = Math.max(1, pbEngine.n - 1);
         viewStart = 0;
       }
+      _syncKpiDepuisHitRaw(val.toUpperCase(), hit.raw);
       redimensionnerStagePreBaked();
-      if (typeof syncCockpitGauge === "function") syncCockpitGauge();
-      requestAnimationFrame(() => { redimensionnerStagePreBaked(); if (typeof syncCockpitGauge === "function") syncCockpitGauge(); if (window.__CH_DEV_CHRONO) window.__CH_DEV_CHRONO.finishAction(); });
+      requestAnimationFrame(() => { redimensionnerStagePreBaked(); _syncKpiDepuisHitRaw(val.toUpperCase(), hit.raw); if (window.__CH_DEV_CHRONO) window.__CH_DEV_CHRONO.finishAction(); });
       return;
     }
 
@@ -20166,10 +20183,13 @@ let _lastBougiesRaw = [];
               const hitB = _pbCache.get(_cacheKey);
               _lastBougiesRaw = hitB.raw;
               pbEngine = hitB.engine;
-              window.__CH_PB_LAST_SERIES_KEY = `${val}|${rawUt}|${isoBulk}`;
+              window.__CH_PB_LAST_SERIES_KEY = `${val}|${hzNow}|${rawUt}|${isoBulk}|${pbEngine.n}`;
+              window.__CH_PB_LAST_HZ = hzNow;
+              window.__CH_PB_LAST_N = pbEngine.n;
               yManualMin = null; yManualMax = null; viewEnd = Math.max(1, pbEngine.n - 1); viewStart = 0;
+              _syncKpiDepuisHitRaw(val.toUpperCase(), hitB.raw);
               redimensionnerStagePreBaked();
-              requestAnimationFrame(() => { redimensionnerStagePreBaked(); if (window.__CH_DEV_CHRONO) window.__CH_DEV_CHRONO.finishAction(); });
+              requestAnimationFrame(() => { redimensionnerStagePreBaked(); _syncKpiDepuisHitRaw(val.toUpperCase(), hitB.raw); if (window.__CH_DEV_CHRONO) window.__CH_DEV_CHRONO.finishAction(); });
               return;
             }
           }
