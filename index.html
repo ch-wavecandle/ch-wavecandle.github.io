@@ -20129,13 +20129,13 @@ let _lastBougiesRaw = [];
       let bLast = arrRaw[arrRaw.length - 1];
       for (let idxB = arrRaw.length - 1; idxB >= 0; idxB--) {
         const candB = arrRaw[idxB];
-        const pxC = Array.isArray(candB) ? Number(candB[5] || 0) : Number(candB.close ?? candB.cloture ?? candB.prix ?? 0);
+        const pxC = Array.isArray(candB) ? Number(candB[5] || 0) : Number(candB.prix_fin ?? candB.close ?? candB.cloture ?? candB.dernier ?? candB.prix ?? 0);
         if (pxC > 0) { bLast = candB; break; }
       }
       const isArrB = Array.isArray(bLast);
-      const pxL = isArrB ? Number(bLast[5] || 0) : Number(bLast.close ?? bLast.cloture ?? bLast.prix ?? 0);
-      const qtL = isArrB ? Number(bLast[6] || 0) : Number(bLast.qte_dern_op ?? bLast.volume ?? bLast.vol_tot ?? 0);
-      const mntL = isArrB ? Number(bLast[7] || (pxL * qtL)) : Number(bLast.montant_dern_op ?? bLast.capitaux ?? bLast.montant_tot ?? (pxL * qtL));
+      const pxL = isArrB ? Number(bLast[5] || 0) : Number(bLast.prix_fin ?? bLast.close ?? bLast.cloture ?? bLast.dernier ?? bLast.prix ?? 0);
+      const qtL = isArrB ? Number(bLast[6] || 0) : Number(bLast.qte_dern_op ?? bLast.qte_dern ?? bLast.cumul ?? bLast.volume ?? bLast.vol_tot ?? 0);
+      const mntL = isArrB ? Number(bLast[7] || (pxL * qtL)) : Number(bLast.montant_dern_op ?? bLast.montant_dern ?? bLast.capitaux ?? bLast.montant_tot ?? (pxL * qtL));
       window.__CH_LAST_VISIBLE_OP = null;
       if (typeof globalData !== "undefined" && globalData) {
         if (tkNom) globalData.ticker = tkNom;

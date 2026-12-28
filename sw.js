@@ -1,4 +1,4 @@
-const CACHE_NAME = "ch-wavecandle-6bc42cb3ceb0";
+const CACHE_NAME = "ch-wavecandle-95bc861aa679";
 self.addEventListener("install", (e) => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(["./", "./index.html"])));
@@ -9,13 +9,23 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const url = e.request.url || "";
   if (e.request.method !== "GET" || url.includes("/gradio_api/") || url.includes("/api/") || url.includes("/ws/")) return;
-  if (e.request.mode === "navigate" || url.endsWith("index.html") || url.endsWith("/") || url.includes("/logos/")) {
+  if (url.includes("/logos/")) {
     e.respondWith(
       caches.open(CACHE_NAME).then((cache) =>
         cache.match(e.request).then((cached) => {
           const net = fetch(e.request).then((resp) => { if (resp && resp.ok) cache.put(e.request, resp.clone()); return resp; });
           return cached || net;
         })
+      )
+    );
+    return;
+  }
+  if (e.request.mode === "navigate" || url.endsWith("index.html") || url.endsWith("/")) {
+    e.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        fetch(e.request, { cache: "no-store" })
+          .then((resp) => { if (resp && resp.ok) cache.put(e.request, resp.clone()); return resp; })
+          .catch(() => cache.match(e.request))
       )
     );
   }
