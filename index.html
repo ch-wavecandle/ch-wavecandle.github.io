@@ -18586,13 +18586,8 @@ window.__CH_MOUNT_SCRUB_UI = function(){
           window.__CH_COUNTER_HITBOXES.push({ lx0: cxV - _wCum, lx1: cxV + _wCum, ly0: _yCum - _fPxPb - 4, ly1: _yCum + 5 });
           pbCtx.fillStyle = textCol;
           const txtPx = v.prix_deb === v.prix_fin ? fmtPx(v.prix_fin) : `${fmtPx(v.prix_deb)}\u2192${fmtPx(v.prix_fin)}`;
-          let pA = plancherPts[0] || { x: xDeb, y: yBaseDeb };
-          let pB = plancherPts[plancherPts.length - 1] || { x: xFin, y: yBaseFin };
-          let bestLenPb = -1;
-          for (let s = 0; s < plancherPts.length - 1; s++) {
-            const dLen = Math.hypot(plancherPts[s + 1].x - plancherPts[s].x, plancherPts[s + 1].y - plancherPts[s].y);
-            if (dLen > bestLenPb) { bestLenPb = dLen; pA = plancherPts[s]; pB = plancherPts[s + 1]; }
-          }
+          const pA = plancherPts[0] || { x: xDeb, y: yBaseDeb };
+          const pB = plancherPts[plancherPts.length - 1] || { x: xFin, y: yBaseFin };
           const dxL = pB.x - pA.x, dyL = pB.y - pA.y;
           const angL = Math.hypot(dxL, dyL) >= 4 ? Math.max(-0.72, Math.min(0.72, Math.atan2(dyL, dxL))) : 0;
           const midX = (pA.x + pB.x) * 0.5 - Math.sin(angL) * 11;
