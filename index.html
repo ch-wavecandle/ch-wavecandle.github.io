@@ -20667,13 +20667,22 @@ let _lastBougiesRaw = [];
     let _ptsPb = [];
     if (_vgs.length > 0) {
       for (const _v of _vgs) {
-        const _p1 = Number(_v.prix_deb ?? _v.open ?? 0);
-        const _p2 = Number(_v.prix_fin ?? _v.close ?? _p1);
-        const _ph = Number(_v.plus_haut ?? Math.max(_p1, _p2));
-        const _pb = Number(_v.plus_bas ?? Math.min(_p1, _p2));
-        const _vl = Number(_v.volume ?? _v.qte ?? 1);
-        if (_p1 > 0) _ptsPb.push({ date_iso: isoJour, heure: String(_v.heure_deb || "09:00:00"), open: _p1, high: _ph, low: _pb, close: _p1, volume: _vl });
-        if (_p2 > 0) _ptsPb.push({ date_iso: isoJour, heure: String(_v.heure_fin || _v.heure_deb || "09:00:00"), open: _p1, high: _ph, low: _pb, close: _p2, volume: _vl });
+        const _tksV = Array.isArray(_v.ticks) && _v.ticks.length > 0 ? _v.ticks : null;
+        if (_tksV) {
+          for (const _tkV of _tksV) {
+            const _pxT = Number(_tkV.prix ?? _tkV.cours ?? 0);
+            const _qtT = Number(_tkV.qte ?? _tkV.delta_qte ?? 1);
+            if (_pxT > 0) _ptsPb.push({ date_iso: isoJour, heure: String(_tkV.heure || _v.heure_deb || "09:00:00"), open: _pxT, high: _pxT, low: _pxT, close: _pxT, volume: _qtT, sens: _v.sens || "ACHAT" });
+          }
+        } else {
+          const _p1 = Number(_v.prix_deb ?? _v.open ?? 0);
+          const _p2 = Number(_v.prix_fin ?? _v.close ?? _p1);
+          const _ph = Math.max(_p1, _p2);
+          const _pb = Math.min(_p1, _p2);
+          const _vl = Number(_v.volume ?? _v.cumul ?? _v.qte ?? 1);
+          if (_p1 > 0) _ptsPb.push({ date_iso: isoJour, heure: String(_v.heure_deb || "09:00:00"), open: _p1, high: _ph, low: _pb, close: _p1, volume: _vl, sens: _v.sens || "ACHAT" });
+          if (_p2 > 0) _ptsPb.push({ date_iso: isoJour, heure: String(_v.heure_fin || _v.heure_deb || "09:00:00"), open: _p1, high: _ph, low: _pb, close: _p2, volume: _vl, sens: _v.sens || "ACHAT" });
+        }
       }
     } else if (Array.isArray(rows) && rows.length > 0) {
       _ptsPb = rows.map(rw => {
@@ -21502,6 +21511,23 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
         _obLogo.style.display = "inline-block";
         window.setImgWithFallback(_obLogo, valCherchee.toUpperCase());
       }
+      if (typeof majTableauTimeAndSales === "function" && rows.length > 0) {
+        majTableauTimeAndSales(rows);
+      } else {
+        const _tbTs = document.querySelector("#tblTimeAndSales tbody, #tbodyTimeAndSales");
+        if (_tbTs && rows.length > 0) {
+          _tbTs.innerHTML = rows.slice(-40).reverse().map(rw => {
+            const hT = Array.isArray(rw) ? rw[0] : (rw.heure || "");
+            const pT = Number(Array.isArray(rw) ? rw[1] : (rw.cours || 0)).toFixed(2);
+            const qT = Number(Array.isArray(rw) ? rw[2] : (rw.delta_qte || 0)).toLocaleString("fr-FR");
+            const sT = String(Array.isArray(rw) ? rw[3] : (rw.statut || "ACHAT")).toUpperCase();
+            const nT = String(Array.isArray(rw) ? rw[4] : (rw.nature_op || "ORDRE_DIRECT"));
+            const cT = sT === "ACHAT" ? "#00E676" : (sT === "VENTE" ? "#FF5252" : "#F59E0B");
+            return `<tr><td>${hT}</td><td style="font-weight:700">${pT}</td><td>${qT}</td><td style="color:${cT};font-weight:700">${sT}</td><td>${nT}</td></tr>`;
+          }).join("");
+        }
+      }
+      if (dTs && dTs.carnet && typeof afficherCarnet5Limites === "function") afficherCarnet5Limites(dTs.carnet);
       if (window.CH_MAIN_ENGINE && typeof window.CH_MAIN_ENGINE.chargerVaguesLiveDirect === "function") {
         window.CH_MAIN_ENGINE.chargerVaguesLiveDirect(valCherchee, frJour, isoJour, window.globalData && window.globalData.vagues, rows);
       }
