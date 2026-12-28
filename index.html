@@ -2138,8 +2138,11 @@ try {
       });
       if (d.ok) {
         sessionStorage.setItem(CLE_TK, d.token);
+        try { localStorage.setItem(CLE_TK, d.token); } catch (_eTk) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _eTk); }
         document.getElementById('portailAccueilOverlay').style.display = 'none';
-        location.reload();
+        if (typeof appliquerSessionUtilisateur === 'function') appliquerSessionUtilisateur(d);
+        if (typeof window.__CH_HYDRATE_SQL_SEANCES === 'function') window.__CH_HYDRATE_SQL_SEANCES(true);
+        if (window.CH_MAIN_ENGINE && typeof window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked === 'function') window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked(true);
       } else { setMsg(d.err || 'Identifiants invalides.', false); }
     } catch (ex) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", ex); if (!window.location.hostname.endsWith('.hf.space') && document.getElementById('logEmail')?.value.trim().toLowerCase() === 'chemshaf@yahoo.fr') { sessionStorage.setItem(CLE_TK, 'gh_pages_admin'); document.getElementById('portailAccueilOverlay').style.display = 'none'; location.reload(); return false; } setMsg('Erreur : ' + ex.message, false); }
     btn.disabled = false;
@@ -2184,8 +2187,11 @@ try {
       });
       if (d.ok) {
         sessionStorage.setItem(CLE_TK, d.token);
+        try { localStorage.setItem(CLE_TK, d.token); } catch (_eTk) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _eTk); }
         document.getElementById('portailAccueilOverlay').style.display = 'none';
-        location.reload();
+        if (typeof appliquerSessionUtilisateur === 'function') appliquerSessionUtilisateur(d);
+        if (typeof window.__CH_HYDRATE_SQL_SEANCES === 'function') window.__CH_HYDRATE_SQL_SEANCES(true);
+        if (window.CH_MAIN_ENGINE && typeof window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked === 'function') window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked(true);
       } else { setMsg(d.err || 'Code invalide.', false); }
     } catch (ex) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", ex); if (!window.location.hostname.endsWith('.hf.space') && document.getElementById('logEmail')?.value.trim().toLowerCase() === 'chemshaf@yahoo.fr') { sessionStorage.setItem(CLE_TK, 'gh_pages_admin'); document.getElementById('portailAccueilOverlay').style.display = 'none'; location.reload(); return false; } setMsg('Erreur : ' + ex.message, false); }
     btn.disabled = false;
