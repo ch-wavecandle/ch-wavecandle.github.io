@@ -19242,7 +19242,7 @@ window.__CH_MOUNT_SCRUB_UI = function(){
     let mn = mnAuto, mx = mxAuto;
     if (yManualMin !== null && yManualMax !== null) {
       mn = yManualMin; mx = yManualMax;
-    } else if (typeof window.__CH_COMPUTE_BVMT_Y_BOUNDS === "function") {
+    } else if (_hzDrawPb !== "MULTI" && typeof window.__CH_COMPUTE_BVMT_Y_BOUNDS === "function") {
       let pMinSrc = Infinity, pMaxSrc = -Infinity;
       const _curTkY = String(document.getElementById("selTicker")?.value || "").toUpperCase().trim();
       const _pcOkY = (window.__CH_LAST_PRECALC && Array.isArray(window.__CH_LAST_PRECALC.vagues) && window.__CH_LAST_PRECALC.vagues.length > 0 && (!_curTkY || String(window.__CH_LAST_PRECALC.valeur || "").toUpperCase().trim() === _curTkY));
@@ -20078,6 +20078,8 @@ let _lastBougiesRaw = [];
         let gSel = String(elGranM?.value || "JOUR").toUpperCase();
         if (window.__CH_LAST_HZ_FOR_UT !== "MULTI") {
           window.__CH_LAST_HZ_FOR_UT = "MULTI";
+          yManualMin = null;
+          yManualMax = null;
           if (["5M", "10M", "15M", "30M", "HEURE", "1H"].includes(gSel)) {
             gSel = "JOUR";
             if (elGranM) elGranM.value = "JOUR";
