@@ -20116,7 +20116,7 @@ let _lastBougiesRaw = [];
     const _estTermineePb = !isLive || (typeof window.__CH_EST_SEANCE_TERMINEE === "function" && window.__CH_EST_SEANCE_TERMINEE(targetIso));
     if (_estTermineePb && !_pbCache.has(_cacheKey) && window.__CH_SEANCE_VAULT) {
       const _sealedHit = await window.__CH_SEANCE_VAULT.loadSealed(_cacheKey);
-      if (_sealedHit && Array.isArray(_sealedHit.raw) && _sealedHit.raw.length > 0) {
+      if (_sealedHit && _sealedHit.v === "v3.94-clean" && Array.isArray(_sealedHit.raw) && _sealedHit.raw.length > 0) {
         const _engRestored = new NativePreBakedEngine(_sealedHit.raw, _cfgNow);
         _engRestored.ticker = val.toUpperCase();
         _pbCache.set(_cacheKey, { raw: _sealedHit.raw, engine: _engRestored });
@@ -20176,6 +20176,7 @@ let _lastBougiesRaw = [];
         viewEnd = Math.max(1, pbEngine.n - 1);
         viewStart = 0;
       }
+      st.style.display = "block";
       _syncKpiDepuisHitRaw(val.toUpperCase(), hit.raw);
       redimensionnerStagePreBaked();
       requestAnimationFrame(() => { redimensionnerStagePreBaked(); _syncKpiDepuisHitRaw(val.toUpperCase(), hit.raw); if (window.__CH_DEV_CHRONO) window.__CH_DEV_CHRONO.finishAction(); });
@@ -20221,6 +20222,7 @@ let _lastBougiesRaw = [];
               window.__CH_PB_LAST_HZ = hzNow;
               window.__CH_PB_LAST_N = pbEngine.n;
               yManualMin = null; yManualMax = null; viewEnd = Math.max(1, pbEngine.n - 1); viewStart = 0;
+              st.style.display = "block";
               _syncKpiDepuisHitRaw(val.toUpperCase(), hitB.raw);
               redimensionnerStagePreBaked();
               requestAnimationFrame(() => { redimensionnerStagePreBaked(); _syncKpiDepuisHitRaw(val.toUpperCase(), hitB.raw); if (window.__CH_DEV_CHRONO) window.__CH_DEV_CHRONO.finishAction(); });
@@ -20403,7 +20405,7 @@ let _lastBougiesRaw = [];
       const _canSealPb = !isLive || (typeof window.__CH_EST_SEANCE_TERMINEE === "function" && window.__CH_EST_SEANCE_TERMINEE(_effIsoSave));
       if (_canSealPb && pbEngine.n > 0) {
         if (window.__CH_SEANCE_VAULT) {
-          window.__CH_SEANCE_VAULT.saveSealed(_cacheKey, { raw: _lastBougiesRaw, effIso: _effIsoSave });
+          window.__CH_SEANCE_VAULT.saveSealed(_cacheKey, { v: "v3.94-clean", raw: _lastBougiesRaw, effIso: _effIsoSave });
         }
         if (_pbCache.size >= 80) {
           const oldestKey = _pbCache.keys().next().value;
