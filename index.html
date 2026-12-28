@@ -70,9 +70,12 @@ window.__CH_SET_SOURCE_MARCHE = function(modeVal) {
 };
 window.__chResolveDefaultTicker = function(list) {
   const arr = Array.isArray(list) ? list.map(x => String(x || "").split("[")[0].trim().toUpperCase()).filter(Boolean) : [];
-  const lastTk = String((window.__CH_LAST_PRECALC && window.__CH_LAST_PRECALC.ticker) || (window.globalData && window.globalData.ticker) || window.__AUTO_FIRST_TICKER || "").split("[")[0].trim().toUpperCase();
-  if (lastTk && (!arr.length || arr.includes(lastTk))) return lastTk;
-  return arr[0] || "";
+  const curSel = String(document.getElementById("selTicker")?.value || "").split("[")[0].trim().toUpperCase();
+  const lastOp = String((window.__CH_LIVE_DERNIERE_OP && window.__CH_LIVE_DERNIERE_OP.ticker) || (window.__CH_LAST_PRECALC && (window.__CH_LAST_PRECALC.valeur || window.__CH_LAST_PRECALC.ticker)) || (window.globalData && window.globalData.ticker) || localStorage.getItem("ch_last_active_ticker") || window.__AUTO_FIRST_TICKER || "").split("[")[0].trim().toUpperCase();
+  if (lastOp && lastOp !== "AETECH" && (!arr.length || arr.includes(lastOp))) return lastOp;
+  if (curSel && curSel !== "AETECH" && (!arr.length || arr.includes(curSel))) return curSel;
+  if (lastOp && (!arr.length || arr.includes(lastOp))) return lastOp;
+  return arr.find(x => x === "BIAT" || x === "AMEN BANK" || x === "CARTHAGE CEMENT") || arr[0] || "";
 };
 </script>
 <script id="ch-dev-guard-conditional-loader">
@@ -20270,9 +20273,11 @@ let _lastBougiesRaw = [];
         };
       }
 
-      let liste = (isMulti && _modeBlocCk !== "TOUS" && window.globalData && Array.isArray(window.globalData.bougies))
-        ? window.globalData.bougies.map(b => Object.assign({}, b, { date_iso: b.date_deb_iso || b.date_iso || b.seance_iso || "", volume: b.vol_tot ?? b.volume ?? 0 }))
-        : ((d && d.ok && Array.isArray(d.bougies)) ? d.bougies : []);
+      let liste = (d && d.ok && Array.isArray(d.bougies) && d.bougies.length > 0)
+        ? d.bougies
+        : ((isMulti && _modeBlocCk !== "TOUS" && window.globalData && Array.isArray(window.globalData.bougies))
+          ? window.globalData.bougies.map(b => Object.assign({}, b, { date_iso: b.date_deb_iso || b.date_iso || b.seance_iso || "", volume: b.vol_tot ?? b.volume ?? 0 }))
+          : []);
       if (isLive && !targetIso) {
         const _dTnPb = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Tunis" }));
         targetIso = `${_dTnPb.getFullYear()}-${String(_dTnPb.getMonth()+1).padStart(2,"0")}-${String(_dTnPb.getDate()).padStart(2,"0")}`;
@@ -21519,7 +21524,10 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
         h_deb_derniere: lastVgR ? lastVgR.heure_deb : dernHr,
         h_fin_derniere: lastVgR ? lastVgR.heure_fin : dernHr
       });
-      window.__CH_LIVE_DERNIERE_OP = qteDernR > 0 ? { ticker: valCherchee, prix: dernPx, qte: qteDernR, sens: sensDernR, heure: dernHr } : null;
+      if (qteDernR > 0 && valCherchee) {
+        window.__CH_LIVE_DERNIERE_OP = { ticker: valCherchee, prix: dernPx, qte: qteDernR, sens: sensDernR, heure: dernHr };
+        try { localStorage.setItem("ch_last_active_ticker", valCherchee.toUpperCase()); } catch (_eLs) { if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("HTML_GUARD", _eLs); }
+      }
       window.__CH_LAST_PRECALC = vaguesSrv.length > 0 ? { valeur: valCherchee, seance_iso: isoJour, vagues: vaguesSrv, camembert: statsLive } : null;
       const objLive = { date_iso: isoJour, date_fr: frJour, ticker: valCherchee, vagues: vaguesLive, stats: statsLive };
       globalData = objLive; window.globalData = objLive;
