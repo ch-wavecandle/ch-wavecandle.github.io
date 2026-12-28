@@ -4715,10 +4715,15 @@ window.__CH_APPLIQUER_FILTRE_BLOCS_SEANCE = function(gd) {
     }
   }
   if (!allTicks.length) return gd;
-  const _qSortedB = allTicks.map(t => Number(t.qte || 0)).filter(q => q > 0).sort((a, b) => a - b);
-  const _medB = _qSortedB.length ? _qSortedB[Math.floor(_qSortedB.length / 2)] : 0;
-  const seuilB = Math.max(1000, _medB * 10);
-  const kept = allTicks.filter(t => { const isB = String(t.nature || '').toUpperCase().includes('BLOC') || Number(t.qte || 0) >= seuilB; return modeB === 'SANS_BLOCS' ? !isB : isB; });
+  const _mSortedB = allTicks.map(t => Number(t.prix || 0) * Number(t.qte || 0)).filter(x => x > 0).sort((a, b) => a - b);
+  const _medMntB = _mSortedB.length ? _mSortedB[Math.floor(_mSortedB.length / 2)] : 0;
+  const seuilMntB = Math.max(50000, _medMntB * 12);
+  const kept = allTicks.filter(t => {
+    const natU = String(t.nature || '').toUpperCase();
+    const mntT = Number(t.prix || 0) * Number(t.qte || 0);
+    const isB = natU.includes('BLOC') || mntT >= seuilMntB;
+    return modeB === 'SANS_BLOCS' ? !isB : isB;
+  });
   const newVagues = [];
   let cur = null;
   let qA = 0, mA = 0, tA = 0, qV = 0, mV = 0, tV = 0, qN = 0, mN = 0, tN = 0;
@@ -4772,7 +4777,13 @@ if (document.getElementById('selFiltreBlocs')) {
         if (typeof appliquerStatsBandeau === 'function') appliquerStatsBandeau(window.globalData.stats);
       }
       if (typeof window.__CH_RENDER_PIE_WIDGET === 'function') window.__CH_RENDER_PIE_WIDGET();
-      if (window.CH_MAIN_ENGINE && typeof window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked === 'function') {
+      if (m === 'LIVE' && window.CH_MAIN_ENGINE && typeof window.CH_MAIN_ENGINE.chargerVaguesLiveDirect === 'function') {
+        const _rowsF = [];
+        for (const _vf of window.globalData.vagues) {
+          for (const _tf of (_vf.ticks || [])) _rowsF.push([_tf.heure, _tf.prix, _tf.qte, _vf.sens, _vf.nature || 'ORDRE_DIRECT']);
+        }
+        window.CH_MAIN_ENGINE.chargerVaguesLiveDirect(window.globalData.ticker || '', window.globalData.date_fr || '', window.globalData.date_iso || '', window.globalData.vagues, _rowsF);
+      } else if (window.CH_MAIN_ENGINE && typeof window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked === 'function') {
         window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked(true);
       }
       if (typeof dessinerStagePreBaked === 'function') dessinerStagePreBaked();
