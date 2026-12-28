@@ -341,7 +341,7 @@ window.__CH_EXTERNAL_API_BASE = "https://hafdev-ch-wavecandle.hf.space";
           }
         }
         if (p === "/api/chandeliers_window") {
-          const rC = await window.__CH_RPC_CALL({ cmd: "chandeliers_window", valeur: u.searchParams.get("valeur") || window.__chResolveDefaultTicker(), ut: u.searchParams.get("ut") || "1J", seance_iso: u.searchParams.get("seance_iso") || "", limit: Number(u.searchParams.get("limit") || 1500) });
+          const rC = await window.__CH_RPC_CALL({ cmd: "chandeliers_window", filtre_blocs: (document.getElementById("selFiltreBlocs")?.value || "TOUS"), valeur: u.searchParams.get("valeur") || window.__chResolveDefaultTicker(), ut: u.searchParams.get("ut") || "1J", seance_iso: u.searchParams.get("seance_iso") || "", limit: Number(u.searchParams.get("limit") || 1500) });
           if (rC && rC.ok) return _okJson(rC);
         }
         if (p === "/api/synthese_wal_all") {
@@ -4790,7 +4790,8 @@ if (document.getElementById('selFiltreBlocs')) {
       return;
     }
     if (m === 'MULTI') {
-      chargerMultiSeances();
+      if (typeof chargerMultiSeances === 'function') chargerMultiSeances();
+      if (window.CH_MAIN_ENGINE && typeof window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked === 'function') window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked(true);
     } else if (m === 'LIVE') {
       rafraichirFluxLive(true);
       if (typeof window.__CH_SYNC_LIVE_WAL_NOW === 'function') window.__CH_SYNC_LIVE_WAL_NOW();
