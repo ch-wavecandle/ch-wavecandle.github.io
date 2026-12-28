@@ -45,6 +45,10 @@
             <button id="btnChIaClose" type="button" style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">✕</button>
           </div>
         </div>
+        <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;">
+          <input id="inpChIaChat" type="text" placeholder="Question IA (ex: Comparer BIAT et AMEN BANK, Analyser SFBT, Top opportunites...)" style="flex:1;min-width:220px;background:#08101e;border:1px solid #263d66;border-radius:8px;padding:7px 10px;color:#e6eef8;font-size:12px;" />
+          <button id="btnChIaAsk" type="button" style="background:#2563eb;color:#fff;border:1px solid #60a5fa;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">Interroger IA</button>
+        </div>
         <div id="chIaQuantBody" style="font-size:13px;line-height:1.5;">Chargement de l'analyse quantitative...</div>
       </div>`;
     document.body.appendChild(modal);
@@ -52,8 +56,38 @@
     document.getElementById("btnChIaClose").onclick = () => { modal.style.display = "none"; };
     document.getElementById("btnChIaTabVal").onclick = () => { window.ouvrirDiagnosticIaBvmt(); };
     document.getElementById("btnChIaTabScan").onclick = () => { window.ouvrirScannerIaBvmt(); };
+    const _askFn = () => { const q = (document.getElementById("inpChIaChat")?.value || "").trim(); if (q) window.interrogerAssistantIaBvmt(q); };
+    document.getElementById("btnChIaAsk").onclick = _askFn;
+    document.getElementById("inpChIaChat").onkeydown = (e) => { if (e.key === "Enter") _askFn(); };
     return modal;
   }
+
+  window.interrogerAssistantIaBvmt = async function(question) {
+    _ensureModal().style.display = "flex";
+    const body = document.getElementById("chIaQuantBody");
+    const ticker = _getTickerActif();
+    if (body) body.innerHTML = `<div style="padding:14px;color:#93c5fd;">Assistant CH-IA-QUANT v5.0 MAX analyse votre question...</div>`;
+    try {
+      let data = null;
+      if (typeof window.chRpcSqliteWal === "function") {
+        data = await window.chRpcSqliteWal("ia_chat", { question, valeur: ticker });
+      }
+      if (!data) {
+        const base = (window.__CH_ENDPOINTS && window.__CH_ENDPOINTS.hfDataSpace) || "";
+        const resp = await fetch(`${base}/api/ia_chat?question=${encodeURIComponent(question)}&valeur=${encodeURIComponent(ticker)}`);
+        data = await resp.json();
+      }
+      if (body) {
+        const htmlMd = String((data && data.reponse_md) || "Aucune reponse.").replace(/\*\*(.*?)\*\*/g, "<b>$1</b>").replace(/`(.*?)`/g, "<code style='background:#172554;padding:1px 5px;border-radius:4px;color:#93c5fd;'>$1</code>").replace(/\n/g, "<br/>");
+        body.innerHTML = `<div style="background:#0f1b30;border:1px solid #2563eb;border-radius:10px;padding:14px;line-height:1.65;">${htmlMd}<div style="margin-top:8px;font-size:11px;color:#64748b;">Intention : ${data?.intention || "IA"} • Latence : ${data?.latence_ms ?? 0} ms</div></div>`;
+      }
+    } catch (err) {
+      if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") {
+        window.__CH_GUARD("ch_ia_quant_panel.js:interrogerAssistantIaBvmt", err);
+      }
+      if (body) body.innerHTML = `<div style="padding:14px;color:#fca5a5;">Erreur Assistant IA : ${String(err)}</div>`;
+    }
+  };
 
   function _renderDiagnostic(d) {
     const body = document.getElementById("chIaQuantBody");
@@ -116,6 +150,16 @@
           <div style="font-size:11px;font-weight:700;color:#93c5fd;margin-bottom:4px;">5. MÉMOIRE WALK-FORWARD (5 ANS)</div>
           <div>Taux réussite J+1 : <b>${wf.win_rate_historique_pct ?? 50}%</b> (${wf.echantillons ?? 0} obs.)</div>
           <div style="font-size:12px;color:#94a3b8;">Gain moyen J+1 : ${wf.gain_moyen_j1_pct > 0 ? "+" : ""}${wf.gain_moyen_j1_pct ?? 0}%</div>
+        </div>
+        <div style="background:#0f1b30;border:1px solid #1e3358;border-radius:10px;padding:12px;">
+          <div style="font-size:11px;font-weight:700;color:#93c5fd;margin-bottom:4px;">6. VIGIE FONDAMENTALE & OST</div>
+          <div>Régime : <b>${d.mode_cotation || "CONTINU"}</b> • Santé : <b>${(d.vigie_fondamentale && d.vigie_fondamentale.score_sante) ?? 60}/100</b></div>
+          <div style="font-size:12px;color:#94a3b8;">${(d.vigie_fondamentale && d.vigie_fondamentale.resume_vigie) || "Fondamentaux standards"}</div>
+        </div>
+        <div style="background:#0f1b30;border:1px solid #1e3358;border-radius:10px;padding:12px;">
+          <div style="font-size:11px;font-weight:700;color:#93c5fd;margin-bottom:4px;">7. SCÉNARIO QUANTITATIF CHIFFRÉ</div>
+          <div>Hausse : <b style="color:#10b981;">${(d.scenario_quant && d.scenario_quant.prob_hausse_pct) ?? 33}%</b> • Baisse : <b style="color:#ef4444;">${(d.scenario_quant && d.scenario_quant.prob_baisse_pct) ?? 33}%</b></div>
+          <div style="font-size:12px;color:#94a3b8;">Entrée : ${(d.scenario_quant && d.scenario_quant.zone_entree) ?? "—"} • Stop : ${(d.scenario_quant && d.scenario_quant.invalidation_stop) ?? "—"} • T1 : ${(d.scenario_quant && d.scenario_quant.objectif_t1) ?? "—"}</div>
         </div>
       </div>
       <div style="font-size:11px;color:#64748b;text-align:right;">Diagnostic quantitatif basé sur l'historique réel BVMT — Ne constitue pas un conseil d'investissement.</div>`;
