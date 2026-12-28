@@ -20113,11 +20113,12 @@ let _lastBougiesRaw = [];
       const hit = _pbCache.get(_cacheKey);
       _lastBougiesRaw = hit.raw;
       pbEngine = hit.engine;
-      const _newSKey = `${val}|${rawUt}|${targetIso}`;
-      const _sChangedHit = (window.__CH_PB_LAST_SERIES_KEY !== _newSKey);
+      const _hzNoAutoZoom = document.getElementById("selHorizon")?.value || "";
+      const _newSKey = `${val}|${_hzNoAutoZoom}|${rawUt}|${targetIso}`;
+      const _sChangedHit = (window.__CH_PB_LAST_SERIES_KEY !== _newSKey) || (window.__CH_PB_LAST_HZ !== _hzNoAutoZoom);
       window.__CH_PB_LAST_PIE_KEY = "";
       window.__CH_PB_LAST_SERIES_KEY = _newSKey;
-      const _hzNoAutoZoom = document.getElementById("selHorizon")?.value || "";
+      window.__CH_PB_LAST_HZ = _hzNoAutoZoom;
       if ((_hzNoAutoZoom !== "LIVE" && _hzNoAutoZoom !== "SIMULATION") && (_sChangedHit || viewEnd <= viewStart || viewEnd >= pbEngine.n)) {
         yManualMin = null;
         yManualMax = null;
@@ -20125,7 +20126,8 @@ let _lastBougiesRaw = [];
         viewStart = 0;
       }
       redimensionnerStagePreBaked();
-      requestAnimationFrame(() => { redimensionnerStagePreBaked(); if (window.__CH_DEV_CHRONO) window.__CH_DEV_CHRONO.finishAction(); });
+      if (typeof syncCockpitGauge === "function") syncCockpitGauge();
+      requestAnimationFrame(() => { redimensionnerStagePreBaked(); if (typeof syncCockpitGauge === "function") syncCockpitGauge(); if (window.__CH_DEV_CHRONO) window.__CH_DEV_CHRONO.finishAction(); });
       return;
     }
 
@@ -21807,6 +21809,7 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
           const _mD = _bDernWal ? Number(_bDernWal.montant_dern_op ?? _bDernWal.montant_tot ?? (_qD * Number(_bDernWal.close || 0))) : Number(globalData.stats.montant_dern || 0);
           appliquerStatsBandeau._lastSig = "";
           appliquerStatsBandeau({ ...globalData.stats, qte_dern: _qD, montant_dern: _mD, h_deb: bougies[0].label, h_fin: bougies[bougies.length - 1].label });
+          if (typeof syncCockpitGauge === "function") syncCockpitGauge();
         } catch (_) { window.__CH_GUARD("HTML:L23753", _); }
       }
       const stEl = document.getElementById("statusText");
