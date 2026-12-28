@@ -4333,7 +4333,9 @@ async function rafraichirFluxLive(forcer = false) {
     if (data.ticker && Array.from(selT.options).some(o => o.value === data.ticker)) {
       selT.value = data.ticker;
     } else if (selT.options.length > 0 && !selT.value) {
-      selT.selectedIndex = 0;
+      const _def43 = window.__chResolveDefaultTicker(Array.from(selT.options).map(o => o.value));
+      if (_def43) selT.value = _def43;
+      else selT.selectedIndex = 0;
     }
     if (typeof syncTickerLogos === "function") syncTickerLogos();
     if (typeof majTopLogoDepuisSel === "function") majTopLogoDepuisSel();
@@ -4793,6 +4795,7 @@ if (document.getElementById('selFiltreBlocs')) {
       return;
     }
     if (m === 'MULTI') {
+      if (window.__CH_PB_MEM_CACHE && typeof window.__CH_PB_MEM_CACHE.clear === 'function') window.__CH_PB_MEM_CACHE.clear();
       if (typeof chargerMultiSeances === 'function') chargerMultiSeances();
       if (window.CH_MAIN_ENGINE && typeof window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked === 'function') window.CH_MAIN_ENGINE.chargerDonneesStagePreBaked(true);
     } else if (m === 'LIVE') {
@@ -5412,6 +5415,11 @@ window.addEventListener('load', () => {
   function reinitialiserControlesInitiaux() {
     // Remettre chaque menu déroulant sur son option par défaut (selected par défaut HTML ou index 0)
     document.querySelectorAll("select").forEach(sel => {
+      if (sel.id === "selTicker") {
+        const _def54 = window.__chResolveDefaultTicker(Array.from(sel.options).map(o => o.value));
+        if (_def54) sel.value = _def54;
+        return;
+      }
       const optDef = Array.from(sel.options).find(o => o.defaultSelected);
       if (optDef) sel.value = optDef.value;
       else if (sel.options.length > 0) sel.selectedIndex = 0;
@@ -20253,7 +20261,7 @@ let _lastBougiesRaw = [];
         } catch (_) { window.__CH_GUARD("BULK_SEANCE", _); }
       }
     }
-    const url = `/api/chandeliers_window?valeur=${encodeURIComponent(val)}&ut=${encodeURIComponent(sqlUt)}&filtre_blocs=${encodeURIComponent(_modeBlocCk)}&limit=3000${targetIso ? `&seance_iso=${encodeURIComponent(targetIso)}` : ""}`;
+    const url = `/api/chandeliers_window?valeur=${encodeURIComponent(val)}&ut=${encodeURIComponent(sqlUt)}&filtre_blocs=${encodeURIComponent(_modeBlocCk)}&limit=1300${targetIso ? `&seance_iso=${encodeURIComponent(targetIso)}` : ""}`;
     try {
       let d = null;
       if (!_isFileProtoPb) {
