@@ -1,4 +1,4 @@
-const CACHE_NAME = "ch-wavecandle-829037385ab3";
+const CACHE_NAME = "ch-wavecandle-b7503f6ee9fe";
 self.addEventListener("install", (e) => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(["./", "./index.html"])));

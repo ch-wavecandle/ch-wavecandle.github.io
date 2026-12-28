@@ -21549,23 +21549,32 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
         _obLogo.style.display = "inline-block";
         window.setImgWithFallback(_obLogo, valCherchee.toUpperCase());
       }
-      if (typeof majTableauTimeAndSales === "function" && rows.length > 0) {
-        majTableauTimeAndSales(rows);
-      } else {
-        const _tbTs = document.querySelector("#tblTimeAndSales tbody, #tbodyTimeAndSales");
-        if (_tbTs && rows.length > 0) {
-          _tbTs.innerHTML = rows.slice(-40).reverse().map(rw => {
-            const hT = Array.isArray(rw) ? rw[0] : (rw.heure || "");
-            const pT = Number(Array.isArray(rw) ? rw[1] : (rw.cours || 0)).toFixed(2);
-            const qT = Number(Array.isArray(rw) ? rw[2] : (rw.delta_qte || 0)).toLocaleString("fr-FR");
-            const sT = String(Array.isArray(rw) ? rw[3] : (rw.statut || "ACHAT")).toUpperCase();
-            const nT = String(Array.isArray(rw) ? rw[4] : (rw.nature_op || "ORDRE_DIRECT"));
-            const cT = sT === "ACHAT" ? "#00E676" : (sT === "VENTE" ? "#FF5252" : "#F59E0B");
-            return `<tr><td>${hT}</td><td style="font-weight:700">${pT}</td><td>${qT}</td><td style="color:${cT};font-weight:700">${sT}</td><td>${nT}</td></tr>`;
-          }).join("");
+      const _tbTs = document.getElementById("ch-ts-tbody");
+      if (_tbTs && rows.length > 0) {
+        _tbTs.innerHTML = rows.slice(-45).reverse().map(rw => {
+          const hT = Array.isArray(rw) ? rw[0] : (rw.heure || "");
+          const pT = Number(Array.isArray(rw) ? rw[1] : (rw.cours || 0)).toFixed(2);
+          const qT = Number(Array.isArray(rw) ? rw[2] : (rw.delta_qte || 0)).toLocaleString("fr-FR");
+          const sT = String(Array.isArray(rw) ? rw[3] : (rw.statut || "ACHAT")).toUpperCase();
+          const nT = String(Array.isArray(rw) ? rw[4] : (rw.nature_op || "ORDRE_DIRECT"));
+          const cT = sT === "ACHAT" ? "#00E676" : (sT === "VENTE" ? "#FF5252" : "#F59E0B");
+          return `<tr><td style="text-align:left;">${hT}</td><td style="font-weight:700">${pT}</td><td>${qT}</td><td style="color:${cT};font-weight:700">${sT}</td><td>${nT}</td></tr>`;
+        }).join("");
+      }
+      const _tbOb = document.getElementById("ch-ob-tbody");
+      if (_tbOb && dTs && dTs.carnet) {
+        const _achL = Array.isArray(dTs.carnet.achat) ? dTs.carnet.achat : [];
+        const _venL = Array.isArray(dTs.carnet.vente) ? dTs.carnet.vente : [];
+        const _nL = Math.max(_achL.length, _venL.length);
+        if (_nL > 0) {
+          let _hOb = "";
+          for (let k = 0; k < Math.min(5, _nL); k++) {
+            const a = _achL[k] || {}, v = _venL[k] || {};
+            _hOb += `<tr><td>${a.ordres ?? "-"}</td><td>${a.qte != null ? Number(a.qte).toLocaleString("fr-FR") : "-"}</td><td style="color:#34d399;font-weight:700">${a.prix != null ? Number(a.prix).toFixed(2) : "-"}</td><td style="color:#f87171;font-weight:700">${v.prix != null ? Number(v.prix).toFixed(2) : "-"}</td><td>${v.qte != null ? Number(v.qte).toLocaleString("fr-FR") : "-"}</td><td>${v.ordres ?? "-"}</td></tr>`;
+          }
+          _tbOb.innerHTML = _hOb;
         }
       }
-      if (dTs && dTs.carnet && typeof afficherCarnet5Limites === "function") afficherCarnet5Limites(dTs.carnet);
       if (window.CH_MAIN_ENGINE && typeof window.CH_MAIN_ENGINE.chargerVaguesLiveDirect === "function") {
         window.CH_MAIN_ENGINE.chargerVaguesLiveDirect(valCherchee, frJour, isoJour, window.globalData && window.globalData.vagues, rows);
       }
