@@ -23686,12 +23686,25 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
     bChrono.className = "btn-action";
     bChrono.style.cssText = "width:100%;justify-content:flex-start;";
     bChrono.textContent = "⏱️ Chronomètre & Latence Dev";
-    bChrono.onclick = (ev) => {
-      ev.stopPropagation();
-      if (window.__CH_DEV_CHRONO && typeof window.__CH_DEV_CHRONO.togglePanel === "function") {
-        window.__CH_DEV_CHRONO.togglePanel();
-      }
-    };
+    if (!window.__CH_CHRONO_DOC_DELEGATED) {
+      window.__CH_CHRONO_DOC_DELEGATED = true;
+      document.addEventListener("click", (ev) => {
+        const tgt = ev.target && ev.target.closest ? ev.target.closest("#ch-btn-dev-chrono-hud") : null;
+        if (!tgt) return;
+        ev.stopPropagation();
+        const _openCh = () => {
+          if (window.__CH_DEV_CHRONO && typeof window.__CH_DEV_CHRONO.togglePanel === "function") {
+            window.__CH_DEV_CHRONO.togglePanel();
+          }
+        };
+        if (window.__CH_DEV_CHRONO) {
+          _openCh();
+        } else if (typeof window.__CH_LOAD_DEV_GUARD === "function") {
+          window.__CH_LOAD_DEV_GUARD();
+          setTimeout(_openCh, 180);
+        }
+      }, true);
+    }
     classerDansTiroirStatique(bChrono);
 
     const origAppend = menu.appendChild.bind(menu);
