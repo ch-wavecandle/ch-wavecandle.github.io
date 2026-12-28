@@ -18173,8 +18173,7 @@ window.__CH_MOUNT_SCRUB_UI = function(){
     }
 
     const _isMultiHzR = (document.getElementById("selHorizon")?.value === "MULTI");
-    if (_isMultiHzR) modeRendu = "CHANDELIERS";
-    else if (/FOOTPRINT/i.test(modeRendu)) modeRendu = "FOOTPRINT";
+    if (/FOOTPRINT/i.test(modeRendu)) modeRendu = "FOOTPRINT";
     else if (/PROFILE/i.test(modeRendu)) modeRendu = "PROFILE";
     else if (/COURBE|VWAP|LIGNE/i.test(modeRendu)) modeRendu = "COURBE_VWAP";
     else if (/HEIKIN/i.test(modeRendu)) modeRendu = "HEIKIN_ASHI";
@@ -20664,8 +20663,36 @@ let _lastBougiesRaw = [];
     if (pbWrap && pbWrap.style.display === "none") basculerMoteurGraphique("prebaked");
     const _vgs = Array.isArray(vagues) ? vagues : [];
     const _utLive = window.__CH_PB_CURRENT_UT || "5m";
+    const _modeSelL = String(document.getElementById("selModeGraphique")?.value || "VAGUES").toUpperCase();
+    const _estModeBougieL = !/VAGUE|BULLE/.test(_modeSelL);
     let _ptsPb = [];
-    if (_vgs.length > 0) {
+    if (_estModeBougieL && Array.isArray(rows) && rows.length > 0) {
+      const _stepM = ({ "5m": 5, "10m": 10, "15m": 15, "30m": 30, "1h": 60 }[_utLive]) || 15;
+      const _bktMap = new Map();
+      for (const rw of rows) {
+        const hR = String(Array.isArray(rw) ? rw[0] : (rw.heure || "09:00:00"));
+        const pxR = Number(Array.isArray(rw) ? rw[1] : (rw.cours || 0));
+        const qtR = Number(Array.isArray(rw) ? rw[2] : (rw.delta_qte || 1));
+        const snR = String(Array.isArray(rw) ? rw[3] : (rw.statut || "ACHAT")).toUpperCase();
+        const natR = String(Array.isArray(rw) ? rw[4] : (rw.nature_op || "")).toUpperCase();
+        if (pxR <= 0 || qtR <= 0) continue;
+        const hh = parseInt(hR.slice(0, 2) || "9", 10), mm = parseInt(hR.slice(3, 5) || "0", 10);
+        const bKey = _stepM === 60 ? `${String(hh).padStart(2, "0")}:00` : `${String(hh).padStart(2, "0")}:${String(Math.floor(mm / _stepM) * _stepM).padStart(2, "0")}`;
+        const isBlk = natR.includes("BLOC") || snR === "NEUTRE";
+        const qa = (!isBlk && snR === "ACHAT") ? qtR : 0, qv = (!isBlk && snR === "VENTE") ? qtR : 0, qn = isBlk ? qtR : 0;
+        if (!_bktMap.has(bKey)) {
+          _bktMap.set(bKey, { date_iso: isoJour, heure: bKey, open: pxR, high: pxR, low: pxR, close: pxR, volume: qtR, capitaux: pxR * qtR, qte_ach: qa, qte_ven: qv, qte_neu: qn, ticks_ach: qa > 0 ? 1 : 0, ticks_ven: qv > 0 ? 1 : 0, ticks_neu: qn > 0 ? 1 : 0 });
+        } else {
+          const bk = _bktMap.get(bKey);
+          if (pxR > bk.high) bk.high = pxR;
+          if (pxR < bk.low) bk.low = pxR;
+          bk.close = pxR; bk.volume += qtR; bk.capitaux += pxR * qtR;
+          bk.qte_ach += qa; bk.qte_ven += qv; bk.qte_neu += qn;
+          if (qa > 0) bk.ticks_ach += 1; else if (qv > 0) bk.ticks_ven += 1; else bk.ticks_neu += 1;
+        }
+      }
+      _ptsPb = Array.from(_bktMap.values()).map(b => Object.assign(b, { cmp: b.volume > 0 ? b.capitaux / b.volume : b.close }));
+    } else if (_vgs.length > 0) {
       for (const _v of _vgs) {
         const _tksV = Array.isArray(_v.ticks) && _v.ticks.length > 0 ? _v.ticks : null;
         if (_tksV) {
