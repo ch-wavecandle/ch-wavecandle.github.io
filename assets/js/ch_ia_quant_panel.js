@@ -102,6 +102,8 @@
             <button type="button" class="ch-ia-quick-q" data-q="Quelles sont les meilleures opportunités à acheter aujourd'hui ?" style="background:#13233f;color:#6ee7b7;border:1px solid #059669;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">Top 5 à acheter</button>
             <button type="button" class="ch-ia-quick-q" data-q="Quelles sont les prochaines dates de dividendes ou OST ?" style="background:#13233f;color:#fde047;border:1px solid #ca8a04;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">Dividendes & OST</button>
             <button type="button" class="ch-ia-quick-q" data-q="Donne un exemple chiffré avec 10 000 TND" style="background:#13233f;color:#f9a8d4;border:1px solid #db2777;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">Simulation 10 000 TND</button>
+<button type="button" class="ch-ia-quick-q" data-q="Comparer BIAT et AMEN BANK" style="background:#13233f;color:#38bdf8;border:1px solid #0284c7;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">⚖️ Duel BIAT vs AMEN</button>
+<button type="button" onclick="window.ouvrirCarnetPositionsIa()" style="background:#13233f;color:#34d399;border:1px solid #10b981;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">📒 Mon Carnet TND</button>
           </div>
         </div>
         <div id="chIaQuantBody" style="padding:14px 16px;overflow-y:auto;flex:1;line-height:1.55;font-size:13px;"></div>
@@ -367,6 +369,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
           <span style="font-size:11.5px;font-weight:800;color:#38bdf8;">📈 SCHÉMA VISUEL DU SCÉNARIO (15 SÉANCES + ZONES GAIN / RISQUE)</span>
           <button type="button" onclick="window.projeterPlanIaSurGraphique && window.projeterPlanIaSurGraphique()" style="background:linear-gradient(135deg,#2563eb,#059669);color:#fff;border:1px solid #60a5fa;border-radius:8px;padding:5px 12px;font-size:11.5px;font-weight:800;cursor:pointer;">🎯 Démontrer sur le Graphique Principal</button>
+<button type="button" onclick="window.suivrePlanDansCarnetIa && window.suivrePlanDansCarnetIa()" style="background:#064e3b;color:#6ee7b7;border:1px solid #10b981;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:800;cursor:pointer;">📌 Suivre ce Plan (Carnet)</button>
         </div>
         ${_buildMiniSvgScenario(ap.serie_15_seances || [], pxCur, pxObj, pxStp)}
         <div style="margin-top:6px;font-size:11.5px;color:#cbd5e1;">• Mode graphique révélateur recommandé : <b>${ap.motif_graphique_recommande || "Heikin-Ashi (Lissé)"}</b></div>
@@ -741,5 +744,31 @@
         if (qNext) window.interrogerAssistantIaBvmt(qNext);
       };
     });
+  };
+  window.suivrePlanDansCarnetIa = async function() {
+    const d = window._lastDiagIaData;
+    if (!d || !d.ok) return;
+    const sc = d.scenario_quant || {};
+    await _callIaApi("ia_carnet", { action: "ajouter", user_id: _getIaUserId(), valeur: d.valeur, prix_entree: sc.cours_reference || 0, objectif_t1: sc.objectif_t1 || 0, stop_loss: sc.invalidation_stop || 0, capital_tnd: 5000 });
+    window.ouvrirCarnetPositionsIa();
+  };
+  window.ouvrirCarnetPositionsIa = async function() {
+    _ensureModal().style.display = "flex";
+    const body = document.getElementById("chIaQuantBody");
+    const c = await _callIaApi("ia_carnet", { action: "lire", user_id: _getIaUserId() });
+    if (!body) return;
+    const pos = Array.isArray(c.positions) ? c.positions : new Array();
+    const pnlTot = Number(c.pnl_total_tnd || 0);
+    const colTot = pnlTot >= 0 ? "#34d399" : "#f87171";
+    const sgnTot = pnlTot >= 0 ? "+" : "";
+    const rows = pos.map(function(p) {
+      const cP = Number(p.pnl_tnd) >= 0 ? "#34d399" : "#f87171";
+      const sP = Number(p.pnl_tnd) >= 0 ? "+" : "";
+      return "<tr style='border-bottom:1px solid #16243d;'><td style='padding:6px;font-weight:800;color:#fff;'>" + p.valeur + "</td><td style='padding:6px;'>" + p.quantite + "</td><td style='padding:6px;'>" + Number(p.prix_entree).toFixed(3) + "</td><td style='padding:6px;'>" + Number(p.prix_actuel).toFixed(3) + "</td><td style='padding:6px;'>" + Number(p.objectif_t1).toFixed(3) + " / " + Number(p.stop_loss).toFixed(3) + "</td><td style='padding:6px;font-weight:800;color:" + cP + ";'>" + sP + Number(p.pnl_tnd).toFixed(3) + " TND (" + p.pnl_pct + "%)</td><td style='padding:6px;'>" + p.alerte + "</td></tr>";
+    }).join("");
+    const tbl = pos.length
+      ? "<table style='width:100%;border-collapse:collapse;font-size:12px;'><thead><tr style='color:#93c5fd;border-bottom:1px solid #1e3a5f;text-align:left;'><th style='padding:6px;'>Valeur</th><th style='padding:6px;'>Qté</th><th style='padding:6px;'>Entrée</th><th style='padding:6px;'>Actuel</th><th style='padding:6px;'>Obj / Stop</th><th style='padding:6px;'>Gain/Perte</th><th style='padding:6px;'>Statut</th></tr></thead><tbody>" + rows + "</tbody></table>"
+      : "<div style='font-size:12px;color:#94a3b8;'>Aucune position suivie. Ouvrez l analyse d une valeur et cliquez sur « 📌 Suivre ce Plan (Carnet) ».</div>";
+    body.innerHTML = "<div style='background:#0c1e35;border:1px solid #10b981;border-radius:12px;padding:14px;'><div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;'><div style='font-size:13.5px;font-weight:800;color:#6ee7b7;'>📒 MON CARNET DE BORD & SUIVI DE POSITIONS (TND)</div><div style='font-size:12px;font-weight:800;color:" + colTot + ";'>Bilan Latent : " + sgnTot + pnlTot.toFixed(3) + " TND</div></div>" + tbl + "</div>";
   };
 })();
