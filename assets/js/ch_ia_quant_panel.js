@@ -12,6 +12,52 @@
     STRESS_PROXIMITE_SEUIL: "Stress Proximité Seuil BVMT (±3% / ±6,09%)",
   };
 
+  function _getIaUserId() {
+    let uid = localStorage.getItem("ch_station_user_id");
+    if (!uid) {
+      uid = "usr_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36);
+      localStorage.setItem("ch_station_user_id", uid);
+    }
+    return uid;
+  }
+
+  window.voterScenarioIaBvmt = async function(approuve) {
+    const tk = _getActiveTicker();
+    const resEl = document.getElementById("chIaVoteStatus");
+    if (resEl) resEl.textContent = "Enregistrement de votre avis...";
+    const payload = { valeur: tk, approuve: approuve ? "1" : "0" };
+    let r = null;
+    if (typeof window.chRpcSqliteWal === "function") {
+      r = await window.chRpcSqliteWal("ia_vote", payload);
+    }
+    if (!r) {
+      const base = String(window.__CH_BACKEND_URL || "").replace(/\/+$/, "");
+      const resp = await fetch(`${base}/api/ia_vote?valeur=${encodeURIComponent(tk)}&approuve=${approuve ? "1" : "0"}`);
+      r = await resp.json();
+    }
+    if (resEl && r && r.ok) {
+      resEl.innerHTML = `<span style="color:#34d399;font-weight:700;">Merci ! Consensus communauté sur ${tk} : ${r.taux_approbation_pct}% d'approbation (${r.votes_approuve + r.votes_rejette} avis).</span>`;
+    }
+  };
+
+  window.repondreEnqueteIaCentrale = async function(questionId, choix) {
+    const box = document.getElementById("chIaEnqueteCard");
+    const uid = _getIaUserId();
+    const payload = { action: "repondre", user_id: uid, question_id: questionId, choix };
+    let r = null;
+    if (typeof window.chRpcSqliteWal === "function") {
+      r = await window.chRpcSqliteWal("ia_enquete", payload);
+    }
+    if (!r) {
+      const base = String(window.__CH_BACKEND_URL || "").replace(/\/+$/, "");
+      const resp = await fetch(`${base}/api/ia_enquete?action=repondre&user_id=${encodeURIComponent(uid)}&question_id=${encodeURIComponent(questionId)}&choix=${encodeURIComponent(choix)}`);
+      r = await resp.json();
+    }
+    if (box && r && r.ok) {
+      box.innerHTML = `<div style="font-size:12px;color:#34d399;font-weight:700;">✅ Merci pour votre contribution ! L'IA Centrale et votre profil personnel ont été ajustés (${r.total_reponses || 1} participation(s) communautaire(s)).</div>`;
+    }
+  };
+
   function _getActiveTicker() {
     const sel = document.getElementById("selTicker");
     if (sel && sel.value) return String(sel.value).trim().toUpperCase();
@@ -48,6 +94,7 @@
             <button id="btnChIaTabVal" type="button" style="background:#1d4ed8;color:#fff;border:1px solid #38bdf8;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">Analyse Valeur</button>
             <button id="btnChIaTabScan" type="button" style="background:#0f766e;color:#fff;border:1px solid #2dd4bf;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">Scanner BVMT</button>
             <button id="btnChIaJournal" type="button" style="background:#0f2744;color:#6ee7b7;border:1px solid #10b981;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">Journal & Auto-Apprentissage</button>
+            <button id="btnChIaVeille" type="button" style="background:#1e3a8a;color:#bfdbfe;border:1px solid #3b82f6;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:800;cursor:pointer;">Veille Officielle</button>
             <button id="btnChIaPortf" type="button" style="background:#064e3b;color:#a7f3d0;border:1px solid #10b981;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:800;cursor:pointer;">Optimiseur Portefeuille</button>
             <button id="btnChIaProfil" type="button" style="background:#2e1065;color:#e9d5ff;border:1px solid #a855f7;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">Mon Profil & Règles</button>
             <button id="btnChIaClose" type="button" style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">Fermer</button>
@@ -88,6 +135,7 @@
     document.getElementById("btnChIaTabVal").onclick = () => { _syncSelIa(); window.ouvrirDiagnosticIaBvmt(); };
     document.getElementById("btnChIaTabScan").onclick = () => { window.ouvrirScannerIaBvmt(); };
     document.getElementById("btnChIaJournal").onclick = () => { window.ouvrirJournalIaBvmt(); };
+    document.getElementById("btnChIaVeille").onclick = () => { window.ouvrirVeilleOfficielleIa(); };
     document.getElementById("btnChIaPortf").onclick = () => { window.ouvrirOptimiseurPortefeuilleIa(); };
     document.getElementById("btnChIaProfil").onclick = () => { window.ouvrirProfilIaBvmt(); };
     window._lastDiagIaData = null;
@@ -458,6 +506,63 @@
       };
     });
   }
+
+  window.ouvrirVeilleOfficielleIa = async function(forceCollect = false) {
+    _ensureModal().style.display = "flex";
+    const body = document.getElementById("chIaQuantBody");
+    const ticker = _getActiveTicker();
+    const uid = _getIaUserId();
+    if (body) body.innerHTML = `<div style="padding:18px;text-align:center;color:#93c5fd;">${forceCollect ? "Actualisation parallèle (8 sources officielles BVMT / CMF / BCT)..." : "Chargement de la Veille Officielle & Réglementaire..."}</div>`;
+    const payload = { action: forceCollect ? "collecter" : "lire", valeur: ticker, user_id: uid };
+    let v = null;
+    if (typeof window.chRpcSqliteWal === "function") {
+      v = await window.chRpcSqliteWal("ia_veille", payload);
+    }
+    if (!v) {
+      const base = String(window.__CH_BACKEND_URL || "").replace(/\/+$/, "");
+      const resp = await fetch(`${base}/api/ia_veille?action=${payload.action}&valeur=${encodeURIComponent(ticker)}&user_id=${encodeURIComponent(uid)}`);
+      v = await resp.json();
+    }
+    if (!body || !v) return;
+    const items = Array.isArray(v.officiels) ? v.officiels : [];
+    body.innerHTML = `
+      <div style="background:#0c1e35;border:1px solid #3b82f6;border-radius:12px;padding:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div>
+            <div style="font-size:13.5px;font-weight:800;color:#93c5fd;">📰 VEILLE OFFICIELLE BVMT / CMF / BCT & SOCIÉTÉS COTÉES (${ticker})</div>
+            <div style="font-size:11.5px;color:#cbd5e1;">Sources officielles et flux publics autorisés • Collecte asynchrone parallèle 8 threads</div>
+          </div>
+          <button type="button" onclick="window.ouvrirVeilleOfficielleIa(true)" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:11.5px;font-weight:700;cursor:pointer;">Actualiser en direct</button>
+        </div>
+        ${v.alerte_croisement ? `<div style="background:#2a1f05;border:1px solid #f59e0b;border-radius:8px;padding:9px;margin-bottom:10px;font-size:12px;color:#fde047;">${v.alerte_croisement}</div>` : ""}
+        <div style="display:flex;flex-direction:column;gap:8px;max-height:290px;overflow-y:auto;margin-bottom:12px;">
+          ${items.map((it) => `
+            <div style="background:#08101e;border:1px solid #1e3a5f;border-radius:8px;padding:9px;">
+              <div style="display:flex;justify-content:space-between;font-size:10.5px;color:#93c5fd;margin-bottom:3px;">
+                <span><b>${it.source}</b> • ${it.impact}</span>
+                <span>${it.date || ""}</span>
+              </div>
+              <div style="font-size:12px;font-weight:700;color:#f8fafc;margin-bottom:2px;">${it.titre}</div>
+              ${it.resume ? `<div style="font-size:11.5px;color:#94a3b8;">${it.resume}</div>` : ""}
+            </div>`).join("") || `<div style="color:#94a3b8;font-size:12px;">Aucune actualité récente.</div>`}
+        </div>
+        <div style="border-top:1px solid #1e3a5f;padding-top:10px;display:flex;gap:6px;flex-wrap:wrap;">
+          <input id="inpSrcNom" type="text" placeholder="Nom source (ex: MAC SA)" style="flex:1;min-width:130px;background:#08101e;color:#fff;border:1px solid #334155;border-radius:8px;padding:6px 8px;font-size:11.5px;" />
+          <input id="inpSrcUrl" type="text" placeholder="https://..." style="flex:2;min-width:180px;background:#08101e;color:#fff;border:1px solid #334155;border-radius:8px;padding:6px 8px;font-size:11.5px;" />
+          <button id="btnAddSrcVeille" type="button" style="background:#059669;color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:11.5px;font-weight:700;cursor:pointer;">+ Ajouter source privée</button>
+        </div>
+      </div>
+    `;
+    document.getElementById("btnAddSrcVeille").onclick = async () => {
+      const nom = (document.getElementById("inpSrcNom")?.value || "").trim();
+      const url = (document.getElementById("inpSrcUrl")?.value || "").trim();
+      if (!url.startsWith("https://")) return;
+      if (typeof window.chRpcSqliteWal === "function") {
+        await window.chRpcSqliteWal("ia_veille", { action: "ajouter_source", nom, url, user_id: uid });
+      }
+      window.ouvrirVeilleOfficielleIa(true);
+    };
+  };
 
   window.ouvrirOptimiseurPortefeuilleIa = async function() {
     _ensureModal().style.display = "flex";
