@@ -18626,7 +18626,7 @@ window.__CH_MOUNT_SCRUB_UI = function(){
     const _isMultiSel = (document.getElementById("selHorizon")?.value === "MULTI");
     const vaguesSrc = (typeof window.__CH_GET_VAGUES === "function") ? window.__CH_GET_VAGUES() : ((window.globalData && Array.isArray(window.globalData.vagues)) ? window.globalData.vagues : null);
     let gdBougies = (_isMultiSel && window.globalData && Array.isArray(window.globalData.bougies) && window.globalData.bougies.length > 0) ? window.globalData.bougies : null;
-    if (!_isMultiSel && Array.isArray(vaguesSrc) && vaguesSrc.length > 0 && (modeRendu === "CHANDELIERS" || modeRendu === "JAPON")) {
+    if (!_isMultiSel && Array.isArray(vaguesSrc) && vaguesSrc.length > 0 && modeRendu !== "VAGUES" && modeRendu !== "BULLES") {
       const pasMin = Math.max(1, parseInt(document.getElementById("selGranulariteIntra")?.value || "15", 10) || 15);
       const pasSec = pasMin * 60;
       const ordre = [], bMap = {};
@@ -18729,7 +18729,7 @@ window.__CH_MOUNT_SCRUB_UI = function(){
       }
     }
     const isMultiHz = (document.getElementById("selHorizon")?.value === "MULTI");
-    if (gdBougies && (modeRendu === "CHANDELIERS" || modeRendu === "JAPON" || isMultiHz)) {
+    if (gdBougies && ((modeRendu !== "VAGUES" && modeRendu !== "BULLES") || isMultiHz)) {
       const nB = gdBougies.length;
       const denomPb = Math.max(1, pbEngine.n - 1);
       const _pasSecCand = Math.max(60, (parseInt(document.getElementById("selGranulariteIntra")?.value || "15", 10) || 15) * 60);
