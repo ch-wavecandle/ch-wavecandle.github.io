@@ -752,6 +752,10 @@
     await _callIaApi("ia_carnet", { action: "ajouter", user_id: _getIaUserId(), valeur: d.valeur, prix_entree: sc.cours_reference || 0, objectif_t1: sc.objectif_t1 || 0, stop_loss: sc.invalidation_stop || 0, capital_tnd: 5000 });
     window.ouvrirCarnetPositionsIa();
   };
+  window.cloturerPositionCarnetIa = async function(pid) {
+    await _callIaApi("ia_carnet", { action: "fermer", user_id: _getIaUserId(), id: pid });
+    window.ouvrirCarnetPositionsIa();
+  };
   window.ouvrirCarnetPositionsIa = async function() {
     _ensureModal().style.display = "flex";
     const body = document.getElementById("chIaQuantBody");
@@ -764,11 +768,20 @@
     const rows = pos.map(function(p) {
       const cP = Number(p.pnl_tnd) >= 0 ? "#34d399" : "#f87171";
       const sP = Number(p.pnl_tnd) >= 0 ? "+" : "";
-      return "<tr style='border-bottom:1px solid #16243d;'><td style='padding:6px;font-weight:800;color:#fff;'>" + p.valeur + "</td><td style='padding:6px;'>" + p.quantite + "</td><td style='padding:6px;'>" + Number(p.prix_entree).toFixed(3) + "</td><td style='padding:6px;'>" + Number(p.prix_actuel).toFixed(3) + "</td><td style='padding:6px;'>" + Number(p.objectif_t1).toFixed(3) + " / " + Number(p.stop_loss).toFixed(3) + "</td><td style='padding:6px;font-weight:800;color:" + cP + ";'>" + sP + Number(p.pnl_tnd).toFixed(3) + " TND (" + p.pnl_pct + "%)</td><td style='padding:6px;'>" + p.alerte + "</td></tr>";
+      return "<tr style='border-bottom:1px solid #16243d;'><td style='padding:6px;font-weight:800;color:#fff;'>" + p.valeur + "</td><td style='padding:6px;'>" + p.quantite + "</td><td style='padding:6px;'>" + Number(p.prix_entree).toFixed(3) + "</td><td style='padding:6px;'>" + Number(p.prix_actuel).toFixed(3) + "</td><td style='padding:6px;'>" + Number(p.objectif_t1).toFixed(3) + " / " + Number(p.stop_loss).toFixed(3) + "</td><td style='padding:6px;font-weight:800;color:" + cP + ";'>" + sP + Number(p.pnl_tnd).toFixed(3) + " TND (" + p.pnl_pct + "%)</td><td style='padding:6px;'>" + p.alerte + "</td><td style='padding:6px;'><button type='button' onclick='window.cloturerPositionCarnetIa(" + p.id + ")' style='background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;border-radius:6px;padding:2px 7px;font-size:10.5px;cursor:pointer;'>✕ Clôturer</button></td></tr>";
     }).join("");
     const tbl = pos.length
-      ? "<table style='width:100%;border-collapse:collapse;font-size:12px;'><thead><tr style='color:#93c5fd;border-bottom:1px solid #1e3a5f;text-align:left;'><th style='padding:6px;'>Valeur</th><th style='padding:6px;'>Qté</th><th style='padding:6px;'>Entrée</th><th style='padding:6px;'>Actuel</th><th style='padding:6px;'>Obj / Stop</th><th style='padding:6px;'>Gain/Perte</th><th style='padding:6px;'>Statut</th></tr></thead><tbody>" + rows + "</tbody></table>"
+      ? "<table style='width:100%;border-collapse:collapse;font-size:12px;'><thead><tr style='color:#93c5fd;border-bottom:1px solid #1e3a5f;text-align:left;'><th style='padding:6px;'>Valeur</th><th style='padding:6px;'>Qté</th><th style='padding:6px;'>Entrée</th><th style='padding:6px;'>Actuel</th><th style='padding:6px;'>Obj / Stop</th><th style='padding:6px;'>Gain/Perte</th><th style='padding:6px;'>Statut</th><th style='padding:6px;'>Action</th></tr></thead><tbody>" + rows + "</tbody></table>"
       : "<div style='font-size:12px;color:#94a3b8;'>Aucune position suivie. Ouvrez l analyse d une valeur et cliquez sur « 📌 Suivre ce Plan (Carnet) ».</div>";
     body.innerHTML = "<div style='background:#0c1e35;border:1px solid #10b981;border-radius:12px;padding:14px;'><div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;'><div style='font-size:13.5px;font-weight:800;color:#6ee7b7;'>📒 MON CARNET DE BORD & SUIVI DE POSITIONS (TND)</div><div style='font-size:12px;font-weight:800;color:" + colTot + ";'>Bilan Latent : " + sgnTot + pnlTot.toFixed(3) + " TND</div></div>" + tbl + "</div>";
   };
+  setTimeout(async function() {
+    const sc = await _callIaApi("ia_scanner", { seance_iso: _getActiveSeance() });
+    const items = sc.items || sc.opportunites || new Array();
+    const forts = items.filter(function(x) { return Number(x.prob_hausse_pct || 0) >= 53.0; }).length;
+    const btnMain = document.getElementById("btnOuvrirIaBvmt") || document.querySelector("[onclick*='analyserValeurIaBvmt']");
+    if (btnMain && forts > 0 && btnMain.textContent.indexOf("signaux") === -1) {
+      btnMain.textContent = btnMain.textContent.trim() + " • " + forts + " signaux";
+    }
+  }, 2500);
 })();
