@@ -19144,6 +19144,44 @@ window.__CH_MOUNT_SCRUB_UI = function(){
       pbCtx.restore();
       if (typeof dessinerElementsDessinSurPreBaked === "function") {
         dessinerElementsDessinSurPreBaked(pbCtx, padL, yPrix, plotW, hPrix);
+    if (window.__CH_IA_PROJECTION && span > 0) {
+      const prj = window.__CH_IA_PROJECTION;
+      const curTk = String(document.getElementById("selTicker")?.value || "").split("[")[0].trim().toUpperCase();
+      if (!prj.valeur || !curTk || prj.valeur === curTk) {
+        const toYPrj = (px) => yPrix + ((mx - px) / span) * hPrix;
+        const yEnt = toYPrj(Number(prj.entree || 0));
+        const yObj = toYPrj(Number(prj.objectif || 0));
+        const yStp = toYPrj(Number(prj.stop || 0));
+        pbCtx.save();
+        pbCtx.beginPath();
+        pbCtx.rect(padL, yPrix, plotW, hPrix);
+        pbCtx.clip();
+        if (prj.objectif > 0 && prj.entree > 0) {
+          pbCtx.fillStyle = "rgba(16, 185, 129, 0.13)";
+          pbCtx.fillRect(padL, Math.min(yEnt, yObj), plotW, Math.abs(yObj - yEnt));
+        }
+        if (prj.stop > 0 && prj.entree > 0) {
+          pbCtx.fillStyle = "rgba(239, 68, 68, 0.13)";
+          pbCtx.fillRect(padL, Math.min(yEnt, yStp), plotW, Math.abs(yStp - yEnt));
+        }
+        const drawLvl = (yL, col, lbl) => {
+          if (yL < yPrix - 10 || yL > yPrix + hPrix + 10) return;
+          pbCtx.strokeStyle = col;
+          pbCtx.lineWidth = 1.8;
+          pbCtx.setLineDash([6, 4]);
+          pbCtx.beginPath(); pbCtx.moveTo(padL, yL); pbCtx.lineTo(padL + plotW, yL); pbCtx.stroke();
+          pbCtx.setLineDash([]);
+          pbCtx.fillStyle = col;
+          pbCtx.font = "bold 10.5px Consolas,monospace";
+          pbCtx.textAlign = "right";
+          pbCtx.fillText(lbl, padL + plotW - 8, Math.max(yPrix + 12, yL - 4));
+        };
+        if (prj.objectif > 0) drawLvl(yObj, "#10b981", `🎯 OBJECTIF IA : ${Number(prj.objectif).toFixed(3)} TND`);
+        if (prj.entree > 0) drawLvl(yEnt, "#38bdf8", `🔵 ENTRÉE IA : ${Number(prj.entree).toFixed(3)} TND`);
+        if (prj.stop > 0) drawLvl(yStp, "#ef4444", `🛑 STOP IA : ${Number(prj.stop).toFixed(3)} TND`);
+        pbCtx.restore();
+      }
+    }
       }
     } else if (modeRendu === "CHANDELIERS") {
       let maxVolGlobal = 1;
@@ -19537,6 +19575,44 @@ window.__CH_MOUNT_SCRUB_UI = function(){
     const modeRenduVal = selModeRendu ? String(selModeRendu.value || "CHANDELIERS").toUpperCase() : "CHANDELIERS";
     dessinerQuatreModesChemsi(pbCtx, pbEngine, i0, i1, padL, plotW, yPrix, hPrix, mn, mx, span, stepX, bodyW, modeRenduVal);
     dessinerElementsDessinSurPreBaked(pbCtx, padL, yPrix, plotW, hPrix);
+    if (window.__CH_IA_PROJECTION && span > 0) {
+      const prj = window.__CH_IA_PROJECTION;
+      const curTk = String(document.getElementById("selTicker")?.value || "").split("[")[0].trim().toUpperCase();
+      if (!prj.valeur || !curTk || prj.valeur === curTk) {
+        const toYPrj = (px) => yPrix + ((mx - px) / span) * hPrix;
+        const yEnt = toYPrj(Number(prj.entree || 0));
+        const yObj = toYPrj(Number(prj.objectif || 0));
+        const yStp = toYPrj(Number(prj.stop || 0));
+        pbCtx.save();
+        pbCtx.beginPath();
+        pbCtx.rect(padL, yPrix, plotW, hPrix);
+        pbCtx.clip();
+        if (prj.objectif > 0 && prj.entree > 0) {
+          pbCtx.fillStyle = "rgba(16, 185, 129, 0.13)";
+          pbCtx.fillRect(padL, Math.min(yEnt, yObj), plotW, Math.abs(yObj - yEnt));
+        }
+        if (prj.stop > 0 && prj.entree > 0) {
+          pbCtx.fillStyle = "rgba(239, 68, 68, 0.13)";
+          pbCtx.fillRect(padL, Math.min(yEnt, yStp), plotW, Math.abs(yStp - yEnt));
+        }
+        const drawLvl = (yL, col, lbl) => {
+          if (yL < yPrix - 10 || yL > yPrix + hPrix + 10) return;
+          pbCtx.strokeStyle = col;
+          pbCtx.lineWidth = 1.8;
+          pbCtx.setLineDash([6, 4]);
+          pbCtx.beginPath(); pbCtx.moveTo(padL, yL); pbCtx.lineTo(padL + plotW, yL); pbCtx.stroke();
+          pbCtx.setLineDash([]);
+          pbCtx.fillStyle = col;
+          pbCtx.font = "bold 10.5px Consolas,monospace";
+          pbCtx.textAlign = "right";
+          pbCtx.fillText(lbl, padL + plotW - 8, Math.max(yPrix + 12, yL - 4));
+        };
+        if (prj.objectif > 0) drawLvl(yObj, "#10b981", `🎯 OBJECTIF IA : ${Number(prj.objectif).toFixed(3)} TND`);
+        if (prj.entree > 0) drawLvl(yEnt, "#38bdf8", `🔵 ENTRÉE IA : ${Number(prj.entree).toFixed(3)} TND`);
+        if (prj.stop > 0) drawLvl(yStp, "#ef4444", `🛑 STOP IA : ${Number(prj.stop).toFixed(3)} TND`);
+        pbCtx.restore();
+      }
+    }
 
     pbCtx.save();
     pbCtx.beginPath();

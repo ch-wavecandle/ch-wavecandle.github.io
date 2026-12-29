@@ -48,6 +48,7 @@
             <button id="btnChIaTabVal" type="button" style="background:#1d4ed8;color:#fff;border:1px solid #38bdf8;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">Analyse Valeur</button>
             <button id="btnChIaTabScan" type="button" style="background:#0f766e;color:#fff;border:1px solid #2dd4bf;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">Scanner BVMT</button>
             <button id="btnChIaJournal" type="button" style="background:#0f2744;color:#6ee7b7;border:1px solid #10b981;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">Journal & Auto-Apprentissage</button>
+            <button id="btnChIaPortf" type="button" style="background:#064e3b;color:#a7f3d0;border:1px solid #10b981;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:800;cursor:pointer;">Optimiseur Portefeuille</button>
             <button id="btnChIaProfil" type="button" style="background:#2e1065;color:#e9d5ff;border:1px solid #a855f7;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">Mon Profil & Règles</button>
             <button id="btnChIaClose" type="button" style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">Fermer</button>
           </div>
@@ -87,6 +88,7 @@
     document.getElementById("btnChIaTabVal").onclick = () => { _syncSelIa(); window.ouvrirDiagnosticIaBvmt(); };
     document.getElementById("btnChIaTabScan").onclick = () => { window.ouvrirScannerIaBvmt(); };
     document.getElementById("btnChIaJournal").onclick = () => { window.ouvrirJournalIaBvmt(); };
+    document.getElementById("btnChIaPortf").onclick = () => { window.ouvrirOptimiseurPortefeuilleIa(); };
     document.getElementById("btnChIaProfil").onclick = () => { window.ouvrirProfilIaBvmt(); };
     window._lastDiagIaData = null;
     const _savedMode = localStorage.getItem("ch_ia_mode");
@@ -121,17 +123,37 @@
     try {
       let data = null;
       const modeIa = document.getElementById("selChIaMode")?.value || "simple";
+      const graphCtx = `Mode ${document.getElementById("selModeRendu")?.value || "CHANDELIERS"} | Horizon ${document.getElementById("selHorizon")?.value || "LIVE"}`;
       if (typeof window.chRpcSqliteWal === "function") {
-        data = await window.chRpcSqliteWal("ia_chat", { question, valeur: ticker, mode: modeIa });
+        data = await window.chRpcSqliteWal("ia_chat", { question, valeur: ticker, mode: modeIa, graph_ctx: graphCtx });
       }
       if (!data) {
         const base = String(window.__CH_BACKEND_URL || "").replace(/\/+$/, "");
-        const resp = await fetch(`${base}/api/ia_chat?question=${encodeURIComponent(question)}&valeur=${encodeURIComponent(ticker)}&mode=${encodeURIComponent(modeIa)}`);
+        const resp = await fetch(`${base}/api/ia_chat?question=${encodeURIComponent(question)}&valeur=${encodeURIComponent(ticker)}&mode=${encodeURIComponent(modeIa)}&graph_ctx=${encodeURIComponent(graphCtx)}`);
         data = await resp.json();
       }
       if (body) {
-        const htmlMd = String((data && data.reponse_md) || "Aucune reponse.").replace(/\*\*(.*?)\*\*/g, "<b>$1</b>").replace(/`(.*?)`/g, "<code style='background:#172554;padding:1px 5px;border-radius:4px;color:#93c5fd;'>$1</code>").replace(/\n/g, "<br/>");
-        body.innerHTML = `<div style="background:#0f1b30;border:1px solid #2563eb;border-radius:10px;padding:14px;line-height:1.65;">${htmlMd}<div style="margin-top:8px;font-size:11px;color:#64748b;">Intention : ${data?.intention || "IA"} • Latence : ${data?.latence_ms ?? 0} ms</div></div>`;
+        const rawTxt = String((data && (data.reponse || data.reponse_md)) || "Aucune réponse.");
+        const htmlMd = rawTxt
+          .replace(/\*\*(.*?)\*\*/g, "<b>$1</b>")
+          .replace(/`(.*?)`/g, "<code style='background:#172554;padding:1px 5px;border-radius:4px;color:#93c5fd;'>$1</code>")
+          .replace(/\n/g, "<br/>");
+        const rels = Array.isArray(data && data.relances) ? data.relances : [];
+        const relHtml = rels.length
+          ? `<div style="margin-top:10px;padding-top:8px;border-top:1px solid #1e3a5f;display:flex;gap:6px;flex-wrap:wrap;">
+              <span style="font-size:11px;color:#93c5fd;font-weight:700;align-self:center;">Continuer la discussion :</span>
+              ${rels.map((rq) => `<button type="button" class="ch-ia-relance-btn" data-rq="${String(rq).replace(/"/g, "&quot;")}" style="background:#13233f;color:#fde047;border:1px solid #eab308;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">${rq}</button>`).join("")}
+            </div>`
+          : "";
+        body.innerHTML = `<div style="background:#0f1b30;border:1px solid #2563eb;border-radius:10px;padding:14px;line-height:1.65;color:#e2e8f0;"><div style="font-size:11px;font-weight:800;color:#60a5fa;margin-bottom:6px;">💬 ${data?.moteur || "ASSISTANT IA BVMT"}</div>${htmlMd}${relHtml}</div>`;
+        body.querySelectorAll(".ch-ia-relance-btn").forEach((rb) => {
+          rb.onclick = () => {
+            const qNext = rb.getAttribute("data-rq") || "";
+            const inp = document.getElementById("inpChIaChat");
+            if (inp) inp.value = qNext;
+            if (qNext) window.interrogerAssistantIaBvmt(qNext);
+          };
+        });
       }
     } catch (err) {
       if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") {
@@ -250,8 +272,54 @@
           ${ap.conseil_personnalise ? `<div style="color:#e9d5ff;"><b>• Adaptation à votre profil :</b> ${ap.conseil_personnalise}</div>` : ""}
         </div>
       </div>
+      <div id="chIaMiniSvgBox" style="background:#081224;border:1px solid #1e3a5f;border-radius:12px;padding:12px;margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+          <span style="font-size:11.5px;font-weight:800;color:#38bdf8;">📈 SCHÉMA VISUEL DU SCÉNARIO (15 SÉANCES + OBJECTIF & STOP)</span>
+          <button type="button" onclick="window.projeterPlanIaSurGraphique && window.projeterPlanIaSurGraphique()" style="background:linear-gradient(135deg,#2563eb,#059669);color:#fff;border:1px solid #60a5fa;border-radius:8px;padding:5px 12px;font-size:11.5px;font-weight:800;cursor:pointer;">Démontrer sur le Graphique Principal</button>
+        </div>
+        ${_buildMiniSvgScenario(ap.serie_15_seances || [], pxCur, pxObj, pxStp)}
+        <div style="margin-top:8px;font-size:11.5px;color:#cbd5e1;line-height:1.45;">
+          <div><b>• Mode graphique recommandé par l'IA :</b> ${ap.motif_graphique_recommande || "Heikin-Ashi (Lissé)"}</div>
+          <div><b>• Réglementation BVMT / CMF :</b> Cotation <b>${(ap.reglementation_bvmt || {}).mode_cotation || "CONTINU"}</b> • Plafond réservation haut <b>${(ap.reglementation_bvmt || {}).plafond_reservation_haut || "-"} TND (+6,09%)</b> • Point mort frais inclus (0,95% A/R) : <b>${(ap.reglementation_bvmt || {}).point_mort_frais_inclus || "-"} TND</b></div>
+          ${Array.isArray(ap.analogies_historiques) && ap.analogies_historiques.length
+            ? `<div><b>• Précédents historiques (5 ans) :</b> ${ap.analogies_historiques.slice(0, 3).map((a) => `${a.valeur} le ${a.seance} (${Number(a.suite_pct) >= 0 ? "+" : ""}${a.suite_pct}%)`).join(" • ")}</div>`
+            : ""}
+        </div>
+      </div>
       <div style="font-size:11px;color:#64748b;text-align:right;">Mode Clair & Parlante • Sélectionnez « Mode : Expert Quant » en haut à gauche pour les détails mathématiques complets.</div>
     `;
+  }
+
+  function _buildMiniSvgScenario(serie, pxCur, pxObj, pxStp) {
+    const pts = Array.isArray(serie) && serie.length >= 2 ? serie.map((s) => Number(s.cloture || 0)).filter((v) => v > 0) : [];
+    if (pxCur > 0 && (!pts.length || pts[pts.length - 1] !== pxCur)) pts.push(pxCur);
+    if (pts.length < 2) return `<div style="font-size:11px;color:#94a3b8;padding:8px;">Historique court — utilisez « Démontrer sur le Graphique Principal » pour projeter les niveaux.</div>`;
+    const allV = [...pts];
+    if (pxObj > 0) allV.push(pxObj);
+    if (pxStp > 0) allV.push(pxStp);
+    const mn = Math.min(...allV) * 0.996;
+    const mx = Math.max(...allV) * 1.004;
+    const span = Math.max(1e-4, mx - mn);
+    const W = 520, H = 125, padL = 12, padR = 95, padT = 12, padB = 14;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const toY = (v) => padT + ((mx - v) / span) * plotH;
+    const poly = pts.map((v, i) => `${(padL + (i / Math.max(1, pts.length - 1)) * (plotW * 0.78)).toFixed(1)},${toY(v).toFixed(1)}`).join(" ");
+    const xLast = padL + plotW * 0.78;
+    const yCur = toY(pxCur || pts[pts.length - 1]);
+    const yObj = pxObj > 0 ? toY(pxObj) : yCur;
+    const yStp = pxStp > 0 ? toY(pxStp) : yCur;
+    return `
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:125px;background:#050b16;border-radius:8px;border:1px solid #16243d;">
+        <rect x="${xLast.toFixed(1)}" y="${Math.min(yCur, yObj).toFixed(1)}" width="${(plotW * 0.22).toFixed(1)}" height="${Math.max(2, Math.abs(yObj - yCur)).toFixed(1)}" fill="rgba(16,185,129,0.22)" />
+        <rect x="${xLast.toFixed(1)}" y="${Math.min(yCur, yStp).toFixed(1)}" width="${(plotW * 0.22).toFixed(1)}" height="${Math.max(2, Math.abs(yStp - yCur)).toFixed(1)}" fill="rgba(239,68,68,0.22)" />
+        <polyline fill="none" stroke="#38bdf8" stroke-width="2.4" points="${poly}" />
+        <line x1="${xLast.toFixed(1)}" y1="${yCur.toFixed(1)}" x2="${(W - padR).toFixed(1)}" y2="${yObj.toFixed(1)}" stroke="#34d399" stroke-width="2" stroke-dasharray="4,3" />
+        <line x1="${xLast.toFixed(1)}" y1="${yCur.toFixed(1)}" x2="${(W - padR).toFixed(1)}" y2="${yStp.toFixed(1)}" stroke="#f87171" stroke-width="1.8" stroke-dasharray="3,3" />
+        <circle cx="${xLast.toFixed(1)}" cy="${yCur.toFixed(1)}" r="4" fill="#ffffff" />
+        <text x="${(W - padR + 6).toFixed(1)}" y="${(yObj + 3).toFixed(1)}" fill="#34d399" font-size="10" font-weight="bold">Obj ${pxObj.toFixed(3)}</text>
+        <text x="${(W - padR + 6).toFixed(1)}" y="${(yCur + 3).toFixed(1)}" fill="#e2e8f0" font-size="10" font-weight="bold">Act ${pxCur.toFixed(3)}</text>
+        <text x="${(W - padR + 6).toFixed(1)}" y="${(yStp + 3).toFixed(1)}" fill="#f87171" font-size="10" font-weight="bold">Stp ${pxStp.toFixed(3)}</text>
+      </svg>`;
   }
 
   function _renderDiagnostic(d) {
@@ -390,6 +458,135 @@
       };
     });
   }
+
+  window.ouvrirOptimiseurPortefeuilleIa = async function() {
+    _ensureModal().style.display = "flex";
+    const body = document.getElementById("chIaQuantBody");
+    if (body) body.innerHTML = `<div style="padding:18px;text-align:center;color:#6ee7b7;">Chargement des meilleures opportunités BVMT pour composer votre portefeuille...</div>`;
+    let sc = null;
+    if (typeof window.chRpcSqliteWal === "function") {
+      sc = await window.chRpcSqliteWal("ia_scanner", { top_n: 10 });
+    }
+    if (!sc) {
+      const base = String(window.__CH_BACKEND_URL || "").replace(/\/+$/, "");
+      const resp = await fetch(`${base}/api/ia_scanner?top_n=10`);
+      sc = await resp.json();
+    }
+    if (!body) return;
+    const opps = (sc && (sc.opportunites || sc.top_opportunites)) || [];
+    const listeCands = opps.length
+      ? opps.map((o) => ({ valeur: o.valeur, varPct: Number(o.variation || 0), conf: Number(o.confiance_pct || 65) }))
+      : ["BIAT", "AMEN BANK", "SFBT", "SMART TUNISIE", "STAR", "ATTIJARI BANK"].map((v) => ({ valeur: v, varPct: 0, conf: 70 }));
+
+    body.innerHTML = `
+      <div style="background:#0c1e35;border:1px solid #10b981;border-radius:12px;padding:14px;">
+        <div style="font-size:13.5px;font-weight:800;color:#6ee7b7;margin-bottom:4px;">💼 SIMULATEUR & OPTIMISEUR DE PORTEFEUILLE BVMT SOUS CONTRAINTES</div>
+        <div style="font-size:12px;color:#cbd5e1;margin-bottom:10px;">Cochez les valeurs prometteuses qui vous intéressent : l'IA calculera la combinaison optimale en <b>actions entières</b> qui maximise le gain net (frais BVMT inclus) tout en minimisant le risque.</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:6px;margin-bottom:12px;background:#08101e;padding:10px;border-radius:8px;border:1px solid #1e3a5f;">
+          ${listeCands.map((c, idx) => `
+            <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:#e2e8f0;cursor:pointer;padding:3px 5px;border-radius:6px;background:#0f1c33;">
+              <input type="checkbox" class="ch-portf-chk" value="${c.valeur}" ${idx < 4 ? "checked" : ""} />
+              <span style="font-weight:700;">${c.valeur}</span>
+              <span style="margin-left:auto;font-size:10px;color:#34d399;">${c.conf}%</span>
+            </label>`).join("")}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px;margin-bottom:12px;">
+          <div>
+            <label style="display:block;font-size:11px;color:#93c5fd;font-weight:700;margin-bottom:4px;">CAPITAL TOTAL (TND)</label>
+            <input id="inpPortfCap" type="number" step="500" min="500" value="10000" style="width:100%;background:#08101e;color:#fff;border:1px solid #334155;border-radius:8px;padding:7px;font-size:12px;" />
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;color:#93c5fd;font-weight:700;margin-bottom:4px;">POIDS MAX PAR VALEUR (%)</label>
+            <input id="inpPortfMaxW" type="number" step="5" min="15" max="100" value="35" style="width:100%;background:#08101e;color:#fff;border:1px solid #334155;border-radius:8px;padding:7px;font-size:12px;" />
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;color:#93c5fd;font-weight:700;margin-bottom:4px;">OBJECTIF & TOLÉRANCE RISQUE</label>
+            <select id="inpPortfRisk" style="width:100%;background:#08101e;color:#fff;border:1px solid #334155;border-radius:8px;padding:7px;font-size:12px;">
+              <option value="PRUDENT">Prudent (Risque minimal)</option>
+              <option value="EQUILIBRE" selected>Équilibré (Gain / Risque optimal)</option>
+              <option value="DYNAMIQUE">Dynamique (Gain maximal)</option>
+            </select>
+          </div>
+        </div>
+        <button id="btnRunOptPortf" type="button" style="background:linear-gradient(135deg,#059669,#2563eb);color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:800;cursor:pointer;">Calculer la combinaison optimale & Simuler 1 000 scénarios</button>
+        <div id="chPortfResultBox" style="margin-top:12px;"></div>
+      </div>
+    `;
+    document.getElementById("btnRunOptPortf").onclick = async () => {
+      const selVals = Array.from(document.querySelectorAll(".ch-portf-chk:checked")).map((el) => el.value);
+      const resBox = document.getElementById("chPortfResultBox");
+      if (selVals.length < 2) {
+        if (resBox) resBox.innerHTML = `<div style="color:#f87171;font-size:12px;">Veuillez cocher au moins 2 valeurs BVMT.</div>`;
+        return;
+      }
+      if (resBox) resBox.innerHTML = `<div style="color:#93c5fd;font-size:12px;">Optimisation Markowitz + Simulation Monte-Carlo (1 000 scénarios) en cours...</div>`;
+      const payload = {
+        valeurs: selVals,
+        capital_tnd: Number(document.getElementById("inpPortfCap")?.value || 10000),
+        poids_max_pct: Number(document.getElementById("inpPortfMaxW")?.value || 35),
+        profil_risque: document.getElementById("inpPortfRisk")?.value || "EQUILIBRE",
+      };
+      let opt = null;
+      if (typeof window.chRpcSqliteWal === "function") {
+        opt = await window.chRpcSqliteWal("ia_portefeuille", payload);
+      }
+      if (!opt) {
+        const base = String(window.__CH_BACKEND_URL || "").replace(/\/+$/, "");
+        const qs = new URLSearchParams({ ...payload, valeurs: selVals.join(",") }).toString();
+        const r = await fetch(`${base}/api/ia_portefeuille?${qs}`);
+        opt = await r.json();
+      }
+      if (!resBox || !opt || !opt.ok) {
+        if (resBox) resBox.innerHTML = `<div style="color:#f87171;font-size:12px;">${(opt && opt.erreur) || "Erreur optimisation"}</div>`;
+        return;
+      }
+      const sim = opt.simulation_10_seances || {};
+      const alloc = opt.allocation || [];
+      resBox.innerHTML = `
+        <div style="background:#0f1c33;border:1px solid #2563eb;border-radius:10px;padding:11px;margin-bottom:10px;font-size:12px;color:#e2e8f0;">
+          <b>💡 Synthèse de l'Optimiseur :</b> ${opt.explication}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-bottom:10px;">
+          <div style="background:#06281e;border:1px solid #10b981;border-radius:8px;padding:8px;">
+            <div style="font-size:10px;color:#6ee7b7;font-weight:700;">CHANCES DE GAIN NET (10J)</div>
+            <div style="font-size:16px;font-weight:900;color:#34d399;">${sim.prob_gain_net_pct}%</div>
+          </div>
+          <div style="background:#0f1c33;border:1px solid #38bdf8;border-radius:8px;padding:8px;">
+            <div style="font-size:10px;color:#93c5fd;font-weight:700;">GAIN MÉDIAN ESTIMÉ</div>
+            <div style="font-size:16px;font-weight:900;color:#fff;">${Number(sim.gain_median_tnd) >= 0 ? "+" : ""}${sim.gain_median_tnd} TND</div>
+          </div>
+          <div style="background:#0f1c33;border:1px solid #10b981;border-radius:8px;padding:8px;">
+            <div style="font-size:10px;color:#6ee7b7;font-weight:700;">SCÉNARIO FAVORABLE (TOP 10%)</div>
+            <div style="font-size:16px;font-weight:900;color:#34d399;">+${sim.scenario_favorable_top10_tnd} TND</div>
+          </div>
+          <div style="background:#2a1215;border:1px solid #ef4444;border-radius:8px;padding:8px;">
+            <div style="font-size:10px;color:#fca5a5;font-weight:700;">RISQUE MAX (VAR 95%)</div>
+            <div style="font-size:16px;font-weight:900;color:#f87171;">${sim.stress_test_var95_tnd} TND</div>
+          </div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:12px;background:#08101e;border-radius:8px;overflow:hidden;">
+          <thead>
+            <tr style="color:#93c5fd;border-bottom:1px solid #1e3a5f;text-align:left;">
+              <th style="padding:6px;">Valeur</th><th style="padding:6px;">Cours</th><th style="padding:6px;">Actions Entières</th>
+              <th style="padding:6px;">Montant (TND)</th><th style="padding:6px;">Poids Réel</th><th style="padding:6px;">Risque Annuel</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${alloc.map((a) => `
+              <tr style="border-bottom:1px solid #16243d;">
+                <td style="padding:6px;font-weight:800;color:#fff;">${a.valeur}</td>
+                <td style="padding:6px;">${Number(a.cours).toFixed(3)}</td>
+                <td style="padding:6px;font-weight:800;color:#34d399;">${a.quantite_actions} titres</td>
+                <td style="padding:6px;font-weight:700;">${Number(a.montant_tnd).toFixed(3)} TND</td>
+                <td style="padding:6px;">${a.poids_reel_pct}%</td>
+                <td style="padding:6px;color:#94a3b8;">${a.volatilite_annuelle_pct}%</td>
+              </tr>`).join("")}
+          </tbody>
+        </table>
+        <div style="font-size:11px;color:#94a3b8;margin-top:6px;">Investi : <b>${opt.montant_investi_tnd} TND</b> • Reliquat Cash : <b>${opt.reliquat_cash_tnd} TND</b> • Frais BVMT A/R estimés : <b>${opt.frais_bvmt_ar_estimes_tnd} TND</b></div>
+      `;
+    };
+  };
 
   window.ouvrirProfilIaBvmt = async function() {
     _ensureModal().style.display = "flex";
