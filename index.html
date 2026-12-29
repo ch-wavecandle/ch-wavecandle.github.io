@@ -2000,17 +2000,26 @@ try {
       const resB = await appelerGradioApi('bvmt_data', { token: tkB, cmd: 'seance_bulk', ut: uObjB.searchParams.get('ut') || '5m', seance_iso: uObjB.searchParams.get('seance_iso') || '' });
       return new Response(JSON.stringify(resB || { ok: false }), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
     }
-    if (!isLocalWin && window.location.protocol !== 'file:' && (url.includes('/api/chandeliers_window') || url.includes('/api/sql_explorer'))) {
+    if (!isLocalWin && window.location.protocol !== 'file:' && (url.includes('/api/chandeliers_window') || url.includes('/api/sql_explorer') || url.includes('/api/ticks_seance'))) {
       const tkW = sessionStorage.getItem("ch_bvmt_auth_token") || localStorage.getItem("ch_bvmt_auth_token") || "";
       const uObjW = new URL(url, window.location.origin);
       const isCwW = url.includes('/api/chandeliers_window');
+      const isTsW = url.includes('/api/ticks_seance');
+      const isoCleanW = String(uObjW.searchParams.get('seance_iso') || '').split(',')[0].trim();
       const pW = isCwW
-        ? { token: tkW, cmd: 'chandeliers_window', valeur: uObjW.searchParams.get('valeur') || '', ut: uObjW.searchParams.get('ut') || '1J', limit: uObjW.searchParams.get('limit') || '1500', seance_iso: uObjW.searchParams.get('seance_iso') || '' }
-        : { token: tkW, cmd: 'sql_explorer', sql: uObjW.searchParams.get('sql') || '', table: uObjW.searchParams.get('table') || '', q: uObjW.searchParams.get('q') || '', limit: uObjW.searchParams.get('limit') || '150' };
+        ? { token: tkW, cmd: 'chandeliers_window', valeur: uObjW.searchParams.get('valeur') || '', ut: uObjW.searchParams.get('ut') || '1J', limit: uObjW.searchParams.get('limit') || '1500', seance_iso: isoCleanW }
+        : (isTsW
+          ? { token: tkW, cmd: 'ticks_seance', valeur: uObjW.searchParams.get('valeur') || '', seance_iso: isoCleanW }
+          : { token: tkW, cmd: 'sql_explorer', sql: uObjW.searchParams.get('sql') || '', table: uObjW.searchParams.get('table') || '', q: uObjW.searchParams.get('q') || '', limit: uObjW.searchParams.get('limit') || '150' });
       const resW = await appelerGradioApi('bvmt_data', pW);
       return new Response(JSON.stringify(resW || { ok: false }), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
     }
-    if (!isLocalWin && (url.includes('/api/index') || url.includes('/api/files/'))) {
+    if (!isLocalWin && window.location.protocol !== 'file:' && url.includes('/api/index')) {
+      const tkIdx = sessionStorage.getItem("ch_bvmt_auth_token") || localStorage.getItem("ch_bvmt_auth_token") || "";
+      const resIdx = await appelerGradioApi('bvmt_data', { token: tkIdx, cmd: 'index', live: url.includes('live=1') ? '1' : '0' });
+      return new Response(JSON.stringify(resIdx || { hist: [], live: [] }), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+    }
+    if (!isLocalWin && url.includes('/api/files/')) {
       const tk = sessionStorage.getItem("ch_bvmt_auth_token") || localStorage.getItem("ch_bvmt_auth_token") || "";
       if (!tk) {
         tracerDiag('AUTH_MISSING', 'Jeton de session absent pour ' + url);
