@@ -13278,13 +13278,14 @@ window.addEventListener("load", () => {
       mSel.style.setProperty("display", hud.classList.contains("vertical") ? "block" : "inline-block", "important");
       mSel.style.width = hud.classList.contains("vertical") ? "100%" : "auto";
 
-      // 3. Seance unique / Live -> 4 modes ; Multiseances -> Chandeliers 3D & Bougies Japonaises uniquement
+      // 3. Seance unique -> 10 modes ; Multiseances -> 8 modes (seuls VAGUES & BULLES sont strictement intrajour)
+      const intraOnly = new Set(["VAGUES", "BULLES"]);
       Array.from(mSel.options).forEach(opt => {
-        const isCandle = (opt.value === "CHANDELIERS" || opt.value === "JAPON");
-        opt.hidden = isMulti ? !isCandle : false;
-        opt.disabled = isMulti ? !isCandle : false;
+        const hideOpt = isMulti && intraOnly.has(opt.value);
+        opt.hidden = hideOpt;
+        opt.disabled = hideOpt;
       });
-      if(isMulti && mSel.value !== "CHANDELIERS" && mSel.value !== "JAPON"){
+      if(isMulti && intraOnly.has(mSel.value)){
         mSel.value = "CHANDELIERS";
         mSel.dispatchEvent(new Event("change", { bubbles: true }));
       }
@@ -18906,87 +18907,176 @@ window.__CH_MOUNT_SCRUB_UI = function(){
         if (modeRendu === "HEIKIN_ASHI") {
           const prevHa = i > b0 && gdBougies[i - 1] && !gdBougies[i - 1].vide ? gdBougies[i - 1] : b;
           const haClose = (b.open + b.high + b.low + b.close) * 0.25;
-          const haOpen = ((prevHa._haOpen ?? prevHa.open) + (prevHa._haClose ?? prevHa.close)) * 0.5;
-          b._haOpen = haOpen; b._haClose = haClose;
-          const haHigh = Math.max(b.high, haOpen, haClose), haLow = Math.min(b.low, haOpen, haClose);
+          const haOpen = i === b0
+            ? (b.open + b.close) * 0.5
+            : (((prevHa._haOpen ?? prevHa.open) + (prevHa._haClose ?? prevHa.close)) * 0.5);
+          b._haOpen = haOpen;
+          b._haClose = haClose;
+          const haHigh = Math.max(b.high, haOpen, haClose);
+          const haLow = Math.min(b.low, haOpen, haClose);
           const yHaO = toYb(haOpen), yHaC = toYb(haClose), yHaH = toYb(haHigh), yHaL = toYb(haLow);
-          const yHaTop = Math.min(yHaO, yHaC), hHa = Math.max(Math.abs(yHaC - yHaO), 2.5);
-          const wHa = Math.min(Math.max(slotW * 0.62, 4), 28);
-          const colHa = haClose >= haOpen ? "#10b981" : "#f43f5e";
-          pbCtx.strokeStyle = colHa; pbCtx.lineWidth = 1.4;
-          pbCtx.beginPath(); pbCtx.moveTo(cx, yHaH); pbCtx.lineTo(cx, yHaL); pbCtx.stroke();
-          pbCtx.fillStyle = colHa; pbCtx.fillRect(cx - wHa / 2, yHaTop, wHa, hHa);
+          const yHaTop = Math.min(yHaO, yHaC);
+          const hHa = Math.max(Math.abs(yHaC - yHaO), 3.5);
+          const wHa = Math.min(Math.max(slotW * 0.66, 5), 32);
+          const bullHa = haClose >= haOpen;
+          const colHa = bullHa ? "#00e676" : "#ff1744";
+          pbCtx.strokeStyle = colHa;
+          pbCtx.lineWidth = 1.8;
+          pbCtx.beginPath();
+          pbCtx.moveTo(cx, bullHa ? yHaH : yHaTop);
+          pbCtx.lineTo(cx, bullHa ? (yHaTop + hHa) : yHaL);
+          pbCtx.stroke();
+          pbCtx.fillStyle = colHa;
+          pbCtx.fillRect(cx - wHa / 2, yHaTop, wHa, hHa);
+          pbCtx.strokeStyle = clair ? "#0f172a" : "rgba(255,255,255,0.45)";
+          pbCtx.lineWidth = 0.8;
+          pbCtx.strokeRect(cx - wHa / 2, yHaTop, wHa, hHa);
           window.__CH_PB_HITBOXES.push({ x0: cx - wHa / 2 - 2, x1: cx + wHa / 2 + 2, y0: yHaH - 4, y1: yHaL + 4, b });
           continue;
         }
 
         if (modeRendu === "FOOTPRINT") {
-          const wFp = Math.min(Math.max(slotW * 0.82, 10), 64);
-          const hFp = Math.max(Math.abs(yClose - yOpen), 14);
+          const wFp = Math.min(Math.max(slotW * 0.86, 14), 76);
+          const hFp = Math.max(Math.abs(yClose - yOpen), 18);
+          const yBoxTop = Math.min(yTop, yPrix + hPrix - hFp - 2);
           const halfW = wFp * 0.5;
-          pbCtx.strokeStyle = "rgba(148,163,184,0.45)"; pbCtx.lineWidth = 1;
+          pbCtx.strokeStyle = "rgba(148,163,184,0.55)";
+          pbCtx.lineWidth = 1.1;
           pbCtx.beginPath(); pbCtx.moveTo(cx, yHigh); pbCtx.lineTo(cx, yLow); pbCtx.stroke();
-          const qV = Math.round(b.qte_ven || 0), qA = Math.round(b.qte_ach || 0);
-          const imbV = qA > 0 ? (qV / qA) >= 3 : qV > 0;
-          const imbA = qV > 0 ? (qA / qV) >= 3 : qA > 0;
-          pbCtx.fillStyle = imbV ? "rgba(239,68,68,0.88)" : "rgba(198,40,40,0.48)";
-          pbCtx.fillRect(cx - halfW, yTop, halfW - 0.5, hFp);
-          pbCtx.fillStyle = imbA ? "rgba(16,185,129,0.88)" : "rgba(46,125,50,0.48)";
-          pbCtx.fillRect(cx + 0.5, yTop, halfW - 0.5, hFp);
-          if (wFp >= 28) {
-            pbCtx.fillStyle = "#ffffff"; pbCtx.font = "bold 8.5px Consolas,monospace"; pbCtx.textAlign = "center";
-            pbCtx.fillText(`${qV}|${qA}`, cx, yTop + hFp * 0.5 + 3);
+          const vTot = Number(b.vol_tot || b.volume || 0);
+          let qA = Math.round(Number(b.qte_ach || 0));
+          let qV = Math.round(Number(b.qte_ven || 0));
+          if (qA === 0 && qV === 0 && vTot > 0) {
+            const ratioA = b.close >= b.open ? 0.65 : 0.35;
+            qA = Math.round(vTot * ratioA);
+            qV = Math.max(0, Math.round(vTot - qA));
+          }
+          const imbV = qA > 0 ? (qV / qA) >= 2.2 : qV > 0;
+          const imbA = qV > 0 ? (qA / qV) >= 2.2 : qA > 0;
+          pbCtx.fillStyle = imbV ? "rgba(239,68,68,0.92)" : "rgba(185,28,28,0.52)";
+          pbCtx.fillRect(cx - halfW, yBoxTop, halfW - 0.5, hFp);
+          pbCtx.fillStyle = imbA ? "rgba(16,185,129,0.92)" : "rgba(21,128,61,0.52)";
+          pbCtx.fillRect(cx + 0.5, yBoxTop, halfW - 0.5, hFp);
+          pbCtx.strokeStyle = (imbA || imbV) ? "#facc15" : "rgba(148,163,184,0.5)";
+          pbCtx.lineWidth = (imbA || imbV) ? 1.2 : 0.7;
+          pbCtx.strokeRect(cx - halfW, yBoxTop, wFp, hFp);
+          if (wFp >= 20) {
+            pbCtx.fillStyle = "#ffffff";
+            pbCtx.font = "bold 8.5px Consolas,monospace";
+            pbCtx.textAlign = "center";
+            pbCtx.fillText(`${qV}|${qA}`, cx, yBoxTop + hFp * 0.5 + 3);
           }
           window.__CH_PB_HITBOXES.push({ x0: cx - halfW - 2, x1: cx + halfW + 2, y0: yHigh - 4, y1: yLow + 4, b });
           continue;
         }
 
         if (modeRendu === "DELTA_BARS") {
-          const wDb = Math.min(Math.max(slotW * 0.64, 5), 32);
-          const deltaNet = (b.qte_ach || 0) - (b.qte_ven || 0);
+          const wDb = Math.min(Math.max(slotW * 0.68, 6), 36);
+          const vTot = Number(b.vol_tot || b.volume || 0);
+          let qA = Number(b.qte_ach || 0), qV = Number(b.qte_ven || 0);
+          if (qA === 0 && qV === 0 && vTot > 0) {
+            qA = b.close >= b.open ? vTot * 0.65 : vTot * 0.35;
+            qV = vTot - qA;
+          }
+          const deltaNet = qA - qV;
           const colDb = deltaNet > 0 ? "#00e676" : (deltaNet < 0 ? "#ff1744" : "#94a3b8");
-          const hDb = Math.max(Math.abs(yClose - yOpen), 3);
-          pbCtx.strokeStyle = colDb; pbCtx.lineWidth = 1.6;
+          const hDb = Math.max(Math.abs(yClose - yOpen), 5);
+          pbCtx.strokeStyle = colDb;
+          pbCtx.lineWidth = 1.8;
           pbCtx.beginPath(); pbCtx.moveTo(cx, yHigh); pbCtx.lineTo(cx, yLow); pbCtx.stroke();
-          pbCtx.fillStyle = colDb; pbCtx.fillRect(cx - wDb / 2, yTop, wDb, hDb);
-          if (wDb >= 18) {
-            pbCtx.fillStyle = clair ? "#0f172a" : "#f8fafc"; pbCtx.font = "8px Consolas,monospace"; pbCtx.textAlign = "center";
-            pbCtx.fillText((deltaNet >= 0 ? "+" : "") + Math.round(deltaNet), cx, Math.max(yPrix + 10, yTop - 3));
+          pbCtx.fillStyle = colDb;
+          pbCtx.fillRect(cx - wDb / 2, yTop, wDb, hDb);
+          if (wDb >= 14) {
+            pbCtx.fillStyle = colDb;
+            pbCtx.font = "bold 8.5px Consolas,monospace";
+            pbCtx.textAlign = "center";
+            const dLbl = (deltaNet >= 0 ? "+" : "") + Math.round(deltaNet);
+            pbCtx.fillText(dLbl, cx, deltaNet >= 0 ? Math.max(yPrix + 11, yHigh - 4) : Math.min(yPrix + hPrix - 3, yLow + 10));
           }
           window.__CH_PB_HITBOXES.push({ x0: cx - wDb / 2 - 2, x1: cx + wDb / 2 + 2, y0: yHigh - 4, y1: yLow + 4, b });
           continue;
         }
 
         if (modeRendu === "RENKO") {
-          const brickStep = Math.max(0.01, (mxB - mnB) / 26);
-          const baseOpen = Math.floor(b.open / brickStep) * brickStep;
-          const baseClose = Math.floor(b.close / brickStep) * brickStep;
-          const yR1 = toYb(baseOpen), yR2 = toYb(baseClose === baseOpen ? baseOpen + (b.close >= b.open ? brickStep : -brickStep) : baseClose);
-          const wRk = Math.min(Math.max(slotW * 0.78, 6), 36);
-          const colRk = b.close >= b.open ? "#22c55e" : "#ef4444";
+          const brickStep = Math.max(0.005, (mxB - mnB) / 18);
+          const prevRkClose = i > b0 && gdBougies[i - 1]?._rkClose !== undefined ? gdBougies[i - 1]._rkClose : (Math.floor(b.open / brickStep) * brickStep);
+          const diffRk = b.close - prevRkClose;
+          const nbBriques = Math.trunc(diffRk / brickStep);
+          const rkClose = nbBriques !== 0 ? prevRkClose + nbBriques * brickStep : prevRkClose;
+          b._rkClose = rkClose;
+          const dirRk = nbBriques > 0 ? 1 : (nbBriques < 0 ? -1 : (b.close >= prevRkClose ? 1 : -1));
+          const yR1 = toYb(prevRkClose);
+          const yR2 = toYb(nbBriques !== 0 ? rkClose : prevRkClose + dirRk * brickStep * 0.45);
+          const wRk = Math.min(Math.max(slotW * 0.88, 8), 44);
+          const colRk = dirRk > 0 ? "#10b981" : "#ef4444";
           pbCtx.fillStyle = colRk;
-          pbCtx.fillRect(cx - wRk / 2, Math.min(yR1, yR2), wRk, Math.max(Math.abs(yR2 - yR1), 4));
-          pbCtx.strokeStyle = clair ? "#0f172a" : "#e2e8f0"; pbCtx.lineWidth = 0.8;
-          pbCtx.strokeRect(cx - wRk / 2, Math.min(yR1, yR2), wRk, Math.max(Math.abs(yR2 - yR1), 4));
+          pbCtx.fillRect(cx - wRk / 2, Math.min(yR1, yR2), wRk, Math.max(Math.abs(yR2 - yR1), 5));
+          pbCtx.strokeStyle = clair ? "#0f172a" : "#ffffff";
+          pbCtx.lineWidth = 1.0;
+          pbCtx.strokeRect(cx - wRk / 2, Math.min(yR1, yR2), wRk, Math.max(Math.abs(yR2 - yR1), 5));
           window.__CH_PB_HITBOXES.push({ x0: cx - wRk / 2 - 2, x1: cx + wRk / 2 + 2, y0: Math.min(yR1, yR2) - 4, y1: Math.max(yR1, yR2) + 4, b });
           continue;
         }
 
         if (modeRendu === "COURBE_VWAP" || modeRendu === "PROFILE") {
-          const rPt = Math.min(Math.max(slotW * 0.22, 2.2), 5.5);
-          pbCtx.fillStyle = "#38bdf8";
-          pbCtx.beginPath(); pbCtx.arc(cx, yClose, rPt, 0, Math.PI * 2); pbCtx.fill();
+          if (i === b0 && modeRendu === "PROFILE") {
+            const nBins = 24;
+            const stepP = Math.max(1e-5, (mxB - mnB) / nBins);
+            const bins = new Float64Array(nBins);
+            let maxBinV = 0, pocIdx = 0;
+            for (let k = b0; k <= b1; k++) {
+              const bk = gdBougies[k];
+              if (!bk || bk.vide || bk.close === null) continue;
+              const idxB = Math.min(nBins - 1, Math.max(0, Math.floor((bk.close - mnB) / stepP)));
+              bins[idxB] += Number(bk.vol_tot || bk.volume || 1);
+              if (bins[idxB] > maxBinV) { maxBinV = bins[idxB]; pocIdx = idxB; }
+            }
+            const maxBarW = Math.min(plotW * 0.34, 150);
+            for (let ib = 0; ib < nBins; ib++) {
+              if (bins[ib] <= 0 || maxBinV <= 0) continue;
+              const pLowB = mnB + ib * stepP;
+              const pHighB = pLowB + stepP;
+              const yB1 = toYb(pHighB), yB2 = toYb(pLowB);
+              const bw = (bins[ib] / maxBinV) * maxBarW;
+              pbCtx.fillStyle = ib === pocIdx ? "rgba(250,204,21,0.55)" : "rgba(56,189,248,0.24)";
+              pbCtx.fillRect(padL + plotW - bw, yB1, bw, Math.max(Math.abs(yB2 - yB1) - 1, 2));
+            }
+            const pocPx = mnB + (pocIdx + 0.5) * stepP;
+            const yPoc = toYb(pocPx);
+            pbCtx.save();
+            pbCtx.setLineDash([5, 4]);
+            pbCtx.strokeStyle = "#facc15";
+            pbCtx.lineWidth = 1.5;
+            pbCtx.beginPath(); pbCtx.moveTo(padL, yPoc); pbCtx.lineTo(padL + plotW, yPoc); pbCtx.stroke();
+            pbCtx.fillStyle = "#facc15";
+            pbCtx.font = "bold 10px Consolas,monospace";
+            pbCtx.textAlign = "left";
+            pbCtx.fillText(`POC ${pocPx.toFixed(3)}`, padL + 6, Math.max(yPrix + 12, yPoc - 4));
+            pbCtx.restore();
+          }
+          const volB = Math.max(1, Number(b.vol_tot || b.volume || 1));
+          const prevPv = i > b0 && gdBougies[i - 1]?._cumPv ? gdBougies[i - 1]._cumPv : 0;
+          const prevCv = i > b0 && gdBougies[i - 1]?._cumVol ? gdBougies[i - 1]._cumVol : 0;
+          b._cumPv = prevPv + b.close * volB;
+          b._cumVol = prevCv + volB;
+          const vwapCur = b._cumPv / b._cumVol;
+          const yVwap = toYb(vwapCur);
+
           if (i > b0 && gdBougies[i - 1] && !gdBougies[i - 1].vide) {
             const cxPrev = padL + (i - 1 - vStartB + 0.5) * slotW;
             const yPrevC = toYb(gdBougies[i - 1].close);
-            pbCtx.strokeStyle = "#38bdf8"; pbCtx.lineWidth = 2.2;
+            pbCtx.strokeStyle = "#38bdf8";
+            pbCtx.lineWidth = 2.4;
             pbCtx.beginPath(); pbCtx.moveTo(cxPrev, yPrevC); pbCtx.lineTo(cx, yClose); pbCtx.stroke();
+
+            const prevVwap = (gdBougies[i - 1]._cumPv || gdBougies[i - 1].close) / (gdBougies[i - 1]._cumVol || 1);
+            pbCtx.strokeStyle = "#f59e0b";
+            pbCtx.lineWidth = 1.8;
+            pbCtx.beginPath(); pbCtx.moveTo(cxPrev, toYb(prevVwap)); pbCtx.lineTo(cx, yVwap); pbCtx.stroke();
           }
-          if (modeRendu === "PROFILE") {
-            const barWProf = Math.min(plotW * 0.26, (_maxVolGlobalB > 0 ? (b.vol_tot / _maxVolGlobalB) : 0) * plotW * 0.26);
-            pbCtx.fillStyle = b.close >= b.open ? "rgba(16,185,129,0.28)" : "rgba(239,68,68,0.28)";
-            pbCtx.fillRect(padL + plotW - barWProf, yClose - 4, barWProf, 8);
-          }
+          const rPt = Math.min(Math.max(slotW * 0.24, 2.5), 5.5);
+          pbCtx.fillStyle = "#38bdf8";
+          pbCtx.beginPath(); pbCtx.arc(cx, yClose, rPt, 0, Math.PI * 2); pbCtx.fill();
           window.__CH_PB_HITBOXES.push({ x0: cx - 6, x1: cx + 6, y0: yClose - 8, y1: yClose + 8, b });
           continue;
         }
