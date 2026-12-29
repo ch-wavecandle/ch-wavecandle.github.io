@@ -2399,9 +2399,9 @@ try {
     <option value="5M">Bougie : 05 Minutes</option><option value="10M">Bougie : 10 Minutes</option><option value="15M">Bougie : 15 Minutes</option><option value="30M">Bougie : 30 Minutes</option>
     <option value="SEMAINE">Bougie : Semaine</option><option value="MOIS">Bougie : Mois</option><option value="TRIMESTRE">Bougie : Trimestre</option><option value="SEMESTRE">Bougie : Semestre</option><option value="ANNEE">Bougie : Année</option>
   </select>
-  <select id="selCadenceLive" style="display:none;">
+  <select id="selCadenceLive" style="display:inline-block;">
     <option value="250">Rafraîchir : 0,25 sec</option>
-            <option value="500" selected>Rafraîchir : 0,5 sec</option>
+    <option value="500" selected>Rafraîchir : 0,5 sec</option>
     <option value="1000">Rafraîchir : 1 sec</option>
     <option value="2000">Rafraîchir : 2 sec</option>
     <option value="5000">Rafraîchir : 5 sec</option>
@@ -4387,9 +4387,9 @@ function demarrerModeLive() {
   const _frL = String(_tnL.getDate()).padStart(2, "0") + "/" + String(_tnL.getMonth() + 1).padStart(2, "0") + "/" + _tnL.getFullYear();
   const _inpDtL = document.getElementById("txtDateSeance");
   if (_inpDtL) _inpDtL.value = _frL;
-  document.getElementById('btnPauseLive').innerText = "Pause";
+  const _bpPause = document.getElementById('btnPauseLive'); if (_bpPause) _bpPause.innerText = "Pause";
   ['selCadenceLive','boxHorlogeMarche'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'inline-block'; });
-  document.getElementById('lblAutoDernier').style.display = 'inline-flex'; const _sr = document.getElementById('selDateReplay'); if (_sr && typeof seancesLocales !== 'undefined' && seancesLocales.length > 0) { const _v = _sr.value; _sr.innerHTML = seancesLocales.map(s => '<option value="' + s.date_iso + '">Replay : ' + s.date_fr + '</option>').join(''); if (_v && seancesLocales.some(s => s.date_iso === _v)) _sr.value = _v; const _isLiveHz = (document.getElementById("selHorizon")?.value === "LIVE"); _sr.style.display = _isLiveHz ? "none" : "inline-block"; _sr.style.minWidth = _isLiveHz ? "0" : "145px"; } else if (_sr) { _sr.style.display = "none"; }
+  const _lblAutoD = document.getElementById('lblAutoDernier'); if (_lblAutoD) _lblAutoD.style.display = 'inline-flex'; const _sr = document.getElementById('selDateReplay'); if (_sr && typeof seancesLocales !== 'undefined' && seancesLocales.length > 0) { const _v = _sr.value; _sr.innerHTML = seancesLocales.map(s => '<option value="' + s.date_iso + '">Replay : ' + s.date_fr + '</option>').join(''); if (_v && seancesLocales.some(s => s.date_iso === _v)) _sr.value = _v; const _isLiveHz = (document.getElementById("selHorizon")?.value === "LIVE"); _sr.style.display = _isLiveHz ? "none" : "inline-block"; _sr.style.minWidth = _isLiveHz ? "0" : "145px"; } else if (_sr) { _sr.style.display = "none"; }
   const selRep = document.getElementById('selDateReplay');
   if (selRep && typeof seancesLocales !== 'undefined' && seancesLocales.length > 0) {
     const valAct = selRep.value;
