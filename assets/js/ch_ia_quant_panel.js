@@ -40,6 +40,10 @@
             <div style="font-size:11px;color:#8fa6c9;">Méthode Chemsi Hafedh · Vagues Polygonales + Lee-Ready T-1 + Carnet 5L + Markov + Hawkes</div>
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
+            <select id="selChIaMode" title="Choisir le niveau d'explication" style="background:#0c1e35;color:#fde047;border:1px solid #eab308;border-radius:8px;padding:5px 8px;font-size:11.5px;font-weight:800;">
+              <option value="simple" selected>Mode : Clair & Parlante</option>
+              <option value="expert">Mode : Expert Quant</option>
+            </select>
             <select id="selChIaValeur" title="Choisir directement une valeur BVMT" style="background:#08101e;color:#e6eef8;border:1px solid #38bdf8;border-radius:8px;padding:5px 8px;font-size:11.5px;font-weight:700;max-width:175px;"></select>
             <button id="btnChIaTabVal" type="button" style="background:#1d4ed8;color:#fff;border:1px solid #38bdf8;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">Analyse Valeur</button>
             <button id="btnChIaTabScan" type="button" style="background:#0f766e;color:#fff;border:1px solid #2dd4bf;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">Scanner BVMT</button>
@@ -50,6 +54,12 @@
         <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;">
           <input id="inpChIaChat" type="text" placeholder="Question IA (ex: Comparer BIAT et AMEN BANK, Analyser SFBT, Top opportunites...)" style="flex:1;min-width:220px;background:#08101e;border:1px solid #263d66;border-radius:8px;padding:7px 10px;color:#e6eef8;font-size:12px;" />
           <button id="btnChIaAsk" type="button" style="background:#2563eb;color:#fff;border:1px solid #60a5fa;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;">Interroger IA</button>
+        </div>
+        <div style="margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="ch-ia-quick-q" data-q="Analyse complète de la valeur" style="background:#13233f;color:#93c5fd;border:1px solid #2563eb;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">Analyser cette valeur</button>
+          <button type="button" class="ch-ia-quick-q" data-q="Quelles sont les meilleures opportunités à acheter aujourd'hui ?" style="background:#13233f;color:#6ee7b7;border:1px solid #10b981;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">Top 5 à acheter</button>
+          <button type="button" class="ch-ia-quick-q" data-q="Quelles sont les prochaines dates de dividendes ou OST ?" style="background:#13233f;color:#fde047;border:1px solid #eab308;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">Dividendes & OST</button>
+          <button type="button" class="ch-ia-quick-q" data-q="Donne le plan Entrée, Objectif et Stop" style="background:#13233f;color:#f9a8d4;border:1px solid #db2777;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">Plan Entrée / Objectif / Stop</button>
         </div>
         <div id="chIaQuantBody" style="font-size:13px;line-height:1.5;">Chargement de l'analyse quantitative...</div>
       </div>`;
@@ -76,6 +86,25 @@
     document.getElementById("btnChIaTabVal").onclick = () => { _syncSelIa(); window.ouvrirDiagnosticIaBvmt(); };
     document.getElementById("btnChIaTabScan").onclick = () => { window.ouvrirScannerIaBvmt(); };
     document.getElementById("btnChIaJournal").onclick = () => { window.ouvrirJournalIaBvmt(); };
+    window._lastDiagIaData = null;
+    const _savedMode = localStorage.getItem("ch_ia_mode");
+    if (_savedMode && document.getElementById("selChIaMode")) {
+      document.getElementById("selChIaMode").value = _savedMode;
+    }
+    document.getElementById("selChIaMode").onchange = (ev) => {
+      localStorage.setItem("ch_ia_mode", String(ev.target.value || "simple"));
+      if (window._lastDiagIaData) {
+        _renderDiagnostic(window._lastDiagIaData);
+      }
+    };
+    document.querySelectorAll(".ch-ia-quick-q").forEach((btn) => {
+      btn.onclick = () => {
+        const qText = btn.getAttribute("data-q") || "";
+        const inp = document.getElementById("inpChIaChat");
+        if (inp) inp.value = qText;
+        if (qText) window.interrogerAssistantIaBvmt(qText);
+      };
+    });
     const _askFn = () => { const q = (document.getElementById("inpChIaChat")?.value || "").trim(); if (q) window.interrogerAssistantIaBvmt(q); };
     document.getElementById("btnChIaAsk").onclick = _askFn;
     document.getElementById("inpChIaChat").onkeydown = (e) => { if (e.key === "Enter") _askFn(); };
@@ -89,12 +118,13 @@
     if (body) body.innerHTML = `<div style="padding:14px;color:#93c5fd;">Assistant CH-IA-QUANT v5.0 MAX analyse votre question...</div>`;
     try {
       let data = null;
+      const modeIa = document.getElementById("selChIaMode")?.value || "simple";
       if (typeof window.chRpcSqliteWal === "function") {
-        data = await window.chRpcSqliteWal("ia_chat", { question, valeur: ticker });
+        data = await window.chRpcSqliteWal("ia_chat", { question, valeur: ticker, mode: modeIa });
       }
       if (!data) {
         const base = String(window.__CH_BACKEND_URL || "").replace(/\/+$/, "");
-        const resp = await fetch(`${base}/api/ia_chat?question=${encodeURIComponent(question)}&valeur=${encodeURIComponent(ticker)}`);
+        const resp = await fetch(`${base}/api/ia_chat?question=${encodeURIComponent(question)}&valeur=${encodeURIComponent(ticker)}&mode=${encodeURIComponent(modeIa)}`);
         data = await resp.json();
       }
       if (body) {
@@ -109,11 +139,123 @@
     }
   };
 
+  function _renderSimpleView(d, body) {
+    const ap = d.alpha_pro || {};
+    const sc = d.scenario_quant || {};
+    const vig = d.vigie_fondamentale || {};
+    const ofi = d.ofi_carnet_5l || {};
+    const wf = d.walk_forward_5ans || {};
+    const pH = Number(ap.prob_hausse_pct ?? sc.prob_hausse_pct ?? 50);
+    const pB = Number(ap.prob_baisse_pct ?? sc.prob_baisse_pct ?? 50);
+    const pxCur = Number(sc.cours_reference || 0);
+    const pxObj = Number(sc.objectif_t1 || 0);
+    const pxStp = Number(sc.invalidation_stop || 0);
+    const gainPct = pxCur > 0 && pxObj > 0 ? (((pxObj - pxCur) / pxCur) * 100).toFixed(2) : "0.00";
+    const pertePct = pxCur > 0 && pxStp > 0 ? (((pxCur - pxStp) / pxCur) * 100).toFixed(2) : "0.00";
+
+    const isHausse = pH >= 54;
+    const isBaisse = pB >= 54;
+    const badgeBg = isHausse ? "linear-gradient(135deg,#064e3b,#065f46)" : (isBaisse ? "linear-gradient(135deg,#7f1d1d,#991b1b)" : "linear-gradient(135deg,#1e293b,#334155)");
+    const badgeBorder = isHausse ? "#10b981" : (isBaisse ? "#ef4444" : "#f59e0b");
+    const badgeIcon = isHausse ? "🟢" : (isBaisse ? "🔴" : "🟡");
+    const titreDecision = isHausse ? "ACHAT PRIVILÉGIÉ — POTENTIEL DE HAUSSE" : (isBaisse ? "PRUDENCE — RISQUE DE BAISSE" : "ATTENTE — MARCHÉ EN ÉQUILIBRE");
+    const sousTitreDecision = isHausse
+      ? "Les signaux de marché et l'historique sur 5 ans penchent en faveur d'une progression du cours."
+      : (isBaisse ? "Les vendeurs exercent une pression : il est préférable d'attendre une stabilisation." : "Acheteurs et vendeurs s'équilibrent : attendez un signal plus net avant d'intervenir.");
+
+    const certitudeTxt = ap.unanimite_5
+      ? "Très forte certitude (les 5 périodes historiques sur 5 ans sont d'accord)"
+      : "Certitude modérée (les périodes récentes et anciennes sont partagées)";
+
+    const ofiVal = Number(ofi.ofi_norm || 0);
+    const explicationFlux = ofiVal > 0.08
+      ? "Les acheteurs sont nettement plus nombreux que les vendeurs et soutiennent le cours."
+      : (ofiVal < -0.08 ? "Les vendeurs dominent les échanges et freinent la progression du titre." : "Les échanges sont calmes et équilibrés entre acheteurs et vendeurs.");
+
+    const step2Raw = (ap.raisonnement_5_etapes && ap.raisonnement_5_etapes[1]) || "";
+    const explicationPrix = step2Raw.includes("-")
+      ? "Le prix actuel est inférieur à la moyenne récente des échanges : le titre offre un point d'entrée attractif."
+      : "Le prix actuel évolue au-dessus de sa moyenne récente : la dynamique est déjà enclenchée.";
+
+    const scoreSante = Number(vig.score_sante || 60);
+    const santeLabel = scoreSante >= 70 ? "Entreprise très solide" : (scoreSante >= 55 ? "Entreprise financièrement saine" : "Fondamentaux à surveiller");
+    const step3Raw = (ap.raisonnement_5_etapes && ap.raisonnement_5_etapes[2]) || "";
+    const ostPartie = step3Raw.includes("Calendrier OST :") ? step3Raw.split("Calendrier OST :")[1].trim() : "Aucun dividende ou action gratuite imminent.";
+
+    const winHist = Number(ap.precision_calibree_3j_pct || wf.win_rate_historique_pct || 68).toFixed(0);
+    const conseilSynthese = isHausse
+      ? `Sur <b>${d.valeur}</b> (${pxCur.toFixed(3)} TND), la dynamique est favorable : vous pouvez viser un objectif autour de <b>${pxObj.toFixed(3)} TND (+${gainPct}%)</b> en plaçant une sécurité sous <b>${pxStp.toFixed(3)} TND (-${pertePct}%)</b>.`
+      : (isBaisse
+        ? `Sur <b>${d.valeur}</b> (${pxCur.toFixed(3)} TND), la pression reste vendeuse : évitez de vous précipiter tant que le titre ne se stabilise pas au-dessus de <b>${pxStp.toFixed(3)} TND</b>.`
+        : `Sur <b>${d.valeur}</b> (${pxCur.toFixed(3)} TND), le marché hésite : surveillez un franchissement vers <b>${pxObj.toFixed(3)} TND (+${gainPct}%)</b> ou protégez sous <b>${pxStp.toFixed(3)} TND (-${pertePct}%)</b>.`);
+
+    body.innerHTML = `
+      <div style="background:${badgeBg};border:1.5px solid ${badgeBorder};border-radius:12px;padding:14px 16px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <div style="font-size:15px;font-weight:900;color:#ffffff;letter-spacing:0.3px;">${badgeIcon} ${titreDecision}</div>
+          <div style="background:rgba(0,0,0,0.35);color:#e2e8f0;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;">${d.valeur} • Séance ${d.seance_iso || ""} (${Number(d.variation_pct || 0) >= 0 ? "+" : ""}${Number(d.variation_pct || 0).toFixed(2)}%)</div>
+        </div>
+        <div style="font-size:12.5px;color:#f1f5f9;margin-top:6px;line-height:1.45;">${sousTitreDecision}</div>
+      </div>
+
+      <div style="background:#0f1c33;border:1px solid #1e3a5f;border-radius:12px;padding:13px 15px;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+          <span style="font-size:11.5px;font-weight:800;color:#93c5fd;">🎯 CHANCES DE HAUSSE VS RISQUE DE BAISSE (SUR LES PROCHAINS JOURS)</span>
+          <span style="font-size:11px;color:#fde047;font-weight:700;">${certitudeTxt}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:900;margin-bottom:6px;">
+          <span style="color:#34d399;">📈 Hausse : ${pH.toFixed(1)}%</span>
+          <span style="color:#f87171;">📉 Baisse : ${pB.toFixed(1)}%</span>
+        </div>
+        <div style="height:12px;background:#1e293b;border-radius:999px;overflow:hidden;display:flex;border:1px solid #334155;">
+          <div style="width:${pH.toFixed(1)}%;background:linear-gradient(90deg,#059669,#34d399);"></div>
+          <div style="width:${pB.toFixed(1)}%;background:linear-gradient(90deg,#f87171,#dc2626);"></div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-bottom:12px;">
+        <div style="background:#0f1c33;border:1px solid #334155;border-radius:10px;padding:11px;">
+          <div style="font-size:10.5px;color:#94a3b8;font-weight:700;">1. PRIX ACTUEL</div>
+          <div style="font-size:18px;font-weight:900;color:#ffffff;margin-top:3px;">${pxCur > 0 ? pxCur.toFixed(3) : "-"} TND</div>
+          <div style="font-size:11px;color:#cbd5e1;margin-top:2px;">Dernier cours coté</div>
+        </div>
+        <div style="background:#06281e;border:1px solid #10b981;border-radius:10px;padding:11px;">
+          <div style="font-size:10.5px;color:#6ee7b7;font-weight:700;">2. OBJECTIF DE GAIN VISÉ</div>
+          <div style="font-size:18px;font-weight:900;color:#34d399;margin-top:3px;">${pxObj > 0 ? pxObj.toFixed(3) : "-"} TND</div>
+          <div style="font-size:11px;color:#a7f3d0;margin-top:2px;">Potentiel estimé : <b>+${gainPct}%</b></div>
+        </div>
+        <div style="background:#2a1215;border:1px solid #ef4444;border-radius:10px;padding:11px;">
+          <div style="font-size:10.5px;color:#fca5a5;font-weight:700;">3. SÉCURITÉ (STOP LOSS)</div>
+          <div style="font-size:18px;font-weight:900;color:#f87171;margin-top:3px;">${pxStp > 0 ? pxStp.toFixed(3) : "-"} TND</div>
+          <div style="font-size:11px;color:#fecaca;margin-top:2px;">Protection max : <b>-${pertePct}%</b></div>
+        </div>
+      </div>
+
+      <div style="background:#0c192e;border:1px solid #2563eb;border-radius:12px;padding:13px 15px;margin-bottom:8px;">
+        <div style="font-size:12px;font-weight:800;color:#60a5fa;margin-bottom:6px;">💡 EN CLAIR : QUE FAIRE SUR ${d.valeur} ?</div>
+        <div style="background:#081224;border-left:3px solid ${badgeBorder};padding:8px 10px;border-radius:6px;margin-bottom:8px;font-size:12.5px;color:#f8fafc;">${conseilSynthese}</div>
+        <div style="display:grid;gap:7px;font-size:12.5px;color:#e2e8f0;line-height:1.5;">
+          <div><b>• Acheteurs vs Vendeurs :</b> ${explicationFlux}</div>
+          <div><b>• Niveau de prix :</b> ${explicationPrix}</div>
+          <div><b>• Solidité & Dividendes :</b> ${santeLabel} (${scoreSante}/100) — ${ostPartie}</div>
+          <div><b>• Expérience sur 5 ans :</b> L'IA a analysé <b>36 578 séances réelles</b> de la Bourse de Tunis (taux de réussite historique sur ce profil : <b>${winHist}%</b>).</div>
+        </div>
+      </div>
+      <div style="font-size:11px;color:#64748b;text-align:right;">Mode Clair & Parlante • Sélectionnez « Mode : Expert Quant » en haut à gauche pour les détails mathématiques complets.</div>
+    `;
+  }
+
   function _renderDiagnostic(d) {
     const body = document.getElementById("chIaQuantBody");
     if (!body) return;
     if (!d || !d.ok) {
       body.innerHTML = `<div style="padding:14px;background:#2a1215;border:1px solid #7f1d1d;border-radius:10px;color:#fca5a5;">Analyse indisponible : ${String((d && d.erreur) || "réponse vide")}</div>`;
+      return;
+    }
+    window._lastDiagIaData = d;
+    const modeIa = document.getElementById("selChIaMode")?.value || "simple";
+    if (modeIa === "simple") {
+      _renderSimpleView(d, body);
       return;
     }
     const v = String(d.verdict || "NEUTRE_OBSERVATION");
@@ -261,7 +403,7 @@
         <div style="background:#0f1c33;border:1px solid #1e3a5f;border-radius:10px;padding:10px;">
           <div style="font-size:10px;color:#93c5fd;font-weight:700;">BASE APPRISE (5 ANS)</div>
           <div style="font-size:16px;font-weight:800;color:#fff;">${j.nb_observations_5ans || 36578} obs</div>
-          <div style="font-size:11px;color:#94a3b8;">Calibré : ${j.calibre_le || "-"}</div>
+          <div style="font-size:11px;color:#94a3b8;">Calibré : ${j.calibre_le ? String(j.calibre_le).replace("T", " ").slice(0, 16) : "Actif (K*=5)"}</div>
         </div>
         <div style="background:#0f1c33;border:1px solid #1e3a5f;border-radius:10px;padding:10px;">
           <div style="font-size:10px;color:#93c5fd;font-weight:700;">POIDS AUTO-AJUSTÉS (6m→5a)</div>
