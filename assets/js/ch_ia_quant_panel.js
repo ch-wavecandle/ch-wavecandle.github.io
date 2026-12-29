@@ -180,6 +180,17 @@
           <div style="font-size:12px;color:#94a3b8;">Entrée : ${(d.scenario_quant && d.scenario_quant.zone_entree) ?? "—"} • Stop : ${(d.scenario_quant && d.scenario_quant.invalidation_stop) ?? "—"} • T1 : ${(d.scenario_quant && d.scenario_quant.objectif_t1) ?? "—"}</div>
         </div>
       </div>
+      ${d.alpha_pro && d.alpha_pro.actif ? `
+      <div style="background:#0c192e;border:1px solid #2563eb;border-radius:10px;padding:12px;margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+          <div style="font-size:11.5px;font-weight:800;color:#60a5fa;">🧠 RAISONNEMENT DÉDUCTIF & AUTO-APPRENTISSAGE (${d.alpha_pro.version})</div>
+          <div style="font-size:11px;color:#34d399;font-weight:700;">Palier : ${String(d.alpha_pro.palier || "").replace(/_/g, " ")} • Précision calibrée J+1: ${d.alpha_pro.precision_calibree_j1_pct}% | 3J: ${d.alpha_pro.precision_calibree_3j_pct}%</div>
+        </div>
+        <div style="font-size:12px;color:#e2e8f0;line-height:1.5;">
+          ${(d.alpha_pro.raisonnement_5_etapes || []).map((st) => `<div>${st}</div>`).join("")}
+        </div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:6px;">Auto-apprentissage continu : ${d.alpha_pro.auto_apprentissage ? `${d.alpha_pro.auto_apprentissage.total_evaluees} prédiction(s) auditée(s) • Score de Brier : ${d.alpha_pro.auto_apprentissage.brier_moyen}` : "Actif"}</div>
+      </div>` : ""}
       <div style="font-size:11px;color:#64748b;text-align:right;">Diagnostic quantitatif basé sur l'historique réel BVMT — Ne constitue pas un conseil d'investissement.</div>`;
   }
 
