@@ -48,6 +48,7 @@
             <button id="btnChIaTabVal" type="button" style="background:#1d4ed8;color:#fff;border:1px solid #38bdf8;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">Analyse Valeur</button>
             <button id="btnChIaTabScan" type="button" style="background:#0f766e;color:#fff;border:1px solid #2dd4bf;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">Scanner BVMT</button>
             <button id="btnChIaJournal" type="button" style="background:#0f2744;color:#6ee7b7;border:1px solid #10b981;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">Journal & Auto-Apprentissage</button>
+            <button id="btnChIaProfil" type="button" style="background:#2e1065;color:#e9d5ff;border:1px solid #a855f7;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">Mon Profil & Règles</button>
             <button id="btnChIaClose" type="button" style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">Fermer</button>
           </div>
         </div>
@@ -86,6 +87,7 @@
     document.getElementById("btnChIaTabVal").onclick = () => { _syncSelIa(); window.ouvrirDiagnosticIaBvmt(); };
     document.getElementById("btnChIaTabScan").onclick = () => { window.ouvrirScannerIaBvmt(); };
     document.getElementById("btnChIaJournal").onclick = () => { window.ouvrirJournalIaBvmt(); };
+    document.getElementById("btnChIaProfil").onclick = () => { window.ouvrirProfilIaBvmt(); };
     window._lastDiagIaData = null;
     const _savedMode = localStorage.getItem("ch_ia_mode");
     if (_savedMode && document.getElementById("selChIaMode")) {
@@ -149,7 +151,13 @@
     const pB = Number(ap.prob_baisse_pct ?? sc.prob_baisse_pct ?? 50);
     const pxCur = Number(sc.cours_reference || 0);
     const pxObj = Number(sc.objectif_t1 || 0);
-    const pxStp = Number(sc.invalidation_stop || 0);
+    const profU = ap.profil_utilisateur || {};
+    const stopMaxU = Number(profU.stop_max_pct || 0);
+    let pxStp = Number(sc.invalidation_stop || 0);
+    if (pxCur > 0 && stopMaxU > 0) {
+      const stpPerso = pxCur * (1 - stopMaxU / 100);
+      if (stpPerso > pxStp) pxStp = stpPerso;
+    }
     const gainPct = pxCur > 0 && pxObj > 0 ? (((pxObj - pxCur) / pxCur) * 100).toFixed(2) : "0.00";
     const pertePct = pxCur > 0 && pxStp > 0 ? (((pxCur - pxStp) / pxCur) * 100).toFixed(2) : "0.00";
 
@@ -239,6 +247,7 @@
           <div><b>• Niveau de prix :</b> ${explicationPrix}</div>
           <div><b>• Solidité & Dividendes :</b> ${santeLabel} (${scoreSante}/100) — ${ostPartie}</div>
           <div><b>• Expérience sur 5 ans :</b> L'IA a analysé <b>36 578 séances réelles</b> de la Bourse de Tunis (taux de réussite historique sur ce profil : <b>${winHist}%</b>).</div>
+          ${ap.conseil_personnalise ? `<div style="color:#e9d5ff;"><b>• Adaptation à votre profil :</b> ${ap.conseil_personnalise}</div>` : ""}
         </div>
       </div>
       <div style="font-size:11px;color:#64748b;text-align:right;">Mode Clair & Parlante • Sélectionnez « Mode : Expert Quant » en haut à gauche pour les détails mathématiques complets.</div>
