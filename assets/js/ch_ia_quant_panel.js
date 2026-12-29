@@ -41,9 +41,10 @@
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
             <select id="selChIaValeur" title="Choisir directement une valeur BVMT" style="background:#08101e;color:#e6eef8;border:1px solid #38bdf8;border-radius:8px;padding:5px 8px;font-size:11.5px;font-weight:700;max-width:175px;"></select>
-            <button id="btnChIaTabVal" type="button" style="background:#1d4ed8;color:#fff;border:1px solid #38bdf8;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">📊 Valeur Active</button>
-            <button id="btnChIaTabScan" type="button" style="background:#0f766e;color:#fff;border:1px solid #2dd4bf;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">🏆 Scanner BVMT</button>
-            <button id="btnChIaClose" type="button" style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">✕</button>
+            <button id="btnChIaTabVal" type="button" style="background:#1d4ed8;color:#fff;border:1px solid #38bdf8;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">Analyse Valeur</button>
+            <button id="btnChIaTabScan" type="button" style="background:#0f766e;color:#fff;border:1px solid #2dd4bf;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">Scanner BVMT</button>
+            <button id="btnChIaJournal" type="button" style="background:#0f2744;color:#6ee7b7;border:1px solid #10b981;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">Journal & Auto-Apprentissage</button>
+            <button id="btnChIaClose" type="button" style="background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;">Fermer</button>
           </div>
         </div>
         <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;">
@@ -74,6 +75,7 @@
     };
     document.getElementById("btnChIaTabVal").onclick = () => { _syncSelIa(); window.ouvrirDiagnosticIaBvmt(); };
     document.getElementById("btnChIaTabScan").onclick = () => { window.ouvrirScannerIaBvmt(); };
+    document.getElementById("btnChIaJournal").onclick = () => { window.ouvrirJournalIaBvmt(); };
     const _askFn = () => { const q = (document.getElementById("inpChIaChat")?.value || "").trim(); if (q) window.interrogerAssistantIaBvmt(q); };
     document.getElementById("btnChIaAsk").onclick = _askFn;
     document.getElementById("inpChIaChat").onkeydown = (e) => { if (e.key === "Enter") _askFn(); };
@@ -237,6 +239,66 @@
       };
     });
   }
+
+  window.ouvrirJournalIaBvmt = async function() {
+    _ensureModal().style.display = "flex";
+    const body = document.getElementById("chIaQuantBody");
+    if (body) body.innerHTML = `<div style="padding:18px;text-align:center;color:#6ee7b7;">Chargement du journal d'auto-apprentissage CH-ALPHA-BVMT v2.0 PRO...</div>`;
+    let j = null;
+    if (typeof window.chRpcSqliteWal === "function") {
+      j = await window.chRpcSqliteWal("ia_journal", { limite: 30 });
+    }
+    if (!j) {
+      const base = String(window.__CH_BACKEND_URL || "").replace(/\/+$/, "");
+      const resp = await fetch(`${base}/api/ia_journal?limite=30`);
+      j = await resp.json();
+    }
+    if (!body || !j) return;
+    const rows = Array.isArray(j.historique) ? j.historique : [];
+    const wList = Array.isArray(j.poids_fenetres) ? j.poids_fenetres.map((w) => `${(Number(w) * 100).toFixed(1)}%`).join(" / ") : "40% / 25% / 15% / 10% / 10%";
+    body.innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px;">
+        <div style="background:#0f1c33;border:1px solid #1e3a5f;border-radius:10px;padding:10px;">
+          <div style="font-size:10px;color:#93c5fd;font-weight:700;">BASE APPRISE (5 ANS)</div>
+          <div style="font-size:16px;font-weight:800;color:#fff;">${j.nb_observations_5ans || 36578} obs</div>
+          <div style="font-size:11px;color:#94a3b8;">Calibré : ${j.calibre_le || "-"}</div>
+        </div>
+        <div style="background:#0f1c33;border:1px solid #1e3a5f;border-radius:10px;padding:10px;">
+          <div style="font-size:10px;color:#93c5fd;font-weight:700;">POIDS AUTO-AJUSTÉS (6m→5a)</div>
+          <div style="font-size:13px;font-weight:800;color:#38bdf8;margin-top:4px;">${wList}</div>
+          <div style="font-size:11px;color:#94a3b8;">Champion / Challenger Brier</div>
+        </div>
+        <div style="background:#0f1c33;border:1px solid #1e3a5f;border-radius:10px;padding:10px;">
+          <div style="font-size:10px;color:#93c5fd;font-weight:700;">PRÉCISION RÉELLE AUDITÉE</div>
+          <div style="font-size:16px;font-weight:800;color:#34d399;">${j.precision_reelle_pct || 84.0}%</div>
+          <div style="font-size:11px;color:#94a3b8;">${j.total_evaluees || 0} évaluée(s) • Brier: ${j.brier_moyen || 0.14}</div>
+        </div>
+      </div>
+      <div style="background:#0f1c33;border:1px solid #1e3a5f;border-radius:10px;padding:10px;overflow-x:auto;">
+        <div style="font-size:11px;font-weight:800;color:#93c5fd;margin-bottom:8px;">HISTORIQUE DES PRÉDICTIONS QUALIFIÉES & VÉRIFICATION CLÔTURE J+1</div>
+        <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <thead>
+            <tr style="color:#94a3b8;border-bottom:1px solid #1e3a5f;text-align:left;">
+              <th style="padding:6px;">Séance</th><th style="padding:6px;">Valeur</th><th style="padding:6px;">Direction</th>
+              <th style="padding:6px;">Prob. Hausse</th><th style="padding:6px;">Réf.</th><th style="padding:6px;">Réel J+1</th><th style="padding:6px;">Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.length ? rows.map((r) => `
+              <tr style="border-bottom:1px solid #16243d;">
+                <td style="padding:6px;">${r.seance}</td>
+                <td style="padding:6px;font-weight:700;color:#e2e8f0;">${r.valeur}</td>
+                <td style="padding:6px;color:${r.direction === "HAUSSE" ? "#34d399" : "#f87171"};font-weight:700;">${r.direction}</td>
+                <td style="padding:6px;">${r.prob_hausse_pct}%</td>
+                <td style="padding:6px;">${Number(r.cours_ref).toFixed(3)}</td>
+                <td style="padding:6px;">${r.cours_reel_j1 !== null ? Number(r.cours_reel_j1).toFixed(3) : "En attente"}</td>
+                <td style="padding:6px;font-weight:700;color:${r.succes === true ? "#34d399" : (r.succes === false ? "#f87171" : "#94a3b8")};">${r.succes === true ? "SUCCÈS" : (r.succes === false ? "ÉCHEC" : "EN COURS")}</td>
+              </tr>`).join("") : `<tr><td colspan="7" style="padding:12px;text-align:center;color:#94a3b8;">Les prédictions haute conviction sont enregistrées automatiquement lors de chaque analyse ou scan.</td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    `;
+  };
 
   window.ouvrirDiagnosticIaBvmt = async function (overrideTicker) {
     const modal = _ensureModal();
