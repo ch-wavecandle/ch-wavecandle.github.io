@@ -391,6 +391,87 @@
     });
   }
 
+  window.ouvrirProfilIaBvmt = async function() {
+    _ensureModal().style.display = "flex";
+    const body = document.getElementById("chIaQuantBody");
+    if (body) body.innerHTML = `<div style="padding:18px;text-align:center;color:#e9d5ff;">Chargement de votre profil investisseur et de vos préférences apprises...</div>`;
+    let p = null;
+    if (typeof window.chRpcSqliteWal === "function") {
+      p = await window.chRpcSqliteWal("ia_profil", { action: "lire" });
+    }
+    if (!p) {
+      const base = String(window.__CH_BACKEND_URL || "").replace(/\/+$/, "");
+      const resp = await fetch(`${base}/api/ia_profil?action=lire`);
+      p = await resp.json();
+    }
+    if (!body || !p) return;
+    const favStr = Array.isArray(p.valeurs_favorites) ? p.valeurs_favorites.join(", ") : "";
+    const topConsStr = Array.isArray(p.top_consultees) && p.top_consultees.length ? p.top_consultees.join(", ") : "Aucune consultation enregistrée encore";
+    body.innerHTML = `
+      <div style="background:#131b2e;border:1px solid #a855f7;border-radius:12px;padding:15px;">
+        <div style="font-size:13.5px;font-weight:800;color:#e9d5ff;margin-bottom:4px;">👤 MON PROFIL INVESTISSEUR & MES RÈGLES PERSONNELLES</div>
+        <div style="font-size:12px;color:#cbd5e1;margin-bottom:12px;">L'IA mémorise vos choix et adapte automatiquement ses conseils, ses alertes et votre niveau de sécurité (Stop Loss).</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px;">
+          <div>
+            <label style="display:block;font-size:11px;color:#93c5fd;font-weight:700;margin-bottom:4px;">STYLE D'INVESTISSEMENT</label>
+            <select id="inpProfStyle" style="width:100%;background:#08101e;color:#fff;border:1px solid #334155;border-radius:8px;padding:7px;font-size:12px;">
+              <option value="PRUDENT" ${p.style_investisseur === "PRUDENT" ? "selected" : ""}>Prudent (Dividendes & Forte certitude)</option>
+              <option value="EQUILIBRE" ${p.style_investisseur === "EQUILIBRE" ? "selected" : ""}>Équilibré (Swing 3 à 10 séances)</option>
+              <option value="DYNAMIQUE" ${p.style_investisseur === "DYNAMIQUE" ? "selected" : ""}>Dynamique (Impulsions & Volumes)</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;color:#93c5fd;font-weight:700;margin-bottom:4px;">HORIZON PRÉFÉRÉ</label>
+            <select id="inpProfHorizon" style="width:100%;background:#08101e;color:#fff;border:1px solid #334155;border-radius:8px;padding:7px;font-size:12px;">
+              <option value="INTRAJOUR" ${p.horizon_prefere === "INTRAJOUR" ? "selected" : ""}>Court terme (1 à 2 séances)</option>
+              <option value="SWING_3_10J" ${p.horizon_prefere === "SWING_3_10J" ? "selected" : ""}>Moyen terme (3 à 10 séances)</option>
+              <option value="INVESTISSEMENT" ${p.horizon_prefere === "INVESTISSEMENT" ? "selected" : ""}>Long terme (Dividendes & Croissance)</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:11px;color:#93c5fd;font-weight:700;margin-bottom:4px;">PERTE MAX TOLÉRÉE (STOP %)</label>
+            <input id="inpProfStop" type="number" step="0.5" min="0.5" max="15" value="${Number(p.stop_max_pct || 3.0)}" style="width:100%;background:#08101e;color:#fff;border:1px solid #334155;border-radius:8px;padding:7px;font-size:12px;" />
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label style="display:block;font-size:11px;color:#93c5fd;font-weight:700;margin-bottom:4px;">MES VALEURS FAVORITES (SÉPARÉES PAR DES VIRGULES)</label>
+          <input id="inpProfFavs" type="text" value="${favStr}" placeholder="Ex: BIAT, AMEN BANK, SFBT, SMART TUNISIE" style="width:100%;background:#08101e;color:#fff;border:1px solid #334155;border-radius:8px;padding:7px;font-size:12px;" />
+          <div style="font-size:11px;color:#94a3b8;margin-top:3px;">Valeurs les plus consultées apprises automatiquement : <b>${topConsStr}</b></div>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label style="display:block;font-size:11px;color:#93c5fd;font-weight:700;margin-bottom:4px;">MES RÈGLES & ASTUCES PERSONNELLES (EN LANGAGE LIBRE)</label>
+          <textarea id="inpProfRegles" rows="3" placeholder="Ex: Privilégier les actions avec un dividende proche, éviter d'acheter après une hausse de +3% dans la même journée..." style="width:100%;background:#08101e;color:#fff;border:1px solid #334155;border-radius:8px;padding:8px;font-size:12px;">${p.regles_perso || ""}</textarea>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span id="lblProfStatus" style="font-size:11.5px;color:#34d399;font-weight:700;"></span>
+          <button id="btnSaveChIaProfil" type="button" style="background:#7e22ce;color:#fff;border:1px solid #c084fc;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:800;cursor:pointer;">Enregistrer mon profil & mes règles</button>
+        </div>
+      </div>
+    `;
+    document.getElementById("btnSaveChIaProfil").onclick = async () => {
+      const payload = {
+        action: "enregistrer",
+        style_investisseur: document.getElementById("inpProfStyle")?.value || "EQUILIBRE",
+        horizon_prefere: document.getElementById("inpProfHorizon")?.value || "SWING_3_10J",
+        stop_max_pct: Number(document.getElementById("inpProfStop")?.value || 3.0),
+        valeurs_favorites_str: document.getElementById("inpProfFavs")?.value || "",
+        regles_perso: document.getElementById("inpProfRegles")?.value || "",
+      };
+      let resP = null;
+      if (typeof window.chRpcSqliteWal === "function") {
+        resP = await window.chRpcSqliteWal("ia_profil", payload);
+      }
+      if (!resP) {
+        const base = String(window.__CH_BACKEND_URL || "").replace(/\/+$/, "");
+        const qs = new URLSearchParams(payload).toString();
+        const r = await fetch(`${base}/api/ia_profil?${qs}`);
+        resP = await r.json();
+      }
+      const stEl = document.getElementById("lblProfStatus");
+      if (stEl) stEl.textContent = "✅ Profil et règles personnelles enregistrés ! L'IA les applique immédiatement.";
+    };
+  };
+
   window.ouvrirJournalIaBvmt = async function() {
     _ensureModal().style.display = "flex";
     const body = document.getElementById("chIaQuantBody");
