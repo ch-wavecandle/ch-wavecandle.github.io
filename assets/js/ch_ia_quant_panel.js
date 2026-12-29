@@ -775,29 +775,11 @@
       : "<div style='font-size:12px;color:#94a3b8;'>Aucune position suivie. Ouvrez l analyse d une valeur et cliquez sur « 📌 Suivre ce Plan (Carnet) ».</div>";
     body.innerHTML = "<div style='background:#0c1e35;border:1px solid #10b981;border-radius:12px;padding:14px;'><div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;'><div style='font-size:13.5px;font-weight:800;color:#6ee7b7;'>📒 MON CARNET DE BORD & SUIVI DE POSITIONS (TND)</div><div style='font-size:12px;font-weight:800;color:" + colTot + ";'>Bilan Latent : " + sgnTot + pnlTot.toFixed(3) + " TND</div></div>" + tbl + "</div>";
   };
-  function _monterBoutonIaQuantBarre() {
-    if (document.getElementById("btnOuvrirIaBvmt")) return;
-    const ancre = document.getElementById("ch-role-pill-hdr") || document.getElementById("ch-btn-toggle-ribbon");
-    if (!ancre || !ancre.parentNode) return;
-    const btn = document.createElement("button");
-    btn.id = "btnOuvrirIaBvmt";
-    btn.type = "button";
-    btn.textContent = "🧠 IA Quant";
-    btn.style.cssText = "display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex-shrink:0;background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#ffffff;border:1px solid #60a5fa;border-radius:6px;padding:3px 10px;font-size:10.5px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(37,99,235,0.45);";
-    btn.onclick = function() { window.analyserValeurIaBvmt(); };
-    ancre.parentNode.insertBefore(btn, ancre.nextSibling);
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", _monterBoutonIaQuantBarre);
-  } else {
-    _monterBoutonIaQuantBarre();
-  }
   setTimeout(async function() {
-    _monterBoutonIaQuantBarre();
     const sc = await _callIaApi("ia_scanner", { seance_iso: _getActiveSeance() });
     const items = sc.items || sc.opportunites || [];
     const forts = items.filter(function(x) { return Number(x.prob_hausse_pct || 0) >= 53.0; }).length;
-    const btnMain = document.getElementById("btnOuvrirIaBvmt") || document.querySelector("[onclick*='analyserValeurIaBvmt']");
+    const btnMain = document.getElementById("btnOuvrirIaBvmt");
     if (btnMain && forts > 0 && btnMain.textContent.indexOf("signaux") === -1) {
       btnMain.textContent = btnMain.textContent.trim() + " • " + forts + " signaux";
     }
