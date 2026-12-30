@@ -20282,7 +20282,52 @@ let _lastBougiesRaw = [];
       const _modeFbSeance = String(document.getElementById("selFiltreBlocs")?.value || "TOUS").toUpperCase();
       const _rawTksDay = (_odbPb && _odbPb.ticks_live && _odbPb.ticks_live[_curTkPb]) ? _odbPb.ticks_live[_curTkPb][_curIsoPb] : null;
       const _srvFreshOk = Boolean(window.globalData && window.globalData._hasPrecalcVagues && window.globalData.date_iso === _curIsoPb && String(window.globalData.ticker || "").toUpperCase() === _curTkPb && Array.isArray(window.globalData.vagues) && window.globalData.vagues.length > 0);
-      if (!_srvFreshOk && _curIsoPb && ((Array.isArray(_rawTksDay) && _rawTksDay.length > 0) || (_odbPb && _odbPb.vagues_precalc && _odbPb.vagues_precalc[_curTkPb] && Array.isArray(_odbPb.vagues_precalc[_curTkPb][_curIsoPb])))) {
+      const _hasLocalDay = Boolean((Array.isArray(_rawTksDay) && _rawTksDay.length > 0) || (_odbPb && _odbPb.vagues_precalc && _odbPb.vagues_precalc[_curTkPb] && Array.isArray(_odbPb.vagues_precalc[_curTkPb][_curIsoPb]) && _odbPb.vagues_precalc[_curTkPb][_curIsoPb].length > 0));
+      if (!_srvFreshOk && !_hasLocalDay && _curIsoPb && _curIsoPb > "2026-12-25") {
+        const _fetchKey = _curTkPb + "|" + _curIsoPb;
+        if (!window.__CH_TURSO_DAY_INFLIGHT) window.__CH_TURSO_DAY_INFLIGHT = {};
+        if (!window.__CH_TURSO_DAY_INFLIGHT[_fetchKey]) {
+          window.__CH_TURSO_DAY_INFLIGHT[_fetchKey] = true;
+          const _apiBaseDay = (window.location.hostname.includes("static.hf.space") || window.location.hostname.includes("github.io")) ? (window.__CH_HF_BACKEND_URL || ("https://" + ["hafdev-ch-wavecandle", "hf", "space"].join("."))) : "";
+          fetch(_apiBaseDay + "/api/seance_instantanee?valeur=" + encodeURIComponent(_curTkPb) + "&seance_iso=" + encodeURIComponent(_curIsoPb), { cache: "no-store" })
+            .then(r => r.ok ? r.json() : null)
+            .then(d => {
+              delete window.__CH_TURSO_DAY_INFLIGHT[_fetchKey];
+              if (d && d.ok && Array.isArray(d.vagues) && d.vagues.length > 0) {
+                const _vNorm = d.vagues.map(vg => {
+                  let _sj = Array.isArray(vg.ticks) ? vg.ticks : [];
+                  if (!_sj.length && typeof vg.sommets_json === "string" && vg.sommets_json.startsWith("[")) {
+                    try { _sj = JSON.parse(vg.sommets_json); } catch (_eS3) { if (typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _eS3); }
+                  }
+                  return Object.assign({}, vg, {
+                    prix_min: Number(vg.prix_min ?? vg.prix_bas ?? vg.prix_deb ?? 0),
+                    prix_bas: Number(vg.prix_bas ?? vg.prix_min ?? vg.prix_deb ?? 0),
+                    prix_max: Number(vg.prix_max ?? vg.prix_haut ?? vg.prix_fin ?? 0),
+                    prix_haut: Number(vg.prix_haut ?? vg.prix_max ?? vg.prix_fin ?? 0),
+                    cumul: Number(vg.cumul ?? vg.cumul_qte ?? 0),
+                    ticks: _sj.map(t => Array.isArray(t) ? { heure: String(t[0] || ""), prix: Number(t[1] || 0), qte: Number(t[2] || 0), sens: vg.sens, nature: vg.nature_dominante || "COTATION" } : t)
+                  });
+                });
+                const _dbTarget = window.__BVMT_OFFLINE_DB || (window.__BVMT_OFFLINE_DB = {});
+                if (!_dbTarget.vagues_precalc) _dbTarget.vagues_precalc = {};
+                if (!_dbTarget.vagues_precalc[_curTkPb]) _dbTarget.vagues_precalc[_curTkPb] = {};
+                _dbTarget.vagues_precalc[_curTkPb][_curIsoPb] = _vNorm;
+                if (d.camembert) {
+                  if (!_dbTarget.camembert_precalc) _dbTarget.camembert_precalc = {};
+                  if (!_dbTarget.camembert_precalc[_curTkPb]) _dbTarget.camembert_precalc[_curTkPb] = {};
+                  _dbTarget.camembert_precalc[_curTkPb][_curIsoPb] = d.camembert;
+                }
+                if (Array.isArray(_dbTarget.cal_iso) && !_dbTarget.cal_iso.includes(_curIsoPb)) {
+                  _dbTarget.cal_iso.push(_curIsoPb);
+                  _dbTarget.cal_iso.sort();
+                }
+                if (typeof dessinerStagePreBaked === "function") dessinerStagePreBaked();
+              }
+            })
+            .catch(_eTd => { delete window.__CH_TURSO_DAY_INFLIGHT[_fetchKey]; if (typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _eTd); });
+        }
+      }
+      if (!_srvFreshOk && _curIsoPb && _hasLocalDay) {
         const _vgsReal = (Array.isArray(_rawTksDay) && _rawTksDay.length > 0)
           ? __chBuildVaguesFromFilteredTicks(_rawTksDay, _modeFbSeance)
           : _odbPb.vagues_precalc[_curTkPb][_curIsoPb];
