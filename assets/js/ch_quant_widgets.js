@@ -350,7 +350,7 @@ window.addEventListener("DOMContentLoaded", () => {
   if (window.__CH_SQL_EXPORT_UI_INIT) return;
   window.__CH_SQL_EXPORT_UI_INIT = true;
 
-  function estClair() {
+  function _estClairDupUnused() {
     return document.body.classList.contains('theme-clair') || document.documentElement.classList.contains('theme-clair');
   }
 
