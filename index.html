@@ -279,7 +279,20 @@ window.__CH_EXTERNAL_API_BASE = "https://hafdev-ch-wavecandle.hf.space";
             if (_rM && _rM.ok) {
               const _dM = await _rM.json();
               if (_dM && _dM.ok) {
-                const _vgs = Array.isArray(_dM.vagues) ? _dM.vagues : [];
+                const _vgs = (Array.isArray(_dM.vagues) ? _dM.vagues : []).map(vg => {
+                  let _sj = Array.isArray(vg.ticks) ? vg.ticks : [];
+                  if (!_sj.length && typeof vg.sommets_json === 'string' && vg.sommets_json.startsWith('[')) {
+                    try { _sj = JSON.parse(vg.sommets_json); } catch (_eS2) { if (typeof window.__CH_GUARD === 'function') window.__CH_GUARD('SILENT_CATCH', _eS2); }
+                  }
+                  return Object.assign({}, vg, {
+                    prix_min: Number(vg.prix_min ?? vg.prix_bas ?? vg.prix_deb ?? 0),
+                    prix_bas: Number(vg.prix_bas ?? vg.prix_min ?? vg.prix_deb ?? 0),
+                    prix_max: Number(vg.prix_max ?? vg.prix_haut ?? vg.prix_fin ?? 0),
+                    prix_haut: Number(vg.prix_haut ?? vg.prix_max ?? vg.prix_fin ?? 0),
+                    cumul: Number(vg.cumul ?? vg.cumul_qte ?? 0),
+                    ticks: _sj.map(t => Array.isArray(t) ? { heure: String(t[0] || ''), prix: Number(t[1] || 0), qte: Number(t[2] || 0), sens: vg.sens, nature: vg.nature_dominante || 'COTATION' } : t)
+                  });
+                });
                 const _lastV = _vgs.length ? _vgs[_vgs.length - 1] : null;
                 const _hrLast = _lastV ? (_lastV.heure_fin || _lastV.heure_deb || '') : '';
                 const _pxLast = _lastV ? Number(_lastV.prix_fin || _lastV.prix_deb || 0) : 0;
@@ -15311,8 +15324,21 @@ window.__CH_MOUNT_SCRUB_UI = function(){
     const MOIS_FR = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
     let viewYear = 2026, viewMonth = 11;
 
+    if (!window.__CH_TURSO_CAL_FETCHED) {
+      window.__CH_TURSO_CAL_FETCHED = true;
+      window.__CH_TURSO_CAL_ISO = Array.isArray(window.__CH_TURSO_CAL_ISO) ? window.__CH_TURSO_CAL_ISO : [];
+      const _calBase = (window.location.hostname.includes('static.hf.space') || window.location.hostname.includes('github.io')) ? (window.__CH_HF_BACKEND_URL || ('https://' + ['hafdev-ch-wavecandle', 'hf', 'space'].join('.'))) : '';
+      fetch(_calBase + '/api/index', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
+        const hList = (d && d.data && Array.isArray(d.data.hist)) ? d.data.hist : (d && Array.isArray(d.hist) ? d.hist : []);
+        const isos = hList.map(fn => { const m = String(fn).match(/(\d{2})(\d{2})(\d{4})/); return m ? (m[3] + '-' + m[2] + '-' + m[1]) : ''; }).filter(Boolean);
+        if (isos.length) {
+          window.__CH_TURSO_CAL_ISO = Array.from(new Set([...window.__CH_TURSO_CAL_ISO, ...isos])).sort();
+          if (pop && pop.style.display !== 'none') renderCal();
+        }
+      }).catch(_eCal => { if (typeof window.__CH_GUARD === 'function') window.__CH_GUARD('SILENT_CATCH', _eCal); });
+    }
     function renderCal() {
-      const arr = Array.from(new Set([...((typeof seancesLocales !== 'undefined' && Array.isArray(seancesLocales)) ? seancesLocales.map(s => s.date_iso).filter(Boolean) : []), ...((window.__BVMT_OFFLINE_DB && Array.isArray(window.__BVMT_OFFLINE_DB.cal_iso)) ? window.__BVMT_OFFLINE_DB.cal_iso : [])])).sort();
+      const arr = Array.from(new Set([...((typeof seancesLocales !== 'undefined' && Array.isArray(seancesLocales)) ? seancesLocales.map(s => s.date_iso).filter(Boolean) : []), ...((window.__BVMT_OFFLINE_DB && Array.isArray(window.__BVMT_OFFLINE_DB.cal_iso)) ? window.__BVMT_OFFLINE_DB.cal_iso : []), ...(Array.isArray(window.__CH_TURSO_CAL_ISO) ? window.__CH_TURSO_CAL_ISO : [])])).sort();
       const calSet = new Set(arr);
       const curVal = validerDate(inp.value);
       const activeIso = curVal.iso || '';
