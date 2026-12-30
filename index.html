@@ -4012,7 +4012,13 @@ async function chargerDonnees(dateIso = "", ticker = "", strict = false) {
               prix_max: Number(vg.prix_max ?? vg.prix_haut ?? vg.prix_fin ?? 0),
               prix_haut: Number(vg.prix_haut ?? vg.prix_max ?? vg.prix_fin ?? 0),
               cumul: Number(vg.cumul ?? vg.cumul_qte ?? 0),
-              ticks: Array.isArray(vg.ticks) ? vg.ticks.map(t => Array.isArray(t) ? { heure: String(t[0] || ""), prix: Number(t[1] || 0), qte: Number(t[2] || 0), sens: vg.sens, nature: vg.nature } : t) : []
+              ticks: (() => {
+                let rawArr = Array.isArray(vg.ticks) ? vg.ticks : [];
+                if (!rawArr.length && typeof vg.sommets_json === "string" && vg.sommets_json.startsWith("[")) {
+                  try { rawArr = JSON.parse(vg.sommets_json); } catch (_eSj) { if (typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _eSj); }
+                }
+                return rawArr.map(t => Array.isArray(t) ? { heure: String(t[0] || ""), prix: Number(t[1] || 0), qte: Number(t[2] || 0), sens: vg.sens, nature: vg.nature_dominante || vg.nature || "COTATION" } : t);
+              })()
             }));
             if (dTk.camembert_precalc) {
               const cp = dTk.camembert_precalc;
@@ -20249,7 +20255,8 @@ let _lastBougiesRaw = [];
       const _odbPb = window.__BVMT_OFFLINE_DB || window.BVMT_OFFLINE_DB;
       const _modeFbSeance = String(document.getElementById("selFiltreBlocs")?.value || "TOUS").toUpperCase();
       const _rawTksDay = (_odbPb && _odbPb.ticks_live && _odbPb.ticks_live[_curTkPb]) ? _odbPb.ticks_live[_curTkPb][_curIsoPb] : null;
-      if (_curIsoPb && ((Array.isArray(_rawTksDay) && _rawTksDay.length > 0) || (_odbPb && _odbPb.vagues_precalc && _odbPb.vagues_precalc[_curTkPb] && Array.isArray(_odbPb.vagues_precalc[_curTkPb][_curIsoPb])))) {
+      const _srvFreshOk = Boolean(window.globalData && window.globalData._hasPrecalcVagues && window.globalData.date_iso === _curIsoPb && String(window.globalData.ticker || "").toUpperCase() === _curTkPb && Array.isArray(window.globalData.vagues) && window.globalData.vagues.length > 0);
+      if (!_srvFreshOk && _curIsoPb && ((Array.isArray(_rawTksDay) && _rawTksDay.length > 0) || (_odbPb && _odbPb.vagues_precalc && _odbPb.vagues_precalc[_curTkPb] && Array.isArray(_odbPb.vagues_precalc[_curTkPb][_curIsoPb])))) {
         const _vgsReal = (Array.isArray(_rawTksDay) && _rawTksDay.length > 0)
           ? __chBuildVaguesFromFilteredTicks(_rawTksDay, _modeFbSeance)
           : _odbPb.vagues_precalc[_curTkPb][_curIsoPb];
