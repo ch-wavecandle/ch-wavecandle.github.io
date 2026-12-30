@@ -268,15 +268,50 @@ window.__CH_EXTERNAL_API_BASE = "https://hafdev-ch-wavecandle.hf.space";
           return origFetch('https://ch-wavecandle.github.io' + _mLg[1], init);
         }
       }
-      if (_uRaw.includes('/api/status_flux') || _uRaw.includes('/api/delta') || _uRaw.includes('/bvmt_api/')) {
-        return new Response(JSON.stringify({ ok: true, flux: 'NOMINAL', deltas: [], items: [], rows: [] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
-      }
-      if (_uRaw.includes('/api/microstructure')) {
+      if (_uRaw.includes('/api/status_flux') || _uRaw.includes('/api/delta') || _uRaw.includes('/api/microstructure')) {
         const _uM = new URL(_uRaw, window.location.origin);
-        const _tkM = _uM.searchParams.get('ticker') || 'AMEN BANK';
+        const _tkM = _uM.searchParams.get('ticker') || _uM.searchParams.get('valeur') || 'AMEN BANK';
+        const _isLocM = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost');
+        if (!_isLocM) {
+          try {
+            const _baseM = (window.location.hostname.includes('static.hf.space') || window.location.hostname.includes('github.io')) ? "https://hafdev-ch-wavecandle.hf.space" : "";
+            const _rM = await origFetch(`${_baseM}/api/seance_instantanee?valeur=${encodeURIComponent(_tkM)}`, { cache: 'no-store' });
+            if (_rM && _rM.ok) {
+              const _dM = await _rM.json();
+              if (_dM && _dM.ok) {
+                const _vgs = Array.isArray(_dM.vagues) ? _dM.vagues : [];
+                const _lastV = _vgs.length ? _vgs[_vgs.length - 1] : null;
+                const _hrLast = _lastV ? (_lastV.heure_fin || _lastV.heure_deb || '') : '';
+                const _pxLast = _lastV ? Number(_lastV.prix_fin || _lastV.prix_deb || 0) : 0;
+                const _deltasOut = _vgs.map((v, idxV) => ({
+                  idx: idxV + 1, valeur: _dM.valeur, ticker: _dM.valeur,
+                  heure: v.heure_fin || v.heure_deb || '', cours: Number(v.prix_fin || 0),
+                  delta_qte: Number(v.cumul_qte || 0), capitaux: Number(v.cumul_vol || 0),
+                  statut: v.sens || 'ACHAT', nature_operation: v.nature_dominante || 'COTATION'
+                }));
+                return new Response(JSON.stringify({
+                  ok: true, actif: true, flux: 'NOMINAL', mode: 'FULL_SBE',
+                  source: _dM.cache || 'TURSO_LIVE', valeur: _dM.valeur, seance_iso: _dM.seance_iso,
+                  heure_marche: _hrLast, dernier: _pxLast, cours: _pxLast,
+                  deltas: _deltasOut, items: _deltasOut, rows: _deltasOut,
+                  vagues_precalc: _vgs, camembert_precalc: _dM.camembert || null,
+                  heartbeat_ts: Date.now() / 1000, age_sec: 0.1
+                }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+              }
+            }
+          } catch (_eM) {
+            if (typeof window.__CH_GUARD === 'function') window.__CH_GUARD('SILENT_CATCH', _eM);
+          }
+        }
+        if (_uRaw.includes('/api/status_flux') || _uRaw.includes('/api/delta')) {
+          return new Response(JSON.stringify({ ok: true, flux: 'NOMINAL', deltas: [], items: [], rows: [] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
         const _tAuth = sessionStorage.getItem('ch_bvmt_auth_token') || localStorage.getItem('ch_bvmt_auth_token') || '';
         const _resM = await appelerGradioApi('bvmt_data', { token: _tAuth, cmd: 'live_snapshot', valeur: _tkM });
         return new Response(JSON.stringify(_resM || { ok: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (_uRaw.includes('/bvmt_api/') && !_uRaw.includes('/bvmt_api/marche_580')) {
+        return new Response(JSON.stringify({ ok: true, flux: 'NOMINAL', deltas: [], items: [], rows: [] }), { status: 200, headers: { 'Content-Type': 'application/json' } });
       }
       if (_uRaw.includes('/api/synthese_wal_all')) {
         const _tAuth = sessionStorage.getItem('ch_bvmt_auth_token') || localStorage.getItem('ch_bvmt_auth_token') || '';
@@ -318,7 +353,59 @@ window.__CH_EXTERNAL_API_BASE = "https://hafdev-ch-wavecandle.hf.space";
           if (rDev) return _okJson(rDev);
         }
         if (p === "/api/ticks_seance") {
-          const rT = await window.__CH_RPC_CALL({ cmd: "ticks_seance", valeur: u.searchParams.get("valeur") || window.__chResolveDefaultTicker(), seance_iso: u.searchParams.get("seance_iso") || "" });
+          const _valInst = u.searchParams.get("valeur") || window.__chResolveDefaultTicker();
+          const _isoInst = u.searchParams.get("seance_iso") || "";
+          const _isLocT = (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost");
+          if (!_isLocT) {
+            try {
+              const _baseT = (window.location.hostname.includes("static.hf.space") || window.location.hostname.includes("github.io")) ? "https://hafdev-ch-wavecandle.hf.space" : "";
+              const _rFast = await origFetch(`${_baseT}/api/seance_instantanee?valeur=${encodeURIComponent(_valInst)}&seance_iso=${encodeURIComponent(_isoInst)}`, { cache: "no-store" });
+              if (_rFast && _rFast.ok) {
+                const _dFast = await _rFast.json();
+                if (_dFast && _dFast.ok && Array.isArray(_dFast.vagues) && _dFast.vagues.length > 0) {
+                  const _tksFromV = [];
+                  let _seqI = 0, _cumQ = 0;
+                  _dFast.vagues.forEach(v => {
+                    let _sms = [];
+                    try { _sms = JSON.parse(v.sommets_json || "[]"); } catch (_eJson) { if (typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _eJson); }
+                    if (!Array.isArray(_sms) || !_sms.length) {
+                      _sms = [[v.heure_deb, v.prix_deb, v.cumul_qte || 1]];
+                    }
+                    _sms.forEach(s => {
+                      _seqI++;
+                      const _hr = Array.isArray(s) ? s[0] : (s.heure || v.heure_deb);
+                      const _px = Number(Array.isArray(s) ? s[1] : (s.prix || v.prix_fin || 0));
+                      const _dq = Number(Array.isArray(s) ? s[2] : (s.qte || 0));
+                      _cumQ += _dq;
+                      _tksFromV.push({
+                        idx: _seqI, heure: String(_hr || ""), cours: _px, delta_qte: _dq,
+                        nature_operation: String(v.nature_dominante || "COTATION"), alerte_volatilis: "",
+                        statut: String(v.sens || "ACHAT"), qte_seance: _cumQ
+                      });
+                    });
+                  });
+                  window.__CH_LAST_PRECALC = {
+                    valeur: _dFast.valeur,
+                    seance_iso: _dFast.seance_iso,
+                    vagues: _dFast.vagues,
+                    camembert: _dFast.camembert || null
+                  };
+                  return _okJson({
+                    ok: true,
+                    source: _dFast.cache || "TURSO_RAM_LIVE",
+                    valeur: _dFast.valeur,
+                    seance_iso: _dFast.seance_iso,
+                    ticks: _tksFromV,
+                    vagues_precalc: _dFast.vagues,
+                    camembert_precalc: _dFast.camembert || null
+                  });
+                }
+              }
+            } catch (_eInst) {
+              if (typeof window.__CH_GUARD === "function") window.__CH_GUARD("SILENT_CATCH", _eInst);
+            }
+          }
+          const rT = await window.__CH_RPC_CALL({ cmd: "ticks_seance", valeur: _valInst, seance_iso: _isoInst });
           if (rT && rT.ok) {
             const rawArr = rT.ticks || [];
             const normTicks = rawArr.map((t, i) => Array.isArray(t) ? ({
