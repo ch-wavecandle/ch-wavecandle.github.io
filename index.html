@@ -362,8 +362,9 @@ window.__CH_EXTERNAL_API_BASE = "https://hafdev-ch-wavecandle.hf.space";
               const _rFast = await origFetch(`${_baseT}/api/seance_instantanee?valeur=${encodeURIComponent(_valInst)}&seance_iso=${encodeURIComponent(_isoInst)}`, { cache: "no-store" });
               if (_rFast && _rFast.ok) {
                 const _dFast = await _rFast.json();
-                if (_dFast && _dFast.ok && Array.isArray(_dFast.vagues) && _dFast.vagues.length > 0) {
-                  const _tksFromV = [];
+                if (_dFast && _dFast.ok && ((Array.isArray(_dFast.ticks) && _dFast.ticks.length > 0) || (Array.isArray(_dFast.vagues) && _dFast.vagues.length > 0))) {
+                  const _tksFromV = (Array.isArray(_dFast.ticks) && _dFast.ticks.length > 0) ? _dFast.ticks : [];
+                  if (_tksFromV.length === 0) {
                   let _seqI = 0, _cumQ = 0;
                   _dFast.vagues.forEach(v => {
                     let _sms = [];
@@ -384,6 +385,7 @@ window.__CH_EXTERNAL_API_BASE = "https://hafdev-ch-wavecandle.hf.space";
                       });
                     });
                   });
+                  }
                   window.__CH_LAST_PRECALC = {
                     valeur: _dFast.valeur,
                     seance_iso: _dFast.seance_iso,
