@@ -3418,7 +3418,7 @@ window.__CH_EXTERNAL_API_BASE = "https://hafdev-ch-wavecandle.hf.space";
         }
         if (p === "/api/ticks_seance") {
           const _valInst = u.searchParams.get("valeur") || window.__chResolveDefaultTicker();
-          const _isoInst = u.searchParams.get("seance_iso") || "";
+          const _isoInst = String(u.searchParams.get("seance_iso") || "").split(",")[0].trim().slice(0, 10);
           const _isLocT = (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost");
           if (!_isLocT) {
             try {
