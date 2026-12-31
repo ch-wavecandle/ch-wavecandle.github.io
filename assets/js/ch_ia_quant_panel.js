@@ -413,13 +413,21 @@
   }
 
   window.analyserValeurIaBvmt = async function(tickerOverride) {
+    const reqSeq = (window.__CH_IA_REQ_SEQ = (window.__CH_IA_REQ_SEQ || 0) + 1);
     _ensureModal().style.display = "flex";
     const ticker = tickerOverride || _getActiveTicker();
     _syncTickerSelector(ticker);
     const body = document.getElementById("chIaQuantBody");
     if (body) body.innerHTML = `<div style="padding:18px;text-align:center;color:#93c5fd;">Analyse quantitative et réglementaire de <b>${ticker}</b>...</div>`;
-    const data = await _callIaApi("ia_analyse", { valeur: ticker, seance_iso: _getActiveSeance(), user_id: _getIaUserId() });
-    _renderDiagnostic(data);
+    try {
+      const data = await _callIaApi("ia_analyse", { valeur: ticker, seance_iso: _getActiveSeance(), user_id: _getIaUserId() });
+      if (reqSeq !== window.__CH_IA_REQ_SEQ) return;
+      _renderDiagnostic(data);
+    } catch (eIa) {
+      if (window.__CH_GUARD) window.__CH_GUARD("IA_PANEL:L423", eIa);
+      if (reqSeq !== window.__CH_IA_REQ_SEQ) return;
+      if (body) body.innerHTML = `<div style="padding:16px;color:#fca5a5;">Analyse temporairement indisponible pour <b>${ticker}</b>. <button type="button" onclick="window.analyserValeurIaBvmt('${ticker}')" style="margin-left:8px;background:#2563eb;color:#fff;border:none;border-radius:6px;padding:4px 10px;cursor:pointer;">Réessayer</button></div>`;
+    }
   };
 
   window.scannerOpportunitesIaBvmt = async function() {

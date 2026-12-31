@@ -25132,7 +25132,9 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
       const _isFileLocM = (window.location && window.location.protocol === "file:");
       if (!_isFileLocM && !rows.length) {
       try {
-        const rCw = await fetch(`/api/chandeliers_window?valeur=${encodeURIComponent(tkClean)}&ut=${encodeURIComponent(utSql)}&filtre_blocs=${encodeURIComponent(modeBlocWal)}&limit=${_limPerMulti}`, { cache: 'no-store' });
+        const _multUt = (utSql === "5m") ? 20 : ((utSql === "10m" || utSql === "15m" || utSql === "30m") ? 8 : ((utSql === "1h" || utSql === "1H") ? 4 : 1));
+        const _fetchLim = Math.min(3000, _limPerMulti * _multUt);
+        const rCw = await fetch(`/api/chandeliers_window?valeur=${encodeURIComponent(tkClean)}&ut=${encodeURIComponent(utSql)}&filtre_blocs=${encodeURIComponent(modeBlocWal)}&limit=${_fetchLim}`, { cache: 'no-store' });
         if (rCw && rCw.ok) {
           const dCw = await rCw.json();
           if (dCw && dCw.ok && Array.isArray(dCw.bougies)) {
