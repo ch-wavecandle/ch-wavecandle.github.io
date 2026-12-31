@@ -24819,14 +24819,16 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
       let dFast = null;
       if (window.location.protocol !== "file:") {
         try {
-          const rFast = await fetch(`/api/live_radar_tick?valeur=${encodeURIComponent(valInit)}&seance_iso=${encodeURIComponent(isoJour)}&radar_on=${radarOn ? "1" : "0"}&last_sig=${encodeURIComponent(String(lastIdxRadar || ""))}`, { cache: "no-store" });
+          const _perimUrl = encodeURIComponent(String(document.getElementById("selPerimetre")?.value || "actions").toLowerCase());
+          const rFast = await fetch(`/api/live_radar_tick?valeur=${encodeURIComponent(valInit)}&seance_iso=${encodeURIComponent(isoJour)}&radar_on=${radarOn ? "1" : "0"}&last_sig=${encodeURIComponent(String(lastIdxRadar || ""))}&perimetre=${_perimUrl}`, { cache: "no-store" });
           if (rFast.ok) dFast = await rFast.json();
         } catch (_eFast) {
           if (window.__CH_MODE_STATION === "CONSTRUCTION" && typeof window.__CH_GUARD === "function") window.__CH_GUARD("asgi_live_radar_tick", _eFast);
         }
       }
       if (!dFast || !dFast.ok) {
-        dFast = await chRpcSqliteWal({ cmd: "live_radar_tick", valeur: valInit, seance_iso: isoJour, radar_on: radarOn ? "1" : "0", last_sig: String(lastIdxRadar || "") });
+        const _perimRpc = String(document.getElementById("selPerimetre")?.value || "actions").toLowerCase();
+        dFast = await chRpcSqliteWal({ cmd: "live_radar_tick", valeur: valInit, seance_iso: isoJour, radar_on: radarOn ? "1" : "0", last_sig: String(lastIdxRadar || ""), perimetre: _perimRpc });
       }
       const dLast = (dFast && dFast.radar) ? dFast.radar : await chRpcSqliteWal({ cmd: "radar_last_tick", seance_iso: isoJour });
       let latestIdx = 0, latestTk = "", latestHr = "", latestPx = 0, latestDq = 0;
