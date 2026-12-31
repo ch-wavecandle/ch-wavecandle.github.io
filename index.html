@@ -23656,10 +23656,8 @@ let _lastBougiesRaw = [];
       }
     }
     const _joursPerPb = isMulti ? Math.max(22, parseInt(document.getElementById("selPeriodeMulti")?.value || "252", 10) || 252) : 1300;
-    const _divUtPb = (sqlUt === "1S") ? 5 : ((sqlUt === "1M") ? 21 : ((sqlUt === "3M") ? 63 : ((sqlUt === "6M") ? 126 : ((sqlUt === "1A") ? 252 : 1))));
-    const _limPerPb = isMulti ? Math.max(3, Math.round(_joursPerPb / _divUtPb)) : 1300;
     const _multUtPb = isMulti ? ((sqlUt === "5m") ? 20 : ((sqlUt === "10m" || sqlUt === "15m" || sqlUt === "30m") ? 8 : ((sqlUt === "1h" || sqlUt === "1H") ? 4 : 1))) : 1;
-    const _fetchLimPb = Math.min(3000, _limPerPb * _multUtPb);
+    const _fetchLimPb = Math.min(3000, _joursPerPb * _multUtPb);
     const url = `/api/chandeliers_window?valeur=${encodeURIComponent(val)}&ut=${encodeURIComponent(sqlUt)}&filtre_blocs=${encodeURIComponent(_modeBlocCk)}&limit=${_fetchLimPb}${targetIso ? `&seance_iso=${encodeURIComponent(targetIso)}` : ""}`;
     try {
       let d = null;
@@ -23685,7 +23683,6 @@ let _lastBougiesRaw = [];
         : ((isMulti && _modeBlocCk !== "TOUS" && window.globalData && Array.isArray(window.globalData.bougies))
           ? window.globalData.bougies.map(b => Object.assign({}, b, { date_iso: b.date_deb_iso || b.date_iso || b.seance_iso || "", volume: b.vol_tot ?? b.volume ?? 0 }))
           : []);
-      if (isMulti && liste.length > _limPerPb) liste = liste.slice(-_limPerPb);
       if (isMulti && liste.length > _limPerPb) liste = liste.slice(-_limPerPb);
       if (isLive && !targetIso) {
         const _dTnPb = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Tunis" }));
@@ -23794,8 +23791,13 @@ let _lastBougiesRaw = [];
         }
         liste = Array.from(_m1j.values()).sort((a, b) => String(a?.date_iso || "").localeCompare(String(b?.date_iso || "")));
       }
-      if (rawUt === "30m" || rawUt === "1S" || rawUt === "1M") {
+      if (rawUt === "30m" || rawUt === "1S" || rawUt === "1M" || rawUt === "3M" || rawUt === "6M" || rawUt === "1A") {
         liste = agregerBougiesPeriode(liste, rawUt);
+      }
+      if (isMulti && Array.isArray(liste) && liste.length > 0) {
+        const _divPost = (rawUt === "1S") ? 5 : ((rawUt === "1M") ? 21 : ((rawUt === "3M") ? 63 : ((rawUt === "6M") ? 126 : ((rawUt === "1A") ? 252 : 1))));
+        const _maxPost = Math.max(2, Math.round(_joursPerPb / _divPost) * _multUtPb);
+        if (liste.length > _maxPost) liste = liste.slice(-_maxPost);
       } else if (rawUt === "3M") {
         liste = liste.slice(-66);
       } else if (rawUt === "6M") {
