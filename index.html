@@ -23968,6 +23968,8 @@ let _lastBougiesRaw = [];
       } else if (id === "selModeRendu" || /Chandeliers 3D/i.test(e.target.textContent || "")) {
         requestAnimationFrame(dessinerStagePreBaked);
       } else if (id === "selPeriodeMulti") {
+        window.__CH_PB_LAST_SERIES_KEY = "";
+        window.__CH_SAVED_PERIOD_ZOOM = null;
         chargerDonneesStagePreBaked(true);
       } else if (id !== "chkAutoDernier" && (/^chkInd|^inpInd|^selInd/i.test(id) || e.target.type === "checkbox")) {
         if (_estLiveOuSimu) requestAnimationFrame(dessinerStagePreBaked);
