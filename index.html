@@ -5171,6 +5171,9 @@ try {
     if (!isLocalWin && url.includes('/api/files/')) {
       const tk = sessionStorage.getItem("ch_bvmt_auth_token") || localStorage.getItem("ch_bvmt_auth_token") || "";
       if (!tk) {
+        if (url.includes('bourse_historique_reel_') || url.includes('synthese_cloture_')) {
+          return new Response(JSON.stringify({ status: 200, text: '' }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
         tracerDiag('AUTH_MISSING', 'Jeton de session absent pour ' + url);
         return new Response(JSON.stringify({ error: 'Non connecté' }), { status: 401 });
       }
@@ -25116,7 +25119,7 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
       const _isFileLocM = (window.location && window.location.protocol === "file:");
       if (!_isFileLocM && !rows.length) {
       try {
-        const rCw = await fetch(`/api/chandeliers_window?valeur=${encodeURIComponent(tkClean)}&ut=${encodeURIComponent(utSql)}&filtre_blocs=${encodeURIComponent(modeBlocWal)}&limit=3000`, { cache: 'no-store' });
+        const rCw = await fetch(`/api/chandeliers_window?valeur=${encodeURIComponent(tkClean)}&ut=${encodeURIComponent(utSql)}&filtre_blocs=${encodeURIComponent(modeBlocWal)}&limit=360`, { cache: 'no-store' });
         if (rCw && rCw.ok) {
           const dCw = await rCw.json();
           if (dCw && dCw.ok && Array.isArray(dCw.bougies)) {
@@ -26458,7 +26461,8 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
     var fname = decodeURIComponent(el.src.split("logos/").pop().split("?")[0] || "");
     if (!fname) return;
     if (lCache[fname]) { el.src = lCache[fname]; el.style.visibility = "visible"; return; }
-    var _logoBase = ((window.location.hostname.includes("static.hf.space") || window.location.hostname.includes("github.io")) && window.__CH_HF_BACKEND_URL) ? (String(window.__CH_HF_BACKEND_URL).replace(/\/$/, "") + "/logos/") : "./logos/";
+    var _hHost = String(window.location.hostname || "");
+    var _logoBase = _hHost.endsWith("-frontal.static.hf.space") ? ("https://" + _hHost.replace("-frontal.static.hf.space", ".hf.space") + "/logos/") : (_hHost.endsWith(".github.io") ? ("https://" + ["hafdev-ch-wavecandle", "hf", "space"].join(".") + "/logos/") : "./logos/");
     var _directLogoUrl = _logoBase + encodeURIComponent(fname);
     lCache[fname] = _directLogoUrl;
     el.src = _directLogoUrl;
