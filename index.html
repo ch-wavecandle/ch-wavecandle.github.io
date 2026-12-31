@@ -20435,6 +20435,32 @@ window.__CH_MOUNT_SCRUB_UI = function(){
     };
   }
 
+  window.__CH_CALC_START_CALENDAIRE = function(eng) {
+    if (!eng || !Array.isArray(eng.datesIso) || eng.n <= 1) return 0;
+    const valJ = parseInt(document.getElementById("selPeriodeMulti")?.value || "252", 10) || 252;
+    if (valJ >= 1300) return 0;
+    const dFinStr = eng.datesIso[eng.n - 1];
+    if (!dFinStr || dFinStr.length < 10) return Math.max(0, eng.n - valJ);
+    const parts = dFinStr.split("-").map(Number);
+    const dCal = new Date(Date.UTC(parts[0], (parts[1] || 1) - 1, parts[2] || 1));
+    const moisMap = { 22: 1, 44: 2, 66: 3, 132: 6, 252: 12, 504: 24, 756: 36, 1008: 48 };
+    const nbMois = moisMap[valJ] || Math.max(1, Math.round(valJ / 21));
+    dCal.setUTCMonth(dCal.getUTCMonth() - nbMois);
+    const dDebIso = dCal.toISOString().slice(0, 10);
+    let lo = 0, hi = eng.n - 1, ans = 0;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      const dtM = eng.datesIso[mid];
+      if (!dtM || dtM < dDebIso) { lo = mid + 1; } else { ans = mid; hi = mid - 1; }
+    }
+    const stEl = document.getElementById("statusText");
+    if (stEl && eng.ticker) {
+      const nbVis = Math.max(1, eng.n - ans);
+      stEl.innerText = `Multi-Séances • ${eng.ticker} : ${nbVis} bougies (${dDebIso.split("-").reverse().join("/")} → ${dFinStr.split("-").reverse().join("/")}) • Historique : ${eng.n}`;
+    }
+    return ans;
+  };
+
   class NativePreBakedEngine {
     constructor(bougies, cfg) {
       this.cfg = cfg || lireConfigIndicateurs();
@@ -20448,6 +20474,7 @@ window.__CH_MOUNT_SCRUB_UI = function(){
       this.qteVen = new Float64Array(this.n);
       this.qteNeu = new Float64Array(this.n);
       this.labels = new Array(this.n);
+      this.datesIso = bougies.map(b => String(b.date_iso || b.seance_iso || b.date_deb_iso || "").slice(0, 10));
 
       for (let i = 0; i < this.n; i++) {
         const b = bougies[i];
@@ -23597,7 +23624,7 @@ let _lastBougiesRaw = [];
         yManualMin = null;
         yManualMax = null;
         viewEnd = Math.max(1, pbEngine.n - 1);
-        viewStart = 0;
+        viewStart = (_hzNoAutoZoom === "MULTI" && typeof window.__CH_CALC_START_CALENDAIRE === "function") ? window.__CH_CALC_START_CALENDAIRE(pbEngine) : 0;
       }
       st.style.display = "block";
       _syncKpiDepuisHitRaw(val.toUpperCase(), hit.raw);
@@ -23655,9 +23682,8 @@ let _lastBougiesRaw = [];
         } catch (_) { window.__CH_GUARD("BULK_SEANCE", _); }
       }
     }
-    const _joursPerPb = isMulti ? Math.max(22, parseInt(document.getElementById("selPeriodeMulti")?.value || "252", 10) || 252) : 1300;
     const _multUtPb = isMulti ? ((sqlUt === "5m") ? 20 : ((sqlUt === "10m" || sqlUt === "15m" || sqlUt === "30m") ? 8 : ((sqlUt === "1h" || sqlUt === "1H") ? 4 : 1))) : 1;
-    const _fetchLimPb = Math.min(3000, _joursPerPb * _multUtPb);
+    const _fetchLimPb = isMulti ? (sqlUt === "1J" ? 1300 : 3000) : 1300;
     const url = `/api/chandeliers_window?valeur=${encodeURIComponent(val)}&ut=${encodeURIComponent(sqlUt)}&filtre_blocs=${encodeURIComponent(_modeBlocCk)}&limit=${_fetchLimPb}${targetIso ? `&seance_iso=${encodeURIComponent(targetIso)}` : ""}`;
     try {
       let d = null;
@@ -23794,11 +23820,7 @@ let _lastBougiesRaw = [];
       if (rawUt === "30m" || rawUt === "1S" || rawUt === "1M" || rawUt === "3M" || rawUt === "6M" || rawUt === "1A") {
         liste = agregerBougiesPeriode(liste, rawUt);
       }
-      if (isMulti && Array.isArray(liste) && liste.length > 0) {
-        const _divPost = (rawUt === "1S") ? 5 : ((rawUt === "1M") ? 21 : ((rawUt === "3M") ? 63 : ((rawUt === "6M") ? 126 : ((rawUt === "1A") ? 252 : 1))));
-        const _maxPost = Math.max(2, Math.round(_joursPerPb / _divPost) * _multUtPb);
-        if (liste.length > _maxPost) liste = liste.slice(-_maxPost);
-      } else if (rawUt === "3M") {
+      if (rawUt === "3M") {
         liste = liste.slice(-66);
       } else if (rawUt === "6M") {
         liste = liste.slice(-132);
@@ -23858,7 +23880,7 @@ let _lastBougiesRaw = [];
         yManualMin = null;
         yManualMax = null;
         viewEnd = Math.max(1, pbEngine.n - 1);
-        viewStart = 0;
+        viewStart = (isMulti && typeof window.__CH_CALC_START_CALENDAIRE === "function") ? window.__CH_CALC_START_CALENDAIRE(pbEngine) : 0;
       }
       redimensionnerStagePreBaked();
       requestAnimationFrame(() => redimensionnerStagePreBaked());
@@ -23968,9 +23990,16 @@ let _lastBougiesRaw = [];
       } else if (id === "selModeRendu" || /Chandeliers 3D/i.test(e.target.textContent || "")) {
         requestAnimationFrame(dessinerStagePreBaked);
       } else if (id === "selPeriodeMulti") {
-        window.__CH_PB_LAST_SERIES_KEY = "";
         window.__CH_SAVED_PERIOD_ZOOM = null;
-        chargerDonneesStagePreBaked(true);
+        if (pbEngine && pbEngine.n > 1 && typeof window.__CH_CALC_START_CALENDAIRE === "function") {
+          yManualMin = null;
+          yManualMax = null;
+          viewEnd = Math.max(1, pbEngine.n - 1);
+          viewStart = window.__CH_CALC_START_CALENDAIRE(pbEngine);
+          requestAnimationFrame(dessinerStagePreBaked);
+        } else {
+          chargerDonneesStagePreBaked(true);
+        }
       } else if (id !== "chkAutoDernier" && (/^chkInd|^inpInd|^selInd/i.test(id) || e.target.type === "checkbox")) {
         if (_estLiveOuSimu) requestAnimationFrame(dessinerStagePreBaked);
         else setTimeout(() => chargerDonneesStagePreBaked(false), 40);
