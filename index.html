@@ -23709,7 +23709,7 @@ let _lastBougiesRaw = [];
         : ((isMulti && _modeBlocCk !== "TOUS" && window.globalData && Array.isArray(window.globalData.bougies))
           ? window.globalData.bougies.map(b => Object.assign({}, b, { date_iso: b.date_deb_iso || b.date_iso || b.seance_iso || "", volume: b.vol_tot ?? b.volume ?? 0 }))
           : []);
-      if (isMulti && liste.length > (isMulti ? (parseInt(document.getElementById('selPeriodeMulti')?.value || '252', 10) || 252) : 1300)) liste = liste.slice(-(isMulti ? (parseInt(document.getElementById('selPeriodeMulti')?.value || '252', 10) || 252) : 1300));
+      // Conservation integrale des 5 ans en RAM pour cadrage calendaire instantane O(log N)
       if (isLive && !targetIso) {
         const _dTnPb = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Tunis" }));
         targetIso = `${_dTnPb.getFullYear()}-${String(_dTnPb.getMonth()+1).padStart(2,"0")}-${String(_dTnPb.getDate()).padStart(2,"0")}`;
