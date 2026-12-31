@@ -5551,7 +5551,7 @@ try {
     <option value="5M">Bougie : 05 Minutes</option><option value="10M">Bougie : 10 Minutes</option><option value="15M">Bougie : 15 Minutes</option><option value="30M">Bougie : 30 Minutes</option>
     <option value="SEMAINE">Bougie : Semaine</option><option value="MOIS">Bougie : Mois</option><option value="TRIMESTRE">Bougie : Trimestre</option><option value="SEMESTRE">Bougie : Semestre</option><option value="ANNEE">Bougie : Année</option>
   </select>
-  <select id="selPeriodeMulti" style="display:none;" title="Période d'affichage en mode Multiséances" onchange="if(typeof chargerMultiSeancesWAL==='function')chargerMultiSeancesWAL();else if(typeof chargerDonnees==='function')chargerDonnees();">
+  <select id="selPeriodeMulti" style="display:none;" title="Période d'affichage en mode Multiséances" onchange="window.__CH_MULTI_PERIODE_FORCE=Date.now();if(typeof chargerSeance==='function')chargerSeance();else if(typeof chargerDonnees==='function')chargerDonnees();">
     <option value="22">Période : 1 Mois</option>
     <option value="44">Période : 2 Mois</option>
     <option value="66">Période : 3 Mois</option>
@@ -25136,7 +25136,7 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
         if (rCw && rCw.ok) {
           const dCw = await rCw.json();
           if (dCw && dCw.ok && Array.isArray(dCw.bougies)) {
-            rows = dCw.bougies.map(b => [b.date_iso, b.heure || '14:59', b.open, b.high, b.low, b.close, b.volume, b.capitaux, b.nb_ticks || 1, b.qte_ach, b.qte_ven, b.qte_neu]);
+            rows = dCw.bougies.map(b => [b.date_iso, b.heure || '14:59', b.open, b.high, b.low, b.close, b.volume, b.capitaux, b.nb_ticks || 1, b.qte_ach, b.qte_ven, b.qte_neu]).slice(-_limPerMulti);
           }
         }
       } catch (_) { window.__CH_GUARD("HTML:L23547", _); }
