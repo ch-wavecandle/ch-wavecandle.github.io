@@ -1333,7 +1333,7 @@ body:not(.theme-clair):not(.light-mode) label input[type="checkbox"]:checked {
 }
 body:not(.theme-clair):not(.light-mode) input[type="checkbox"].ch-ind-chk:checked::before,
 body:not(.theme-clair):not(.light-mode) label input[type="checkbox"]:checked::before {
-  content: "✓" !important;
+  content: "\2713" !important;
   color: #ffffff !important;
   font-size: 11px !important;
   font-weight: 900 !important;
@@ -13963,8 +13963,8 @@ function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if
       row.className = "ch-lp-item" + (up === cur ? " active" : "");
       const im = document.createElement("img");
       im.className = "ch-tk-logo-img";
-      if (v.logo && !window.location.hostname.endsWith(".hf.space")) {
-        im.src = "/" + String(v.logo).replace(/^\/+/, "");
+      if (v.logo) {
+        im.src = "./" + String(v.logo).replace(/^\/+/, "");
         im.onerror = function() { setImgWithFallback(im, up); };
       } else {
         setImgWithFallback(im, up);
