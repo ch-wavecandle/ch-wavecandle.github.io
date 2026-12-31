@@ -5551,7 +5551,7 @@ try {
     <option value="5M">Bougie : 05 Minutes</option><option value="10M">Bougie : 10 Minutes</option><option value="15M">Bougie : 15 Minutes</option><option value="30M">Bougie : 30 Minutes</option>
     <option value="SEMAINE">Bougie : Semaine</option><option value="MOIS">Bougie : Mois</option><option value="TRIMESTRE">Bougie : Trimestre</option><option value="SEMESTRE">Bougie : Semestre</option><option value="ANNEE">Bougie : Année</option>
   </select>
-  <select id="selPeriodeMulti" style="display:none;" title="Période d'affichage en mode Multiséances" onchange="window.__CH_MULTI_PERIODE_FORCE=Date.now();if(typeof chargerSeance==='function')chargerSeance();else if(typeof chargerDonnees==='function')chargerDonnees();">
+  <select id="selPeriodeMulti" style="display:none;" title="Période d'affichage en mode Multiséances" onchange="window.__CH_SAVED_PERIOD_ZOOM=null;if(typeof window.chargerMultiSeancesRapideWal==='function')window.chargerMultiSeancesRapideWal();">
     <option value="22">Période : 1 Mois</option>
     <option value="44">Période : 2 Mois</option>
     <option value="66">Période : 3 Mois</option>
@@ -25086,7 +25086,8 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
     const modeBlocWal = String(document.getElementById("selFiltreBlocs")?.value || "TOUS").toUpperCase();
     const _wCache = (window.__CH_WAL_MULTI_CACHE = window.__CH_WAL_MULTI_CACHE || new Map());
     const _wTkSnap = (window.__CH_WAL_TK_SNAPSHOT = window.__CH_WAL_TK_SNAPSHOT || new Map());
-    const _wKey = `${tkClean}|${utSql}|${modeBlocWal}`;
+    const _limPerMulti = Math.max(22, parseInt(document.getElementById("selPeriodeMulti")?.value || "252", 10) || 252);
+    const _wKey = `${tkClean}|${utSql}|${modeBlocWal}|${_limPerMulti}`;
     if (_wCache.has(_wKey)) {
       const _hitW = _wCache.get(_wKey);
       globalData = window.globalData = Object.assign({}, _hitW.gd);
@@ -25131,7 +25132,6 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
       const _isFileLocM = (window.location && window.location.protocol === "file:");
       if (!_isFileLocM && !rows.length) {
       try {
-        const _limPerMulti = Math.max(22, parseInt(document.getElementById('selPeriodeMulti')?.value || '252', 10) || 252);
         const rCw = await fetch(`/api/chandeliers_window?valeur=${encodeURIComponent(tkClean)}&ut=${encodeURIComponent(utSql)}&filtre_blocs=${encodeURIComponent(modeBlocWal)}&limit=${_limPerMulti}`, { cache: 'no-store' });
         if (rCw && rCw.ok) {
           const dCw = await rCw.json();
