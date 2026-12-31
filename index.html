@@ -19394,7 +19394,9 @@ window.__CH_MOUNT_SCRUB_UI = function(){
         .filter(v => scNow === 'all' || classerItemLocal(v) === scNow)
         .sort((a, b) => String(a.Valeur || '').localeCompare(String(b.Valeur || '')));
 
-      const plusActif = items.slice().sort((a, b) => Number(b.Capitaux || 0) - Number(a.Capitaux || 0))[0];
+      const itemsActifs = items.filter(it => !/\b(DA|DS|NV|NOUV|DROIT|CI|ADP)\b/i.test(String(it.Valeur || "")));
+      const poolActif = itemsActifs.length ? itemsActifs : items;
+      const plusActif = poolActif.slice().sort((a, b) => Number(b.Capitaux || 0) - Number(a.Capitaux || 0))[0];
       if (plusActif && plusActif.Valeur) window.__AUTO_FIRST_TICKER = String(plusActif.Valeur).trim();
       const frag = document.createDocumentFragment();
       items.forEach(v => {
@@ -23644,7 +23646,9 @@ let _lastBougiesRaw = [];
         } catch (_) { window.__CH_GUARD("BULK_SEANCE", _); }
       }
     }
-    const _limPerPb = isMulti ? Math.max(22, parseInt(document.getElementById("selPeriodeMulti")?.value || "252", 10) || 252) : 1300;
+    const _joursPerPb = isMulti ? Math.max(22, parseInt(document.getElementById("selPeriodeMulti")?.value || "252", 10) || 252) : 1300;
+    const _divUtPb = (sqlUt === "1S") ? 5 : ((sqlUt === "1M") ? 21 : ((sqlUt === "3M") ? 63 : ((sqlUt === "6M") ? 126 : ((sqlUt === "1A") ? 252 : 1))));
+    const _limPerPb = isMulti ? Math.max(3, Math.round(_joursPerPb / _divUtPb)) : 1300;
     const _multUtPb = isMulti ? ((sqlUt === "5m") ? 20 : ((sqlUt === "10m" || sqlUt === "15m" || sqlUt === "30m") ? 8 : ((sqlUt === "1h" || sqlUt === "1H") ? 4 : 1))) : 1;
     const _fetchLimPb = Math.min(3000, _limPerPb * _multUtPb);
     const url = `/api/chandeliers_window?valeur=${encodeURIComponent(val)}&ut=${encodeURIComponent(sqlUt)}&filtre_blocs=${encodeURIComponent(_modeBlocCk)}&limit=${_fetchLimPb}${targetIso ? `&seance_iso=${encodeURIComponent(targetIso)}` : ""}`;
