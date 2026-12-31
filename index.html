@@ -24842,11 +24842,12 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
       const _radSig = `${latestIdx}|${latestTk}|${latestHr}|${latestDq}`;
       window.__CH_CURRENT_RADAR_SIG = _radSig;
       const _nowRadMs = Date.now();
-      const _canSwitchRad = !window.__CH_LAST_RADAR_SWITCH_TS || (_nowRadMs - window.__CH_LAST_RADAR_SWITCH_TS >= 1200);
+      const _estInitRadar = (!lastIdxRadar || lastIdxRadar === 0 || lastIdxRadar === "0");
+      const _canSwitchRad = _estInitRadar || !window.__CH_LAST_RADAR_SWITCH_TS || (_nowRadMs - window.__CH_LAST_RADAR_SWITCH_TS >= 1200);
       const _scLiveRad = String(document.getElementById("selPerimetre")?.value || "actions").toLowerCase();
       let _optRadMatch = selTk ? Array.from(selTk.options).find(o => o.value.split("[")[0].trim().toUpperCase() === latestTk) : null;
       const _autoriseRad = (_scLiveRad === "all") || Boolean(_optRadMatch);
-      if (radarOn && _autoriseRad && latestTk && latestPx > 0 && latestIdx > 0 && latestDq > 0 && selTk && (_radSig !== lastIdxRadar) && _canSwitchRad) {
+      if (radarOn && _autoriseRad && latestTk && latestPx > 0 && latestIdx > 0 && latestDq > 0 && selTk && (_estInitRadar || _radSig !== lastIdxRadar) && _canSwitchRad) {
         window.__CH_LAST_RADAR_SWITCH_TS = _nowRadMs;
         let optM = _optRadMatch;
         if (!optM) {
@@ -27138,7 +27139,7 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
       targetId = "ch-grp-5-admin";
     } else if (/Export|Explorateur Base SQL|Télécharger Tout|dossier de cache|Sauvegarde/i.test(txtEl)) {
       targetId = "ch-grp-3-donnees";
-    } else if (/Détecteur|Journal Démarrage|Spy Audit|Audit & Contrôle|Benchmark|Perf|Radar Multi/i.test(txtEl)) {
+    } else if (/Détecteur|Journal Démarrage|Spy Audit|Audit & Contrôle|Benchmark|Perf|Radar Multi|Chrono|Latence|Sonde Dev|Mouchard/i.test(txtEl)) {
       targetId = "ch-grp-4-diag";
     } else if (el.querySelector("#chkBoiteOutils") || /Boîte Outils|Indicateur|Dessin|Zoom|Outil|Raccourci|Salon|Chat/i.test(txtEl)) {
       targetId = "ch-grp-6-outils";
