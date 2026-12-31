@@ -23566,7 +23566,7 @@ let _lastBougiesRaw = [];
     const _estTermineePb = !isLive || (typeof window.__CH_EST_SEANCE_TERMINEE === "function" && window.__CH_EST_SEANCE_TERMINEE(targetIso));
     if (_estTermineePb && !_pbCache.has(_cacheKey) && window.__CH_SEANCE_VAULT) {
       const _sealedHit = await window.__CH_SEANCE_VAULT.loadSealed(_cacheKey);
-      if (_sealedHit && _sealedHit.v === "v3.94-clean" && Array.isArray(_sealedHit.raw) && _sealedHit.raw.length > 0) {
+      if (_sealedHit && _sealedHit.v === "v3.95-calendaire" && Array.isArray(_sealedHit.raw) && _sealedHit.raw.length > 0) {
         const _engRestored = new NativePreBakedEngine(_sealedHit.raw, _cfgNow);
         _engRestored.ticker = val.toUpperCase();
         _pbCache.set(_cacheKey, { raw: _sealedHit.raw, engine: _engRestored });
