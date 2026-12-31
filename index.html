@@ -26458,12 +26458,11 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
     var fname = decodeURIComponent(el.src.split("logos/").pop().split("?")[0] || "");
     if (!fname) return;
     if (lCache[fname]) { el.src = lCache[fname]; el.style.visibility = "visible"; return; }
-    var res = await window.__CH_RPC_CALL({ cmd: "get_logo", cle: "logos/" + fname });
-    if (res && res.ok && res.data_uri) {
-      lCache[fname] = res.data_uri;
-      el.src = res.data_uri;
-      el.style.visibility = "visible";
-    }
+    var _logoBase = ((window.location.hostname.includes("static.hf.space") || window.location.hostname.includes("github.io")) && window.__CH_HF_BACKEND_URL) ? (String(window.__CH_HF_BACKEND_URL).replace(/\/$/, "") + "/logos/") : "./logos/";
+    var _directLogoUrl = _logoBase + encodeURIComponent(fname);
+    lCache[fname] = _directLogoUrl;
+    el.src = _directLogoUrl;
+    el.style.visibility = "visible";
   }, true);
 
   async function _verifierRoleDepuisSession() {
