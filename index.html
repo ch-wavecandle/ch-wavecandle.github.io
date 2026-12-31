@@ -23683,7 +23683,7 @@ let _lastBougiesRaw = [];
         : ((isMulti && _modeBlocCk !== "TOUS" && window.globalData && Array.isArray(window.globalData.bougies))
           ? window.globalData.bougies.map(b => Object.assign({}, b, { date_iso: b.date_deb_iso || b.date_iso || b.seance_iso || "", volume: b.vol_tot ?? b.volume ?? 0 }))
           : []);
-      if (isMulti && liste.length > _limPerPb) liste = liste.slice(-_limPerPb);
+      if (isMulti && liste.length > _joursPerPb) liste = liste.slice(-_joursPerPb);
       if (isLive && !targetIso) {
         const _dTnPb = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Tunis" }));
         targetIso = `${_dTnPb.getFullYear()}-${String(_dTnPb.getMonth()+1).padStart(2,"0")}-${String(_dTnPb.getDate()).padStart(2,"0")}`;
