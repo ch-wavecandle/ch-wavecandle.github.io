@@ -7028,7 +7028,7 @@ async function chargerDonnees(dateIso = "", ticker = "", strict = false) {
     }
     if (parsed && parsed.ops && parsed.ops.length > 0 && !_cdIsLive) sChoisie._parsedCache = parsed;
   }
-  if (document.getElementById("selHorizon")?.value === "LIVE" && document.getElementById("chkAutoDernier")?.checked && parsed.ops.length > 0) { const opR = trouverDerniereOpChrono(parsed.ops); if (opR && opR.ticker) ticker = opR.ticker.trim(); } let data = construireObjetSeance(sChoisie, parsed.ops, parsed.tickers, ticker);
+  if (document.getElementById("selHorizon")?.value === "LIVE" && document.getElementById("chkAutoDernier")?.checked && parsed.ops.length > 0) { const _scR = String(document.getElementById("selPerimetre")?.value || "actions").toLowerCase(); const _opsR = (_scR === "actions") ? parsed.ops.filter(o => !/DA\d|DS\d|\b(DA|DS|NV|NOUV|DROIT|CI|ADP|BTA|BTC)\b/i.test(String(o.ticker || ""))) : parsed.ops; const opR = trouverDerniereOpChrono(_opsR.length ? _opsR : parsed.ops); if (opR && opR.ticker) ticker = opR.ticker.trim(); } let data = construireObjetSeance(sChoisie, parsed.ops, parsed.tickers, ticker);
   if (!_cdIsLive && data && Array.isArray(data.vagues) && data.vagues.length > 0) { const kStore = `${sChoisie.date_iso}|${String(data.ticker || _cdTkNorm).toUpperCase()}`; const kStoreFr = `${sChoisie.date_fr || ""}|${String(data.ticker || _cdTkNorm).toUpperCase()}`; if (_cdCache.size >= 80) _cdCache.delete(_cdCache.keys().next().value); _cdCache.set(kStore, data); if (sChoisie.date_fr) _cdCache.set(kStoreFr, data); }
   if (!strict && !sChoisie.source_sqlite && (!data.vagues || data.vagues.length === 0) && seancesLocales.length > 1) {
     for (let kS = 1; kS < Math.min(seancesLocales.length, 8); kS++) {
@@ -7501,7 +7501,9 @@ async function rafraichirFluxLive(forcer = false) {
     const rawLiveCsv = await dernierFichier.text(); if (document.getElementById("selHorizon")?.value !== "LIVE") return; const parsed = parserLignesCsv(rawLiveCsv);
     let ticker = document.getElementById('selTicker')?.value || "";
     if (document.getElementById('selHorizon')?.value === 'LIVE' && (document.getElementById('chkAutoDernier')?.checked || !window.__chBootTickerSynced) && parsed.ops.length > 0) {
-      const opRec = trouverDerniereOpChrono(parsed.ops);
+      const _scBoot = String(document.getElementById('selPerimetre')?.value || 'actions').toLowerCase();
+      const _opsPerm = (_scBoot === 'actions') ? parsed.ops.filter(o => !/DA\d|DS\d|\b(DA|DS|NV|NOUV|DROIT|CI|ADP|BTA|BTC)\b/i.test(String(o.ticker || ''))) : parsed.ops;
+      const opRec = trouverDerniereOpChrono(_opsPerm.length ? _opsPerm : parsed.ops);
       if (opRec && opRec.ticker) {
         ticker = opRec.ticker.trim();
         const selT0 = document.getElementById('selTicker');
@@ -13923,6 +13925,13 @@ function setImgWithFallback(img, ticker) {
       return;
     }
     if (img && __fn) {
+      const _relLogo = './' + String(__fn).replace(/^\/+/, '');
+      img.src = _relLogo;
+      img.style.display = 'inline-block';
+      img.style.visibility = 'visible';
+      return;
+    }
+    if (img && __fn && false) {
       const _cUriLoc = (window.__CH_LOGO_DATA_CACHE = window.__CH_LOGO_DATA_CACHE || {});
       const __isClair = __estModeClairStation();
       const _rawRel = '/' + (__isClair ? __fn.replace(/\.webp$/i, '.jpg') : __fn.replace(/\.jpg$/i, '.webp')).replace(/^\/+/, '');
@@ -23677,6 +23686,7 @@ let _lastBougiesRaw = [];
           ? window.globalData.bougies.map(b => Object.assign({}, b, { date_iso: b.date_deb_iso || b.date_iso || b.seance_iso || "", volume: b.vol_tot ?? b.volume ?? 0 }))
           : []);
       if (isMulti && liste.length > _limPerPb) liste = liste.slice(-_limPerPb);
+      if (isMulti && liste.length > _limPerPb) liste = liste.slice(-_limPerPb);
       if (isLive && !targetIso) {
         const _dTnPb = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Tunis" }));
         targetIso = `${_dTnPb.getFullYear()}-${String(_dTnPb.getMonth()+1).padStart(2,"0")}-${String(_dTnPb.getDate()).padStart(2,"0")}`;
@@ -23955,6 +23965,8 @@ let _lastBougiesRaw = [];
         }
       } else if (id === "selModeRendu" || /Chandeliers 3D/i.test(e.target.textContent || "")) {
         requestAnimationFrame(dessinerStagePreBaked);
+      } else if (id === "selPeriodeMulti") {
+        chargerDonneesStagePreBaked(true);
       } else if (id !== "chkAutoDernier" && (/^chkInd|^inpInd|^selInd/i.test(id) || e.target.type === "checkbox")) {
         if (_estLiveOuSimu) requestAnimationFrame(dessinerStagePreBaked);
         else setTimeout(() => chargerDonneesStagePreBaked(false), 40);
