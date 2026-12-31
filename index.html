@@ -5551,7 +5551,7 @@ try {
     <option value="5M">Bougie : 05 Minutes</option><option value="10M">Bougie : 10 Minutes</option><option value="15M">Bougie : 15 Minutes</option><option value="30M">Bougie : 30 Minutes</option>
     <option value="SEMAINE">Bougie : Semaine</option><option value="MOIS">Bougie : Mois</option><option value="TRIMESTRE">Bougie : Trimestre</option><option value="SEMESTRE">Bougie : Semestre</option><option value="ANNEE">Bougie : Année</option>
   </select>
-  <select id="selPeriodeMulti" style="display:none;" title="Période d'affichage en mode Multiséances" onchange="window.__CH_SAVED_PERIOD_ZOOM=null;if(typeof window.chargerMultiSeancesRapideWal==='function')window.chargerMultiSeancesRapideWal();">
+  <select id="selPeriodeMulti" style="display:none;" title="Période d'affichage en mode Multiséances" onchange="window.__CH_SAVED_PERIOD_ZOOM=null;if(typeof window.chargerMultiSeancesRapideWal==='function')window.chargerMultiSeancesRapideWal();if(typeof chargerMultiSeances==='function')chargerMultiSeances();">
     <option value="22">Période : 1 Mois</option>
     <option value="44">Période : 2 Mois</option>
     <option value="66">Période : 3 Mois</option>
@@ -25204,6 +25204,7 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
           }
         }
       }
+      if (rows.length > _limPerMulti) rows = rows.slice(-_limPerMulti);
       const seancesOuvertes = (utSql === '1J') ? Array.from(new Set(rows.map(r => r[0]).filter(Boolean))).sort() : [];
 
       if (!rows.length) {
