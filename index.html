@@ -5551,6 +5551,17 @@ try {
     <option value="5M">Bougie : 05 Minutes</option><option value="10M">Bougie : 10 Minutes</option><option value="15M">Bougie : 15 Minutes</option><option value="30M">Bougie : 30 Minutes</option>
     <option value="SEMAINE">Bougie : Semaine</option><option value="MOIS">Bougie : Mois</option><option value="TRIMESTRE">Bougie : Trimestre</option><option value="SEMESTRE">Bougie : Semestre</option><option value="ANNEE">Bougie : Année</option>
   </select>
+  <select id="selPeriodeMulti" style="display:none;" title="Période d'affichage en mode Multiséances" onchange="if(typeof chargerMultiSeancesWAL==='function')chargerMultiSeancesWAL();else if(typeof chargerDonnees==='function')chargerDonnees();">
+    <option value="22">Période : 1 Mois</option>
+    <option value="44">Période : 2 Mois</option>
+    <option value="66">Période : 3 Mois</option>
+    <option value="132">Période : 6 Mois</option>
+    <option value="252" selected>Période : 1 An</option>
+    <option value="504">Période : 2 Ans</option>
+    <option value="756">Période : 3 Ans</option>
+    <option value="1008">Période : 4 Ans</option>
+    <option value="1300">Période : 5 Ans (Max)</option>
+  </select>
   <select id="selCadenceLive" style="display:inline-block;">
     <option value="250">Rafraîchir : 0,25 sec</option>
     <option value="500" selected>Rafraîchir : 0,5 sec</option>
@@ -7707,7 +7718,7 @@ window.__CH_PB_CURRENT_UT = (e.target.value === 'MULTI') ? 'JOUR' : '5m';
   if (m === 'SIMULATION') {
     const _sr = document.getElementById('selDateReplay');
     if (_sr) { _sr.style.display = 'none'; _sr.style.minWidth = '0'; }
-    ['txtDateSeance', 'btnChargerDate', 'selGranularite'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+    ['txtDateSeance', 'btnChargerDate', 'selGranularite', 'selPeriodeMulti'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
     ['btnPauseLive', 'selCadenceLive', 'boxHorlogeMarche'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'inline-block'; });
     const _lblRad = document.getElementById('lblAutoDernier');
     if (_lblRad) _lblRad.style.display = 'inline-flex';
@@ -7723,6 +7734,7 @@ window.__CH_PB_CURRENT_UT = (e.target.value === 'MULTI') ? 'JOUR' : '5m';
     return;
   }
   document.getElementById('selGranularite').style.display = m === 'MULTI' ? 'inline-block' : 'none';
+    if (document.getElementById('selPeriodeMulti')) document.getElementById('selPeriodeMulti').style.display = m === 'MULTI' ? 'inline-block' : 'none';
   const selM = document.getElementById('selModeRendu');
   selM.style.display = 'inline-block';
   Array.from(selM.options).forEach(o => {
@@ -13885,7 +13897,7 @@ function setImgWithFallback(img, ticker) {
         }
       }
     }
-    if (img && __fn && window.location.hostname.endsWith('.hf.space')) {
+    if (img && __fn && false) {
       const _cUri = (window.__CH_LOGO_DATA_CACHE = window.__CH_LOGO_DATA_CACHE || {});
       if (_cUri[__fn]) { img.src = _cUri[__fn]; img.style.display = 'inline-block'; img.style.visibility = 'visible'; return; }
       if (typeof window.__CH_RPC_CALL === 'function') {
@@ -25119,7 +25131,8 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
       const _isFileLocM = (window.location && window.location.protocol === "file:");
       if (!_isFileLocM && !rows.length) {
       try {
-        const rCw = await fetch(`/api/chandeliers_window?valeur=${encodeURIComponent(tkClean)}&ut=${encodeURIComponent(utSql)}&filtre_blocs=${encodeURIComponent(modeBlocWal)}&limit=360`, { cache: 'no-store' });
+        const _limPerMulti = Math.max(22, parseInt(document.getElementById('selPeriodeMulti')?.value || '252', 10) || 252);
+        const rCw = await fetch(`/api/chandeliers_window?valeur=${encodeURIComponent(tkClean)}&ut=${encodeURIComponent(utSql)}&filtre_blocs=${encodeURIComponent(modeBlocWal)}&limit=${_limPerMulti}`, { cache: 'no-store' });
         if (rCw && rCw.ok) {
           const dCw = await rCw.json();
           if (dCw && dCw.ok && Array.isArray(dCw.bougies)) {
