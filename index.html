@@ -22640,7 +22640,7 @@ window.__CH_MOUNT_SCRUB_UI = function(){
       mn = yManualMin; mx = yManualMax;
     } else if (_hzDrawPb !== "MULTI" && typeof window.__CH_COMPUTE_BVMT_Y_BOUNDS === "function") {
       let pMinSrc = Infinity, pMaxSrc = -Infinity;
-      const _curTkY = String(document.getElementById("selTicker")?.value || "").toUpperCase().trim();
+      const _curTkY = String(document.getElementById("selTicker")?.value || "").split("[")[0].toUpperCase().trim();
       const _pcOkY = (window.__CH_LAST_PRECALC && Array.isArray(window.__CH_LAST_PRECALC.vagues) && window.__CH_LAST_PRECALC.vagues.length > 0 && (!_curTkY || String(window.__CH_LAST_PRECALC.valeur || "").toUpperCase().trim() === _curTkY));
       const _vListY = _pcOkY
         ? window.__CH_LAST_PRECALC.vagues
@@ -27364,6 +27364,14 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
     }
     classerDansTiroirStatique(bChrono);
 
+    if (window.CH_JOURNAL_CTRL && typeof window.CH_JOURNAL_CTRL.injecterBoutonsDansAutres === "function") {
+      window.CH_JOURNAL_CTRL.injecterBoutonsDansAutres();
+    }
+    for (const idDiag of ["menuItemJournalStation", "menuItemSpyStation", "menuItemGuardBoom", "menuItemAuditRapport", "menuItemSondeDirecte"]) {
+      const elD = document.getElementById(idDiag);
+      if (elD) classerDansTiroirStatique(elD);
+    }
+
     const origAppend = menu.appendChild.bind(menu);
     menu.appendChild = function(node) {
       if (node && node.nodeType === 1 && !node.classList.contains("ch-autres-group-card")) {
@@ -27397,16 +27405,7 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
       if (realItemJ) classerDansTiroirStatique(realItemJ);
     }
 
-    const b5 = document.querySelector("#ch-grp-5-admin .ch-autres-drawer-body");
-    if (b5 && b5.children.length === 0) {
-      const btnA = document.createElement("button");
-      btnA.id = "ch-btn-admin-rbac-proxy"; btnA.type = "button"; btnA.className = "btn-action";
-      btnA.style.cssText = "display:flex;width:100%;justify-content:flex-start;";
-      btnA.textContent = "👑 Droits Admin & Accès";
-      btnA.onclick = (ev) => { ev.stopPropagation(); if (typeof window.__CH_OUVRIR_ADMIN === "function") window.__CH_OUVRIR_ADMIN(); else document.getElementById("ch-auth-login-btn")?.click(); };
-      b5.appendChild(btnA);
-      majCompteurTiroir("ch-grp-5-admin");
-    }
+
     const b6 = document.querySelector("#ch-grp-6-outils .ch-autres-drawer-body");
     if (b6 && !document.getElementById("ch-btn-outils-reset-zoom")) {
       const mkToolBtn = (id, label, fn) => {
@@ -27465,47 +27464,6 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
       rLbl.appendChild(chkL);
       rLbl.appendChild(spL);
       b2.appendChild(rLbl);
-      majCompteurTiroir("ch-grp-2-interface");
-    }
-    if (b2 && !document.getElementById("chChkShowLabels")) {
-      const rLbl = document.createElement("label");
-      rLbl.className = "ch-pop-row";
-      rLbl.style.cssText = "display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;padding:4px 6px;cursor:pointer;";
-      const chkL = document.createElement("input");
-      chkL.type = "checkbox";
-      chkL.id = "chChkShowLabels";
-      chkL.style.cssText = "width:14px;height:14px;accent-color:#38BDF8;cursor:pointer;margin:0;";
-      chkL.checked = (localStorage.getItem("ch_show_labels") !== "0");
-      window.__CH_SHOW_LABELS = chkL.checked;
-      chkL.onchange = () => {
-        window.__CH_SHOW_LABELS = chkL.checked;
-        localStorage.setItem("ch_show_labels", chkL.checked ? "1" : "0");
-        if (typeof dessinerStagePreBaked === "function") dessinerStagePreBaked();
-      };
-      const spL = document.createElement("span");
-      spL.textContent = "🏷️ Étiquettes graphique";
-      rLbl.appendChild(chkL);
-      rLbl.appendChild(spL);
-      b2.appendChild(rLbl);
-      majCompteurTiroir("ch-grp-2-interface");
-    }
-    if (b2 && !document.getElementById("chCompteursScaleRow")) {
-      const rS = document.createElement("div");
-      rS.id = "chCompteursScaleRow";
-      rS.className = "ch-pop-row";
-      rS.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:5px;";
-      rS.innerHTML =
-        '<span style="font-size:11px;font-weight:700;opacity:0.92;">Taille Étiquettes :</span>' +
-        '<div style="display:flex;align-items:center;gap:4px;">' +
-        '<button type="button" id="btnCmpMinus" style="padding:2px 8px;border-radius:5px;font-weight:800;cursor:pointer;">A-</button>' +
-        '<span id="ch-compteurs-scale-lbl" style="font:700 11px Consolas,monospace;min-width:38px;text-align:center;">' + Math.round((window.__CH_COMPTEURS_SCALE || 1.0) * 100) + '%</span>' +
-        '<button type="button" id="btnCmpPlus" style="padding:2px 8px;border-radius:5px;font-weight:800;cursor:pointer;">A+</button>' +
-        '<button type="button" id="btnCmpReset" title="Réinitialiser (100%)" style="padding:2px 7px;border-radius:5px;font-weight:700;cursor:pointer;">↺</button>' +
-        '</div>';
-      rS.querySelector("#btnCmpMinus").addEventListener("click", (ev) => { ev.stopPropagation(); window.__CH_SET_COMPTEURS_SCALE((window.__CH_COMPTEURS_SCALE || 1.0) - 0.10, true); });
-      rS.querySelector("#btnCmpPlus").addEventListener("click", (ev) => { ev.stopPropagation(); window.__CH_SET_COMPTEURS_SCALE((window.__CH_COMPTEURS_SCALE || 1.0) + 0.10, true); });
-      rS.querySelector("#btnCmpReset").addEventListener("click", (ev) => { ev.stopPropagation(); window.__CH_SET_COMPTEURS_SCALE(1.0, true); });
-      b2.appendChild(rS);
       majCompteurTiroir("ch-grp-2-interface");
     }
   }, 950);
