@@ -732,7 +732,8 @@ window.addEventListener("DOMContentLoaded", () => {
           const colName = rawCols[keepIdx[cIdx]] || '';
           if (colName === 'valeur' || colName === 'ticker') {
             const k = String(val || '').trim().toUpperCase();
-            return `<td style="padding:6px 10px;border-bottom:1px solid ${bd};white-space:nowrap;font-weight:700;"><div style="display:flex;align-items:center;gap:7px;"><img src="/logos/${encodeURIComponent(k)}.png" onerror="this.onerror=null;this.src='/logos/${encodeURIComponent(k)}.webp';this.style.opacity='0.85';" style="width:18px;height:18px;border-radius:4px;object-fit:contain;" /><span>${val ?? ''}</span></div></td>`;
+            const initTxt = k.split(/\s+/).map(w => w[0] || '').join('').slice(0, 2) || 'BV';
+            return `<td style="padding:6px 10px;border-bottom:1px solid ${bd};white-space:nowrap;font-weight:700;"><div style="display:flex;align-items:center;gap:7px;"><img src="/logos/${encodeURIComponent(k)}.webp" data-step="0" onerror="const s=Number(this.dataset.step||0);if(s===0){this.dataset.step='1';this.src='/logos/${encodeURIComponent(k)}.jpg';}else if(s===1){this.dataset.step='2';this.src='/logos/${encodeURIComponent(k)}.png';}else{this.style.display='none';this.nextElementSibling.style.display='inline-flex';}" style="width:18px;height:18px;border-radius:4px;object-fit:contain;" /><span style="display:none;width:18px;height:18px;border-radius:4px;background:rgba(56,189,248,0.18);color:#38bdf8;font-size:9px;font-weight:800;align-items:center;justify-content:center;">${initTxt}</span><span>${val ?? ''}</span></div></td>`;
           }
           if (colName === 'variation') {
             const vn = Number(val || 0);
@@ -742,7 +743,7 @@ window.addEventListener("DOMContentLoaded", () => {
           if (colName === 'compartiment' || colName === 'sens' || colName === 'statut') {
             return `<td style="padding:6px 10px;border-bottom:1px solid ${bd};white-space:nowrap;"><span style="padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700;background:rgba(56,189,248,0.12);color:#38bdf8;">${val ?? ''}</span></td>`;
           }
-          if (['cours','cmp','ouverture','plus_haut','plus_bas','cloture','volume','capitaux','qte_seance','delta_qte','quantite','prix','cumul'].includes(colName)) {
+          if (['cours','cmp','ouverture','plus_haut','plus_bas','cloture','cloture_veille','t0_achat','t0_vente','t1_achat','t1_vente','prix_deb','prix_fin','prix_haut','prix_bas','cmp_vague','volume','capitaux','qte_seance','delta_qte','quantite','prix','cumul','cumul_qte','cumul_vol','vol_total','cap_total'].includes(colName)) {
             return `<td style="padding:6px 10px;border-bottom:1px solid ${bd};white-space:nowrap;font-weight:600;">${fmtNum(val)}</td>`;
           }
           return `<td style="padding:6px 10px;border-bottom:1px solid ${bd};white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis;">${val ?? ''}</td>`;
