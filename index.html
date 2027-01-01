@@ -14328,23 +14328,50 @@ function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if
     const tn = new Date(now.toLocaleString("en-US", { timeZone: "Africa/Tunis" }));
     const sched = getBvmtSessionSchedule(tn);
     const day = tn.getDay();
+    const mm = String(tn.getMonth() + 1).padStart(2, "0");
+    const dd = String(tn.getDate()).padStart(2, "0");
+    const mmdd = `${mm}-${dd}`;
+    const feriesFixes = new Set(["01-01", "03-20", "04-09", "05-01", "07-25", "08-13", "10-15", "12-17"]);
+    const isFerie = feriesFixes.has(mmdd);
     const mins = tn.getHours() * 60 + tn.getMinutes();
     const isWeekend = (day === 0 || day === 6);
-    const isNightBeforeOpen = (mins >= 0 && mins < sched.openMin);
-    const isAfterClose = (mins >= sched.closeMin);
-    const isClosed = isWeekend || isNightBeforeOpen || isAfterClose;
-    let reason = "";
-    if(isWeekend) reason = `Week-end — Réouverture Lundi à ${sched.openStr} (${sched.regime} : ${sched.negStr})`;
-    else if(isNightBeforeOpen) reason = `Pré-ouverture BVMT à ${sched.openStr} • Négociations : ${sched.negStr} (heure de Tunis)`;
-    else if(isAfterClose) reason = `Séance clôturée • Prochaine ouverture BVMT à ${sched.openStr} (${sched.negStr})`;
-    return { isClosed, reason, sched };
+    const isNightBeforeOpen = (!isWeekend && !isFerie && mins >= 0 && mins < sched.openMin);
+    const isAfterClose = (!isWeekend && !isFerie && mins >= sched.closeMin);
+    const isClosed = isWeekend || isFerie || isNightBeforeOpen || isAfterClose;
+    window.__CH_BVMT_IS_CLOSED = isClosed;
+    const nomsJours = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+    const dNext = new Date(tn.getTime());
+    if (!isNightBeforeOpen) {
+      dNext.setDate(dNext.getDate() + 1);
+      for (let k = 0; k < 14; k++) {
+        const jw = dNext.getDay();
+        const kMd = `${String(dNext.getMonth() + 1).padStart(2, "0")}-${String(dNext.getDate()).padStart(2, "0")}`;
+        if (jw !== 0 && jw !== 6 && !feriesFixes.has(kMd)) break;
+        dNext.setDate(dNext.getDate() + 1);
+      }
+    }
+    const nextSched = getBvmtSessionSchedule(dNext);
+    const nextJour = nomsJours[dNext.getDay()];
+    const nextDateFr = `${String(dNext.getDate()).padStart(2, "0")}/${String(dNext.getMonth() + 1).padStart(2, "0")}/${dNext.getFullYear()}`;
+    const nextOpenFull = `${nextJour} ${nextDateFr} à ${nextSched.openStr}`;
+    let motif = sched.regime, reason = "";
+    if (isFerie) { motif = mmdd === "01-01" ? "Jour Férié • Jour de l'An" : "Jour Férié BVMT"; reason = `Bourse fermée (${motif}) • Prochaine ouverture BVMT : <b style="color:#38BDF8;">${nextOpenFull}</b>`; }
+    else if (isWeekend) { motif = "Week-end BVMT"; reason = `Marché fermé (Week-end) • Prochaine ouverture BVMT : <b style="color:#38BDF8;">${nextOpenFull}</b>`; }
+    else if (isNightBeforeOpen) { motif = "Pré-ouverture"; reason = `Ouverture aujourd'hui <b style="color:#38BDF8;">${nextOpenFull}</b> • Négociations : ${sched.negStr}`; }
+    else if (isAfterClose) { motif = "Séance Clôturée"; reason = `Séance clôturée • Prochaine ouverture BVMT : <b style="color:#38BDF8;">${nextOpenFull}</b>`; }
+    return { isClosed, motif, reason, nextOpenFull, sched };
   }
 
-  function showLiveMarketClosedCard(state){ if(document.getElementById("selHorizon")?.value !== "LIVE") return;
-    const container = document.getElementById("chart-container");
+  function showLiveMarketClosedCard(state){
+    if(document.getElementById("selHorizon")?.value !== "LIVE") return;
+    const _srcSim = document.getElementById("selSourceLive")?.value || "";
+    if((typeof timerSimulLive !== "undefined" && timerSimulLive) || _srcSim === "SIMULATION"){ hideLiveMarketClosedCard(); return; }
+    const container = document.getElementById("chNativePreBakedStage") || document.getElementById("chart-container");
     if(!container) return;
-    if(typeof timerSimulLive !== "undefined" && timerSimulLive){ clearInterval(timerSimulLive); timerSimulLive = null; }
-    if(typeof chart !== "undefined" && chart){ try { chart.clear(); } catch (e) { window.__CH_GUARD("HTML:L12959", e); } }
+    if(window.__CH_LAST_PRECALC && Array.isArray(window.__CH_LAST_PRECALC.vagues) && window.__CH_LAST_PRECALC.vagues.length > 0){
+      window.__CH_LAST_PRECALC = Object.assign({}, window.__CH_LAST_PRECALC, { vagues: [] });
+      if(typeof dessinerStagePreBaked === "function") dessinerStagePreBaked();
+    }
     let overlay = document.getElementById("ch-live-closed-overlay");
     if(!overlay){
       overlay = document.createElement("div");
@@ -14371,19 +14398,20 @@ function syncTickerLogos(){ const sel = document.getElementById("selTicker"); if
       <div style="max-width:490px;width:100%;background:${cardBg};border:1px solid ${cardBorder};border-radius:14px;padding:24px 26px;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,${isClair ? "0.08" : "0.45"});font-family:Inter,system-ui,sans-serif;">
         <div style="display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:${badgeBg};border:1px solid ${badgeBorder};color:${badgeText};font-size:12px;font-weight:700;letter-spacing:.4px;margin-bottom:12px;">
           <span style="width:8px;height:8px;border-radius:50%;background:#ef4444;display:inline-block;"></span>
-          MARCHÉ FERMÉ • ${sc.regime.toUpperCase()}
+          MARCHÉ FERMÉ • ${(state.motif || sc.regime).toUpperCase()}
         </div>
-        <div style="font-size:18px;font-weight:800;color:${titleCol};margin-bottom:6px;">Bourse des Valeurs Mobilières de Tunis</div>
-        <div style="font-size:13px;color:${subCol};line-height:1.5;margin-bottom:15px;">${state.reason}</div>
-        <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-size:12px;color:${boxText};background:${boxBg};border:1px solid ${boxBorder};border-radius:8px;padding:9px 14px;">
-          <span>Ouverture : <b style="color:${titleCol};">${sc.openStr}</b></span>
+        <div style="font-size:18px;font-weight:800;color:${titleCol};margin-bottom:8px;">Bourse des Valeurs Mobilières de Tunis</div>
+        <div style="font-size:13.5px;color:${subCol};line-height:1.55;margin-bottom:14px;">${state.reason}</div>
+        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font-size:12px;color:${boxText};background:${boxBg};border:1px solid ${boxBorder};border-radius:8px;padding:9px 14px;margin-bottom:14px;">
+          <span>Régime : <b style="color:${titleCol};">${sc.regime}</b></span>
           <span>•</span>
           <span>Négociations : <b style="color:${titleCol};">${sc.negStr}</b></span>
         </div>
+        <button type="button" onclick="const h=document.getElementById('selHorizon');if(h){h.value='UNIQUE';h.dispatchEvent(new Event('change'));}" style="padding:8px 16px;border-radius:8px;border:1px solid #38bdf8;background:rgba(56,189,248,0.14);color:#38BDF8;font-size:12px;font-weight:700;cursor:pointer;">📊 Consulter la dernière séance clôturée</button>
       </div>
     `;
     const st = document.getElementById("statusText");
-    if(st) st.innerText = `MARCHÉ FERMÉ (${sc.regime}) — Ouverture BVMT à ${sc.openStr} (${sc.negStr})`;
+    if(st) st.innerText = `MARCHÉ FERMÉ (${state.motif || sc.regime}) — Prochaine ouverture BVMT : ${state.nextOpenFull || sc.openStr}`;
   }
 
   function hideLiveMarketClosedCard(){
@@ -15544,38 +15572,8 @@ window.addEventListener("load", () => {
 </script>
 <script id="ch-closed-date-and-dark-modal">
 (function(){
-  function getNextBvmtOpenText(){
-    const now = new Date();
-    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const mins = now.getHours() * 60 + now.getMinutes();
-    const day = d.getDay();
-    if(day === 0) d.setDate(d.getDate() + 1);
-    else if(day === 6) d.setDate(d.getDate() + 2);
-    else if(mins >= 870){
-      d.setDate(d.getDate() + (day === 5 ? 3 : 1));
-    }
-    const jours = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
-    const dd = String(d.getDate()).padStart(2, "0");
-    const mm = String(d.getMonth() + 1).padStart(2, "0");
-    const yyyy = d.getFullYear();
-    return `${jours[d.getDay()]} ${dd}/${mm}/${yyyy}`;
-  }
-
   function enhanceClosedCardAndDarkModal(){
-    const nextOpenStr = getNextBvmtOpenText();
-
-    // A. Carton Marche Ferme : modifier UNIQUEMENT le noeud feuille exact (children.length === 0) sans toucher la structure HTML/CSS parente
-    document.querySelectorAll("div, p, span").forEach(el => {
-      if(el.children.length !== 0) return;
-      const txt = (el.textContent || "").trim();
-      if(txt.includes("Prochaine ouverture BVMT à 08:30") && !txt.includes(nextOpenStr)){
-        el.textContent = txt.replace("Prochaine ouverture BVMT à 08:30", `Prochaine ouverture BVMT : ${nextOpenStr} à 08:30`);
-      } else if(txt.startsWith("Ouverture : 08:30") && !txt.includes(nextOpenStr)){
-        el.textContent = `Ouverture : ${nextOpenStr} à 08:30`;
-      }
-    });
-
-    // B. Modale Indicateurs en mode sombre : garder les couleurs d'accent propres de chaque preset et contrastes nets
+    // Modale Indicateurs en mode sombre : garder les couleurs d'accent propres de chaque preset et contrastes nets
     const isLight = (typeof estThemeClair === "function") ? estThemeClair() : document.body.classList.contains("theme-clair");
     const modal = Array.from(document.querySelectorAll("div")).find(d => (d.textContent || "").includes("Indicateurs Techniques & Order Flow BVMT") && d.offsetWidth > 420 && d.offsetHeight > 300);
     if(modal && !isLight){
@@ -23856,7 +23854,7 @@ let _lastBougiesRaw = [];
           } catch (_ePc) { window.__CH_GUARD("HTML:L22510", _ePc); }
         }
       }
-      if ((isUnique || isLive) && liste.length > 0 && (!window.__CH_LAST_PRECALC || !window.__CH_LAST_PRECALC.vagues || !window.__CH_LAST_PRECALC.vagues.length)) {
+      if (isUnique && liste.length > 0 && (!window.__CH_LAST_PRECALC || !window.__CH_LAST_PRECALC.vagues || !window.__CH_LAST_PRECALC.vagues.length)) {
         const _isoOff = String(liste.at(-1).date_iso || targetIso || "").slice(0, 10);
         const _odb = window.__BVMT_OFFLINE_DB || {};
         const _vOff = _odb.vagues_precalc && _odb.vagues_precalc[val.toUpperCase()] && _odb.vagues_precalc[val.toUpperCase()][_isoOff];
@@ -25104,6 +25102,8 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
   }
 
   window.__CH_SYNC_LIVE_WAL_NOW = function() {
+    const _srcN = document.getElementById("selSourceLive")?.value || "";
+    if (window.__CH_BVMT_IS_CLOSED && !timerSimulLive && _srcN !== "SIMULATION") return;
     lastRenderedSig = "";
     syncLiveFromSqliteWal(true);
   };
@@ -26888,64 +26888,20 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
 <script id="ch-pb-market-status-js">
 (function(){
   function majCarteEtatMarchePreBaked() {
-    const pbWrap = document.getElementById("chNativePreBakedStage") || document.getElementById("pbWrap") || document.getElementById("chartContainer") || document.body;
-    if (!pbWrap) return;
-    if (pbWrap !== document.body && getComputedStyle(pbWrap).position === "static") pbWrap.style.position = "relative";
+    const oldDup = document.getElementById("ch-pb-market-status-card");
+    if (oldDup) oldDup.remove();
     const hz = document.getElementById("selHorizon")?.value || "";
-    const nowT = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Tunis" }));
-    const day = nowT.getDay();
-    const mm = String(nowT.getMonth() + 1).padStart(2, "0");
-    const dd = String(nowT.getDate()).padStart(2, "0");
-    const mmdd = `${mm}-${dd}`;
-    const feriesFixes = new Set(["01-01", "03-20", "04-09", "05-01", "07-25", "08-13", "10-15", "12-17"]);
-    const isFerie = feriesFixes.has(mmdd);
-    const estEte = (nowT.getMonth() + 1 === 7 || nowT.getMonth() + 1 === 8);
-    const finMin = estEte ? (13 * 60) : (15 * 60);
-    const mins = nowT.getHours() * 60 + nowT.getMinutes();
-    const isWeekend = (day === 0 || day === 6);
-    const isClosed = isWeekend || isFerie || mins < (8 * 60 + 30) || mins >= finMin;
-    window.__CH_BVMT_IS_CLOSED = isClosed;
-    const vgArr = (window.__CH_LAST_PRECALC && Array.isArray(window.__CH_LAST_PRECALC.vagues)) ? window.__CH_LAST_PRECALC.vagues : [];
-    const showCard = (hz === "LIVE") && (isClosed || vgArr.length === 0);
-
-    let card = document.getElementById("ch-pb-market-status-card");
-    if (!showCard) {
-      if (card) card.style.display = "none";
-      return;
-    }
-    if (!card) {
-      card = document.createElement("div");
-      card.id = "ch-pb-market-status-card";
-      pbWrap.appendChild(card);
-    }
-    const nomsJours = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
-    const dNext = new Date(nowT.getTime());
-    if (!isWeekend && !isFerie && mins < (8 * 60 + 30)) {
-      // Ouvre aujourd'hui a 08:30
-    } else {
-      dNext.setDate(dNext.getDate() + 1);
-      for (let k = 0; k < 14; k++) {
-        const jw = dNext.getDay();
-        const kMd = `${String(dNext.getMonth() + 1).padStart(2, "0")}-${String(dNext.getDate()).padStart(2, "0")}`;
-        if (jw !== 0 && jw !== 6 && !feriesFixes.has(kMd)) break;
-        dNext.setDate(dNext.getDate() + 1);
+    if (typeof getTunisMarketState === "function") {
+      const stM = getTunisMarketState();
+      if (hz === "LIVE" && stM.isClosed && typeof showLiveMarketClosedCard === "function") {
+        showLiveMarketClosedCard(stM);
+      } else if (typeof hideLiveMarketClosedCard === "function") {
+        hideLiveMarketClosedCard();
       }
     }
-    const nextJour = nomsJours[dNext.getDay()];
-    const nextDateFr = `${String(dNext.getDate()).padStart(2, "0")}/${String(dNext.getMonth() + 1).padStart(2, "0")}/${dNext.getFullYear()}`;
-    const motifFermeture = isFerie ? (mmdd === "01-01" ? "JOUR FÉRIÉ (JOUR DE L'AN)" : "JOUR FÉRIÉ BVMT") : (isWeekend ? "WEEK-END BVMT" : "SÉANCE CLÔTURÉE");
-    const titrePhase = isClosed ? `MARCHÉ FERMÉ • ${motifFermeture}` : "EN ATTENTE DU PREMIER TICK";
-    const sousTitre = isClosed
-      ? `Prochaine ouverture : <b style="color:#38BDF8;">${nextJour} ${nextDateFr} à 08:30</b><br>Continu <b>09:00 – 14:15</b> • Marché des Blocs <b>14:15 – 14:45</b> • Clôture <b>15:00</b>`
-      : "Flux temps réel actif (rafraîchissement <b>250 ms</b>) • Surveillance du carnet d'ordres BVMT";
-    card.innerHTML =
-      '<div class="ch-ms-pill"><span class="ch-ms-dot"></span>' + titrePhase + '</div>' +
-      '<div style="font-size:14.5px;font-weight:800;color:#f8fafc;margin-bottom:5px;letter-spacing:0.3px;">Bourse des Valeurs Mobilières de Tunis</div>' +
-      '<div style="font-size:11.5px;color:#94a3b8;line-height:1.45;">' + sousTitre + '</div>';
-    card.style.display = "block";
   }
   setInterval(majCarteEtatMarchePreBaked, 1000);
-  document.addEventListener("DOMContentLoaded", () => setTimeout(majCarteEtatMarchePreBaked, 400));
+  document.addEventListener("DOMContentLoaded", () => setTimeout(majCarteEtatMarchePreBaked, 300));
 })();
 </script>
 <script id="ch-compteurs-zoom-stretch-v334">
