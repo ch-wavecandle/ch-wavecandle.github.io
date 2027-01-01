@@ -7433,6 +7433,14 @@ window.rafraichirFluxSimulation = rafraichirFluxSimulation;
 
 async function rafraichirFluxLive(forcer = false) {
   if (document.getElementById('selHorizon')?.value !== 'LIVE') return;
+  const _srcL = document.getElementById("selSourceLive")?.value || "";
+  if (window.__CH_BVMT_IS_CLOSED && !timerSimulLive && _srcL !== "SIMULATION") {
+    if (window.__CH_LAST_PRECALC && Array.isArray(window.__CH_LAST_PRECALC.vagues) && window.__CH_LAST_PRECALC.vagues.length > 0) {
+      window.__CH_LAST_PRECALC = Object.assign({}, window.__CH_LAST_PRECALC, { vagues: [] });
+      if (typeof dessinerStagePreBaked === "function") dessinerStagePreBaked();
+    }
+    return;
+  }
   if (window.__CH_WAL_LIVE_FINAL && !timerSimulLive) { if (typeof window.__CH_SYNC_LIVE_WAL_NOW === "function") window.__CH_SYNC_LIVE_WAL_NOW(); return; }
   if (!dirHandleLive && !timerSimulLive && window.location.protocol.startsWith('http')) {
     dirHandleLive = {
@@ -26896,6 +26904,7 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
     const mins = nowT.getHours() * 60 + nowT.getMinutes();
     const isWeekend = (day === 0 || day === 6);
     const isClosed = isWeekend || isFerie || mins < (8 * 60 + 30) || mins >= finMin;
+    window.__CH_BVMT_IS_CLOSED = isClosed;
     const vgArr = (window.__CH_LAST_PRECALC && Array.isArray(window.__CH_LAST_PRECALC.vagues)) ? window.__CH_LAST_PRECALC.vagues : [];
     const showCard = (hz === "LIVE") && (isClosed || vgArr.length === 0);
 
@@ -26909,9 +26918,25 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
       card.id = "ch-pb-market-status-card";
       pbWrap.appendChild(card);
     }
-    const titrePhase = isClosed ? "MARCHÉ FERMÉ • SÉANCE CLÔTURÉE" : "EN ATTENTE DU PREMIER TICK";
+    const nomsJours = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+    const dNext = new Date(nowT.getTime());
+    if (!isWeekend && !isFerie && mins < (8 * 60 + 30)) {
+      // Ouvre aujourd'hui a 08:30
+    } else {
+      dNext.setDate(dNext.getDate() + 1);
+      for (let k = 0; k < 14; k++) {
+        const jw = dNext.getDay();
+        const kMd = `${String(dNext.getMonth() + 1).padStart(2, "0")}-${String(dNext.getDate()).padStart(2, "0")}`;
+        if (jw !== 0 && jw !== 6 && !feriesFixes.has(kMd)) break;
+        dNext.setDate(dNext.getDate() + 1);
+      }
+    }
+    const nextJour = nomsJours[dNext.getDay()];
+    const nextDateFr = `${String(dNext.getDate()).padStart(2, "0")}/${String(dNext.getMonth() + 1).padStart(2, "0")}/${dNext.getFullYear()}`;
+    const motifFermeture = isFerie ? (mmdd === "01-01" ? "JOUR FÉRIÉ (JOUR DE L'AN)" : "JOUR FÉRIÉ BVMT") : (isWeekend ? "WEEK-END BVMT" : "SÉANCE CLÔTURÉE");
+    const titrePhase = isClosed ? `MARCHÉ FERMÉ • ${motifFermeture}` : "EN ATTENTE DU PREMIER TICK";
     const sousTitre = isClosed
-      ? "Prochaine ouverture BVMT à <b>08:30</b> • Continu <b>09:00 – 14:15</b> • Marché des Blocs <b>14:15 – 14:45</b> • Clôture définitive <b>15:00</b>"
+      ? `Prochaine ouverture : <b style="color:#38BDF8;">${nextJour} ${nextDateFr} à 08:30</b><br>Continu <b>09:00 – 14:15</b> • Marché des Blocs <b>14:15 – 14:45</b> • Clôture <b>15:00</b>`
       : "Flux temps réel actif (rafraîchissement <b>250 ms</b>) • Surveillance du carnet d'ordres BVMT";
     card.innerHTML =
       '<div class="ch-ms-pill"><span class="ch-ms-dot"></span>' + titrePhase + '</div>' +
