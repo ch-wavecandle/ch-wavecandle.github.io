@@ -19631,7 +19631,7 @@ window.__CH_MOUNT_SCRUB_UI = function(){
     const btnAutres = btns.find(b => /\bautres\b/i.test((b.textContent || '').trim()));
     if (!btnAutres) return { btnAutres: null, menu: null };
     const parent = btnAutres.closest('.dropdown, .menu-group, div');
-    let menu = parent ? parent.querySelector('.dropdown-menu, .menu-list, [role="menu"], ul, div[style*="position: absolute"], div[style*="position:fixed"]') : null;
+    let menu = document.querySelector('.ch-autres-flyout-root') || (parent ? parent.querySelector('.ch-pop-panel, .dropdown-menu, .menu-list, [role="menu"], ul, div[style*="position: absolute"], div[style*="position:fixed"]') : null);
     if (!menu && btnAutres.nextElementSibling && btnAutres.nextElementSibling.children.length > 0) {
       menu = btnAutres.nextElementSibling;
     }
@@ -19699,6 +19699,13 @@ window.__CH_MOUNT_SCRUB_UI = function(){
   }
 
   document.addEventListener('click', (ev) => {
+    const btnJ = ev.target && ev.target.closest && ev.target.closest('#menuItemJournalStation');
+    if (btnJ) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      basculerJournal();
+      return;
+    }
     const btnM = ev.target && ev.target.closest && ev.target.closest('#menuItemAuditRapport');
     if (!btnM) return;
     ev.preventDefault();
@@ -19719,6 +19726,7 @@ window.__CH_MOUNT_SCRUB_UI = function(){
         journal.id = 'bootLog';
         journal.style.cssText = 'position:fixed;bottom:34px;right:12px;width:480px;max-height:220px;overflow:auto;background:#0b1220;color:#e2e8f0;border:1px solid #38bdf8;border-radius:8px;padding:8px 10px;font:11px/1.4 monospace;z-index:99992;box-shadow:0 8px 24px rgba(0,0,0,.45);';
         journal.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;color:#38bdf8;font-weight:700;"><span id="bootLogDrag" style="cursor:grab;user-select:none;">⋮⋮ 📋 JOURNAL DÉMARRAGE & CONSTRUCTION</span><span style="display:inline-flex;gap:6px;align-items:center;"><button type="button" onclick="navigator.clipboard?.writeText(document.getElementById(\'bootLogContent\')?.textContent||\'\')" style="background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;border-radius:4px;padding:1px 6px;cursor:pointer;font-size:10px;">📋 Copier</button><button type="button" onclick="this.closest(\'#bootLog\').style.display=\'none\'" style="background:none;border:none;color:#f87171;cursor:pointer;font-weight:700;">✕</button></span></div><pre id="bootLogContent" style="margin:0;white-space:pre-wrap;"></pre>';
+        journal.style.display = 'none';
         document.body.appendChild(journal);
         if (typeof rendreDeplacable === 'function') rendreDeplacable(journal, document.getElementById('bootLogDrag'));
       }
@@ -19734,6 +19742,7 @@ window.__CH_MOUNT_SCRUB_UI = function(){
     if (itemBtn) itemBtn.textContent = nextShow ? '\ud83d\udccb Masquer Journal D\u00e9marrage' : '\ud83d\udccb Afficher Journal D\u00e9marrage';
     if (nextShow) styliserToutSelonTheme();
   }
+  window.basculerJournal = basculerJournal;
 
   function basculerSpy(forceState) {
     let spy = trouverBarreSpy();
@@ -19816,6 +19825,9 @@ window.__CH_MOUNT_SCRUB_UI = function(){
 
     styliserToutSelonTheme();
   }
+  window.__CH_INJECTER_BOUTONS_DIAG_AUTRES = injecterBoutonsDansAutres;
+
+  window.basculerJournal = basculerJournal;
 
   function initialiserControles() {
     const journal = trouverCadranJournalUniquement();
@@ -27364,8 +27376,10 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
     }
     classerDansTiroirStatique(bChrono);
 
-    if (window.CH_JOURNAL_CTRL && typeof window.CH_JOURNAL_CTRL.injecterBoutonsDansAutres === "function") {
-      window.CH_JOURNAL_CTRL.injecterBoutonsDansAutres();
+    if (typeof window.__CH_INJECTER_BOUTONS_DIAG_AUTRES === "function") {
+      window.__CH_INJECTER_BOUTONS_DIAG_AUTRES();
+    } else if (window.CH_JOURNAL_CTRL && typeof window.CH_JOURNAL_CTRL.initialiserControles === "function") {
+      window.CH_JOURNAL_CTRL.initialiserControles();
     }
     for (const idDiag of ["menuItemJournalStation", "menuItemSpyStation", "menuItemGuardBoom", "menuItemAuditRapport", "menuItemSondeDirecte"]) {
       const elD = document.getElementById(idDiag);
@@ -27584,6 +27598,34 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
     const c4 = document.getElementById("ch-grp-4-diag");
     const b4 = c4 ? c4.querySelector(".ch-autres-drawer-body") : null;
     if (b4) {
+      let _btnJ4 = document.getElementById("menuItemJournalStation");
+      if (!_btnJ4) {
+        _btnJ4 = mkBtn("menuItemJournalStation", "📋 Afficher Journal Démarrage", () => {
+          if (typeof basculerJournal === "function") basculerJournal();
+          else if (typeof window.basculerJournal === "function") window.basculerJournal();
+        }, "#38BDF8");
+      }
+      _btnJ4.style.setProperty("display", "flex", "important");
+      if (_btnJ4.parentElement !== b4) {
+        b4.appendChild(_btnJ4);
+      }
+      if (!document.getElementById("menuItemSpyStation")) {
+        b4.appendChild(mkBtn("menuItemSpyStation", "🕵️ Afficher Spy Audit & Contrôle", () => {
+          if (typeof basculerSpy === "function") basculerSpy();
+          else if (typeof window.basculerSpy === "function") window.basculerSpy();
+        }, "#FBBF24"));
+      }
+      if (!document.getElementById("menuItemGuardBoom")) {
+        b4.appendChild(mkBtn("menuItemGuardBoom", "🛡️ Masquer Détecteur Boucles / Boom JS", () => {
+          if (typeof window.basculerGuardBoom === "function") window.basculerGuardBoom();
+        }));
+      }
+      if (!document.getElementById("menuItemAuditRapport")) {
+        b4.appendChild(mkBtn("menuItemAuditRapport", "🔍 Audit & Contrôle (Rapport)", () => {
+          if (typeof window.lancerAuditStationModal === "function") window.lancerAuditStationModal("");
+          else document.getElementById("btnRunDevAudit")?.click();
+        }, "#34D399"));
+      }
       const btnBench = Array.from(b4.querySelectorAll("button")).find(b => /Benchmark/i.test(b.textContent || ""));
       if (btnBench && btnBench.dataset.natifBound !== "1") {
         btnBench.dataset.natifBound = "1";
