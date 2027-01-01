@@ -26880,15 +26880,22 @@ window.__CH_COMPUTE_BVMT_Y_BOUNDS = function(pMin, pMax) {
 <script id="ch-pb-market-status-js">
 (function(){
   function majCarteEtatMarchePreBaked() {
-    const pbWrap = document.getElementById("pbWrap") || document.getElementById("chartContainer");
+    const pbWrap = document.getElementById("chNativePreBakedStage") || document.getElementById("pbWrap") || document.getElementById("chartContainer") || document.body;
     if (!pbWrap) return;
-    if (getComputedStyle(pbWrap).position === "static") pbWrap.style.position = "relative";
+    if (pbWrap !== document.body && getComputedStyle(pbWrap).position === "static") pbWrap.style.position = "relative";
     const hz = document.getElementById("selHorizon")?.value || "";
     const nowT = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Tunis" }));
     const day = nowT.getDay();
+    const mm = String(nowT.getMonth() + 1).padStart(2, "0");
+    const dd = String(nowT.getDate()).padStart(2, "0");
+    const mmdd = `${mm}-${dd}`;
+    const feriesFixes = new Set(["01-01", "03-20", "04-09", "05-01", "07-25", "08-13", "10-15", "12-17"]);
+    const isFerie = feriesFixes.has(mmdd);
+    const estEte = (nowT.getMonth() + 1 === 7 || nowT.getMonth() + 1 === 8);
+    const finMin = estEte ? (13 * 60) : (15 * 60);
     const mins = nowT.getHours() * 60 + nowT.getMinutes();
     const isWeekend = (day === 0 || day === 6);
-    const isClosed = isWeekend || mins < (8 * 60 + 30) || mins >= (15 * 60);
+    const isClosed = isWeekend || isFerie || mins < (8 * 60 + 30) || mins >= finMin;
     const vgArr = (window.__CH_LAST_PRECALC && Array.isArray(window.__CH_LAST_PRECALC.vagues)) ? window.__CH_LAST_PRECALC.vagues : [];
     const showCard = (hz === "LIVE") && (isClosed || vgArr.length === 0);
 
